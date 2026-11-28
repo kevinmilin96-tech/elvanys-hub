@@ -100,6 +100,95 @@ const DEFIS = {
       { k:'mineur', n:'Rien sous terre', d:'Aucun mineur ne touche le rempart.', ok:S => !(S.passe.mineur || 0) },
       { k:'sansbowling', n:'Sans boule', d:'Bats le Titan sans lancer le dé bowling 🎳.', ok:S => S.bowlings === 0 } ],
 };
+// 29/11 (scénario du 2e monde, validé le 28/11 ; section 10 « le roguelite en plus riche ») : LE CHOIX D'AMÉLIORATION, dans TOUS les niveaux.
+// Après chaque grosse vague (sauf la dernière), le jeu s'arrête : 3 cartes, on en garde UNE jusqu'à la fin de la partie.
+// Idées reprises (jamais leur code) : Rogue Tower (le choix), Hades (familles + cartes duo), Vampire Survivors (évolutions des tours niveau 4),
+// Slay the Spire / Balatro (carte à double tranchant, raretés qui se voient), Monster Train (relancer, passer), Brotato (cartes qui grandissent).
+// r = rareté : c commune, r rare, e épique, d duo, l légendaire, x double tranchant ; fam = famille ; s = sorte de tour requise dans le niveau ;
+// puits = seulement si le niveau a des puits ; contre = monstres « qui dérangent » qu'elle contre ; evo = sorte de tour qu'elle fait évoluer au niveau 4 ;
+// duo = les deux familles qu'il faut déjà avoir ; grandit = l'effet monte à chaque vague tenue sans perte.
+const FAMILLES = { archers:'🏹 Archers', canon:'💣 Canon', givre:'❄ Givre', poison:'☠ Poison', foudre:'⚡ Foudre', grande:'🗼 Grande tour', energie:'◆ Énergie', des:'🎲 Dés', besace:'🎒 Besace', heros:'✨ Héros', rempart:'🧱 Rempart' };
+const RARETES = { c:{ n:'Commune', p:6 }, r:{ n:'Rare', p:3 }, e:{ n:'Épique', p:1.5 }, d:{ n:'Duo', p:2.5 }, l:{ n:'Légendaire', p:.45 }, x:{ n:'Double tranchant', p:0 } };
+const EVOS = { 3:{ n:'Baliste', d:'ses flèches traversent tout le chemin (60 % du coup à chaque monstre derrière)' }, 4:{ n:'Mortier royal', d:'+50 % de dégâts, et ses éclats touchent les trois chemins autour' },
+  1:{ n:'Cœur de l’hiver', d:'chaque tir gèle sa cible un instant (pas le boss) et tout son chemin avance moins vite' }, 2:{ n:'Fiole noire', d:'+50 % de poison, et un monstre empoisonné qui tombe passe son poison à ses voisins' },
+  5:{ n:'Orage vivant', d:'l’éclair saute sur trois monstres de plus' }, 6:{ n:'Œil du phare', d:'elle tire deux fois à chaque coup' } };
+const AMELIO = {
+  carquois:{ fam:'archers', r:'c', e:'🏹', n:'Carquois double', d:'Tes archers tirent une flèche de plus.', s:3, evo:3 },
+  lynx:{ fam:'archers', r:'r', e:'🏹', n:'Œil de lynx', d:'Tes archers voient les monstres invisibles (spectres, pirates fantômes).', s:3, contre:['spectre', 'fantome'] },
+  poudre:{ fam:'canon', r:'c', e:'💣', n:'Poudre fine', d:'Ton canon touche aussi les monstres qui volent.', s:4, contre:['chauve', 'perroquet'] },
+  charge:{ fam:'canon', r:'c', e:'💣', n:'Grosse charge', d:'Ton canon frappe 40 % plus fort.', s:4, contre:['corail', 'golem'], evo:4 },
+  gelcont:{ fam:'givre', r:'c', e:'❄', n:'Gel contagieux', d:'Le givre ralentit aussi les monstres tout près de sa cible.', s:1, contre:['crabe'] },
+  glace:{ fam:'givre', r:'e', e:'❄', n:'Glace éternelle', d:'Un monstre ralenti 3 fois de suite par le givre gèle 2 s (pas le boss).', s:1, contre:['crabe'], evo:1 },
+  venin:{ fam:'poison', r:'c', e:'☠', n:'Venin lent', d:'Ton poison dure deux fois plus longtemps.', s:2, contre:['troll', 'chaman', 'corail'], evo:2 },
+  chaine:{ fam:'foudre', r:'c', e:'⚡', n:'Chaîne d’éclairs', d:'Ta foudre saute sur un monstre de plus.', s:5, contre:['fantome', 'spectre'], evo:5 },
+  vigie:{ fam:'grande', r:'c', e:'🗼', n:'Vigie', d:'Ta grande tour voit une case plus loin sur les côtés : elle tire aussi sur les deux chemins voisins.', s:6, contre:['singe', 'anguille'], evo:6 },
+  source:{ fam:'energie', r:'c', e:'◆', n:'Source vive', d:'Tes puits font jaillir 3 ◆ au lieu de 2.', puits:1 },
+  pillage:{ fam:'energie', r:'c', e:'◆', n:'Pillage', d:'+1 ◆ de plus pour chaque monstre abattu.' },
+  tresor:{ fam:'energie', r:'c', e:'◆', n:'Trésor enfoui', d:'+15 ◆ tout de suite.' },
+  tirelire:{ fam:'energie', r:'r', e:'🐷', n:'La tirelire', d:'Qui grandit : à chaque vague tenue sans perte, elle donne ◆ ; 2 ◆ la première fois, puis 1 de plus à chaque fois.', grandit:1 },
+  pipes:{ fam:'des', r:'c', e:'🎲', n:'Dés pipés', d:'Tes dés tombent plus souvent sur une tour que tu as déjà.' },
+  sacoche:{ fam:'besace', r:'c', e:'🎒', n:'Sacoche', d:'Une place de plus dans la besace, et un dé de besace tout de suite.' },
+  sortrapide:{ fam:'heros', r:'c', e:'✨', n:'Sort rapide', d:'Le sort de ton héros se recharge en 20 s au lieu de 30.' },
+  ultime:{ fam:'heros', r:'e', e:'⚡', n:'Ultime nourri', d:'La jauge d’Ultime monte 50 % plus vite.' },
+  macon:{ fam:'rempart', r:'c', e:'🧱', n:'Maçon', d:'Le rempart reprend 4 PV tout de suite, puis 1 PV après chaque grosse vague.' },
+  fondations:{ fam:'rempart', r:'c', e:'🏰', n:'Fondations', d:'Monter une tour avec ton énergie coûte 2 ◆ de moins.' },
+  aguerri:{ fam:'rempart', r:'r', e:'🎖', n:'Tours aguerries', d:'Qui grandit : +3 % de dégâts pour toutes tes tours à chaque vague tenue sans perte.', grandit:1 },
+  // les cartes DUO (deux familles déjà choisies dans la partie)
+  flglace:{ duo:['givre', 'archers'], r:'d', e:'❄🏹', n:'Flèches de glace', d:'Chaque flèche de tes archers ralentit sa cible.', s:3 },
+  boultox:{ duo:['canon', 'poison'], r:'d', e:'💣☠', n:'Boulets toxiques', d:'Les boulets du canon empoisonnent tout ce qu’ils touchent.', s:4 },
+  paraton:{ duo:['foudre', 'grande'], r:'d', e:'⚡🗼', n:'Paratonnerre', d:'Chaque tir de ta grande tour fait sauter un éclair sur un monstre d’un chemin voisin.', s:6 },
+  fleelec:{ duo:['archers', 'foudre'], r:'d', e:'🏹⚡', n:'Flèches électriques', d:'Une flèche sur deux de tes archers saute sur un monstre d’un chemin voisin.', s:3 },
+  gelven:{ duo:['givre', 'poison'], r:'d', e:'❄☠', n:'Gel venimeux', d:'Un monstre ralenti prend 50 % de dégâts de poison en plus.', s:2 },
+  besheros:{ duo:['besace', 'heros'], r:'d', e:'🎒✨', n:'Besace du héros', d:'Chaque objet de la besace posé remplit 2 points de la jauge d’Ultime, et le sort recharge de 5 s.' },
+  // les cartes À DOUBLE TRANCHANT (une fois sur trois, une des trois cartes en est une)
+  furie:{ r:'x', e:'🔥', n:'Furie', d:'+60 % de dégâts pour toutes tes tours… mais le rempart perd 5 PV tout de suite.' },
+  butin:{ r:'x', e:'💰', n:'Butin maudit', d:'+30 ◆ tout de suite… mais la prochaine vague a trois monstres de plus.' },
+  verre:{ r:'x', e:'🍷', n:'Canon de verre', d:'Toutes tes tours tirent 25 % plus vite… mais le rempart perd 4 PV pour toute la partie (aussi son maximum).' },
+  pacte:{ r:'x', e:'🎲', n:'Pacte du dé', d:'Deux dés tout de suite… mais aucun dé ne roule pendant les 30 secondes suivantes.' },
+  // les LÉGENDAIRES (très rares, une seule par partie)
+  maindor:{ r:'l', e:'🌟', n:'La main d’or', d:'À chaque grosse vague, pendant 20 s, tous tes dés sont des dés d’or : ils font monter n’importe quelle tour.' },
+  coeur:{ r:'l', e:'💛', n:'Le cœur du rempart', d:'Une fois dans la partie, le rempart qui devait tomber reste debout à 1 PV et repousse tous les monstres de 3 cases.' },
+};
+const famillesDe = S => { const n = {}; S.amelio.forEach(k => { const A = AMELIO[k]; if (A.fam) n[A.fam] = (n[A.fam] || 0) + 1; (A.duo || []).forEach(f => { n[f] = (n[f] || 0) + 1; }); }); return n; };
+const amelioOk = (S, k) => { const A = AMELIO[k]; if (S.amelio.includes(k) || (A.s && !S.L.sortes.includes(A.s)) || (A.puits && !S.L.puits)) return false;
+  if (A.duo) { const f = famillesDe(S); return A.duo.every(x => f[x]); }
+  if (A.r === 'l') return !S.amelio.some(x => AMELIO[x].r === 'l');
+  if (k === 'furie' || k === 'verre') return S.rempart > 8;
+  return true; };
+// une tour niveau 4 dont la famille a sa carte d'évolution évolue (Vampire Survivors)
+const evoDe = (S, t) => !!t && !t.puits && !t.rune && t.niv >= R.nivMax && S.amelio.some(k => AMELIO[k].evo === t.v);
+function tireChoix(S, iv) {
+  // les monstres qui dérangent d'ici le prochain choix (ou la fin)
+  const prochaine = S.grosses.find(k => k > iv), fin = prochaine == null ? S.nbVagues : prochaine + 1;
+  const types = [...new Set(S.file.filter(x => x.vague > iv && x.vague < fin).map(x => x.m.replace('*', '')))];
+  const genants = types.filter(t => Object.keys(AMELIO).some(k => (AMELIO[k].contre || []).includes(t) && amelioOk(S, k)));
+  const pool = Object.keys(AMELIO).filter(k => AMELIO[k].r !== 'x' && amelioOk(S, k)), cartes = [];
+  const tire = L => { const poids = L.map(k => RARETES[AMELIO[k].r].p), tot = poids.reduce((a, x) => a + x, 0); let r = S.rng() * tot; for (let j = 0; j < L.length; j++) { r -= poids[j]; if (r < 0) return L[j]; } return L[L.length - 1]; };
+  while (cartes.length < 3 && cartes.length < pool.length) cartes.push(tire(pool.filter(x => !cartes.includes(x))));
+  let contre = null, garde = -1;
+  if (genants.length) { contre = genants[Math.floor(S.rng() * genants.length)]; garde = cartes.findIndex(k => (AMELIO[k].contre || []).includes(contre));
+    if (garde < 0) { const L = pool.filter(k => (AMELIO[k].contre || []).includes(contre) && !cartes.includes(k)); if (L.length) { garde = Math.floor(S.rng() * cartes.length); cartes[garde] = tire(L); } } }
+  // une fois sur trois : une carte à double tranchant, jamais à la place de la carte qui contre
+  if (S.rng() < 1 / 3) { const X = Object.keys(AMELIO).filter(k => AMELIO[k].r === 'x' && amelioOk(S, k)); if (X.length) { let j = Math.floor(S.rng() * 3); if (j === garde) j = (j + 1) % 3; cartes[j] = X[Math.floor(S.rng() * X.length)]; } }
+  return cartes.length ? { cartes, contre } : null;
+}
+function choisirAmelio(S, k) {
+  if (!S.choix || !S.choix.cartes.includes(k)) return 'Choisis une des trois cartes.';
+  S.choix = null; S.amelio.push(k); S.am[k] = true; if (AMELIO[k].grandit) S.grandit[k] = 0;
+  if (k === 'tresor') S.energie = Math.min(R.energieMax, S.energie + 15);
+  if (k === 'sacoche') { S.besaceMax++; S.deObjet++; }
+  if (k === 'macon') S.rempart = Math.min(S.rempartMax, S.rempart + 4);
+  if (k === 'furie') S.rempart = Math.max(1, S.rempart - 5);
+  if (k === 'verre') { S.rempartMax -= 4; S.rempart = Math.max(1, Math.min(S.rempartMax, S.rempart - 4)); }
+  if (k === 'butin') { S.energie = Math.min(R.energieMax, S.energie + 30); const x = S.file[0]; if (x) for (let j = 0; j < 3; j++) S.file.push({ t:x.t + 1 + j * 1.3, m:x.m.replace('*', ''), vague:x.vague }); S.file.sort((a, b) => a.t - b.t);
+    const V = x && S.vStat[x.vague]; if (V) V.n += 3; }
+  if (k === 'pacte') { for (let j = 0; j < 2 && S.des.length < R.desMax + 2; j++) S.des.push({ id:++MID, v:tireDe(S) }); S.deT = R.deDelai + 30; }
+  fx(S, { t:'amelio', k }); log(S, `🃏 Amélioration gardée : ${AMELIO[k].e} ${AMELIO[k].n} (${RARETES[AMELIO[k].r].n.toLowerCase()}).`); return null;
+}
+// une relance par partie (trois nouvelles cartes), ou « Passer » contre 8 ◆
+function relancerChoix(S) { if (!S.choix) return 'Rien à relancer.'; if (S.relances <= 0) return 'Tu as déjà relancé dans cette partie.';
+  S.relances--; const c = S.choix.iv; S.choix = Object.assign(tireChoix(S, c) || S.choix, { iv:c }); log(S, '🔄 Les cartes sont relancées.'); return null; }
+function passerChoix(S) { if (!S.choix) return 'Rien à passer.'; S.choix = null; S.energie = Math.min(R.energieMax, S.energie + 8); S.passes8 = (S.passes8 || 0) + 1; log(S, '⏭ Aucune carte : +8 ◆.'); return null; }
 // les médailles gagnées pendant cette partie (seulement si elle est gagnée)
 const medailles = S => S.fini === 'gagne' ? (DEFIS[S.niveau] || []).filter(D => D.ok(S)).map(D => D.k) : [];
 
@@ -139,7 +228,7 @@ function nouvelle(heros, niveau, o) {
     kills:0, fini:null, fx:[], log:[], effets:{}, vus:{}, puitsGratuit:heros === 'pip', gelPartout:0,
     cristaux:[], ramasses:0, perdus:0, sortT:R.sortDepart, sorts:0, evtT:30, cadeau:null, orage:0, defi:null, murs:[], pieges:[], detours:[], appats:[], besace:[], deObjet:0, appels:0, bati:0, bowlings:0, perteMax:0,
     batiSortes:{}, passes:0, passe:{}, tues:{}, runesBaties:0, speFaites:0, annonce:false, vagueVue:-1,
-    heroique:!!o.heroique, adapt:1, adaptOn:o.adapt !== false, vStat:L.vagues.map(() => ({ pertes:0, morts:[], vus:0, finis:0, n:0 })), adaptLog:[] };
+    heroique:!!o.heroique, amelio:[], am:{}, choix:null, relances:1, besaceMax:R.besaceMax, grandit:{}, adapt:1, adaptOn:o.adapt !== false, vStat:L.vagues.map(() => ({ pertes:0, morts:[], vus:0, finis:0, n:0 })), adaptLog:[] };
   L.vagues.forEach((v, iv) => { S.vStat[iv].n = v[1].length; });
   if (heros === 'aldric') { S.rempart += 3; S.rempartMax += 3; }
   // la file des apparitions : chaque vague se répand sur quelques secondes, chemins au hasard
@@ -192,7 +281,7 @@ const rendDemolir = t => Math.floor((t.paye || 0) / 2);
 function poserDe(S, k, i) {
   if (S.fini) return 'Le niveau est fini.'; const d = S.des[k], t = S.cases[i];
   if (!d) return 'Choisis un dé.'; if (!t || t.puits || t.rune) return 'Un dé se pose sur une tour de sa face.';
-  if (t.v !== d.v && !d.or) return `Ce dé de ${d.v} fait monter une ${SORTES[d.v].n.toLowerCase()}.`;
+  if (t.v !== d.v && !d.or && !(S.effets.or > 0)) return `Ce dé de ${d.v} fait monter une ${SORTES[d.v].n.toLowerCase()}.`;
   if (t.niv >= R.nivMax && t.et >= R.etoileMax) return 'Cette tour est au maximum.';
   S.des.splice(k, 1);
   if (t.niv < R.nivMax) { t.niv++; log(S, `⬆ ${nomTour(t)}.`); } else { t.et++; log(S, `★ ${nomTour(t)}.`); }
@@ -254,9 +343,9 @@ function pouvoir(S, i) {
 // 27/11 soir (retour de l'utilisateur : « l'énergie monte à 40 sans usage ») : l'énergie sert aussi à MONTER une tour (plus cher qu'un dé)
 // et à ACHETER un dé (le moins cher, pour garder l'intérêt des dés). Prix pour monter : prix de la tour × niveau visé (étoile : × 5).
 const PRIX_DE = 6;
-const prixMonter = t => !t || t.puits || t.rune || (t.niv >= R.nivMax && t.et >= R.etoileMax) ? 0 : SORTES[t.v].prix * (t.niv < R.nivMax ? t.niv + 1 : R.nivMax + 1);
+const prixMonter = (t, S) => !t || t.puits || t.rune || (t.niv >= R.nivMax && t.et >= R.etoileMax) ? 0 : Math.max(1, SORTES[t.v].prix * (t.niv < R.nivMax ? t.niv + 1 : R.nivMax + 1) - (S && S.am && S.am.fondations ? 2 : 0));
 function monterEnergie(S, i) {
-  if (S.fini) return 'Le niveau est fini.'; const t = S.cases[i], p = prixMonter(t); if (!p) return 'Cette tour ne monte plus.';
+  if (S.fini) return 'Le niveau est fini.'; const t = S.cases[i], p = prixMonter(t, S); if (!p) return 'Cette tour ne monte plus.';
   if (S.energie < p) return `Il faut ${p} ◆.`; S.energie -= p; t.paye = (t.paye || 0) + Math.round(p / 2);
   if (t.niv < R.nivMax) { t.niv++; log(S, `⬆ ${nomTour(t)} (${p} ◆).`); } else { t.et++; log(S, `★ ${nomTour(t)} (${p} ◆).`); }
   fx(S, { t:'monte', i }); if (S.heros === 'gorm') voisins(i).forEach(x => { if (S.cases[x]) S.cases[x].echo = 10; });
@@ -295,7 +384,7 @@ const OBJETS = {
 const FACE_OBJET = ['', 'givre', 'epines', 'barricade', 'repousse', 'detour', 'joker'];
 function lancerObjet(S) {
   if (S.fini) return 'Le niveau est fini.'; if (!S.deObjet) return 'Pas de dé à lancer : il en vient un après chaque grosse vague.';
-  if (S.besace.length >= R.besaceMax) return 'Ta besace est pleine : pose d’abord un objet.';
+  if (S.besace.length >= S.besaceMax) return 'Ta besace est pleine : pose d’abord un objet.';
   const f = 1 + Math.floor(S.rng() * 6), k = FACE_OBJET[f]; S.deObjet--; S.besace.push({ id:++MID, k, f });
   log(S, `🎒 Dé de la besace : ${f} → ${k === 'joker' ? '🃏 joker (au choix)' : OBJETS[k].e + ' ' + OBJETS[k].n}.`); fx(S, { t:'objet', f, k }); return null;
 }
@@ -311,7 +400,7 @@ function poserObjet(S, n, c, y, choix) {
   else if (k === 'repousse') vivants.filter(m => m.c === c).forEach(m => { m.y = Math.min(HAUT, m.y + (M(m).boss ? .5 : 2)); });
   else if (k === 'detour') { const v = voisinFort(S, c); S.detours.push({ c, v, t:8 }); vivants.filter(m => m.c === c && !M(m).boss).forEach(m => { m.c = v; }); }
   else if (k === 'appat') { vivants.filter(m => !M(m).boss && Math.abs(m.y - y) <= 3).forEach(m => { m.c = c; }); S.appats.push({ id:++MID, c, y, t:6 }); } // 28/11 soir : il reste 6 s, visible, et attire ceux qui arrivent
-  S.besace.splice(n, 1); S.objets = (S.objets || 0) + 1;
+  S.besace.splice(n, 1); S.objets = (S.objets || 0) + 1; if (S.am.besheros) { S.jauge = Math.min(R.jaugeMax, S.jauge + 2); S.sortT = Math.max(0, S.sortT - 5); }
   fx(S, { t:'pose', k, c, y, v:k === 'detour' ? S.detours[S.detours.length - 1].v : null }); log(S, `${OBJETS[k].e} ${OBJETS[k].n} posé${k === 'barricade' ? 'e' : ''} (chemin ${c + 1}).`); return null;
 }
 // 28/11 (idée de l'utilisateur : « des choses qui pop de temps en temps pour garder le joueur à l'affût ») : LES ÉVÉNEMENTS.
@@ -364,7 +453,7 @@ function sort(S, c, y) {
   if (S.fini) return 'Le niveau est fini.'; if (S.sortT > 0) return `Le sort se recharge (${Math.ceil(S.sortT)} s).`;
   c = Math.max(0, Math.min(NC - 1, Math.round(c))); y = Math.max(0.3, Math.min(HAUT, y));
   const h = S.heros, F = S.f * 10, vivants = S.monstres.filter(atteint), pres = (m, r) => Math.hypot(m.c - c, m.y - y) <= r;
-  S.sortT = R.sortRecharge; S.sorts++;
+  S.sortT = S.am.sortrapide ? 20 : R.sortRecharge; S.sorts++;
   if (h === 'maelle') vivants.filter(m => pres(m, 1.4)).forEach(m => frappe(S, m, F * 1.8, { perce:true }));
   else if (h === 'gorm') vivants.filter(m => m.c === c).forEach(m => { if (!M(m).boss) m.y = Math.min(HAUT, m.y + 1.5); frappe(S, m, F * .9, { perce:true }); });
   else if (h === 'aldric') vivants.filter(m => pres(m, 1.4)).forEach(m => { if (!M(m).boss) m.racine = Math.max(m.racine, 2); frappe(S, m, F * 1.1, { perce:true }); });
@@ -399,14 +488,17 @@ function specialiser(S, i, k) {
 // 27/11 nuit : maxN1 vaut pour les niveaux 1 ET 2 (ils ne durcissent jamais, retour de l'utilisateur battu au niveau 2)
 const ADAPT = { min:.8, max:1.6 /* 28/11 : 1,25 → 1,6, l’utilisateur gagnait le niveau 3 sans perdre un PV au plafond */, maxN1:1, monte:.08, monteDoux:.04, baisse:.07, baisseFort:.1 };
 // 28/11 : après une grosse vague finie, si la suivante est encore loin, on annonce l'accalmie (le temps de bâtir)
-function calme(S, iv) { if (!S.grosses.includes(iv) || iv >= S.nbVagues - 1) return; S.deObjet++; fx(S, { t:'deObjet' }); log(S, '🎲 Un dé pour la besace !');
+function calme(S, iv) { if (!S.grosses.includes(iv) || iv >= S.nbVagues - 1) return; S.deObjet++;
+  if (S.am.macon) S.rempart = Math.min(S.rempartMax, S.rempart + 1);
+  if (!S.sansChoix) { const C = tireChoix(S, iv); if (C) { S.choix = Object.assign(C, { iv }); S.choixVus = (S.choixVus || []).concat(C.cartes); fx(S, { t:'choix' }); } } fx(S, { t:'deObjet' }); log(S, '🎲 Un dé pour la besace !');
   // une VRAIE accalmie : la vague suivante attend au moins R.accalmie s après la fin de la grosse vague (on décale toute la suite)
   const dec = Math.max(0, S.t + R.accalmie - S.vT[iv + 1]); if (dec > 0) { S.file.forEach(x => { if (x.vague > iv) x.t += dec; }); S.vT = S.vT.map((t, k) => k > iv ? t + dec : t); S.fin += dec; }
   const dt = Math.round(S.vT[iv + 1] - S.t); if (dt >= 10) { fx(S, { t:'calme', dt }); log(S, `🌿 Accalmie : ${dt} s avant la vague suivante.`); } }
 // 28/11 (choix de l'utilisateur) : aussi un dé de besace toutes les 2 petites vagues finies (≈ 5-6 dés par niveau avec les grosses)
 function deTous2(S, iv) { if (S.grosses.includes(iv) || iv >= S.nbVagues - 1) return; S.petites = (S.petites || 0) + 1; if (S.petites % 2 === 0) { S.deObjet++; fx(S, { t:'deObjet', petit:true }); log(S, '🎲 Un dé pour la besace !'); } }
 function bilanVague(S, iv) {
-  const V = S.vStat[iv]; if (V.fait) return; V.fait = true; deTous2(S, iv); if (!S.adaptOn) { calme(S, iv); return; }
+  const V = S.vStat[iv]; if (V.fait) return; V.fait = true; deTous2(S, iv);
+  if (V.pertes === 0) for (const k in S.grandit) { S.grandit[k]++; if (k === 'tirelire') { const g = S.grandit[k] + 1; S.energie = Math.min(R.energieMax, S.energie + g); fx(S, { t:'tirelire', g }); log(S, `🐷 La tirelire grandit : +${g} ◆.`); } } if (!S.adaptOn) { calme(S, iv); return; }
   const loin = V.morts.length ? V.morts.reduce((a, y) => a + y, 0) / V.morts.length : 0, avant = S.adapt; let txt;
   if (V.pertes >= 5) { S.adapt -= ADAPT.baisseFort; txt = 'pression forte → monstres moins forts'; }
   else if (V.pertes >= 3) { S.adapt -= ADAPT.baisse; txt = 'pression assez forte → monstres un peu moins forts'; }
@@ -429,7 +521,7 @@ const finiVague = (S, m) => { const V = S.vStat[m.vague]; if (!V) return; V.fini
 // l'autre vient d'un SAC (chaque sorte du niveau deux fois, mélangé, rempli à nouveau quand il est vide) : pas de longues séries.
 function tireDe(S) {
   const montables = S.cases.filter(t => t && t.v && !(t.niv >= R.nivMax && t.et >= R.etoileMax) && S.L.sortes.includes(t.v));
-  if (montables.length && S.rng() < .5) return montables[Math.floor(S.rng() * montables.length)].v;
+  if (montables.length && S.rng() < (S.am && S.am.pipes ? .8 : .5)) return montables[Math.floor(S.rng() * montables.length)].v;
   if (!S.sac || !S.sac.length) { S.sac = S.L.sortes.flatMap(v => [v, v]); for (let k = S.sac.length - 1; k > 0; k--) { const j = Math.floor(S.rng() * (k + 1)); [S.sac[k], S.sac[j]] = [S.sac[j], S.sac[k]]; } }
   return S.sac.pop();
 }
@@ -460,6 +552,7 @@ function mul(S, t, i) {
   if (t.echo > 0) k *= 1.3; if (S.effets.cri > 0) k *= 1.5; if (S.effets.destin > 0) k *= 1.4;
   const rn = runesAutour(S, i); rn.forEach(r => { k *= 1 + R.runeBonus * r.rv; });
   if (comboChemin(S, i % NC) === t.v) k *= 1 + R.comboBonus;
+  if (S.am.charge && t.v === 4) k *= 1.4; if (S.am.furie) k *= 1.6; if (S.am.aguerri) k *= 1 + .03 * (S.grandit.aguerri || 0); if (t.evo && t.v === 4) k *= 1.5;
   if (t.spe) k *= ({ '1b':1.5, '3b':1.25, '4b':1.7, '5b':1.5, '6a':1.3 })[t.v + t.spe] || 1;
   return k;
 }
@@ -469,7 +562,7 @@ const effetsPaire = (S, i) => new Set(runesAutour(S, i).map(r => r.paire));
 function comboChemin(S, c) { const n = {}; for (let r = 0; r < NR; r++) { const t = S.cases[ix(c, r)]; if (t && t.v) n[t.v] = (n[t.v] || 0) + 1; } const v = Object.keys(n).find(k => n[k] >= 3); return v ? +v : 0; }
 // la force du héros (niveau, rang, équipement : forceSuiveuse) rend ses tours plus fortes ; les monstres suivent à 40 % (règle de la maison)
 function degat(S, t, i) { return SORTES[t.v].dg * R.niv[t.niv] * (1 + R.etoile * t.et) * mul(S, t, i) * (S.puiss || 1); }
-function cadence(S, t, i) { let c = SORTES[t.v].cad; if (t.spe === 'a' && t.v === 3) c /= 1.6; if (t.spe === 'b' && t.v === 4) c *= 1.25; if (S.heros === 'oria' && t.v === 3) c /= 1.12; if (effetsPaire(S, i).has(3)) c /= 1.3; if (S.effets.rapide > 0) c /= 2; if (t.surch > 0) c /= 2; return c; }
+function cadence(S, t, i) { let c = SORTES[t.v].cad; if (t.spe === 'a' && t.v === 3) c /= 1.6; if (t.spe === 'b' && t.v === 4) c *= 1.25; if (S.heros === 'oria' && t.v === 3) c /= 1.12; if (effetsPaire(S, i).has(3)) c /= 1.3; if (S.effets.rapide > 0) c /= 2; if (t.surch > 0) c /= 2; if (S.am.verre) c /= 1.25; return c; }
 // 27/11 soir : le mineur est SOUS TERRE sur 2 cases (en haut des tours) ; le spectre n'est visible que près d'une tour de foudre
 const sousTerre = m => M(m).mineur && m.y > 3 && m.y <= 5;
 const atteint = m => !m.mort && !sousTerre(m);
@@ -478,7 +571,7 @@ function revele(S, m) {
     const portee = t.spe === 'b' ? 3 : 2; if (Math.hypot(i % NC - m.c, Math.floor(i / NC) + .5 - m.y) <= portee) return true; }
   return false;
 }
-const visible = (S, m, v) => atteint(m) && !(M(m).spectre && v !== 5 && !revele(S, m) && Math.floor(S.t) % 2 === 1) && !(M(m).vol && v === 4);
+const visible = (S, m, v) => atteint(m) && !(M(m).spectre && v !== 5 && !(v === 3 && S.am.lynx) && !revele(S, m) && Math.floor(S.t) % 2 === 1) && !(M(m).vol && v === 4 && !S.am.poudre);
 // la cible d'une tour : le monstre de son chemin, au-dessus d'elle, le plus proche du rempart
 function cible(S, c, r, v, fort) { let b = null; for (const m of S.monstres) if (m.c === c && m.y > r + 0.5 && m.y <= HAUT && visible(S, m, v) && (!b || (fort ? m.pv > b.pv : m.y < b.y))) b = m; return b; }
 function frappe(S, m, dg, o = {}) {
@@ -489,32 +582,46 @@ function frappe(S, m, dg, o = {}) {
   m.pv -= dg; m.touche = 0.25;
   if (m.pv <= 0) meurt(S, m);
 }
-function meurt(S, m) { m.mort = true; m.mortT = S.t; S.kills++; S.energie += 1;
+function meurt(S, m) { m.mort = true; m.mortT = S.t; S.kills++; S.energie += S.am.pillage ? 2 : 1;
   if (m.t === 'dore') { for (let j = 0; j < 4; j++) jaillit(S, Math.max(0, Math.min(NC - 1, m.c + (j % 3) - 1)), Math.max(.5, m.y + (j - 1.5) * .6), 3); fx(S, { t:'dore', id:m.id }); log(S, '🪙 Le gobelin doré est abattu : une pluie de ◆ !'); }
   if (m.t === 'chauve' && m.lent > 0) S.tues.chauveLent = (S.tues.chauveLent || 0) + 1; if (m.t === 'troll' && m.poison) S.tues.trollPoison = (S.tues.trollPoison || 0) + 1; if (S.vStat[m.vague]) S.vStat[m.vague].morts.push(m.y); finiVague(S, m);
   if (!M(m).boss && S.rng() < R.cristalChance) jaillit(S, m.c, Math.max(.4, m.y), R.cristalMonstre);
-  if (m.poison && m.poison.peste) S.monstres.forEach(x => { if (atteint(x) && x !== m && !M(x).antiPoison && Math.hypot(x.c - m.c, x.y - m.y) <= 1.3) x.poison = { dps:m.poison.dps, t:4, peste:true }; }); S.jauge = Math.min(R.jaugeMax, S.jauge + (M(m).boss ? 4 : m.elite ? 2 : 1)); fx(S, { t:'meurt', id:m.id }); if (M(m).boss) log(S, `💥 ${M(m).n} est tombé !`); }
+  if (m.poison && m.poison.peste) S.monstres.forEach(x => { if (atteint(x) && x !== m && !M(x).antiPoison && Math.hypot(x.c - m.c, x.y - m.y) <= 1.3) x.poison = { dps:m.poison.dps, t:4, peste:true }; }); S.jauge = Math.min(R.jaugeMax, S.jauge + (M(m).boss ? 4 : m.elite ? 2 : 1) * (S.am.ultime ? 1.5 : 1)); fx(S, { t:'meurt', id:m.id }); if (M(m).boss) log(S, `💥 ${M(m).n} est tombé !`); }
 function tir(S, t, i) {
-  const c = i % NC, r = Math.floor(i / NC), sp = t.spe ? t.v + t.spe : '', m = cible(S, c, r, t.v, sp === '6a'); if (!m) return false;
+  const c = i % NC, r = Math.floor(i / NC), sp = t.spe ? t.v + t.spe : ''; let m = cible(S, c, r, t.v, sp === '6a');
+  // la Vigie : la grande tour vise aussi les deux chemins voisins (le monstre le plus proche du rempart)
+  if (t.v === 6 && S.am.vigie) [c - 1, c + 1].filter(x => x >= 0 && x < NC).forEach(x => { const o = cible(S, x, r, 6, sp === '6a'); if (o && (!m || o.y < m.y)) m = o; });
+  if (!m) return false;
   const S0 = SORTES[t.v], ef = effetsPaire(S, i), dg = degat(S, t, i), perce = S0.perce || ef.has(6) || sp === '2b' || sp === '3b';
   const coup = (x, k) => {
     frappe(S, x, dg * k, { perce });
-    if ((t.v === 1 || ef.has(1)) && !M(x).boss) x.lent = S.heros === 'zephine' ? 3 : 2;
-    if ((t.v === 2 || ef.has(2)) && !M(x).antiPoison) x.poison = { dps:(S0.poison || 1.5) * R.niv[t.niv] * mul(S, t, i) * (sp === '2b' ? 1.8 : 1), t:4, peste:sp === '2a' };
+    if ((t.v === 1 || ef.has(1) || (t.v === 3 && S.am.flglace)) && !M(x).boss && !M(x).antiGivre) givre(S, x, S.heros === 'zephine' ? 3 : 2, t);
+    if ((t.v === 2 || ef.has(2) || (t.v === 4 && S.am.boultox)) && !M(x).antiPoison) x.poison = { dps:(S0.poison || 1.5) * R.niv[t.niv] * mul(S, t, i) * (sp === '2b' ? 1.8 : 1) * (t.evo && t.v === 2 ? 1.5 : 1) * (t.v === 4 ? .5 : 1), t:S.am.venin ? 8 : 4, peste:sp === '2a' || (t.evo && t.v === 2) };
+    if (t.evo && t.v === 1 && !M(x).boss) x.racine = Math.max(x.racine, .6);
     if (sp === '4b' && !M(x).boss) x.racine = Math.max(x.racine, .5);
   };
-  const n = S0.fleches || 1; for (let k = 0; k < n; k++) coup(m, 1);
+  const n = (S0.fleches || 1) + (t.v === 3 && S.am.carquois ? 1 : 0) + (t.evo && t.v === 6 ? 1 : 0); for (let k = 0; k < n; k++) coup(m, 1);
+  // l'évolution Baliste (archers) traverse tout le chemin
+  if (t.evo && t.v === 3) S.monstres.forEach(x => { if (x !== m && x.c === m.c && x.y > m.y && x.y <= HAUT && visible(S, x, 3)) frappe(S, x, dg * .6, { perce:true }); });
+  // les duos qui font sauter un éclair : Paratonnerre (grande tour), Flèches électriques (une flèche sur deux)
+  if ((t.v === 6 && S.am.paraton) || (t.v === 3 && S.am.fleelec && (t.fl = !t.fl))) { const vs = [m.c - 1, m.c + 1].filter(x => x >= 0 && x < NC); for (const vc of vs) { const x = cible(S, vc, -1, 5); if (x) { frappe(S, x, dg * .5, {}); fx(S, { t:'saut', de:m.id, a:x.id }); break; } } }
   // la lance de glace transperce (le monstre de derrière) ; la baliste traverse tout le chemin
   if (sp === '1b') { const x = S.monstres.filter(x => x !== m && x.c === c && x.y > m.y && visible(S, x, 1)).sort((a, b) => a.y - b.y)[0]; if (x) coup(x, .7); }
   if (sp === '6b') S.monstres.forEach(x => { if (x !== m && x.c === c && x.y > r + .5 && x.y <= HAUT && visible(S, x, 6)) frappe(S, x, dg * .6, { perce:true }); });
-  if (t.v === 4 || ef.has(4)) { const large = sp === '4a'; S.monstres.forEach(x => { if (x !== m && Math.abs(x.c - c) <= (large ? 1 : 0) && Math.abs(x.y - m.y) < (large ? 1.5 : 1) && visible(S, x, 4)) frappe(S, x, dg * (large ? .7 : S0.eclats || .5), {}); }); }
-  if (t.v === 5 || ef.has(5)) { const vs = [c - 1, c + 1, c].filter(x => x >= 0 && x < NC); let n5 = sp === '5a' ? 3 : 1;
+  if (t.v === 4 || ef.has(4)) { const large = sp === '4a' || (t.evo && t.v === 4); S.monstres.forEach(x => { if (x !== m && Math.abs(x.c - c) <= (large ? 1 : 0) && Math.abs(x.y - m.y) < (large ? 1.5 : 1) && visible(S, x, 4)) frappe(S, x, dg * (large ? .7 : S0.eclats || .5), {}); }); }
+  if (t.v === 5 || ef.has(5)) { const vs = [c - 1, c + 1, c].filter(x => x >= 0 && x < NC); let n5 = (sp === '5a' ? 3 : 1) + (S.am.chaine ? 1 : 0) + (t.evo && t.v === 5 ? 3 : 0);
     for (const vc of vs) { if (!n5) break; const x = vc === c ? S.monstres.filter(x => x !== m && x.c === c && visible(S, x, 5)).sort((a, b) => a.y - b.y)[0] : cible(S, vc, -1, 5); if (x && x !== m) { frappe(S, x, dg * (S0.saut || .5), {}); fx(S, { t:'saut', de:m.id, a:x.id }); n5--; } } }
   fx(S, { t:'tir', i, v:t.v, id:m.id });
   return true;
 }
+// 29/11 : un coup de givre (cartes Gel contagieux et Glace éternelle)
+function givre(S, x, d, t) {
+  x.gC = (x.lent > 0 ? (x.gC || 0) : 0) + 1; x.lent = Math.max(x.lent, d);
+  if (S.am.glace && x.gC >= 3 && !M(x).boss) { x.gC = 0; x.racine = Math.max(x.racine, 2); fx(S, { t:'gele', id:x.id }); }
+  if (S.am.gelcont) S.monstres.forEach(y => { if (y !== x && atteint(y) && !M(y).boss && !M(y).antiGivre && Math.hypot(y.c - x.c, y.y - x.y) <= 1.2) y.lent = Math.max(y.lent, 1.5); });
+}
 function etape(S) {
-  if (S.fini) return; S.t = Math.round((S.t + PAS) * 1000) / 1000;
+  if (S.fini || S.choix) return; /* 29/11 : le temps s'arrête pendant le choix d'amélioration */ S.t = Math.round((S.t + PAS) * 1000) / 1000;
   // l'énergie qui monte seule
   S.eAcc += PAS; if (S.eAcc >= R.regenE) { S.eAcc -= R.regenE; S.energie = Math.min(R.energieMax, S.energie + 1); }
   // les dés : un toutes les 8 s, réserve de 3 (si la réserve est pleine, le dé attend)
@@ -534,16 +641,17 @@ function etape(S) {
   S.appats = S.appats || []; for (const x of S.appats) x.t -= PAS; S.appats = S.appats.filter(x => x.t > 0);
   // les annonces de vague : « une énorme vague approche » 5 s avant la dernière
   // 28/11 : chaque GROSSE vague (3e champ « true » dans NIVEAUX) est annoncée 8 s avant ; après elle, une accalmie (voir bilanVague)
-  S.grosses.forEach(k => { const tg = S.vT[k]; if (!S.annoncees.includes(k) && S.t >= tg - 8 && S.t < tg + 1) { S.annoncees.push(k); fx(S, { t:'annonce', derniere:k === S.nbVagues - 1, n:S.grosses.indexOf(k) + 1, sur:S.grosses.length }); } });
+  S.grosses.forEach(k => { const tg = S.vT[k]; if (!S.annoncees.includes(k) && S.t >= tg - 8 && S.t < tg + 1) { S.annoncees.push(k); if (S.am.maindor) { S.effets.or = 28; fx(S, { t:'maindor' }); } fx(S, { t:'annonce', derniere:k === S.nbVagues - 1, n:S.grosses.indexOf(k) + 1, sur:S.grosses.length }); } });
   // les apparitions (27/11 soir : chemin tiré à l'avance pour les monstres annoncés)
   for (const x of S.file) { if (x.t - S.t > ANNONCE_S) break; if (x.c == null && annonceOn(S, x)) x.c = Math.floor(S.rng() * NC); }
   while (S.file.length && S.file[0].t <= S.t) { const x = S.file.shift(); if (x.vague > S.vagueVue) { S.vagueVue = x.vague; fx(S, { t:'vague', n:x.vague + 1, sur:S.nbVagues }); } apparait(S, x); }
   // les tours
   S.cases.forEach((t, i) => {
     if (!t) return;
-    if (t.puits) { t.acc += PAS * (S.heros === 'pip' ? 1.2 : 1); if (t.acc >= R.puitsDelaiC) { t.acc -= R.puitsDelaiC; jaillit(S, i % NC, Math.floor(i / NC) + .5, R.cristalPuits); fx(S, { t:'puits', i }); } return; }
+    if (t.puits) { t.acc += PAS * (S.heros === 'pip' ? 1.2 : 1); if (t.acc >= R.puitsDelaiC) { t.acc -= R.puitsDelaiC; jaillit(S, i % NC, Math.floor(i / NC) + .5, R.cristalPuits + (S.am.source ? 1 : 0)); fx(S, { t:'puits', i }); } return; }
     if (t.rune) return;
-    if (t.spe === 'a' && t.v === 1) { const r = Math.floor(i / NC); S.monstres.forEach(m => { if (m.c === i % NC && m.y > r + .5 && m.y < r + 4.5 && atteint(m) && !M(m).boss) m.lent = Math.max(m.lent, .2); }); }
+    if (!t.evo && evoDe(S, t)) { t.evo = true; fx(S, { t:'evo', i }); log(S, `⭐ ${SORTES[t.v].n} évolue : ${EVOS[t.v].n} !`); }
+    if ((t.spe === 'a' || t.evo) && t.v === 1) { const r = Math.floor(i / NC); S.monstres.forEach(m => { if (m.c === i % NC && m.y > r + .5 && m.y < r + 4.5 && atteint(m) && !M(m).boss) m.lent = Math.max(m.lent, .2); }); }
     if (t.echo > 0) t.echo -= PAS; if (t.pw > 0) t.pw -= PAS; if (t.surch > 0) t.surch -= PAS;
     if (t.reforge > 0) { t.reforge -= PAS; return; }
     t.cd -= PAS; if (t.cd <= 0) { if (tir(S, t, i)) t.cd = cadence(S, t, i); else t.cd = 0.1; }
@@ -551,7 +659,7 @@ function etape(S) {
   // les monstres
   for (const m of S.monstres) {
     if (m.mort) continue; const B = M(m);
-    if (m.poison) { m.pv -= m.poison.dps * PAS; m.poison.t -= PAS; if (m.poison.t <= 0) m.poison = null; if (m.pv <= 0) { meurt(S, m); continue; } }
+    if (m.poison) { m.pv -= m.poison.dps * PAS * (S.am.gelven && m.lent > 0 ? 1.5 : 1); m.poison.t -= PAS; if (m.poison.t <= 0) m.poison = null; if (m.pv <= 0) { meurt(S, m); continue; } }
     else if (B.regen) m.pv = Math.min(m.pvMax, m.pv + B.regen * S.f * PAS);
     if (m.touche > 0) m.touche -= PAS;
     let v = B.vit * (m.vitX || 1); if (m.lent > 0) { m.lent -= PAS; v *= .5; }
@@ -580,6 +688,7 @@ function etape(S) {
       S.passes++; S.passe[m.t] = (S.passe[m.t] || 0) + 1; fx(S, { t:'rempart', dg, id:m.id }); log(S, `🧱 ${B.n} frappe le rempart (−${dg}).`); }
   }
   S.monstres = S.monstres.filter(m => !m.mort || S.t - m.mortT < 1);
+  if (S.rempart <= 0 && S.am.coeur && !S.coeurPris) { S.coeurPris = true; S.rempart = 1; S.monstres.forEach(m => { if (!m.mort && !M(m).boss && !M(m).fixe) m.y = Math.min(HAUT, m.y + 3); }); fx(S, { t:'coeur' }); log(S, '💛 Le cœur du rempart : il tient à 1 PV !'); }
   if (S.rempart <= 0) { S.rempart = 0; S.fini = 'perdu'; log(S, '💥 Le rempart est tombé.'); }
   else if (!S.file.length && !S.monstres.some(m => !m.mort)) { S.fini = 'gagne'; log(S, '🏆 Le niveau est gagné.'); }
 }
@@ -605,7 +714,7 @@ const CONSEILS = {
   3:{ h:['zephine', 'aldric'], t:'Des boucliers, des chamans et un troll qui se soigne : le poison ☠ de Zéphine, ou Aldric, plus fort contre le troll.' },
   4:{ h:['gorm', 'oria'], t:'Des spectres qui disparaissent : beaucoup de tours différentes, que l’écho du cor de Gorm renforce, ou les archers 🏹 d’Oria.' },
   5:{ h:['aldric', 'maelle'], t:'Des golems de pierre et le Titan : Aldric, plus fort contre le boss et qui soigne le rempart, ou les grandes tours 🗼 de Maëlle.' } };
-const API = { reforger, prixReforge, EVTS, toucherCadeau, pouvoirPret, OBJETS, lancerObjet, poserObjet, voisinFort, PAS, NC, NR, HAUT, R, SORTES, PUITS, EFFET_PAIRE, POUVOIRS, MONSTRES, ELITE, HEROS_R, NIVEAUX, SORTS_R, SPE, DEFIS,
+const API = { AMELIO, FAMILLES, RARETES, EVOS, tireChoix, choisirAmelio, relancerChoix, passerChoix, evoDe, famillesDe, reforger, prixReforge, EVTS, toucherCadeau, pouvoirPret, OBJETS, lancerObjet, poserObjet, voisinFort, PAS, NC, NR, HAUT, R, SORTES, PUITS, EFFET_PAIRE, POUVOIRS, MONSTRES, ELITE, HEROS_R, NIVEAUX, SORTS_R, SPE, DEFIS,
   nouvelle, batir, deplacer, demolir, rendDemolir, poserDe, poserPaire, jeterDe, bowling, ultime, pouvoir, etape, avance,
   ramasser, monterEnergie, acheterDe, prixMonter, PRIX_DE, appelInfo, appelVague, sort, specialiser, medailles, sousTerre, revele, posVague,
   annonces, defendu, etoiles, avancement, prixDe, nomTour, voisins, comboChemin, runesAutour, degat, cadence, ix, bonusHeros, CONSEILS };
