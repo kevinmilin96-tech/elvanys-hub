@@ -80,6 +80,7 @@
   .lst button { display:block; width:100%; text-align:left; margin:3px 0; font-size:.9em; } .lst button.on { border-color:var(--or); color:var(--or); }
   .msgsBC div { padding:4px 9px; border-radius:8px; margin:3px 0; font-size:.86em; } .msgsBC .ko { background:#3a1414; color:#ffb4a8; } .msgsBC .ok { background:#14322a; color:var(--ok); } .msgsBC .av { background:#3a3214; color:#ffe9a8; }
   .fenetre > div.large { max-width:560px; max-height:88vh; overflow:auto; }
+  @media (max-height:520px) and (min-width:600px) { .haut { padding:5px 12px; } .haut h1 { font-size:1.1em; } .bc { grid-template-columns:250px 1fr; padding:8px; gap:8px; } .bc > div:first-child { max-height:calc(100vh - 60px); } .planvue { height:calc(100vh - 95px); min-height:240px; } .msgsBC div { padding:2px 7px; font-size:.78em; } } /* un téléphone en paysage */
   .fenetre select, .fenetre textarea { width:100%; }
 </style>
 </head>

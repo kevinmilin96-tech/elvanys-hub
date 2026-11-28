@@ -165,7 +165,7 @@ function verifie(C) {
     P.meubles.forEach(m => { if (!pres([m.x, m.y])) nonAtteint.push(`le meuble « ${m.nom || m.t} »`); });
     if (P.axe && !pres(P.axe)) nonAtteint.push('l’autel des objets');
     P.monstres.forEach(([b, x, y]) => { if (!vu.has(k(x, y)) && !pres([x, y])) nonAtteint.push(`le monstre « ${b} »`); });
-    Object.entries(P.salles).forEach(([id, s]) => { const [x, y] = s.r; let ok = false; for (let j = 0; j < s.r[3] && !ok; j++) for (let i = 0; i < s.r[2]; i++) if (vu.has(k(x + i, y + j))) { ok = true; break; } if (!ok) nonAtteint.push(`la salle « ${s.n} »`); });
+    Object.entries(P.salles).forEach(([id, s]) => { const [x, y] = s.r; let ok = false; for (let j = 0; j < s.r[3] && !ok; j++) for (let i = 0; i < s.r[2]; i++) if (vu.has(k(x + i, y + j))) { ok = true; break; } if (!ok) E.push(`La salle « ${s.n} » est coupée du reste : aucune porte reliée ne mène jusqu’à elle.`); });
     P.depart.slice(1).forEach(([x, y]) => { if (!vu.has(k(x, y))) nonAtteint.push('une case de départ'); });
     if (nonAtteint.length) E.push('On ne peut pas atteindre ' + nonAtteint.slice(0, 6).join(', ') + (nonAtteint.length > 6 ? ` (et ${nonAtteint.length - 6} de plus)` : '') + ' depuis le départ : vérifiez les portes et les couloirs.');
     // les portes qui ne mènent nulle part
