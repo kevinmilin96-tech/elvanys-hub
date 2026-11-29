@@ -182,7 +182,7 @@ function amisCarteHTML(a) {
     ${P.titre ? `<div style="color:${P.titre.c || '#f3c96b'};font-size:.9em;text-shadow:0 1px 3px #000">${amisEsc(P.titre.t)}</div>` : ''}
     ${P.devise ? `<div style="font-style:italic;font-size:.88em;color:#e8e2ff;text-shadow:0 1px 3px #000">« ${amisEsc(P.devise)} »</div>` : ''}
     ${(P.vitrine || []).length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center">${P.vitrine.map(v => `<span style="border:1.5px solid ${v.c || '#f3c96b'};border-radius:14px;padding:2px 8px;font-size:.75em;background:#0008">${amisEsc(v.t)}</span>`).join('')}</div>` : ''}
-    ${P.puissance ? `<div style="color:#f3c96b;font-weight:bold;font-size:.9em">⚡ Puissance ${P.puissance | 0} (son meilleur héros)</div>` : ''}
+    ${P.puissance ? `<div style="color:#f3c96b;font-weight:bold;font-size:.9em">⚡ Puissance ${typeof puissTxt === 'function' ? puissTxt(P.puissance) : P.puissance | 0} (son meilleur héros)</div>` : ''}
     ${P.crypte && amisCrypteJour.aujourdhui() === P.crypte.d ? `<div style="font-size:.85em;color:#e8e2ff">🪦 Crypte du jour : <b style="color:#f3c96b">${P.crypte.s | 0}</b> ${'★'.repeat(P.crypte.e | 0)}</div>` : ''}
   </div>`;
 }

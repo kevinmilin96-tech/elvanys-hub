@@ -122,7 +122,7 @@ const eqPlafond = () => (typeof Paliers !== 'undefined' && Paliers.plafondNiv) ?
 const eqNivMaxC = p => Math.min(eqNivMax(p), Math.max(p.niv || 1, eqPlafond())); // ce qu'on peut atteindre AUJOURD'HUI (jamais moins que le +N déjà là)
 const eqPlafondBloque = p => eqPlafond() < eqNivMax(p) && (p.niv || 1) >= eqPlafond(); // bloquée par le palier (et pas par sa rareté)
 function eqPlafondTexte() { if (typeof Paliers === 'undefined') return ''; const k = Paliers.plafondK(), s = Paliers.TABLE[k];
-  return `Plafond de ton palier le plus haut (${Paliers.nom(k)}) : +${eqPlafond()}.${s ? ` Ouvre le palier ${s.n} (Puissance ${s.req}) pour monter jusqu’à +${Paliers.nivMax(s)}.` : ''}`; }
+  return `Plafond de ton palier le plus haut (${Paliers.nom(k)}) : +${eqPlafond()}.${s ? ` Ouvre le palier ${s.n} (Puissance ${puissTxt(s.req)}) pour monter jusqu’à +${Paliers.nivMax(s)}.` : ''}`; }
 function eqValeur(st, r, niv) {
   if (st === 'pv') return 2 + 2 * niv + 3 * r;
   if (st === 'def') return 1 + Math.floor((niv - 1) / 4) + (r >= 2 ? 1 : 0) + (r >= 4 ? 1 : 0);
@@ -305,8 +305,10 @@ const PV_BASE = { maelle:44, aldric:47, pip:35, oria:44, gorm:47, zephine:44 };
 // Repères (outils/profils-heros.mjs, mesurés le 29/11) : débutant 0, moyen ≈ 110, Fez ≈ 350, Fez + Parangon 40 ≈ 540. Sert aux paliers (paliers.js).
 // pvBase : ancien paramètre, ignoré (gardé pour les appels existants).
 const puissanceBrute = id => { const S = statsHeros(id); return S.pv + 1.5 * S.bouclier + 3 * S.def + 4 * S.att + 2 * S.agi + 8 * (S.des + S.main) + 5 * S.relance + 5 * S.pc + 1.5 * forgeHeros(id); };
+// l'écriture d'une Puissance : espace insécable pour les milliers (3 450)
+const puissTxt = n => String(Math.round(n) | 0).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 function puissanceHeros(id) {
-  try { const C = parCrans(), par = PAR_LIGNES.reduce((t, L) => t + parEffectif(C[L.k] | 0), 0); return Math.max(0, Math.round(1.5 * puissanceBrute(id) + par)); } catch (e) { return 0; }
+  try { const C = parCrans(), par = PAR_LIGNES.reduce((t, L) => t + parEffectif(C[L.k] | 0), 0); return 10 * Math.max(0, Math.round(1.5 * puissanceBrute(id) + par)); /* 29/11 ~19 h 15 (décision de l'utilisateur) : ×10, « gros chiffres » ; seuils de paliers.js ×10 aussi */ } catch (e) { return 0; }
 }
 // 15/11 soir (choix de l'utilisateur : « les ennemis qui suivent ») : LE FACTEUR DE FORCE. Contre les monstres, les ennemis prennent de la force
 // selon ce que le héros a VRAIMENT gagné (PV, bouclier, défense, attaque, dés, relances, PC), ramené à ses PV de base. Ils rattrapent

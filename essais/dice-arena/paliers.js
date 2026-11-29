@@ -13,15 +13,15 @@
 // ATTENTION : le nom global PALIERS est déjà pris (epreuves.html, descente-moteur.js) : tout passe par window.Paliers.
 (function () {
   const RN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-  // k : numéro (1 à 15) · req : Puissance demandée · monstres / recompense : multiplicateurs · butin : chance de butin en plus (0,05 = +5 %)
+  // k : numéro (1 à 15) · req : Puissance demandée (29/11 ~19 h 15 : ×10 comme la Puissance, décision de l'utilisateur) · monstres / recompense : multiplicateurs · butin : chance de butin en plus (0,05 = +5 %)
   // nivObjet : PLAFOND DU NIVEAU D'OBJET du butin (lot 4 partie 1 : appliqué, voir nivMax / plafondNiv plus bas) · meca : mécanique que le Gardien gagne à ce palier (lot 4)
   const TABLE = [
     { k:1, n:'I', nom:'Normal', req:0, monstres:1, recompense:1, butin:0, nivObjet:20, meca:'—' },
-    { k:2, n:'II', nom:'Difficile', req:100, monstres:1.3, recompense:1.3, butin:.05, nivObjet:40, meca:'se protège sous la moitié de sa vie' },
-    { k:3, n:'III', nom:'Expert', req:200, monstres:1.7, recompense:1.7, butin:.10, nivObjet:60, meca:'enragé après 3 tours' },
-    { k:4, n:'IV', nom:'Maître', req:350, monstres:2.2, recompense:2.2, butin:.15, nivObjet:80, meca:'appelle des renforts' },
-    { k:5, n:'V', nom:'Légende', req:500, monstres:2.8, recompense:2.8, butin:.20, nivObjet:100, meca:'second souffle (se relève une fois)' },
-  ].concat(RN.map((r, i) => ({ k:6 + i, n:'Rune noire ' + r, nom:'Rune noire ' + r, noire:i + 1, req:600 + 100 * i,
+    { k:2, n:'II', nom:'Difficile', req:1000, monstres:1.3, recompense:1.3, butin:.05, nivObjet:40, meca:'se protège sous la moitié de sa vie' },
+    { k:3, n:'III', nom:'Expert', req:2000, monstres:1.7, recompense:1.7, butin:.10, nivObjet:60, meca:'enragé après 3 tours' },
+    { k:4, n:'IV', nom:'Maître', req:3500, monstres:2.2, recompense:2.2, butin:.15, nivObjet:80, meca:'appelle des renforts' },
+    { k:5, n:'V', nom:'Légende', req:5000, monstres:2.8, recompense:2.8, butin:.20, nivObjet:100, meca:'second souffle (se relève une fois)' },
+  ].concat(RN.map((r, i) => ({ k:6 + i, n:'Rune noire ' + r, nom:'Rune noire ' + r, noire:i + 1, req:6000 + 1000 * i,
     monstres:Math.round((2.8 + .32 * (i + 1)) * 100) / 100, recompense:Math.round((2.8 + .32 * (i + 1)) * 100) / 100, butin:Math.round((.20 + .02 * (i + 1)) * 100) / 100,
     nivObjet:100 + 20 * (i + 1), meca:'une rune noire de plus (lot 4)' })));
   const K_OUV = 'guilde-paliers', K_CH = 'guilde-palier-choisi';
@@ -36,6 +36,7 @@
     if (!h || typeof puissanceHeros !== 'function') return 0;
     try { return puissanceHeros(idProg(h)) | 0; } catch (e) { return 0; }
   }
+  const pt = n => typeof puissTxt === 'function' ? puissTxt(n) : String(n);
   const atelier = () => { try { return localStorage.getItem('guilde-atelier') === '1'; } catch (e) { return false; } };
 
   const P = window.Paliers = {
@@ -58,7 +59,7 @@
     // un palier est-il jouable ? → '' si oui, sinon la raison (affichée sur la pastille)
     raison:(x, h, famille, mode) => { const p = par(x);
       if (famille === 'aventure' && p.k > P.ouvertMode(mode)) return `bats le Gardien du palier ${TABLE[p.k - 2].n}`;
-      return puissance(h) >= p.req ? '' : `Puissance ${p.req} demandée`; },
+      return puissance(h) >= p.req ? '' : `Puissance ${pt(p.req)} demandée`; },
     ouverts:(h, famille, mode) => TABLE.filter(p => !P.raison(p, h, famille, mode)),
     choisi:mode => nb(lit(K_CH)[mode] || 1),
     choisir:(mode, x) => { const o = lit(K_CH); o[mode] = nb(x); ecrit(K_CH, o); return par(o[mode]); },
@@ -70,8 +71,8 @@
     ligne:h => { if (!atelier()) return ''; const o = P.ouvertsPuissance(h), m = o[o.length - 1]; return `🛠 paliers de récolte ouverts : ${o.length > 1 ? 'I à ' + m.n : 'I'}`; },
     // l'explication de la Puissance (toucher le chiffre sur la fiche)
     explique:h => { const pu = puissance(h), o = P.ouvertsPuissance(h), s = TABLE[o.length];
-      const txt = `<h3 style="margin:0 0 8px;color:#f3c96b">${typeof icoPuiss === 'function' ? icoPuiss(1.6) : '⚡'} La Puissance : ${pu}</h3><p style="margin:0 0 8px;line-height:1.4">Un seul nombre pour dire la force de ton héros : son niveau, son rang, son équipement, son dé forgé et la Constellation. Monte-le et ta Puissance grimpe.</p>`
-        + (atelier() ? `<p style="margin:0;line-height:1.4;color:#c9c1ea">🛠 Atelier : paliers ouverts par la Puissance : ${o.map(p => p.n).join(', ')}${s ? ` · prochain : ${s.n} à ${s.req}` : ''}.</p>` : '');
+      const txt = `<h3 style="margin:0 0 8px;color:#f3c96b">${typeof icoPuiss === 'function' ? icoPuiss(1.6) : '⚡'} La Puissance : ${pt(pu)}</h3><p style="margin:0 0 8px;line-height:1.4">Un seul nombre pour dire la force de ton héros : son niveau, son rang, son équipement, son dé forgé et la Constellation. Monte-le et ta Puissance grimpe.</p>`
+        + (atelier() ? `<p style="margin:0;line-height:1.4;color:#c9c1ea">🛠 Atelier : paliers ouverts par la Puissance : ${o.map(p => p.n).join(', ')}${s ? ` · prochain : ${s.n} à ${pt(s.req)}` : ''}.</p>` : '');
       if (typeof fhFen === 'function') fhFen(txt); else alert(txt.replace(/<[^>]+>/g, ' ')); },
     // ---------------------------------------------------------------- LOT 4, partie 1 (29/11) : LE PLAFOND DE NIVEAU D'OBJET
     // Table de la section 10.B (nivObjet : I 20, II 40, III 60, IV 80, V 100, Runes noires 120 à 300). Une pièce d'équipement a un +N (1 à 25) :
@@ -103,7 +104,7 @@
       // on montre les paliers ouverts, puis le premier fermé (et le reste replié : 15 pastilles, c'est trop)
       const ok = P.ouverts(h, fam, mode), vus = TABLE.slice(0, Math.min(TABLE.length, Math.max(5, ok.length + 1)));
       return { k:'palier', titre:branche ? '🏔 Palier' : '🏔 Palier <i>(🛠 atelier : les modes ne le lisent pas encore)</i>', def:c.k,
-        aide:`${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} Puissance ${pu}${fam === 'aventure' ? ` · ${(g => g ? `prochain Gardien à battre : palier ${g.palier.n}` : 'tous les Gardiens battus')(P.gardien(mode))}` : ''}`,
+        aide:`${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} Puissance ${pt(pu)}${fam === 'aventure' ? ` · ${(g => g ? `prochain Gardien à battre : palier ${g.palier.n}` : 'tous les Gardiens battus')(P.gardien(mode))}` : ''}`,
         choix:vus.map(p => { const r = P.raison(p, h, fam, mode);
           return { v:p.k, dis:!!r, n:`${P.ico(p)}${p.n}${p.k === c.k ? ' ★ Conseillé' : ''}${r ? ` · ${r}` : ''}`,
             d:`<b>${P.nom(p)}</b> · monstres plus solides · récompenses ×${String(p.recompense).replace('.', ',')}${p.butin ? ` · butin +${Math.round(p.butin * 100)}&nbsp;%` : ''} · objets jusqu’à +${P.nivMax(p)}${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${p.meca}` : ''}` }; }) };

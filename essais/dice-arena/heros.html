@@ -238,7 +238,7 @@ function etoilesHTML(id) {
   const H = etatH(id), R = RANGS[H.rang], al = peutPromouvoir(id) || peutMonterNiveau(id) === 'ok';
   return `<div class="suite etoiles" style="text-align:center">
     <h3>🏰 Sa progression <small>contre les monstres seulement : l’Arène reste équitable</small></h3>
-    <p style="margin:4px 0"><b style="color:${R.c}">${R.n}</b> · niveau ${H.niv} / ${R.max} · <b style="color:var(--or)">⚡ Puissance ${puissanceHeros(id)}</b></p>
+    <p style="margin:4px 0"><b style="color:${R.c}">${R.n}</b> · niveau ${H.niv} / ${R.max} · <b style="color:var(--or)">⚡ Puissance ${puissTxt(puissanceHeros(id))}</b></p>
     <div class="boutons"><button class="bt or" onclick="location.href='mes-heros.html?h=${id}&retour=heros.html'">${al ? '⬆ ' : ''}Ouvrir sa fiche de héros (niveau, rang, équipement)</button></div>
   </div>`;
 }
