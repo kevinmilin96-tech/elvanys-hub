@@ -774,7 +774,17 @@
   html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   /* 23/11 (l'utilisateur : « les cases sont trop petites une fois un dé choisi ») : pendant un choix, ❓ et 📜 s'effacent pour laisser
      « ✕ Annuler » et « 🎲 Relancer » en entier ; ils reviennent dès que le choix est fini */
-  .bas:has(.annulB.dansBas) .b0:not(:first-child) { display:none; } .bas:has(.annulB.dansBas) .annulB.dansBas { flex:0 0 auto !important; text-overflow:clip !important; }
+  /* 29/11 soir (décision de l'utilisateur) : ⚙️ ❓ 📜 (et 👥) sont rangés dans ☰ ; 🎒 et 🩸 restent toujours visibles, même pendant un choix */
+  .bas:has(.annulB.dansBas) .annulB.dansBas { flex:0 0 auto !important; text-overflow:clip !important; }
+  .bas .b0 { flex:0 0 42px; width:42px !important; } .bas .b1 { min-width:0; } .bas .b1 .nb { font-size:.85em !important; }
+  .bas:has(.b0:nth-of-type(2)) .b1 .mot, .bas:has(.annulB.dansBas) .b1 .mot { display:none; }
+  .bas:has(.b0:nth-of-type(2)):has(.annulB.dansBas) { gap:4px; padding-left:5px; padding-right:5px; }
+  .bas:has(.b0:nth-of-type(2)):has(.annulB.dansBas) .b0 { flex:0 0 34px !important; min-width:34px !important; width:34px !important; }
+  .bas:has(.b0:nth-of-type(2)):has(.annulB.dansBas) .b1 { flex:0 0 auto !important; min-width:52px !important; padding-left:6px; padding-right:6px; text-overflow:clip; }
+  .bas:has(.b0:nth-of-type(2)):has(.annulB.dansBas) .annulB.dansBas { padding-left:8px !important; padding-right:8px !important; font-size:14px !important; }
+  .bas:has(.b0:nth-of-type(2)):has(.annulB.dansBas) .b2 { flex:1 1 auto !important; font-size:15px !important; padding-left:8px !important; padding-right:8px !important; }
+  #menuBas { position:fixed; left:8px; bottom:66px; z-index:30; background:#1d1838f5; border:2px solid #f3c96b88; border-radius:14px; padding:6px; display:flex; flex-direction:column; gap:4px; box-shadow:0 6px 22px #000a; }
+  #menuBas button { border:0; border-radius:10px; padding:10px 14px; background:#2a2650; color:#f1ecff; font:bold 15px Georgia, serif; text-align:left; white-space:nowrap; }
   .bas:has(.annulB.dansBas) .b1 .mot { display:none; }
   .pastilles .pq-c { display:none; } .pastilles:has(> :nth-child(6)) .pq-l { display:none; } .pastilles:has(> :nth-child(6)) .pq-c { display:inline; } /* 25/11 : beaucoup de lignes (Peau, Meute…) = « 🂠 5 en main · 📚 15 » sur une ligne */
   .bas { overflow:hidden; } .bas > * { min-width:0; } .bas .b0 { flex:0 1 46px !important; min-width:32px !important; font-size:clamp(14px, 4.3vw, 18px); } .bas .b1 { min-width:40px !important; } /* 25/11 : avec 🎒 et 🩸 de l'Odyssée, les petits boutons rétrécissent au lieu de sortir de l'écran */ .bas .b2 { flex:0 0 auto !important; padding-left:14px; padding-right:14px; } .bas .annulB.dansBas { flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; }
@@ -1914,6 +1924,12 @@ function annuler() { sel = []; ciblage = null; attaquant = null; rendu(); }
 // 20/11 : le bouton « Annuler » se pose juste sous le bandeau, quelle que soit l'île (chaque plateau place son bandeau ailleurs)
 // 22/11 (l'utilisateur : « le bouton Annuler passe au-dessus des créatures et gêne quand je dois en choisir une ») : sur le plateau, il va dans
 // la barre du bas, juste avant « Fin du tour » ; il ne recouvre plus jamais les créatures (les miennes sous le bandeau, celles d'en face au-dessus)
+// 29/11 soir : le petit menu ☰ de la barre du bas (paramètres, règles, journal, équipe)
+function menuBas(ev) { if (ev) ev.stopPropagation(); let m = document.getElementById('menuBas'); if (m) { m.remove(); return; }
+  m = document.createElement('div'); m.id = 'menuBas';
+  m.innerHTML = `<button onclick="menuBasFerme();GM.parametres()">⚙️ Paramètres</button><button onclick="menuBasFerme();regles()">❓ Les règles</button><button onclick="menuBasFerme();voirJournal()">📜 Le journal</button>${S && S.coop ? '<button onclick="menuBasFerme();voirEquipe()">👥 L’équipe</button>' : ''}`;
+  document.body.appendChild(m); setTimeout(() => document.addEventListener('click', menuBasFerme, { once:true }), 0); }
+function menuBasFerme() { const m = document.getElementById('menuBas'); if (m) m.remove(); }
 function placeAnnul() { const a = document.querySelector('.annulB'), bas = document.querySelector('.bas'), f = bas && bas.querySelector('.b2');
   if (a && f && document.querySelector('.plateau.unique')) { a.classList.add('dansBas'); bas.insertBefore(a, f); return; }
   const b = document.querySelector('.bandeau'); if (!a || !b || !a.offsetParent || getComputedStyle(a).position !== 'absolute') return;
@@ -2108,10 +2124,7 @@ function dessine() {
     <div class="main" style="left:${zoneMain().x1}%;width:${zoneMain().x2 - zoneMain().x1}%;top:${zoneMain().y1}%;height:${zoneMain().y2 - zoneMain().y1}%" onclick="if(event.target===this){carteVue=null;rendu();}">${mainEnEventail(J)}</div>
   </div>
   <div class="bas">
-    <button class="b0" onclick="GM.parametres()" aria-label="Paramètres" title="Paramètres">⚙️</button>
-    <button class="b0" onclick="regles()" aria-label="Règles">❓</button>
-    <button class="b0" onclick="voirJournal()" aria-label="Journal">📜</button>
-    ${S.coop ? '<button class="b0" onclick="voirEquipe()" aria-label="Équipe">👥</button>' : ''}
+    <button class="b0 menuB" onclick="menuBas(event)" aria-label="Menu : paramètres, règles, journal" title="Menu">☰</button>
     ${S.ody && J.sacoche.length ? `<button class="b0" onclick="voirSacoche()" aria-label="Sacoche">🎒<sup>${J.sacoche.length}</sup></button>` : ''}
     ${S.ody && !J.sacrifie && J.pv > 10 && J.pc < 6 ? '<button class="b0" onclick="sacrifice()" aria-label="Sacrifice" title="Sacrifice : −10 PV, +2 PC">🩸</button>' : ''}
     <button class="b1" onclick="relancer()" ${sel.length && (J.relance || J.pc >= sel.length) ? '' : 'disabled style="opacity:.4"'}>🎲<span class="mot"> Relancer</span> <small class="nb">${J.relance ? `(${J.relance})` : '· 1 PC/dé'}</small></button>
