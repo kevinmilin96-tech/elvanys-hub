@@ -13,6 +13,16 @@ const DEF = {
   porte:20, pcDepart:2, pcMax:6, relances:2, jaugeMax:8, pouvoirRecharge:3, chemin:4, nivMax:4, killsPC:3, runeSoutien:0.25, coutRune:2, /* 27/11 : la TOUR-RUNE (paire de dés) : +25 % par niveau à ses voisines, 2 PC */ // le chemin a 4 cases (rangées 0 à 3)
   hpVague:1.7, hpBase:16, /* 27/11 : 3,9 → 3,6 avec les 8 nouveaux monstres, puis 6,5 avec les pouvoirs des tours et l'Ultime qui se recharge, puis 16 avec les Tours-runes (« tout en étoiles » gagnait 98-100 %) (simulateur) */ coutBatir:1, coutDeplace:1, sortieMineur:2, sfPas:.5, /* vagues sans fin : la force monte de 1,7^sfPas par vague après la 6e */ repit:0, runeGorm:15, runeMaelle:0.75, // v2 : bonus de la Rune de Gorm aux voisins (× niveau au-dessus de 6) ; part des dégâts de la Rune de Maëlle sur chaque monstre du chemin // PV des monstres × hpBase × hpVague^(vague) ; bâtir (poser un dé en tour, ou dans une tour) coûte 1 PC
 };
+// 29/11 (demande de l'utilisateur, après sa partie et celle de sa copine) : LA DIFFICULTÉ choisie avant de lancer, retenue pour la partie.
+// La vie des monstres (hors boss) des vagues 1 à 6 est multipliée par la rampe ; en sans fin, elle remonte doucement vers ×1 (vague 12).
+// Une partie commencée avant le 29/11 (pas de D.diff) garde la difficulté d'avant : « difficile » (×1 partout). Chiffres : Equilibrage-personnages.md.
+const DIFFS_D = {
+  facile:{ e:'🌱', n:'Facile', rampe:[0.4, 0.45, 0.5, 0.55, 0.6, 0.7], d:'Des monstres bien moins solides au début : pour découvrir les tours et les fusions sans pression.' },
+  normal:{ e:'⚔️', n:'Normal', rampe:[0.4, 0.5, 0.55, 0.6, 0.7, 0.8], d:'La vie des monstres monte peu à peu, vague après vague. Le boss, lui, garde toute sa force.' },
+  difficile:{ e:'🔥', n:'Difficile', rampe:[1, 1, 1, 1, 1, 1], xp:0.5, d:'Les monstres ont toute leur vie dès la première vague. Pour les joueurs qui connaissent tout : Tours-runes, pièges, pouvoirs. +50 % d’XP par vague tenue.' },
+};
+const diffD = D => D && DIFFS_D[D.diff] ? D.diff : 'difficile';
+const rampeD = (D, v) => { const R = DIFFS_D[diffD(D)].rampe; v = v == null ? (D && D.vague || 0) : v; if (v < R.length) return R[v]; const der = R[R.length - 1]; return der + (1 - der) * Math.min(1, (v - R.length + 1) / 6); };
 // la force d'une tour selon son niveau (1 à 4), avant le multiplicateur de sa sorte
 const BASE_NIV = [0, 10, 22, 46, 95];
 const SORTES = {
@@ -79,15 +89,15 @@ const VAGUES = [
 ];
 // 15/11 soir (l'utilisateur : « tu fais des équilibrages généraux, pas individuels ») : LA FICHE DE RÉGLAGE DE CHAQUE HÉROS.
 // Tous les chiffres propres à un héros sont ici, réglés UN PAR UN au simulateur (simuler-defense.mjs avec HEROS=… et REG=…), cible ≈ 70 % de victoires.
-// Les dégâts des Ultimes sont multipliés par l'échelle des vagues (×1,7 par vague).
+// 29/11 : « ultime » = % de la vie d'un monstre ordinaire de la vague en cours (dgU) ; réglé au simulateur pour les 3 difficultés.
 const REG = {
   // 27/11 (sans Pouvoir, Ultime au toucher qui se recharge, pouvoirs des tours) : réglé au simulateur, voir Equilibrage-personnages.md
-  maelle: { passif:2, acier:4, ultime:60 },                              // passif : +2 aux tours de 5-6 (Acier trempé : +4)
-  gorm:   { echo:6, echoBonus:10, ultime:40, ultimeCri:2 },              // echo : bonus aux voisines à chaque fusion
-  aldric: { porte:2, porteVague:0, titan:1.4, ultime:10, ultimePorte:2 }, 
-  pip:    { ronces:1.5, ultime:12 },
-  oria:   { passif:4, eclat:12, ultime:40, pc:2 },                      // eclat : les tirs touchent aussi la tête des autres chemins (puissance ÷ eclat)
-  zephine:{ passif:2, ultime:10, ultimeRecul:2 },
+  maelle: { passif:2, acier:4, ultime:100 },                              // passif : +2 aux tours de 5-6 (Acier trempé : +4)
+  gorm:   { echo:6, echoBonus:10, ultime:60, ultimeCri:2 },              // echo : bonus aux voisines à chaque fusion
+  aldric: { porte:2, porteVague:0, titan:1.4, ultime:18, ultimePorte:2 }, 
+  pip:    { ronces:1.5, ultime:18 },
+  oria:   { passif:4, eclat:12, ultime:90, pc:2 },                      // eclat : les tirs touchent aussi la tête des autres chemins (puissance ÷ eclat)
+  zephine:{ passif:2, ultime:20, ultimeRecul:2 },
 };
 // les héros de la Défense. 27/11 (décision de l'utilisateur : « on concentre le jeu sur les dés et la gestion des tours ») :
 // plus de Pouvoir ni de coups à combinaisons de dés ; l'identité d'un héros = son PASSIF + sa RUNE + son ULTIME.
@@ -128,15 +138,19 @@ const POUVOIRS_T = {
   6:{ n:'Tir perçant', e:'🗼', mul:3, d:'Un tir énorme traverse tout son chemin et l’armure : chaque monstre du chemin est touché, boss compris.' },
 };
 const dgC = (D, n) => Math.round(n * echelleD(D));
-// les « N dégâts » d'un Pouvoir ou d'un Ultime, à la valeur de la vague en cours
-const texteCoupD = (D, t) => String(t).replace(/(\d+) dégâts/g, (x, n) => `${dgC(D, +n)} dégâts`);
+// 29/11 (l'utilisateur : « l'Ultime fait 29 dégâts quand les monstres ont 300 à 3 000 PV ») : LES DÉGÂTS DE L'ULTIME suivent la vie des monstres.
+// Dans la fiche REG, « ultime » = un pourcentage de la vie d'un monstre ordinaire (10 PV de base, comme le porte-bouclier) de la vague en cours,
+// avec les mêmes multiplicateurs que les monstres : la vague, la difficulté, la force suivie du héros.
+const dgU = (D, n) => Math.max(1, Math.round(n / 100 * 10 * DEF.hpBase * echelleD(D) * (D && D.fs || 1) * rampeD(D)));
+// les « N dégâts » d'un Ultime, à la valeur de la vague en cours
+const texteCoupD = (D, t) => String(t).replace(/(\d+) dégâts/g, (x, n) => `${dgU(D, +n)} dégâts`);
 
 // ---------------------------------------------------------------- la partie
 let DID = 0;
 function melangeD(a, rng) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function nouvelleDefense(heros, rng) {
+function nouvelleDefense(heros, rng, diff) {
   rng = rng || Math.random;
-  const D = { v3:true, heros, rng, porte:DEF.porte, porteMax:DEF.porte, pc:DEF.pcDepart, des:[], relance:0, sortesVues:[], killsPC:0,
+  const D = { v3:true, heros, rng, diff:DIFFS_D[diff] ? diff : 'normal', jaugeRes:0, porte:DEF.porte, porteMax:DEF.porte, pc:DEF.pcDepart, des:[], relance:0, sortesVues:[], killsPC:0,
     rempart:Array(9).fill(null), monstres:[], vague:0, pas:0, repit:0, tour:0, jauge:0, deplace:false, double:false, cri:0,
     kills:0, sansDegats:0, pouvoirsT:0, ultimes:0, degatsVague:0, log:[], fini:null, fx:[],
     pieges:{}, bonus:{}, choix:null, piegesPoses:0, maxCanons:0, degatsDerniere:0 };
@@ -171,7 +185,7 @@ function batirD(D, d, c) {
   if (D.pc < DEF.coutBatir) return `Bâtir coûte ${DEF.coutBatir} PC (vends un dé pour en gagner).`;
   if (t && t.rune) return `Une Tour-rune ne prend jamais un dé seul : pour la monter, choisis une paire de ${t.paire} (deux dés).`;
   if (t && t.v !== d.v) return `Cette ${SORTES[t.v].n.toLowerCase()} monte avec un dé de ${t.v}.`;
-  if (t && t.niv >= NIV_MAX && !D.sansFin && (t.et || 0) >= ETOILES_MAX) return `Tour au maximum (${'★'.repeat(ETOILES_MAX)}) : elle ne peut plus monter.`;
+  if (t && t.niv >= NIV_MAX && !D.sansFin && (t.et || 0) >= ETOILES_MAX) return `Tour au maximum (${'★'.repeat(ETOILES_MAX)}) : choisis ce que fait ce dé (Surcharge, Évolution, Recharge ou Élan).`;
   D.pc -= DEF.coutBatir; d.pose = true;
   if (!t) { poseTour(D, c, d.v); logD(D, `${SORTES[d.v].e} ${SORTES[d.v].n} bâtie.`); fxD(D, { t:'batit', c }); return; }
   if (t.niv >= NIV_MAX) { t.et = (t.et || 0) + 1; logD(D, `${SORTES[t.v].e} ${SORTES[t.v].n} : étoile de maîtrise ${'★'.repeat(t.et)}${t.et >= ETOILES_MAX ? ' (effet renforcé !)' : ''}.`); fxD(D, { t:'fusion', c }); echoGorm(D, c); return; }
@@ -225,6 +239,27 @@ function deplacerD(D, a, b) {
   const cout = coutDeplaceD(D, a, b); if (D.pc < cout) return `Ce déplacement coûte ${cout} PC (le seul gratuit : le 1er du tour, vers une case voisine).`;
   D.pc -= cout; D.rempart[b] = D.rempart[a]; D.rempart[a] = null; if (!cout) D.deplace = true; logD(D, `Une tour change de place${cout ? ` (−${cout} PC)` : ''}.`);
 }
+// 29/11 (demande de l'utilisateur) : ÉCHANGER deux tours par glisser-déposer, même coût qu'un déplacement (le 1er du tour vers une case voisine est gratuit)
+function echangerD(D, a, b) {
+  if (D.fini) return 'Partie finie.';
+  if (!D.rempart[a] || !D.rempart[b] || a === b) return 'Il faut deux tours pour les échanger.';
+  const cout = coutDeplaceD(D, a, b); if (D.pc < cout) return `Cet échange coûte ${cout} PC (le seul gratuit : le 1er du tour, entre deux cases voisines).`;
+  D.pc -= cout; [D.rempart[a], D.rempart[b]] = [D.rempart[b], D.rempart[a]]; if (!cout) D.deplace = true; logD(D, `Deux tours échangent leur place${cout ? ` (−${cout} PC)` : ''}.`);
+}
+// 29/11 (demande de l'utilisateur) : LES DÉGÂTS PRÉVUS sur chaque chemin au prochain tir de fin de tour. On joue les tirs (et le poison, et les soins)
+// sur une COPIE de la partie : tous les bonus (niveaux, étoiles, Tours-runes, héros, Salve, Fanfare, armure, vue) comptent comme pour de vrai.
+// Renvoie, par chemin : dg (vie retirée aux monstres de ce chemin), pv (leur vie totale), n (nombre), tete (le premier tombe ?), tombent, force (somme des tirs, sans monstre).
+function previsionD(D) {
+  const E = JSON.parse(JSON.stringify(D)); E.rng = () => .5; E.fx = []; E.log = []; E.fini = null;
+  const avant = {}; D.monstres.forEach(m => { avant[m.id] = m; });
+  const res = [0, 1, 2].map(col => { const ms = D.monstres.filter(m => m.col === col); const t = teteD(D, col) || ms.sort((x, y) => y.row - x.row)[0];
+    return { dg:0, pv:ms.reduce((s, m) => s + m.pv, 0), n:ms.length, teteId:t ? t.id : null, tete:false, tombent:0, force:0 }; });
+  try { tirsD(E); } catch (e) { return res; }
+  const apres = {}; E.monstres.forEach(m => { apres[m.id] = m; });
+  D.monstres.forEach(m => { const r = res[m.col], x = apres[m.id], reste = x ? Math.max(0, x.pv) : 0; r.dg += Math.max(0, m.pv - reste); if (!x) { r.tombent++; if (m.id === r.teteId) r.tete = true; } });
+  D.rempart.forEach((t, c) => { if (t && !t.rune) res[colD(c)].force += puissanceTour(D, c, t) * (t.v === 3 ? ((t.et || 0) >= ETOILES_MAX ? 3 : 2) : 1) * (D.double ? 2 : 1); });
+  return res;
+}
 const armureM = m => (MONSTRES[m.t].armure || 0) + (m.pouv === 'armure' ? 3 : 0);
 // 27/11 soir : D.fd = les coups des monstres suivent le héros monté (sa porte plus solide), voir suiviDefense
 // 27/11 soir (l'utilisateur : « mon personnage a +200 PV, certains modes sont faciles ») : LE SUIVI DU HÉROS MONTÉ dans la Défense.
@@ -248,7 +283,7 @@ function blesse(D, m, n, tir, secousse) {
   if (m.pv > 0 && M.fuit && !m.fuite && r > 0) { // 27/11 : le Rat blessé file sur un chemin voisin
     const vs = [m.col - 1, m.col + 1].filter(c => c >= 0 && c <= 2).sort((a, b) => D.monstres.filter(x => x.col === a).length - D.monstres.filter(x => x.col === b).length || D.rng() - .5);
     if (vs.length) { m.col = vs[0]; m.fuite = true; logD(D, `🐀 Le Rat blessé file sur le chemin ${m.col + 1}.`); fxD(D, { t:'fuit', id:m.id }); } }
-  if (m.pv <= 0) { D.monstres = D.monstres.filter(x => x !== m); D.kills++; D.jauge = Math.min(DEF.jaugeMax, D.jauge + 1);
+  if (m.pv <= 0) { D.monstres = D.monstres.filter(x => x !== m); D.kills++; gagneJaugeD(D, 1);
     if (++D.killsPC >= DEF.killsPC) { D.killsPC = 0; if (D.pc < DEF.pcMax) { D.pc++; fxD(D, { t:'pc', n:1 }); logD(D, `◆ ${DEF.killsPC} monstres abattus : +1 PC.`); } } logD(D, `${M.e} ${M.n} tombe.`); fxD(D, { t:'mort', id:m.id });
     if (M.boss && D.sansFin) D.pointSauv = m.vagueB || D.vague + 1; // 27/11 : boss vaincu en sans fin = POINT DE SAUVEGARDE (l'écran l'enregistre)
     verifieFinD(D); }
@@ -263,14 +298,17 @@ function agitD(D, quoi, ds) {
 }
 // ---- L'ULTIME du héros : sans dés, d'un toucher, quand la jauge est pleine (puis elle repart de zéro)
 const ultimePretD = D => !D.fini && D.jauge >= DEF.jaugeMax;
+// 29/11 : les monstres abattus quand la jauge est déjà pleine comptent D'AVANCE pour l'Ultime suivant (réserve jusqu'à 8)
+const JAUGE_RES = 8;
+function gagneJaugeD(D, n) { for (let i = 0; i < n; i++) { if (D.jauge < DEF.jaugeMax) D.jauge++; else D.jaugeRes = Math.min(JAUGE_RES, (D.jaugeRes || 0) + 1); } }
 function ultimeD(D, k) {
   if (D.fini) return 'Partie finie.';
   if (!ultimePretD(D)) return `La jauge n’est pas pleine : abats encore ${DEF.jaugeMax - D.jauge} monstre${DEF.jaugeMax - D.jauge > 1 ? 's' : ''}.`;
   const H = DHEROS[D.heros];
   if (H.ultime.cible === 'monstre' && !(k && k.m && D.monstres.includes(k.m))) return 'Touche un monstre.';
   if (H.ultime.cible === 'monstre' && k.m.sous) return 'Il est sous terre : on ne peut pas le viser.';
-  D.jauge = 0; D.ultimes = (D.ultimes || 0) + 1; logD(D, `⚡ ULTIME : ${H.ultime.n} !`); fxD(D, { t:'ultime', heros:D.heros, n:H.ultime.n });
-  const e = echelleD(D), tous = () => [...D.monstres].filter(m => !m.sous), u = n => Math.round(n * e);
+  D.jauge = Math.min(DEF.jaugeMax, D.jaugeRes || 0); D.jaugeRes = 0; D.ultimes = (D.ultimes || 0) + 1; logD(D, `⚡ ULTIME : ${H.ultime.n} !`); fxD(D, { t:'ultime', heros:D.heros, n:H.ultime.n });
+  const tous = () => [...D.monstres].filter(m => !m.sous), u = n => dgU(D, n);
   if (D.heros === 'maelle') { blesse(D, k.m, u(REG.maelle.ultime)); D.double = true; }
   else if (D.heros === 'gorm') { [0, 1, 2].forEach(col => { const m = teteD(D, col); if (m) blesse(D, m, u(REG.gorm.ultime)); }); D.cri += REG.gorm.ultimeCri; }
   else if (D.heros === 'aldric') { tous().forEach(m => blesse(D, m, u(REG.aldric.ultime))); D.porte = Math.min(D.porteMax, D.porte + REG.aldric.ultimePorte); }
@@ -364,6 +402,62 @@ function pouvoirRuneD(D, c) {
   else if (D.heros === 'zephine') { const m = ciblesPouvoirR(D, c)[0]; if (m) { m.row = Math.max(0, m.row - 1); m.bourT = D.tour + DEF.pouvoirRecharge; fxD(D, { t:'recule', id:m.id }); if (RUNE_P.zephine.dg) { fxD(D, { t:'tir', c, id:m.id, v:1, max5:true }); blesse(D, m, dgC(D, RUNE_P.zephine.dg * rv), true); } } }
 }
 
+// ---------------------------------------------------------------- 29/11 (idées aimées par l'utilisateur) : LES DÉS SUR UNE TOUR AU MAXIMUM
+// Une tour au niveau 4 avec 5 ★ ne montait plus : un dé de sa face posé dessus (1 PC, comme bâtir) fait maintenant, au choix :
+// ⚡ Surcharge (elle tire 3 fois ce tour-ci) · ⭐ Évolution (2 dés de sa face, une évolution par tour au plus : sa forme ultime)
+// · 🔄 Recharge (son pouvoir se recharge d'un tour) · 💫 Élan (jauge d'Ultime +1). En sans fin, aussi : ★ une étoile de plus.
+const EVO_D = { mul:1.25 };
+const EVOS_D = {
+  1:{ n:'Cœur de l’hiver', e:'❄', d:'Un tour sur deux, son tir fige sa cible : elle reste sur place au prochain pas (pas les boss ; le feu follet recule d’une case de plus).' },
+  2:{ n:'Fiole noire', e:'☠', d:'Poison +50 %, et il gagne aussi les monstres juste devant et derrière la cible (à moitié).' },
+  3:{ n:'Baliste', e:'🏹', d:'Chaque flèche traverse : le monstre juste derrière la cible prend 60 % du coup.' },
+  4:{ n:'Mortier royal', e:'💣', d:'Les éclats frappent à pleine force, et aussi les monstres de la même rangée sur les chemins voisins.' },
+  5:{ n:'Orage vivant', e:'⚡', d:'L’éclair saute sur trois monstres de plus, sur n’importe quel chemin.' },
+  6:{ n:'Œil du phare', e:'🗼', d:'Elle tire deux fois à chaque tour.' },
+};
+const nomEvoD = t => t && t.evo ? EVOS_D[t.v].n : '';
+function evoTirD(D, c, t, m, pw, col, row, M0) {
+  const boss = !!M0.boss, vivant = D.monstres.includes(m);
+  if (t.v === 1 && vivant && !boss && D.tour - (t.figeT || -9) >= 2) { t.figeT = D.tour; if (M0.nonGel) { m.row = Math.max(0, m.row - 1); } else m.colle = Math.max(m.colle || 0, 1); } // un tour sur deux
+  if (t.v === 2) { const n = Math.round(pw / SORTES[2].mul * SORTES[2].poison * .5); if (vivant && !M0.antiPoison) m.poison = Math.round((m.poison || 0) + n);
+    D.monstres.filter(x => x !== m && x.col === col && Math.abs(x.row - row) <= 1 && !MONSTRES[x.t].antiPoison).forEach(x => { x.poison = (x.poison || 0) + n; x.poisonT = D.tour; }); }
+  if (t.v === 3) { const o = D.monstres.filter(x => x !== m && x.col === col && x.row < row && !x.sous && !x.inv).sort((a, b) => b.row - a.row)[0]; if (o) { fxD(D, { t:'tir', c, id:o.id, v:3, max5:true }); blesse(D, o, Math.round(pw * .6), true); } }
+  if (t.v === 4) { D.monstres.filter(x => x !== m && x.col === col && Math.abs(x.row - row) <= 1).forEach(x => blesse(D, x, Math.round(pw * .5), true, true)); // les éclats à pleine force (la moitié de plus)
+    D.monstres.filter(x => x.col !== col && Math.abs(x.col - col) === 1 && x.row === row).forEach(x => blesse(D, x, pw, true, true)); }
+  if (t.v === 5) { const os = D.monstres.filter(x => x !== m && !x.sous).sort((a, b) => b.row - a.row || a.id - b.id).slice(0, 3); os.forEach(o => { fxD(D, { t:'tir', c, id:o.id, v:5, de:m.id, max5:true }); blesse(D, o, Math.round(pw * SORTES[5].saut), true); }); }
+}
+const tourMaxD = t => !!t && !t.rune && t.niv >= NIV_MAX && (t.et || 0) >= ETOILES_MAX;
+const CHOIX_MAX = {
+  surcharge:{ e:'⚡', n:'Surcharge', d:'La tour tire 3 fois à la fin de ce tour.' },
+  evolution:{ e:'⭐', n:'Évolution', d:'Il faut 2 dés de sa face : le 1er attend sur la tour (même les tours suivants), le 2e la fait évoluer. Une évolution par tour au plus.' },
+  recharge:{ e:'🔄', n:'Recharge', d:'Son pouvoir se recharge d’un tour.' },
+  elan:{ e:'💫', n:'Élan', d:'Ta jauge d’Ultime monte d’un cran (au-delà de la jauge pleine, il compte d’avance).' },
+  etoile:{ e:'★', n:'Une étoile de plus', d:'Vagues sans fin : +35 % de dégâts, et son pouvoir se recharge plus vite à 7 et 9 ★.' },
+};
+// les choix possibles pour un dé posé sur la tour de la case c ; chacun : { k, ok, pourquoi }
+function choixMaxD(D, c) {
+  const t = D.rempart[c]; if (!tourMaxD(t)) return [];
+  const L = [{ k:'surcharge', ok:t.surchT !== D.tour, pourquoi:'déjà en surcharge ce tour' }];
+  if (!t.evo) L.push({ k:'evolution', ok:D.evoT !== D.tour, pourquoi:'une évolution a déjà eu lieu ce tour', att:!!t.evoAtt });
+  L.push({ k:'recharge', ok:aPouvoirT(t) && !pouvoirPretT(D, t), pourquoi:'son pouvoir est déjà prêt' });
+  L.push({ k:'elan', ok:true });
+  if (D.sansFin) L.push({ k:'etoile', ok:true });
+  return L;
+}
+function maxiD(D, d, c, k) {
+  if (D.fini) return 'Partie finie.'; if (!d || d.pose) return 'Choisis un dé.'; if (d.gele) return 'Ce dé est gelé par le blizzard : il ne sert qu’à être vendu.';
+  const t = D.rempart[c]; if (!tourMaxD(t)) return 'Cette tour n’est pas au maximum.'; if (t.v !== d.v) return `Cette tour prend un dé de ${t.v}.`;
+  const ch = choixMaxD(D, c).find(x => x.k === k); if (!ch) return 'Ce choix n’existe pas ici.'; if (!ch.ok) return `Pas maintenant : ${ch.pourquoi}.`;
+  if (D.pc < DEF.coutBatir) return `Poser un dé coûte ${DEF.coutBatir} PC (vends un dé pour en gagner).`;
+  if (k === 'etoile') return batirD(D, d, c);
+  D.pc -= DEF.coutBatir; d.pose = true; D.maxi = (D.maxi || 0) + 1; const S = SORTES[t.v];
+  if (k === 'surcharge') { t.surchT = D.tour; logD(D, `⚡ Surcharge : ${S.n} tire 3 fois ce tour-ci.`); fxD(D, { t:'surcharge', c }); }
+  else if (k === 'evolution') { if (!t.evoAtt) { t.evoAtt = true; logD(D, `⭐ Un dé attend sur ${S.n.toLowerCase()} : encore un dé de ${t.v} pour l’évolution.`); fxD(D, { t:'evoAtt', c }); }
+    else { t.evoAtt = false; t.evo = true; D.evoT = D.tour; D.evos = (D.evos || 0) + 1; logD(D, `⭐ ${S.n} évolue : ${EVOS_D[t.v].n} !`); fxD(D, { t:'evo', c, v:t.v }); } }
+  else if (k === 'recharge') { t.pretT = Math.max(D.tour, (t.pretT || 0) - 1); logD(D, `🔄 Recharge : ${POUVOIRS_T[t.v].n} ${pouvoirPretT(D, t) ? 'est prêt' : `encore ${attenteT(D, t)} tour${attenteT(D, t) > 1 ? 's' : ''}`}.`); fxD(D, { t:'fusion', c }); }
+  else if (k === 'elan') { gagneJaugeD(D, 1); logD(D, '💫 Élan : la jauge d’Ultime monte d’un cran.'); fxD(D, { t:'fusion', c }); }
+}
+
 // ---------------------------------------------------------------- la fin du tour : les tours tirent, les monstres avancent, la vague continue
 function verifieFinD(D) {
   if (D.fini) return;
@@ -380,7 +474,7 @@ function puissanceTour(D, c, t) {
   if (D.heros === 'maelle' && t.v >= 5) n += D.bonus.acier ? REG.maelle.acier : REG.maelle.passif;
   if (D.heros === 'oria' && rangD(c) === 2) n += REG.oria.passif;
   if (D.heros === 'zephine' && t.v <= 3) n += REG.zephine.passif;
-  let mul = SORTES[t.v].mul * (1 + ETOILE * (t.et || 0));
+  let mul = SORTES[t.v].mul * (1 + ETOILE * (t.et || 0)) * (t.evo ? EVO_D.mul : 1);
   const rv = runesVoisD(D, c); rv.forEach(u => { mul *= 1 + soutienRuneD(D) * u.rv; });
   if (D.fanfare && D.fanfare.tour === D.tour) mul *= 1 + RUNE_P.gorm.fanfare * D.fanfare.rv; // 27/11 : la Fanfare de la Rune de Gorm (ce tour, toutes les tours)
   return Math.max(1, Math.round(n * mul));
@@ -396,6 +490,7 @@ function tirSurD(D, c, t, m, pw) {
   if (S.eclats) D.monstres.filter(x => x !== m && x.col === col && Math.abs(x.row - row) <= 1).forEach(x => blesse(D, x, Math.round(pw * (max5 ? 1 : S.eclats)), true, true));
   if (S.saut) { const os = [col - 1, col + 1].filter(x => x >= 0 && x <= 2).map(x => teteD(D, x)).filter(Boolean).sort((a, b) => b.row - a.row).slice(0, max5 ? 2 : 1); os.forEach(o => { fxD(D, { t:'tir', c, id:o.id, v:5, de:m.id, max5 }); blesse(D, o, Math.round(pw * S.saut), true); }); }
   if (S.perce && max5) { const o = D.monstres.filter(x => x !== m && x.col === col && x.row < row && !x.sous).sort((a, b) => b.row - a.row)[0]; if (o) { fxD(D, { t:'tir', c, id:o.id, v:6, max5 }); blesse(D, o, Math.round(pw * .5), false); } }
+  if (t.evo) evoTirD(D, c, t, m, pw, col, row, M0);
   // 27/11 : l'effet de la paire de chaque Tour-rune voisine (règle d'or : une résistance bloque l'EFFET, jamais le tir)
   runesVoisD(D, c).forEach(u => { const p = u.paire, vit = D.monstres.includes(m);
     if (p === 1 && vit && !boss && t.v !== 1) { if (M0.nonGel) { if (!m.reculeG) { m.row = Math.max(0, m.row - 1); m.reculeG = true; fxD(D, { t:'recule', id:m.id }); } } else m.gel = Math.max(m.gel || 0, 1); }
@@ -413,7 +508,8 @@ function tireTourD(D, c) {
   const vu = x => x.col === col && !x.sous && !(x.inv && t.v !== 5) && !(MONSTRES[x.t].vol && devant === c && t.v !== 3);
   const cible = () => { const vs = D.monstres.filter(vu); return (t.v === 3 && vs.find(x => MONSTRES[x.t].soigne)) || vs.sort((a, b) => b.row - a.row || a.id - b.id)[0]; };
   const pw = Math.max(1, Math.round(puissanceTour(D, c, t) * (D.enclume || 1)));
-  const n = (t.v === 3 ? ((t.et || 0) >= ETOILES_MAX ? 3 : 2) : 1) + runesVoisD(D, c).filter(u => u.paire === 3).length; // 27/11 : une flèche de plus par Tour-rune 🏹
+  const n = ((t.v === 3 ? ((t.et || 0) >= ETOILES_MAX ? 3 : 2) : 1) + runesVoisD(D, c).filter(u => u.paire === 3).length) // 27/11 : une flèche de plus par Tour-rune 🏹
+    * (t.evo && t.v === 6 ? 2 : 1) * (t.surchT === D.tour && !D.enclume ? 3 : 1); // 29/11 : l'Œil du phare tire deux fois ; la Surcharge, trois fois ce tour-ci
   for (let k = 0; k < n; k++) { const m = cible(); if (!m || D.fini) break; tirSurD(D, c, t, m, pw); }
 }
 function tirsD(D) {
@@ -437,7 +533,7 @@ function soinsD(D) {
 const pressD = (D, m) => D.monstres.some(x => x !== m && x.col === m.col && x.row > m.row && (MONSTRES[x.t].etendard || x.pouv === 'meneur')) ? 1 : 0;
 function avanceD(D) {
   const roi = D.monstres.find(m => MONSTRES[m.t].releve);
-  if (roi && D.tour % 2 === 0) { [0, 1, 2].filter(c => c !== roi.col).forEach(c => { const pv = Math.round(MONSTRES.squelette.pv * DEF.hpBase * echelleD(D) * (D.fs || 1)); D.monstres.push({ id:++DID, t:'squelette', pv, pvMax:pv, col:c, row:0 }); });
+  if (roi && D.tour % 2 === 0) { [0, 1, 2].filter(c => c !== roi.col).forEach(c => { const pv = Math.max(1, Math.round(MONSTRES.squelette.pv * DEF.hpBase * echelleD(D) * (D.fs || 1) * rampeD(D))); D.monstres.push({ id:++DID, t:'squelette', pv, pvMax:pv, col:c, row:0 }); });
     logD(D, '👑 Le Roi des Os relève deux squelettes.'); fxD(D, { t:'releve' }); }
   for (const m of [...D.monstres]) {
     const M = MONSTRES[m.t];
@@ -481,13 +577,13 @@ function apparitionsD(D) {
   const cols = melangeD([0, 1, 2], D.rng);
   (V[D.pas] || []).forEach((x, i) => { const t = typeV(x), M = MONSTRES[t], elite = String(x).endsWith('*') && !M.boss;
     const pv = M.boss ? Math.round(M.pv * Math.max(1, echelleD(D) / Math.pow(DEF.hpVague, VAGUES.length - 1))) /* 27/11 : en sans fin, le boss grandit comme les autres monstres (avant : il devenait plus faible qu'un sanglier) */ : Math.round(M.pv * DEF.hpBase * Math.pow(DEF.hpVague, D.sansFin && D.vague >= VAGUES.length ? VAGUES.length - 1 + (D.vague - VAGUES.length + 1) * DEF.sfPas : D.vague)); /* le boss a des PV fixes */
-    const pvF = Math.round(pv * (D.fs || 1) * (elite ? ELITE.pv : 1)); /* 15/11 soir : × la force du héros */
+    const pvF = Math.max(1, Math.round(pv * (D.fs || 1) * (elite ? ELITE.pv : 1) * (M.boss ? 1 : rampeD(D)))); /* 15/11 soir : × la force du héros ; 29/11 : × la difficulté (pas le boss) */
     const m = { id:++DID, t, pv:pvF, pvMax:pvF, col:cols[i % 3], row:0 };
     if (M.sous) m.sous = true; if (M.boss) m.vagueB = D.vague + 1;
     if (elite) { m.elite = true; m.dg = Math.round(M.dg * ELITE.dg); const ps = Object.keys(POUVOIRS_ELITE).filter(k => !(k === 'regen' && M.regen) && !(k === 'meneur' && M.etendard)); m.pouv = ps[Math.floor(D.rng() * ps.length)]; }
     D.monstres.push(m); });
   D.pas++;
-  if (D.pas >= V.length) { if (!D.degatsVague) D.sansDegats++; D.vague++; if (D.heros === 'aldric') D.porte = Math.min(D.porteMax, D.porte + REG.aldric.porteVague); if (typeof guildeEvt === 'function' && D.vague > (D.xpDes || 0)) guildeEvt('defense_vague', 1); /* 27/11 : reparti d'un point de sauvegarde, les vagues déjà récompensées ne redonnent rien */ D.pas = 0; D.repit = DEF.repit; if (D.vague < VAGUES.length || D.sansFin) D.choix = tirageBonus(D); }
+  if (D.pas >= V.length) { if (!D.degatsVague) D.sansDegats++; D.vague++; if (D.heros === 'aldric') D.porte = Math.min(D.porteMax, D.porte + REG.aldric.porteVague); if (typeof guildeEvt === 'function' && D.vague > (D.xpDes || 0)) { guildeEvt('defense_vague', 1); if (DIFFS_D[diffD(D)].xp && typeof gagneXP === 'function' && typeof XP_EVT !== 'undefined') gagneXP(Math.round(XP_EVT.defense_vague * DIFFS_D[diffD(D)].xp), 'Vague tenue en Difficile'); } /* 27/11 : reparti d'un point de sauvegarde, les vagues déjà récompensées ne redonnent rien */ D.pas = 0; D.repit = DEF.repit; if (D.vague < VAGUES.length || D.sansFin) D.choix = tirageBonus(D); }
 }
 function finTourD(D) {
   if (D.fini) return;
@@ -557,7 +653,7 @@ const BONUS_D = {
   relance:{ e:'🎲', n:'Dés chanceux', d:'Une relance de plus à chaque tour.', f:D => { D.bonus.relance = (D.bonus.relance || 0) + 1; D.relance++; } },
   ronces:{ e:'🌿', n:'Épines', d:'Tes ronces font +3 (plus fort à chaque vague).', f:D => { D.bonus.ronces = (D.bonus.ronces || 0) + 3; } },
   recharge:{ e:'⚙', n:'Mécanismes huilés', d:'Les pouvoirs de tes tours à 5 ★ se rechargent un tour plus vite (1 tour au moins).', f:D => { D.bonus.recharge = (D.bonus.recharge || 0) + 1; } },
-  jauge:{ e:'⚡', n:'Élan du héros', d:'Ta jauge d’Ultime se remplit de 3 d’un coup.', f:D => { D.jauge = Math.min(DEF.jaugeMax, D.jauge + 3); } },
+  jauge:{ e:'⚡', n:'Élan du héros', d:'Ta jauge d’Ultime se remplit de 3 d’un coup.', f:D => { gagneJaugeD(D, 3); } },
   double:{ e:'🏹', n:'Salve', d:'Tous tes canons tirent deux fois au prochain tour.', f:D => { D.bonus.doubleProchain = true; } },
   repit:{ e:'⏳', n:'Répit', d:'La prochaine vague arrive un tour plus tard.', f:D => { D.repit += 1; } },
   boue:{ e:'🟫', n:'Marais', d:'Ta boue tient un passage de plus.', f:D => { D.bonus.boue = (D.bonus.boue || 0) + 1; } },

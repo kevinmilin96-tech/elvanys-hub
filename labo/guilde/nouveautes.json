@@ -1,5 +1,9 @@
 [
 {
+"v": "20261129-083718",
+"m": "Défense de la porte : choisis ta difficulté (Facile, Normal, Difficile), l'Ultime frappe vraiment, glisse une tour pour fusionner, déplacer ou échanger, et les dés servent encore sur une tour au maximum. Rempart : boutons fixes dans la fiche d'une tour, pouvoir sur toutes les tours."
+},
+{
 "v": "20261129-073229",
 "m": "La carte Héroïque du Rempart a son image ; le Rempart devient plus dur pour les très bons joueurs ; l'atelier des cartes a son portail dans « Entre amis »."
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261128-185225",
 "m": "La Descente : après chaque victoire, choisis une bénédiction parmi 3 (Braise, Givre, Ombre) et combine-les pour débloquer des bénédictions doubles"
-},
-{
-"v": "20261128-180409",
-"m": "La Descente : au début de chaque étage, choisis un compagnon parmi 3 (ou garde le tien)"
 }
 ]
