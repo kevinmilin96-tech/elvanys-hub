@@ -82,7 +82,7 @@ function echanges() {
   const I = fhInfo(qui), O = echOffre(echDe, echVers, qui), puce = (R, de) => { const on = (de ? echDe : echVers) === R.k, st = echStock(R.k, qui);
     return `<button class="ech-p ${on ? 'on' : ''} ${!de && R.k === echDe ? 'off' : ''}" onclick="${de ? `echDe='${R.k}'` : `echVers='${R.k}'`};echFois=1;fhSon('choisir');dessine()">${echIco(R, '1.6em')}<small>${R.n}${R.heros ? ` <i>(${I.nom})</i>` : ''}</small>${de ? `<b>${st}</b>` : ''}</button>`; };
   if (O) echFois = Math.max(1, Math.min(echFois, O.possible || 1));
-  const why = !O ? '' : O.reste <= 0 ? 'Limite du jour atteinte pour cet échange : reviens demain.' : O.possible <= 0 ? (echDe === 'point' && !toutAuMax(qui) ? `Les points se donnent seulement quand les 4 pouvoirs de ${I.nom} sont au rang 10 (les points en trop du Parangon).` : `Pas assez : il faut ${O.donne} ${O.A.n.toLowerCase()} (tu en as ${O.stock}).`) : '';
+  const why = !O ? '' : O.reste <= 0 ? 'Limite du jour atteinte pour cet échange : reviens demain.' : O.possible <= 0 ? (echDe === 'point' && !toutAuMax(qui) ? `Les points se donnent seulement quand les 4 pouvoirs de ${I.nom} sont au rang 10 (les points en trop de la Constellation).` : `Pas assez : il faut ${O.donne} ${O.A.n.toLowerCase()} (tu en as ${O.stock}).`) : '';
   $('zone').innerHTML = `<div class="ech">
     <p class="doux" style="margin:0 0 8px">Change une ressource contre une autre. Tu reçois <b>70 %</b> de la valeur donnée, et chaque échange a une <b>limite par jour</b> (remise à zéro à minuit). Les éclats du héros et les points de compétence sont ceux de <b>${I.nom}</b> (change de héros en haut).</p>
     <h3>Tu donnes</h3><div class="ech-l">${ECH_RESS.map(R => puce(R, true)).join('')}</div>

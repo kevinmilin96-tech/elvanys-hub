@@ -67,7 +67,7 @@
     ligne:h => { if (!atelier()) return ''; const o = P.ouvertsPuissance(h), m = o[o.length - 1]; return `🛠 paliers de récolte ouverts : ${o.length > 1 ? 'I à ' + m.n : 'I'}`; },
     // l'explication de la Puissance (toucher le chiffre sur la fiche)
     explique:h => { const pu = puissance(h), o = P.ouvertsPuissance(h), s = TABLE[o.length];
-      const txt = `<h3 style="margin:0 0 8px;color:#f3c96b">⚡ La Puissance : ${pu}</h3><p style="margin:0 0 8px;line-height:1.4">Un seul nombre pour dire la force de ton héros : son niveau, son rang, son équipement, son dé forgé et le Parangon. Monte-le et ta Puissance grimpe.</p>`
+      const txt = `<h3 style="margin:0 0 8px;color:#f3c96b">⚡ La Puissance : ${pu}</h3><p style="margin:0 0 8px;line-height:1.4">Un seul nombre pour dire la force de ton héros : son niveau, son rang, son équipement, son dé forgé et la Constellation. Monte-le et ta Puissance grimpe.</p>`
         + (atelier() ? `<p style="margin:0;line-height:1.4;color:#c9c1ea">🛠 Atelier : paliers ouverts par la Puissance : ${o.map(p => p.n).join(', ')}${s ? ` · prochain : ${s.n} à ${s.req}` : ''}.</p>` : '');
       if (typeof fhFen === 'function') fhFen(txt); else alert(txt.replace(/<[^>]+>/g, ' ')); },
     // ---------------------------------------------------------------- l'option « 🏔 Palier » du configurateur commun (configurateur.js)

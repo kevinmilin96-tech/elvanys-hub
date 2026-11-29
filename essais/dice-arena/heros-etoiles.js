@@ -235,10 +235,10 @@ function statsHeros(id) {
 // Chaque ligne donne un vrai bonus entier (ce que les combats savent lire), au fil des paliers ; la barre de la ligne montre l'avance vers le prochain.
 // Stockage (29/11 soir : commun au compte) : guilde-etoiles → par = { vie, force, garde, elan } ; heros[id].pw.parPlus (points reçus aux Échanges), pw.parMoins (points donnés).
 const PAR_LIGNES = [
-  { k:'vie', e:'❤', n:'Vie', pas:1, d:'+1 % de tes PV de départ par cran' },
-  { k:'force', e:'⚔', n:'Force', pas:8, d:'+1 aux dégâts tous les 8 crans' },
-  { k:'garde', e:'🛡', n:'Garde', pas:5, d:'+1 de bouclier au début de chaque combat tous les 5 crans' },
-  { k:'elan', e:'✨', n:'Élan', pas:12, d:'tous les 12 crans : +1 relance, puis +1 PC au début du combat, à tour de rôle' },
+  { k:'vie', e:'❤', n:'Vie', pas:1, d:'+1 % de tes PV de départ par étoile (au moins +1 PV dès la 1re)' },
+  { k:'force', e:'⚔', n:'Force', pas:8, d:'+1 aux dégâts toutes les 8 étoiles' },
+  { k:'garde', e:'🛡', n:'Garde', pas:5, d:'+1 de bouclier au début de chaque combat toutes les 5 étoiles' },
+  { k:'elan', e:'✨', n:'Élan', pas:12, d:'toutes les 12 étoiles : +1 relance, puis +1 PC au début du combat, à tour de rôle' },
 ];
 const parEffectif = c => Math.min(c, 20) + Math.min(Math.max(c - 20, 0), 40) / 2 + Math.max(c - 60, 0) / 4;
 // 29/11 soir : LE PARANGON EST COMMUN AU COMPTE (guilde-etoiles → par = { vie, force, garde, elan }). Les crans posés avant sur un héros
@@ -255,7 +255,8 @@ const pvBaseDe = id => { if (PV_BASE[id]) return PV_BASE[id]; try { const a = ty
 // le bonus d'une ligne pour un nombre de crans : { pv, att, bouclier, relance, pc } + l'avance vers le prochain palier (0 à 1)
 function parLigneBonus(k, c, id) {
   const E = parEffectif(c | 0), L = PAR_LIGNES.find(x => x.k === k), B = {};
-  if (k === 'vie') { B.pv = Math.floor(pvBaseDe(id) * E / 100); return { B, avance:(pvBaseDe(id) * E / 100) % 1 }; }
+  // 29/11 soir (retour de l'utilisateur : « 1 étoile de Vie = pas encore de bonus ») : 1 % de 44 PV = 0,44 → arrondi à 0 ; la 1re étoile donne maintenant au moins +1 PV
+  if (k === 'vie') { B.pv = E > 0 ? Math.max(1, Math.round(pvBaseDe(id) * E / 100)) : 0; return { B, avance:(pvBaseDe(id) * E / 100) % 1 }; }
   const n = Math.floor(E / L.pas), avance = (E % L.pas) / L.pas;
   if (k === 'force') B.att = n; else if (k === 'garde') B.bouclier = n; else if (k === 'elan') { B.relance = Math.ceil(n / 2); B.pc = Math.floor(n / 2); }
   return { B, avance };
@@ -264,6 +265,13 @@ function parangonBonus(id) {
   const C = parCrans(), T = {}; // les crans du compte, avec les PV de départ de CE héros pour la Vie
   PAR_LIGNES.forEach(L => { if (!C[L.k]) return; const { B } = parLigneBonus(L.k, C[L.k], id); Object.keys(B).forEach(x => { if (B[x]) T[x] = (T[x] || 0) + B[x]; }); });
   return T;
+}
+// 29/11 soir : LA CONSTELLATION (ex-Parangon) dessinée en SEGMENTS : une case par étoile entre le dernier bonus et le prochain
+// { faits, total } = les étoiles déjà posées dans ce tronçon / les étoiles du tronçon (rendements doux compris)
+function parSegments(k, c, id) {
+  const val = n => JSON.stringify(parLigneBonus(k, n, id).B); let a = c, b = c + 1;
+  while (a > 0 && val(a - 1) === val(c)) a--; while (b < c + 400 && val(b) === val(c)) b++;
+  return { faits:c - a, total:b - a, prochain:parLigneBonus(k, b, id).B };
 }
 const parTexteBonus = B => [B.pv && `❤ +${B.pv} PV`, B.att && `⚔ +${B.att} dégât${B.att > 1 ? 's' : ''}`, B.bouclier && `🛡 +${B.bouclier} bouclier`, B.relance && `🎲 +${B.relance} relance${B.relance > 1 ? 's' : ''}`, B.pc && `◆ +${B.pc} PC`].filter(Boolean).join(' · ');
 const PV_BASE = { maelle:44, aldric:47, pip:35, oria:44, gorm:47, zephine:44 };

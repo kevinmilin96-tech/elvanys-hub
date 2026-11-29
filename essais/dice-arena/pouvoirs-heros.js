@@ -246,12 +246,12 @@ const parDetail = () => herosDuCompte().map(id => ({ id, n:parEnTrop(id) })).fil
 // placer n points dans une ligne du Parangon commun (le 1er argument, un héros, est gardé pour les anciens appels)
 function placerParangon(id, k, n = 1) {
   if (typeof PAR_LIGNES === 'undefined' || !PAR_LIGNES.some(L => L.k === k)) return 'Ligne inconnue.';
-  if (!parOuvert()) return 'Le Parangon s’ouvre quand un héros a ses 4 emplacements au rang 10.';
-  n = Math.min(n | 0, parLibres()); if (n <= 0) return parAttente() ? 'Des crans posés attendent qu’un héros remis à zéro remonte : pas de nouveau point pour l’instant.' : 'Plus de point à placer : monte le niveau d’un héros qui a tout au rang 10.';
+  if (!parOuvert()) return 'La Constellation s’ouvre quand un héros a ses 4 emplacements au rang 10.';
+  n = Math.min(n | 0, parLibres()); if (n <= 0) return parAttente() ? 'Des étoiles placées attendent qu’un héros remis à zéro remonte : pas de nouveau point pour l’instant.' : 'Plus de point à placer : monte le niveau d’un héros qui a tout au rang 10.';
   parEcrit(C => { C[k] = (C[k] || 0) + n; }); return 'ok';
 }
 // remise à zéro des crans : gratuite, quand on veut hors partie ; les points reviennent
-function parangonZero() { if (!parDepense()) return 'Aucun cran placé.'; parEcrit(C => { Object.keys(C).forEach(k => delete C[k]); }); return 'ok'; }
+function parangonZero() { if (!parDepense()) return 'Aucune étoile placée.'; parEcrit(C => { Object.keys(C).forEach(k => delete C[k]); }); return 'ok'; }
 // les Échanges : donner un point en trop (pris sur ce héros ET libre dans le Parangon commun) / recevoir un point
 function parDonnePoint(id) { if (!toutAuMax(id)) return 'Seuls les points en trop (tout au rang 10) se donnent.'; if (parEnTrop(id) < 1 || parLibres() < 1) return 'Aucun point libre.'; pwEcrit(id, P => { P.parMoins = (P.parMoins | 0) + 1; }); return 'ok'; }
 function parRecoitPoint(id) { if (!classeDe(id)) return 'Héros inconnu.'; pwEcrit(id, P => { P.parPlus = (P.parPlus | 0) + 1; }); return 'ok'; }
