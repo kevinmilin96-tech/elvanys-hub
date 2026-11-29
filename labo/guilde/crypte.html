@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-225357"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-232246"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -159,7 +159,7 @@
 <div class="flash" id="flash"></div>
 <div id="fen"></div>
 <script src="musique.js?v=770d391164"></script>
-<script src="rang.js?v=e29177c3e4"></script>
+<script src="rang.js?v=3522f68f7a"></script>
 <script src="heros-etoiles.js?v=f00310dfea"></script>
 <script src="paliers.js?v=78fb34a624"></script>
 <script src="progression-modes.js?v=3ef4a777ea"></script>
@@ -535,7 +535,7 @@ function finPartie() {
   let objet = null;
   // 29/11 (lot 1, défaut du relevé) : un flash rejoué « pour le plaisir » (S.flash = 'libre') ne redonne ni le boss, ni l'objet d'armurerie : seul le 1er essai du jour paie
   const GI = gagne ? gainInfo(true) : gainInfo(false), eclatsB = Math.max(1, Math.round(5 * (GI.mult || 1)));
-  if (gagne) { son('victoire'); if (S.flash !== 'libre') { if (typeof guildeEvt === 'function') guildeEvt('boss', 1, Object.assign({ heros:herosS(S).prog, voie:S.heros }, GI)); objet = butinArmurerie(et, S.score + S.tour, GI.butin, GI.palier); } try { GM.jingle('victoire'); } catch (e) {} }
+  if (gagne) { son('victoire'); if (S.flash !== 'libre') { const egal = !!(S.flash || window.cryptEgal); if (typeof guildeEvt === 'function') guildeEvt('boss', 1, Object.assign({ heros:herosS(S).prog, voie:S.heros, egal }, GI)); objet = egal ? null : butinArmurerie(et, S.score + S.tour, GI.butin, GI.palier); } try { GM.jingle('victoire'); } catch (e) {} }
   else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function' && S.flash !== 'libre') gagneXP(Math.max(1, Math.round(10 * (GI.mult || 1))), 'Crypte explorée'); }
   try { localStorage.removeItem(CLE_PARTIE); } catch (e) {}
   dessine();
@@ -634,7 +634,7 @@ function lanceFlash() {
   S.flash = flashDuJour() ? 'libre' : 'compte'; S.fdefis = defisJourTire('crypte', C.FLASH_DEFIS); S.av = haInfo(choixH) ? haInfo(choixH).id : null;
   oublie(); S.des.forEach(d => d.neuf = true); visibles().forEach(c => c.neuve = true); sel = null; mode = null; son('melange'); dessine();
 }
-function lance(j, o) {
+function lance(j, o) { window.cryptEgal = !!j; // 29/11 soir : crypte du jour = chances égales, pas de butin d'équipement
   duJour = j; const D = lire(); D.heros = choixH; ecrire(D);
   // 29/11 (lot 2b « défis du jour ») : la crypte du jour devient ÉQUITABLE, comme le flash : aucun bonus du héros (niveau, rang, équipement,
   // Constellation, faces forgées), donc ni force suivie ni sceaux en plus ; la voie du héros garde son pouvoir de crypte. Règles du jour inchangées.
@@ -655,7 +655,7 @@ function lance(j, o) {
 if (typeof GM !== 'undefined') { try { GM.musique('carte') /* 16/11 soir : la piste « exploration » n'existe pas (page sans musique) */; GM.bouton(); } catch (e) {} }
 // 22/11 : le premier accueil est lancé après descente-ecran.js (le configurateur montre aussi la Descente)
 </script>
-<script src="configurateur.js?v=2a631c7b4a"></script>
+<script src="configurateur.js?v=102a6ee4f3"></script>
 <script src="descente-ecran.js?v=7947a31df8"></script>
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="guides-modes.js?v=e111523360"></script>

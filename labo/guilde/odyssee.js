@@ -749,7 +749,7 @@ function recompenseCombat(r) {
   const rgl = r.sansfin && r.sansfin.regle; if (rgl === 'cendres') or *= 2; if (rgl === 'horde' && cb.type === 'monstre') or += 15;
   if (cb.grandDefi && res.defiOk) or += 60;
   r.or += or;
-  if (typeof guildeEvt === 'function' && !r.simu) { guildeEvt(cb.type === 'boss' ? 'boss' : cb.type === 'elite' ? 'elite' : 'salle', 1, { heros:odyProg(r), voie:r.heros }); guildeEvt('or', or); } // 14/11 nuit : Rang
+  if (typeof guildeEvt === 'function' && !r.simu) { guildeEvt(cb.type === 'boss' ? 'boss' : cb.type === 'elite' ? 'elite' : 'salle', 1, { heros:odyProg(r), voie:r.heros, egal:!!r.egal }); guildeEvt('or', or); } // 14/11 nuit : Rang
   const out = { gagne:true, or, defiOk:res.defiOk, ennemi:HEROS[cb.ennemi].nom, type:cb.type, nemesisVaincue }; if (cb.mimique) out.mimique = true; if (cb.grandDefi) out.grandDefi = !!res.defiOk; if (typeof equipVictoire === 'function') equipVictoire(r, out);
   if (cb.type === 'elite') { r.fragments++; r.cles++; out.fragment = true; if (r.sacoche.length < 2) { r.sacoche.push('soin'); out.potion = true; } }
   if (cb.ombre) { r.or += 40; out.or += 40; out.ombre = OMBRES[cb.ombre].n; r.journal.push(`🌑 Ombre majeure (${OMBRES[cb.ombre].n}) vaincue : double butin !`); }
