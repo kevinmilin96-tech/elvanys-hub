@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-071257"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-073229"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -248,12 +248,12 @@
 <body>
 <div id="app"></div>
 <div id="fen"></div><div id="perso"></div>
-<script src="attente.js"></script>
+<script src="attente.js?v=4d257f32f6"></script>
 <script src="musique.js?v=44c203b364"></script>
 <script src="rang.js?v=aadc90c69b"></script>
 <script>window.AMIS_SANS_BOUTON = true;</script>
 <script src="amis.js?v=448087716c"></script>
-<script src="heros-etoiles.js?v=6063faeeab"></script>
+<script src="heros-etoiles.js?v=563e97d8e4"></script>
 <script src="progression-modes.js?v=5beed3e8fc"></script>
 <script src="aventuriers.js?v=f8271b58a0"></script>
 <script src="pouvoirs-heros.js?v=5ce48d7f78"></script>
@@ -1726,7 +1726,7 @@ else if (ESSAI) essaiAtelier(ESSAI); else if (sessionStorage.getItem('chron-en-j
 { const _a = accueil; accueil = function () { const r = _a.apply(this, arguments); guideMode('chroniques'); return r; }; }
 { const _d = dessine; dessine = function () { const r = _d.apply(this, arguments); if (S && !LOB) guideMode('chroniques-jeu'); musiqueDuMoment(); if (S && S.R && S.R.carte) chargeImagesCarte(); return r; }; } // 28/11 : les images d'une carte de l'atelier
 </script>
-<script src="chroniques-ecran.js?v=5cd2236b49"></script>
+<script src="chroniques-ecran.js?v=6d14451a13"></script>
 <script src="chroniques-initiative.js?v=037995c053"></script>
 </body>
 </html>

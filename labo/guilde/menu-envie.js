@@ -105,9 +105,10 @@ function envieInstalle(E, PRO) {
     descente:['🕯', 'linear-gradient(180deg, #05020d 0%, #2a1a0a 50%, #c2411e 100%)', '#ffb070'],
     rangs:['🎖', 'linear-gradient(180deg, #2a1a5c 0%, #5a2a6a 50%, #c8902f 100%)', '#ffd27a'],
     duelequip:['🪽', 'linear-gradient(180deg, #7cc8ff 0%, #2a5a9a 50%, #0f1a33 100%)', '#fff3c4'],
+    atelier:['🛠', 'linear-gradient(180deg, #1a1433 0%, #2a3e66 50%, #c99a5b 100%)', '#9fdcff'], // 29/11 : l'atelier des cartes
   });
   // 22/11 : les portails peints par Gemini (menu-recu/mode-*.webp) ; la Descente attend encore son image
-  if (typeof PRO_IMG !== 'undefined') ['vite', 'aventure', 'entreamis', 'maguilde', 'decks', 'pouvoirs', 'forgeron', 'aventuriers', 'profil', 'chasse', 'rangs', 'duelequip'].forEach(k => { PRO_IMG[k] = 'mode-' + k; });
+  if (typeof PRO_IMG !== 'undefined') ['vite', 'aventure', 'entreamis', 'maguilde', 'decks', 'pouvoirs', 'forgeron', 'aventuriers', 'profil', 'chasse', 'rangs', 'duelequip', 'atelier', 'salon'].forEach(k => { PRO_IMG[k] = 'mode-' + k; }); // 29/11 : atelier et salon attendent leur image (le dessin provisoire reste tant qu'elle manque)
   const S = typeof regleDeLaSemaine === 'function' ? regleDeLaSemaine().n : '';
   const zok = localStorage.getItem('guilde-tuto') === 'fait';
   E[''] = { titre:'Le monde de la Guilde', sous:'De quoi as-tu envie ?', portes:[
@@ -134,6 +135,7 @@ function envieInstalle(E, PRO) {
   E.amis = { titre:'👥 Entre amis', sous:'Chacun sur son téléphone, ou à plusieurs sur le même.', portes:[
     { nom:'Créer un salon', pro:'salon', href:'chroniques.html?ligne=1', desc:'Ouvre un salon, invite tes amis (👥 Inviter des amis), puis choisissez ensemble : les Chroniques, un Duel, ou reprendre une partie sauvegardée.' }, // 28/11 (l'utilisateur : « à part rejoindre avec un code, on n'a rien »)
     { nom:'Les Chroniques', pro:'chroniques', href:'chroniques.html', desc:'La soirée entre amis : jusqu’à 4 héros, un donjon dans le noir, des portes, des meubles à fouiller.' },
+    { nom:'L’atelier des cartes', pro:'atelier', href:'editeur.html', desc:'Dessine tes propres salles et donjons pour les Chroniques, règle les monstres et les pièges, puis joue-les avec tes amis.' }, // 29/11 : il n'avait pas de portail ; « Entre amis » car ses cartes se jouent dans les Chroniques
     { nom:'Duel contre un ami', pro:'duelami', href:'duel.html?ami=1', desc:'Chacun sur son téléphone : une salle, un code ou une invitation.' },
     { nom:'Contre un proche', pro:'proche', href:'duel.html?deux=1', desc:'À deux sur le même téléphone : chacun son héros, on se passe le téléphone à chaque tour.' },
     { nom:'L’Invasion', pro:'invasion', vers:'invasion', desc:'À deux contre les vagues du livre : l’Éveil de l’Abîme, le Réveil des Primordiaux, les grands boss.' },

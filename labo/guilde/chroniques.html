@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-071257"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-073229"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -53,7 +53,7 @@
   .horloge .c.mur { background:#0d0c12; filter:none; box-shadow:inset 0 0 0 .5px #ffffff0d; } /* 16/11 : façon carte de donjon (exemple de l'utilisateur) : vide noir quadrillé, murs = bordure de pierre */ /* 16/11 : mur sombre pour séparer les salles dessinées */
   .horloge .c.couloir { background:url('decor/couloir-horloger-v2.webp?v=1') 0 0 / calc(var(--t) * 2) calc(var(--t) * 2); filter:brightness(.85); }
   .horloge .c.porte.ouverte { background:url('decor/tuile-sol-horloge.webp?v=1') 0 0 / calc(var(--t) * 4) calc(var(--t) * 4); }
-  .c .oi { width:88%; height:88%; object-fit:contain; filter:drop-shadow(0 .4cqw .5cqw #000c); pointer-events:none; } .c .oi.fait { opacity:.4; filter:grayscale(1); } .c .oi.baisse { transform:rotate(180deg); }
+  .c .oi { width:88%; height:88%; object-fit:contain; filter:drop-shadow(0 .4cqw .5cqw #000c); pointer-events:none; } .c .oi.fait { opacity:.4; filter:grayscale(1); } .c .oi.off { opacity:.35; filter:grayscale(1); } .c .oi.braise-sol, .c .oi.stal-ic { width:70%; height:70%; } .c .oi.baisse { transform:rotate(180deg); }
   .c .cad { position:absolute; right:2%; bottom:2%; font-size:calc(var(--t) * .34); }
   .c.porte.img { background-color:transparent; box-shadow:none; }
   .c.mur { background:url('decor/tuile-roche-brulees.webp') 0 0 / calc(var(--t) * 4) calc(var(--t) * 4); filter:brightness(.3) saturate(.6); }
@@ -248,11 +248,12 @@
 <body>
 <div id="app"></div>
 <div id="fen"></div><div id="perso"></div>
+<script src="attente.js?v=4d257f32f6"></script>
 <script src="musique.js?v=44c203b364"></script>
 <script src="rang.js?v=aadc90c69b"></script>
 <script>window.AMIS_SANS_BOUTON = true;</script>
 <script src="amis.js?v=448087716c"></script>
-<script src="heros-etoiles.js?v=6063faeeab"></script>
+<script src="heros-etoiles.js?v=563e97d8e4"></script>
 <script src="progression-modes.js?v=5beed3e8fc"></script>
 <script src="aventuriers.js?v=f8271b58a0"></script>
 <script src="pouvoirs-heros.js?v=5ce48d7f78"></script>
@@ -398,7 +399,11 @@ function fondSalle(S, x, y) {
   const [x0, y0, w, h] = K.rectSalle(S, id);
   return `background:url('decor/salle-${f}.webp?v=2') calc(var(--t) * ${x0 - x}) calc(var(--t) * ${y0 - y}) / calc(var(--t) * ${w}) calc(var(--t) * ${h}) no-repeat;`;
 }
-const objImg = (n, cl) => OBJ_PEINTS.includes(n) ? `<img class="oi ${cl || ''}" src="decor/obj-${n}.webp?v=1" alt="">` : null;
+// 29/11 : les objets et meubles EN ATTENTE de leur image (Claude les range dans decor/obj-<clé>.webp) : l'image dès qu'elle existe, l'émoji sinon
+// 29/11 : les trois gardiens des Terres brûlées v2 avaient un portrait emprunté : leur portrait à eux dès qu'il existe
+const imgBete = m => { const n = { reinesal:'reinesal', chaman:'chamancendres', golemmagma:'golemmagma' }[m.b]; return n && typeof imgPrete === 'function' && imgPrete(`portraits/m-${n}.webp`, () => { try { if (S) dessine(); } catch (e) {} }) ? n : m.img; };
+const OBJ_ATTENTE = ['caisse', 'lit', 'tente', 'bureau', 'banc', 'cristaux', 'fontaine', 'source', 'rune', 'cristal', 'braise', 'brasier', 'stalactite', 'porte-basalte', 'livre', 'autelfeu', 'lave', 'eruption'];
+const objImg = (n, cl) => OBJ_PEINTS.includes(n) || OBJ_ATTENTE.includes(n) && typeof imgPrete === 'function' && imgPrete(`decor/obj-${n}.webp?v=1`, () => { try { if (S) dessine(); } catch (e) {} }) ? `<img class="oi ${cl || ''}" src="decor/obj-${n}.webp?v=1" alt="">` : null;
 // 16/11 (l'utilisateur : « un texte sur chaque objet pour ne pas fouiller n'importe où ») : le nom du meuble, écrit dessus
 function nomMeuble(o, court) { const n = o.nom || (K.MEUBLE_N[o.t] || 'le meuble'); const sans = n.replace(/^(le |la |les |l’)/, ''); return court ? sans.charAt(0).toUpperCase() + sans.slice(1) : n.charAt(0).toUpperCase() + n.slice(1); }
 const MEUBLE_E = { caisse:'📦', coffre:'🧰', armoire:'🗄️', tonneaux:'🛢️', tombeau:'🪦', etabli:'🛠️', cheminee:'🔥', lit:'🛏️', tente:'⛺', etagere:'📚', bureau:'🪑', banc:'🪑', autel:'🕯️', fontaine:'⛲', cristaux:'💎' };
@@ -865,15 +870,15 @@ function dessine() {
     if (o && o.meuble && o.piegeVu && !o.fouille) inner += '<span class="o piege-vu meuble-p">⚠️</span>';
     // 28/11 (l'utilisateur : « on doit les mettre où, le feu tout en haut on le trouve pas ») : sur une carte PEINTE, le grand brasier n'était pas montré :
     // on le dessine (gros feu qui brûle), avec son compteur, et la case s'allume quand le héros qui porte une braise est juste à côté
-    if (peint && vu && mur === 'A') { const ok = h.porte && K.dist(h, { x, y }) === 1; cl += ' brasier' + (ok ? ' cible' : ''); inner = `<span class="o brasier-ic">${K.SCEN[S.scen].axeE || '🔥'}</span><span class="lv">${R.rouagesPoses}/${K.SCEN[S.scen].nbObj || 3}</span>`; }
+    if (peint && vu && mur === 'A') { const ok = h.porte && K.dist(h, { x, y }) === 1; cl += ' brasier' + (ok ? ' cible' : ''); inner = `${objImg('brasier', 'brasier-ic') || `<span class="o brasier-ic">${K.SCEN[S.scen].axeE || '🔥'}</span>`}<span class="lv">${R.rouagesPoses}/${K.SCEN[S.scen].nbObj || 3}</span>`; }
     // 28/11 : les Terres brûlées v2 : fissures de lave, stalactites annoncées, objets de quête, porte de basalte, braises au sol, meubles fouillés
     if ((peint || R.carte) && vu && R.v2) { const q = o && ['fontaine', 'source', 'rune', 'cristal'].includes(o.t) ? o : null;
       if (R.lave && R.lave[c]) cl += ' lave';
-      if ((R.stal || []).some(([a, b]) => a === x && b === y)) { cl += ' stal'; inner += '<span class="o stal-ic">⚠</span>'; }
-      if (q) { inner += `<span class="o q ${q.t === 'rune' && !q.on || q.t === 'cristal' && !q.on ? 'off' : ''}">${{ fontaine:'⛲', source:'♨', rune:q.e, cristal:'💎' }[q.t]}</span>${q.t === 'fontaine' && !q.fait ? `<span class="lv">${q.v.length}/3</span>` : ''}`;
+      if ((R.stal || []).some(([a, b]) => a === x && b === y)) { cl += ' stal'; inner += objImg('stalactite', 'stal-ic') || '<span class="o stal-ic">⚠</span>'; }
+      if (q) { const off = q.t === 'rune' && !q.on || q.t === 'cristal' && !q.on ? 'off' : ''; inner += `${objImg(q.t, off) || `<span class="o q ${off}">${{ fontaine:'⛲', source:'♨', rune:q.e, cristal:'💎' }[q.t]}</span>`}${q.t === 'fontaine' && !q.fait ? `<span class="lv">${q.v.length}/3</span>` : ''}`;
         if (d && Math.max(Math.abs(h.x - x), Math.abs(h.y - y)) <= 1 && (q.t !== 'rune' && q.t !== 'cristal' || q.on) && !(q.t === 'fontaine' && q.fait)) cl += ' cible'; }
-      if (p && !p.ouverte) inner += `<span class="o">🚪</span>${p.basalte && !S.cleBasalte ? '<span class="cad">🔒</span>' : ''}`;
-      if (o && o.t === 'rouage') inner += '<span class="o braise-sol">🔥</span>';
+      if (p && !p.ouverte) inner += `${p.basalte && objImg('porte-basalte') || '<span class="o">🚪</span>'}${p.basalte && !S.cleBasalte ? '<span class="cad">🔒</span>' : ''}`;
+      if (o && o.t === 'rouage') inner += objImg('braise', 'braise-sol') || '<span class="o braise-sol">🔥</span>';
       if (o && o.meuble && o.fouille) inner += '<span class="fm">✓</span>'; }
     if (R.plan === 2 && R.liens[c] && vu) { const ly = +R.liens[c].split(',')[1]; inner += `<span class="escfl" title="${esc(K.etageDe(S, ly))}">${ly < y ? '⬆' : '⬇'}<small>${S.heros[actif].x === x && S.heros[actif].y === y ? (ly < y ? 'monter' : 'descendre') : esc(K.etageDe(S, ly).replace('Rez-de-chaussée', 'RDC').replace('Le sommet', 'sommet'))}</small></span>`; } // 16/11 : le sens de l'escalier écrit en clair
     // 16/11 : le BOUT d'un couloir sans issue (image Gemini couloir-impasse : mur à droite, tournée vers le côté fermé)
@@ -888,7 +893,7 @@ function dessine() {
       if (d && (F.aTerre || (S.runePrete && !S.runePrise)) && Math.max(Math.abs(h.x - x), Math.abs(h.y - y)) <= 1) cl += ' cible'; }
     const mm = B || m;
     if (mm && vu && (B || vueForcee || eclaire(x, y))) { const it = mm.entrave >= R.tour ? '🌵' : mm.it === 'frappe' ? `⚔${mm.att}` : mm.it === 'garde' ? '🛡' : mm.it === 'soin' ? '💚' : mm.it === 'fuit' ? '🏃' : mm.it === 'remonte' ? '⏳' : mm.it === 'levier' ? '🎚' : mm.it === 'elan' ? '⚡' : mm.it === 'charge' ? `⚡${mm.att + 2}` : mm.it === 'gros' ? `💥${mm.att + 2}` : mm.it === 'hesite' ? '💬' : mm.it === 'cachee' ? '🌋' : mm.it === 'fonce' ? `💨${mm.att}` : ''; const it2 = B && B.dort ? '💤' : B && B.b === 'roihiver' && K.bossIntouchable(S, B) ? '💠' : it;
-      inner += `<div class="jeton ${B ? 'boss' : ''}" id="j-${mm.id}" style="--c:${B ? '#ff7a4a' : K.BETES[mm.b].elite ? '#f3c96b' : '#8a98b8'}"><img src="portraits/m-${mm.img}.webp" alt="" onerror="this.onerror=null;this.src='portraits/m-coucou.webp'"><span class="it">${it2}</span><span class="sc">🔒${mm.sceaux.filter(s => !s.ok).length}</span>${S.scen === 'brulees' && R.v2 && !B && K.BETES[mm.b].elite && mm.carT !== R.tour ? '<span class="cara" title="Carapace : le premier coup du tour ne compte pas">🪨</span>' : ''}${B && B.feu ? '<span class="cara" title="Bouclier de feu">🔥</span>' : ''}</div>`;
+      inner += `<div class="jeton ${B ? 'boss' : ''}" id="j-${mm.id}" style="--c:${B ? '#ff7a4a' : K.BETES[mm.b].elite ? '#f3c96b' : '#8a98b8'}"><img src="portraits/m-${imgBete(mm)}.webp" alt="" onerror="this.onerror=null;this.src='portraits/m-coucou.webp'"><span class="it">${it2}</span><span class="sc">🔒${mm.sceaux.filter(s => !s.ok).length}</span>${S.scen === 'brulees' && R.v2 && !B && K.BETES[mm.b].elite && mm.carT !== R.tour ? '<span class="cara" title="Carapace : le premier coup du tour ne compte pas">🪨</span>' : ''}${B && B.feu ? '<span class="cara" title="Bouclier de feu">🔥</span>' : ''}</div>`;
       if (d && !d.pas && K.aPortee(S, h, mm)) cl += ' cible'; }
     if ((mur === 'O' || mur === 'o') && R.plan === 2 && R.statuesOk && !h.flamme) cl += ' autel-cible'; // 16/11 soir : on voit qu'on peut toucher le feu
     if (d && vu && (p && !p.ouverte || (o && (o.meuble && !o.fouille || o.t === 'levier' || o.t === 'livre')) || mur === 'A') && K.dist(h, { x, y }) === 1 || (d && vu && mur === 'T' && !R.statuesOk && R.salle[c] && R.salle[K.cle(h.x, h.y)] === R.salle[c])) cl += ' cible';
@@ -1721,7 +1726,7 @@ else if (ESSAI) essaiAtelier(ESSAI); else if (sessionStorage.getItem('chron-en-j
 { const _a = accueil; accueil = function () { const r = _a.apply(this, arguments); guideMode('chroniques'); return r; }; }
 { const _d = dessine; dessine = function () { const r = _d.apply(this, arguments); if (S && !LOB) guideMode('chroniques-jeu'); musiqueDuMoment(); if (S && S.R && S.R.carte) chargeImagesCarte(); return r; }; } // 28/11 : les images d'une carte de l'atelier
 </script>
-<script src="chroniques-ecran.js?v=5cd2236b49"></script>
+<script src="chroniques-ecran.js?v=6d14451a13"></script>
 <script src="chroniques-initiative.js?v=037995c053"></script>
 </body>
 </html>

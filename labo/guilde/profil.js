@@ -79,12 +79,15 @@ const FONDS = {
 // 25/11 : les cadres peints des titres (cadres/profil-<titre>.webp), posés par-dessus le portrait
 const CADRES_PEINTS = ['serie7', 'serie30', 'serie100', 'fidele30', 'fidele100', 'hiver1', 'veteran', 'abysses', 'diplome', 'odyssee', 'neant', 'traversee', 'rempart', 'sceaux', 'profondeurs', 'chroniques', 'fosse', 'sphinx', 'apprenti', 'compagnon', 'maitre', 'champion', 'legende', 'archimage'];
 // 27/11 : un cadre peint par titre, sauf les titres des succès (s-…) qui partagent « succes » et ceux des points de succès (sp-…) qui partagent « archiviste »
+// 29/11 : cadres et emblèmes EN ATTENTE de leur image : ils passent dans les listes dès que le fichier existe (sonde au chargement)
+if (typeof Image !== 'undefined') { [['cadres/profil-', 'briseur1', CADRES_PEINTS]].forEach(([d, k, L]) => { const i = new Image(); i.onload = () => { if (!L.includes(k)) L.push(k); }; i.src = d + k + '.webp?v=1'; }); }
 const cadrePeint = t => !t ? null : CADRES_PEINTS.includes(t) ? t : /^sp-/.test(t) ? 'archiviste' : /^s-/.test(t) ? 'succes' : null;
 // 26/11 : les cadres qui ont un ruban peint : le mot que le jeu écrit dessus (profil.html, .ruban)
 const CADRES_RUBAN = {}; // 26/11 (l'utilisateur) : pas de mot écrit par le jeu sur un ruban : rien, ou c'est Gemini qui l'écrit
 // 25/11 : les emblèmes peints (ui/emblemes/emb-<clé>.webp), l'émoji sinon
 const EMB_PEINTS = ['flocon', 'de', 'vague', 'crane', 'parchemin', 'lune', 'sphinx', 'lion', 'loup', 'dragon', 'hibou', 'chat', 'epee', 'bouclier', 'etoile', 'flamme', 'eclair', 'couronne', 'diamant', 'comete'];
 const emIco = (k, e, px) => EMB_PEINTS.includes(k) ? `<img src="ui/emblemes/emb-${k}.webp?v=1" alt="" style="width:${px}px;height:${px}px;object-fit:contain;vertical-align:middle;box-shadow:none;border-radius:0">` : e;
+if (typeof Image !== 'undefined') ['cle', 'oeil'].forEach(k => { const i = new Image(); i.onload = () => { if (!EMB_PEINTS.includes(k)) EMB_PEINTS.push(k); }; i.src = `ui/emblemes/emb-${k}.webp?v=1`; }); // 29/11 : emblèmes en attente
 const EMBLEMES = [['aucun', '—'], ['lion', '🦁'], ['loup', '🐺'], ['dragon', '🐉'], ['hibou', '🦉'], ['chat', '🐱'], ['epee', '⚔️'], ['bouclier', '🛡️'], ['etoile', '⭐'],
   ['flamme', '🔥', { r:4 }], ['eclair', '⚡', { r:7 }], ['couronne', '👑', { r:12 }], ['diamant', '💎', { r:18 }], ['comete', '☄️', { r:25 }],
   ['flocon', '❄️', { alm:['embleme', 'flocon'] }], ['de', '🎲', { t:'diplome' }], ['vague', '🌊', { t:'traversee' }], ['crane', '💀', { t:'fosse' }], ['parchemin', '📜', { t:'chroniques' }], ['lune', '🌑', { t:'neant' }], ['sphinx', '🧩', { t:'sphinx' }], ['cle', '🗝️', { t:'serie7' }], ['oeil', '👁️', { t:'serie100' }]];

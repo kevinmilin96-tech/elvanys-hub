@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-071257"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
+<head><meta name="guilde-version" content="20261129-073229"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -202,7 +202,7 @@
   .carteA .dos { background:repeating-linear-gradient(45deg, #3a2f12 0 8px, #4a3a16 8px 16px); border:3px solid #f3c96b; display:flex; align-items:center; justify-content:center; font-size:38px; transform:rotateY(180deg); }
   .carteA .face { background:linear-gradient(180deg, #2a2548, #17132b); border:3px solid #9a94b8; padding:6px 5px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px; overflow:hidden; }
   .carteA .face .ra { font-size:10px; text-transform:uppercase; letter-spacing:1px; padding:0 5px; border-radius:6px; background:#0006; }
-  .carteA .face .em { font-size:30px; line-height:1.1; } .carteA .face b { font-size:13px; color:#ffe9b0; line-height:1.15; } .carteA .face p { margin:0; font-size:11px; line-height:1.25; color:#e7e0ff; }
+  .carteA .face .em { font-size:30px; line-height:1.1; } .carteA .face img.ill { width:100%; height:58px; object-fit:cover; border-radius:8px; flex:none; font-size:0; } .mesA img.ill { width:44px; height:33px; object-fit:cover; border-radius:6px; flex:none; } .grilleC .c img.ill { width:100%; height:42px; object-fit:cover; border-radius:6px; display:block; } #besace .bs img.ico, .vole img.ico, .piege img.ico { width:100%; height:100%; object-fit:contain; } .piege img.ico { width:30px; height:30px; } .sortB img.ico { width:80%; height:80%; object-fit:contain; } .cadeau img.ico { border-radius:0; } .carteA .face b { font-size:13px; color:#ffe9b0; line-height:1.15; } .carteA .face p { margin:0; font-size:11px; line-height:1.25; color:#e7e0ff; }
   .carteA .face .pl { font-size:10px; color:#ffd76b; line-height:1.2; }
   .carteA.r-r .face { border-color:#4ea5ff; box-shadow:inset 0 0 14px #4ea5ff66; } .carteA.r-r .ra { color:#9dd0ff; }
   .carteA.r-e .face { border-color:#b46bff; box-shadow:inset 0 0 16px #b46bff77; } .carteA.r-e .ra { color:#d9b3ff; }
@@ -257,12 +257,13 @@
 <body>
 <div id="app"></div>
 <div id="fen"></div>
+<script src="attente.js?v=4d257f32f6"></script>
 <script src="guide.js?v=ceb10204e9"></script>
 <script src="musique.js?v=44c203b364"></script>
 <script src="rang.js?v=aadc90c69b"></script>
-<script src="heros-etoiles.js?v=6063faeeab"></script>
+<script src="heros-etoiles.js?v=563e97d8e4"></script>
 <script src="donnees.js?v=911da28260"></script>
-<script src="rempart-moteur.js?v=6f82798c45"></script>
+<script src="rempart-moteur.js?v=96fa4d8f62"></script>
 <script src="configurateur.js?v=4c1cf7d25b"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script>
@@ -340,7 +341,7 @@ function demarre(niveau, k, heroique) {
     <div id="plateau" class="${M2 ? 'monde2' : ''}"></div>
     <div id="bas"><div class="l1"><div class="energie" id="energie"></div><div class="boutique" id="boutique"></div></div>
       <div class="l2"><div class="des" id="des"></div><button class="bowling" id="bowl" onclick="choisitBowling()" ${S.L.bowling ? '' : 'style="display:none"'}>🎳</button>
-      <button class="sortB" id="sortB" onclick="choisitSort()">${P.SORTS_R[v].e}<small></small></button><button class="heros-u" id="hu" onclick="goUltime()"><img src="${imgHeros(k)}" onerror="this.src='portraits/${v}.webp'" alt=""><span class="u">⚡ Ultime</span></button></div>
+      <button class="sortB" id="sortB" onclick="choisitSort()">${imgOu(`decor/sort-${v}.webp?v=1`, P.SORTS_R[v].e, 'class="ico"')}<small></small></button><button class="heros-u" id="hu" onclick="goUltime()"><img src="${imgHeros(k)}" onerror="this.src='portraits/${v}.webp'" alt=""><span class="u">⚡ Ultime</span></button></div>
       <div id="msg"></div></div>`;
   dessineBas(); geometrie(); dessinePlateau();
   try { const ro = new ResizeObserver(() => { const pl = document.getElementById('plateau'); if (S && pl && G && (Math.abs(pl.clientHeight - G.H) > 2 || Math.abs(pl.clientWidth - G.W) > 2)) { geometrie(); dessinePlateau(); } }); ro.observe(document.getElementById('plateau')); } catch (e) {}
@@ -403,7 +404,7 @@ function htmlCase(t, i) {
   if (t.puits) return `<div class="tour">${S.heros === 'pip' ? `<img class="hb" src="portraits/pip.webp" alt="">` : ''}<img class="pu" src="decor/obj-puits-runes.webp?v=1" alt=""></div>`; // 27/11 : image reçue
   if (t.rune) return `<div class="tour"><div class="runeT"><img src="${FACE(S.heros, t.paire)}" alt=""></div><span class="so">${P.EFFET_PAIRE[t.paire].e}<small>${t.rv}</small></span></div>`;
   const n = Math.min(3, t.niv), hb = P.bonusHeros(S, t) && S.heros !== 'aldric' ? `<img class="hb" src="portraits/${S.heros}.webp" alt="">` : '';
-  const TI = TOUR_IMG[t.v]; return `<div class="tour">${hb}${TI ? `<img class="tr" src="tours/${TI}.webp?v=2" alt="">` : `<img class="canon" src="tours/canon-${S.heros}-${n}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${n}.webp?v=2'" alt="">`}${t.evo ? '<span class="evoB">⭐</span>' : ''}${t.noye > 0 ? '<span class="noyeI">🌊</span>' : ''}${t.assomme > 0 ? '<span class="assI">🦑</span>' : ''}${t.reforge > 0 ? `<span class="rfg">⚒ ${Math.ceil(t.reforge)}</span>` : ''}<span class="so n${Math.min(4, t.niv)}">${P.SORTES[t.v].e} <b>${t.niv}</b>${t.et ? `<i class="ets">★${t.et}</i>` : ''}</span>${deMonte(t) >= 0 ? `<button class="plus1" onpointerdown="event.stopPropagation();event.preventDefault();monteParDe(${i})">⬆+1</button>` : ''}${P.pouvoirPret(t) && porteur(t) ? `<button class="pw" onpointerdown="event.stopPropagation();event.preventDefault();pouvoirDirect(${i})">✦</button>` : t.niv >= P.R.nivMax ? (t.spe ? `<span class="spe ok">${t.spe.toUpperCase()}</span>` : '<span class="spe">!</span>') : ''}</div>`;
+  const TI = TOUR_IMG[t.v], TE = t.evo && imgPrete(`tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=1`, () => S && rafraichit()); return `<div class="tour">${hb}${TI ? `<img class="tr" src="${TE ? `tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=1` : `tours/${TI}.webp?v=2`}" alt="">` : `<img class="canon" src="tours/canon-${S.heros}-${n}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${n}.webp?v=2'" alt="">`}${t.evo ? '<span class="evoB">⭐</span>' : ''}${t.noye > 0 ? '<span class="noyeI">🌊</span>' : ''}${t.assomme > 0 ? '<span class="assI">🦑</span>' : ''}${t.reforge > 0 ? `<span class="rfg">⚒ ${Math.ceil(t.reforge)}</span>` : ''}<span class="so n${Math.min(4, t.niv)}">${P.SORTES[t.v].e} <b>${t.niv}</b>${t.et ? `<i class="ets">★${t.et}</i>` : ''}</span>${deMonte(t) >= 0 ? `<button class="plus1" onpointerdown="event.stopPropagation();event.preventDefault();monteParDe(${i})">⬆+1</button>` : ''}${P.pouvoirPret(t) && porteur(t) ? `<button class="pw" onpointerdown="event.stopPropagation();event.preventDefault();pouvoirDirect(${i})">✦</button>` : t.niv >= P.R.nivMax ? (t.spe ? `<span class="spe ok">${t.spe.toUpperCase()}</span>` : '<span class="spe">!</span>') : ''}</div>`;
 }
 function caseOk(i) {
   if (!sel) return false; const t = S.cases[i];
@@ -454,7 +455,7 @@ function majMonstres() {
     el.innerHTML = `<b>${P.MONSTRES[a.m] ? P.MONSTRES[a.m].e : '👹'}</b><i>▼</i>`; el.classList.toggle('vide', !P.defendu(S, a.c)); el.classList.toggle('der', !!a.der); }
   // les murs de ronces
   S.pieges.forEach(x => { const id = 'pg' + x.id; vus.add(id); let el = document.getElementById(id);
-    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'piege ' + x.k; el.textContent = P.OBJETS[x.k].e; el.style.left = xPx(x.c) + 'px'; el.style.top = yPx(x.y) + 'px'; box.appendChild(el); } });
+    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'piege ' + x.k; el.innerHTML = icoObjet(x.k); el.style.left = xPx(x.c) + 'px'; el.style.top = yPx(x.y) + 'px'; box.appendChild(el); } });
   (S.appats || []).forEach(x => { const id = 'ap' + x.id; vus.add(id); let el = document.getElementById(id);
     if (!el) { el = document.createElement('div'); el.id = id; el.className = 'piege appat'; el.textContent = '🥩'; el.style.left = xPx(x.c) + 'px'; el.style.top = yPx(x.y) + 'px'; box.appendChild(el); } });
   S.detours.forEach(x => { const id = 'dt' + x.c; vus.add(id); let el = document.getElementById(id);
@@ -526,7 +527,7 @@ function appel() { if (!S || S.fini) return; const A = P.appelInfo(S); if (!A) r
 function majEvts(pl) {
   let c = document.getElementById('cadeau'); const x = S.cadeau;
   if (x && (!c || c.dataset.id != x.id)) { if (c) c.remove(); const E = P.EVTS[x.k]; c = document.createElement('button'); c.id = 'cadeau'; c.dataset.id = x.id; c.className = 'cadeau ' + x.k;
-    c.innerHTML = x.k === 'moustache' ? '<img src="ui/moustache.webp" alt=""><b>💰</b>' : x.k === 'destin' ? `<img src="${FACE(S.heros, 6)}" alt="">` : `<span>${E.e}</span>`;
+    c.innerHTML = x.k === 'moustache' ? '<img src="ui/moustache.webp" alt=""><b>💰</b>' : x.k === 'destin' ? `<img src="${FACE(S.heros, 6)}" alt="">` : x.k === 'dore' ? '<img src="portraits/d-gobelin.webp?v=1" alt="" style="filter:sepia(1) saturate(3) hue-rotate(-10deg) brightness(1.15)">' : x.k === 'charge' ? '<img src="portraits/d-sanglier.webp?v=1" alt="">' : imgOu(`decor/surprise-${x.k}.webp?v=1`, `<span>${E.e}</span>`, 'class="ico"');
     c.style.top = (x.y * 100) + '%'; c.style.animationDuration = x.max + 's'; c.onpointerdown = ev => { ev.preventDefault(); ev.stopPropagation(); toucheCadeau(); }; pl.appendChild(c); }
   if (!x && c) c.remove();
   let d = document.getElementById('defiB'); if (S.defi) { if (!d) { d = document.createElement('div'); d.id = 'defiB'; pl.appendChild(d); }
@@ -542,13 +543,13 @@ function majBesace() { const pl = document.getElementById('plateau'); if (!pl ||
   if (!b) { b = document.createElement('div'); b.id = 'besace'; pl.appendChild(b); }
   const sig = JSON.stringify([S.deObjet, S.besaceMax, S.besace.map(o => o.id), sel && sel.t === 'objet' ? sel.n : -1]); if (b.dataset.sig === sig) return; b.dataset.sig = sig;
   b.innerHTML = (S.deObjet ? `<button class="bs de" onpointerdown="event.preventDefault();lanceDeObjet()" title="Lancer le dé de la besace">🎲${S.deObjet > 1 ? `<small>${S.deObjet}</small>` : ''}</button>` : '')
-    + Array.from({ length:S.besaceMax }, (_, n) => n).map(n => { const o = S.besace[n]; return o ? `<button class="bs ${sel && sel.t === 'objet' && sel.n === n ? 'on' : ''}" onpointerdown="event.preventDefault();choisitObjet(${n})">${o.k === 'joker' ? '🃏' : P.OBJETS[o.k].e}</button>` : '<span class="bs vide">🎒</span>'; }).join(''); }
+    + Array.from({ length:S.besaceMax }, (_, n) => n).map(n => { const o = S.besace[n]; return o ? `<button class="bs ${sel && sel.t === 'objet' && sel.n === n ? 'on' : ''}" onpointerdown="event.preventDefault();choisitObjet(${n})">${icoObjet(o.k)}</button>` : '<span class="bs vide">🎒</span>'; }).join(''); }
 function lanceDeObjet() { marqueGeste(); if (!S || S.fini || pause || fen.innerHTML) return; const e = P.lancerObjet(S); if (e) { dis(e, true); return; }
   const o = S.besace[S.besace.length - 1]; son('des'); try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (e) {}
   const pl = document.getElementById('plateau'), d = document.createElement('div'); d.className = 'deObjet'; d.innerHTML = `<img src="${FACE(S.heros, 1)}" alt="">`; pl.appendChild(d);
   const img = d.querySelector('img'); let n = 0; const tic = setInterval(() => { img.src = FACE(S.heros, 1 + (n++ % 6)); if (n > 7) { clearInterval(tic); img.src = FACE(S.heros, o.f); d.classList.add('fini'); son('ok'); } }, 85);
   setTimeout(() => { const b = document.querySelector('#besace .bs:not(.de):not(.vide):last-of-type') || document.getElementById('besace'), r = pl.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    const v = document.createElement('div'); v.className = 'vole'; v.textContent = o.k === 'joker' ? '🃏' : P.OBJETS[o.k].e; pl.appendChild(v);
+    const v = document.createElement('div'); v.className = 'vole'; v.innerHTML = icoObjet(o.k); pl.appendChild(v);
     v.animate([{ left:'50%', top:'45%', transform:'translate(-50%,-50%) scale(2)' }, { left:(rb.left - r.left + rb.width / 2) + 'px', top:(rb.top - r.top + rb.height / 2) + 'px', transform:'translate(-50%,-50%) scale(1)' }], { duration:450, easing:'ease-in' }).onfinish = () => { v.remove(); son('poser'); }; }, 1150);
   setTimeout(() => { d.remove(); }, 1150); setTimeout(() => { banniere(o.k === 'joker' ? '🎲 6 : 🃏 Joker, l’objet de ton choix !' : `🎲 ${o.f} : ${P.OBJETS[o.k].e} ${P.OBJETS[o.k].n}`, true);
     if (!localStorage.getItem('guilde-rempart-besace')) { localStorage.setItem('guilde-rempart-besace', '1'); dis(`🎒 ${o.k === 'joker' ? 'Le joker' : P.OBJETS[o.k].n} est dans ta besace (en bas à gauche) : touche-le, puis le plateau là où tu le veux.`); } rafraichit(); }, 800); }
@@ -776,9 +777,14 @@ function majKraken() { const box = document.getElementById('kraken'); if (!box |
   const en = document.getElementById('encres'); if (en) { const sg = S.encre && S.encre.t > 0 && !(S.cloche > 0) ? S.encre.cs.join(',') : ''; if (en.dataset.sg !== sg) { en.dataset.sg = sg; en.innerHTML = sg ? S.encre.cs.map(c => `<div class="encre" style="left:${xPx(c) - G.cw * .5}px;width:${G.cw}px;height:${G.H - G.RH}px"></div>`).join('') : ''; } } }
 // ---------------------------------------------------------------- 29/11 : le choix d'amélioration
 const RAR_TXT = k => P.RARETES[P.AMELIO[k].r].n;
+// 29/11 : l'illustration de chaque carte (cartes-rempart/<clé>.webp), l'émoji en attendant ; idem objets de la besace, surprises, sorts, tours évoluées
+const SORTE_K = { 1:'givre', 2:'poison', 3:'archers', 4:'canon', 5:'foudre', 6:'grande' };
+const illCarte = (k, cls = 'em') => imgOu(`cartes-rempart/${k}.webp?v=1`, `<span class="${cls}">${P.AMELIO[k].e}</span>`, `class="ill ${cls}"`);
+[...Object.keys(P.OBJETS), 'joker'].forEach(k => imgPrete(`decor/besace-${k}.webp?v=1`)); Object.values(SORTE_K).forEach(k => imgPrete(`tours/rempart3-evo-${k}.webp?v=1`));
+const icoObjet = k => imgPrete(`decor/besace-${k}.webp?v=1`, () => S && rafraichit()) ? `<img class="ico" src="decor/besace-${k}.webp?v=1" alt="">` : (k === 'joker' ? '🃏' : P.OBJETS[k].e);
 function carteHTML(k, j, contre) { const A = P.AMELIO[k];
   const plus = [A.evo ? `⭐ Peut faire évoluer ta ${P.SORTES[A.evo].n.toLowerCase()} niveau 4 : ${P.EVOS[A.evo].n}` : '', A.duo ? `✦ Duo ${A.duo.map(f => P.FAMILLES[f]).join(' + ')}` : '', A.fam ? P.FAMILLES[A.fam] : '', (A.contre || []).includes(contre) ? `🛡 Contre : ${P.MONSTRES[contre] ? P.MONSTRES[contre].n : contre}` : ''].filter(Boolean);
-  return `<button class="carteA r-${A.r} ${(A.contre || []).includes(contre) ? 'contre' : ''}" style="animation-delay:${.15 + j * .35}s" onclick="prendCarte('${k}', this)"><div class="dos">🃏</div><div class="face"><span class="ra">${RAR_TXT(k)}</span><span class="em">${A.e}</span><b>${nbsp(A.n)}</b><p>${nbsp(A.d)}</p>${plus.map(x => `<span class="pl">${nbsp(x)}</span>`).join('')}</div></button>`; }
+  return `<button class="carteA r-${A.r} ${(A.contre || []).includes(contre) ? 'contre' : ''}" style="animation-delay:${.15 + j * .35}s" onclick="prendCarte('${k}', this)"><div class="dos">🃏</div><div class="face"><span class="ra">${RAR_TXT(k)}</span>${illCarte(k)}<b>${nbsp(A.n)}</b><p>${nbsp(A.d)}</p>${plus.map(x => `<span class="pl">${nbsp(x)}</span>`).join('')}</div></button>`; }
 function montreChoix() { const C = S.choix; if (!C) return; son('melange');
   const d = lire(); C.cartes.forEach(k => { d.cartes[k] = d.cartes[k] || { vic:0, pris:0 }; }); ecrire(d);
   fen.innerHTML = `<div class="fenetre"><div class="choixF"><h2>🃏 Choisis une amélioration</h2><p class="doux">${nbsp(`Elle dure jusqu’à la fin de la partie.${C.contre && P.MONSTRES[C.contre] ? ` Un monstre qui dérange arrive (${P.MONSTRES[C.contre].e} ${P.MONSTRES[C.contre].n}) : la carte marquée 🛡 le contre.` : ''}`)}</p>
@@ -792,14 +798,14 @@ function passeCartes() { P.passerChoix(S); fen.innerHTML = ''; son('vendre'); ba
 function majPile(pl) { let b = document.getElementById('pileA'); if (!b) { b = document.createElement('button'); b.id = 'pileA'; b.onpointerdown = ev => { ev.preventDefault(); ev.stopPropagation(); marqueGeste(); mesAmelio(); }; pl.appendChild(b); }
   const t = `🃏 ${S.amelio.length}`; if (b.textContent !== t) b.textContent = t; b.classList.toggle('vide', !S.amelio.length); }
 function mesAmelio(depuisChoix) { if (!S) return; const L = S.amelio.map(k => { const A = P.AMELIO[k], g = A.grandit ? ` <span class="doux">(a grandi ${S.grandit[k] || 0} fois)</span>` : '', ev = A.evo ? ` <span class="doux">${S.cases.some(t => t && t.evo && t.v === A.evo) ? `⭐ ${P.EVOS[A.evo].n} est là !` : `⭐ fait évoluer ta ${P.SORTES[A.evo].n.toLowerCase()} niveau 4`}</span>` : '';
-    return `<div class="mesA"><span class="em">${A.e}</span><div><b>${A.n}</b> <small class="doux">${RAR_TXT(k)}</small><br><small>${A.d}</small>${g}${ev}</div></div>`; }).join('');
+    return `<div class="mesA">${illCarte(k)}<div><b>${A.n}</b> <small class="doux">${RAR_TXT(k)}</small><br><small>${A.d}</small>${g}${ev}</div></div>`; }).join('');
   if (depuisChoix) { const avant = fen.innerHTML; fen.innerHTML = `<div class="fenetre"><div><h2>🃏 Mes améliorations</h2>${L}<div class="bts"><button class="go" id="retCh">‹ Retour aux cartes</button></div></div></div>`; document.getElementById('retCh').onclick = () => { fen.innerHTML = avant; }; return; }
   fenetre(`<h2>🃏 Mes améliorations</h2>${L || '<p>Pas encore de carte : après chaque grosse vague, tu en choisis une parmi trois.</p>'}${S.relances > 0 ? '<p class="doux">🔄 Il te reste une relance des cartes dans cette partie.</p>' : ''}`); }
 function mesCartes() { const d = lire(), K = Object.keys(P.AMELIO), vues = K.filter(k => d.cartes[k]).length, ord = ['c', 'r', 'e', 'd', 'l', 'x'];
   fenetre(`<h2>📖 Mes cartes du Rempart</h2><p>${vues} carte${vues > 1 ? 's' : ''} découverte${vues > 1 ? 's' : ''} sur ${K.length}. ${d.toutesCartes ? '🏅 Médaille gagnée : toutes les cartes découvertes !' : '🏅 Une médaille quand toutes seront découvertes.'}</p>
     <p class="doux">Les cartes arrivent après chaque grosse vague. Les duos sortent quand tu as déjà une carte de chacune de leurs deux familles ; les légendaires sont très rares.</p>
     ${ord.map(r => `<h3 style="margin:8px 0 4px;font-size:.95em;color:#f3c96b">${P.RARETES[r].n}</h3><div class="grilleC">${K.filter(k => P.AMELIO[k].r === r).map(k => { const A = P.AMELIO[k], c = d.cartes[k];
-      return c ? `<div class="c r-${r}"><span class="em">${A.e}</span><b>${nbsp(A.n)}</b><br><small class="doux">gardée ${c.pris} · 🏆 ${c.vic}</small></div>` : `<div class="c inc r-${r}"><span class="em">❔</span><b>???</b></div>`; }).join('')}</div>`).join('')}`); }
+      return c ? `<div class="c r-${r}">${illCarte(k)}<b>${nbsp(A.n)}</b><br><small class="doux">gardée ${c.pris} · 🏆 ${c.vic}</small></div>` : `<div class="c inc r-${r}"><span class="em">❔</span><b>???</b></div>`; }).join('')}</div>`).join('')}`); }
 // ---------------------------------------------------------------- la boucle
 function tic(now) {
   boucle = requestAnimationFrame(tic);
@@ -852,7 +858,7 @@ function fin() {
     <p>✨ +${xp} XP de la Guilde${or ? ` · 🪙 +${or} d’or` : ''}${g && !avant ? ' (première victoire !)' : ''}</p>
     ${g ? '<p class="doux">★ la victoire · ★★ le rempart à 45 % ou plus · ★★★ à 75 % ou plus.</p>' : '<p class="doux">Astuce : touche un monstre pour savoir ce qui le contre.</p>'}
     ${nouvHeros.map(h => `<p>🎉 <b>${HEROS[h].nom}</b> te rejoint au Rempart${h === 'zephine' && !zOk() ? ' (après le tutoriel du Duel)' : ''} !</p>`).join('')}
-    ${g && n === 5 ? '<p>👑 Le premier monde est sauvé ! 🏴‍☠️ <b>La côte des pirates s’ouvre</b> : des voiles noires approchent…</p>' : ''}${g && n === 10 ? '<p>🐙 <b>Le Kraken replonge pour de bon</b>, et le capitaine Grisebarbe s’enfuit ! Tu es le <b>Fléau des pirates</b>.</p>' : ''}
+    ${g && n === 5 ? '<p>👑 Le premier monde est sauvé ! 🏴‍☠️ <b>La côte des pirates s’ouvre</b> : des voiles noires approchent…</p><p style="display:flex;gap:8px;align-items:center"><img src="portraits/r2-grisebarbe.webp?v=1" alt="" style="width:56px;height:56px;border-radius:50%;border:2px solid #f3c96b;flex:none"><span>Le capitaine Grisebarbe a jeté l’ancre au large… et sous ses navires, quelque chose de bien plus grand remue.</span></p>' : ''}${g && n === 10 ? '<p>🐙 <b>Le Kraken replonge pour de bon</b>, et le capitaine Grisebarbe s’enfuit ! Tu es le <b>Fléau des pirates</b>.</p>' : ''}
     <div class="bts"><button onclick="rejouer()">↺ Rejouer</button>${suiv ? `<button class="go" onclick="suivant()">Niveau ${n + 1} ›</button>` : ''}<button onclick="fen.innerHTML='';accueil()">Retour</button></div>`);
   finHTML = fen.querySelector('.fenetre > div').innerHTML.replace(/^<button class="x"[^>]*>✕<\/button>/, '');
 }
@@ -873,7 +879,7 @@ function defRempart() {
         pas:() => { const L = [1, 2, 3, 4, 5], e1 = L.reduce((a, n) => a + (d.et[n] || 0), 0), mT = L.reduce((a, n) => a + (d.med[n] || []).length, 0); return [`🏰 Niveau ${Math.min(d.max, 5)} sur 5`, `★ ${e1} étoile${e1 > 1 ? 's' : ''} sur 15`, `🏅 ${mT} médaille${mT > 1 ? 's' : ''} sur 15`]; } },
       { k:'monde2', e:'🏴‍☠️', n:'La côte des pirates', img:'menu-recu/rempart-monde2.webp?v=1', desc:() => nbsp('Le deuxième monde : des pirates débarquent, et quelque chose de bien plus grand les suit sous l’eau. Des monstres qui dérangent (crabes sauteurs, singes voleurs, fantômes…), des pièges du décor, la marée, et le Kraken au bout.'),
         verrou:() => d.et[5] ? null : 'Gagne d’abord le niveau 5', pas:() => { const L = [6, 7, 8, 9, 10], e2 = L.reduce((a, n) => a + (d.et[n] || 0), 0), m2 = L.reduce((a, n) => a + (d.med[n] || []).length, 0); return [`🏴‍☠️ Niveau ${Math.max(6, Math.min(d.max, 10))} sur 10`, `★ ${e2} sur 15`, `🏅 ${m2} sur 15`]; } },
-      { k:'heroique', e:'👑', n:'Héroïque', img:'menu-recu/rempart-monde.webp', desc:() => nbsp('Les niveaux déjà gagnés, rejoués pour les meilleurs : monstres 80 % plus solides, une grosse vague de plus, et la difficulté ne baisse jamais. Une couronne 👑 par niveau vaincu.'),
+      { k:'heroique', e:'👑', n:'Héroïque', img:'menu-recu/rempart-heroique.webp?v=1', desc:() => nbsp('Les niveaux déjà gagnés, rejoués pour les meilleurs : monstres 80 % plus solides, une grosse vague de plus, et la difficulté ne baisse jamais. Une couronne 👑 par niveau vaincu.'),
         verrou:() => Object.keys(d.et).length ? null : 'Gagne d’abord le niveau 1', pas:() => [`👑 ${Object.keys(d.cour).length} couronne${Object.keys(d.cour).length > 1 ? 's' : ''} sur 5`] },
       { k:'sansfin', e:'♾', n:'Sans fin', img:'menu-recu/rempart-sansfin.webp', desc:() => 'Les vagues ne s’arrêtent jamais. Bientôt !', verrou:() => 'Bientôt' } ],
     options:m => m === 'heroique' ? [{ k:'niveau', titre:'👑 Le niveau héroïque', aide:'Seulement les niveaux déjà gagnés.',

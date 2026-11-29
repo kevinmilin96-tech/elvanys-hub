@@ -71,6 +71,8 @@ const fhPuissance = id => { const I = fhInfo(id); return I ? (I.av ? avPuissance
 const fhImg = (I, px) => `<img src="${I.img}" onerror="this.onerror=null;this.src='${I.secours}'" alt="" ${px ? `style="width:${px}px;height:${px}px;border-radius:50%;object-fit:cover"` : ''}>`;
 // 15/11 soir : les icônes peintes (ui/heros/<nom>.webp) ; si une image manque, l'émoji reste
 const fhIco = (nom, e, t) => `<img src="ui/heros/${nom}.webp?v=1" alt="" style="width:${t || '1.3em'};height:${t || '1.3em'};object-fit:contain;vertical-align:middle;filter:drop-shadow(0 1px 2px #000a)" onerror="this.replaceWith(document.createTextNode('${e}'))">`;
+// 29/11 : les listes de pièces montrent l'image de la case (l'anneau reprend celle de la Grande aventure), plus l'émoji
+const fhIcoCase = (C, t) => C.k === 'anneau' ? `<img src="ui/equip/eq-anneau.webp?v=1" alt="" style="width:${t || '1.3em'};height:${t || '1.3em'};object-fit:contain;vertical-align:middle" onerror="this.replaceWith(document.createTextNode('${C.e}'))">` : fhIco('eq-' + C.k, C.e, t);
 const fhRess = () => { const s = avSac(), d = lireEtoiles(); return `<div class="fh-ress"><span>${fhIco('ress-or', '🪙')} ${s.or}</span><span>${fhIco('ress-poussiere', '🔹')} ${d.poussiere || 0}</span><span>${fhIco('ress-eclats', '💠')} ${d.libres || 0}</span></div>`; };
 
 // ------------------------------------------------------------------------------------------------ la fiche
@@ -78,7 +80,7 @@ function ficheHerosHTML(id) {
   const I = fhInfo(id); if (!I) return '<p>Héros introuvable.</p>';
   const H = etatH(id), S = statsHeros(id), R = RANGS[H.rang], E = equipementDe(id), pvTot = I.pvBase + S.pv;
   const slot = c => { const p = E[c.k], lock = c.niv && H.niv < c.niv;
-    return `<button class="fh-slot ${p ? 'fh-r' + p.r : ''} ${lock ? 'lock' : ''}" onclick="${lock ? `fhBulle('Cette case s’ouvre au niveau ${c.niv}')` : `fhCase('${id}','${c.k}')`}">${lock ? `<span class="e">🔒</span><small>niveau ${c.niv}</small>` : p ? `<span class="e">${fhIco('eq-' + c.k, c.e, '1.6em')}</span><small>${p.nom}</small><i>+${p.niv}</i>` : `<span class="e vide">${fhIco('eq-' + c.k, c.e, '1.6em')}</span><small>${c.n}</small>`}</button>`; };
+    return `<button class="fh-slot ${p ? 'fh-r' + p.r : ''} ${lock ? 'lock' : ''}" onclick="${lock ? `fhBulle('Cette case s’ouvre au niveau ${c.niv}')` : `fhCase('${id}','${c.k}')`}">${lock ? `<span class="e">🔒</span><small>niveau ${c.niv}</small>` : p ? `<span class="e">${fhIcoCase(c, '1.6em')}</span><small>${p.nom}</small><i>+${p.niv}</i>` : `<span class="e vide">${fhIcoCase(c, '1.6em')}</span><small>${c.n}</small>`}</button>`; };
   const cn = coutNiveau(H.niv), etatN = peutMonterNiveau(id), coutR = COUT_NIV[H.rang];
   const max10 = (() => { let n = H.niv, or = avSac().or, pou = poussiereH(), k = 0; while (k < 10 && n < R.max) { const c = coutNiveau(n); if (or < c.or || pou < c.pou) break; or -= c.or; pou -= c.pou; n++; k++; } return k; })();
   return `<div class="fh-scene" style="--hc:${I.c};--rc:${R.c}">
@@ -135,7 +137,7 @@ function fhConvertit(id) { const n = eclatsEnTrop(id); if (!n) return;
 function fhRang(id) { if (promouvoir(id)) { fhSon('victoire'); fhBulle(`⭐ ${RANGS[niveauHeros(id)].n} !`); FH.apres(); const p = document.getElementById('fh-portrait'); if (p) p.classList.add('fh-monte'); } }
 function fhVerse(id) { const h = etatH(id), d = lireEtoiles(), n = Math.min(d.libres, Math.max(1, COUT_NIV[h.rang] - h.e)); if (verseLibres(id, n)) { fhSon('magie'); fhBulle(`💠 ${n} éclats versés`); FH.apres(); } }
 function fhPiece(p, actions) { const C = EQ_CASES.find(c => c.k === p.slot), por = porteurDe(p.id), I = por ? fhInfo(por) : null;
-  return `<div class="fh-piece fh-r${p.r}"><span class="e">${C.e}</span><div><b style="color:${EQ_RARE[p.r].c}">${p.nom} <small style="display:inline">+${p.niv}/${eqNivMax(p)}</small></b><small>${C.n} ${EQ_RARE[p.r].n} · ${eqTexte(p)}</small>${I ? `<small><span style="display:inline-block;margin-top:3px;padding:1px 8px;border-radius:9px;background:#1f4d2e;color:#7dffb0;font-weight:bold">✅ Équipé par ${I.nom}</span></small>` : ''}</div><div class="act">${actions}</div></div>`; }
+  return `<div class="fh-piece fh-r${p.r}"><span class="e">${fhIcoCase(C)}</span><div><b style="color:${EQ_RARE[p.r].c}">${p.nom} <small style="display:inline">+${p.niv}/${eqNivMax(p)}</small></b><small>${C.n} ${EQ_RARE[p.r].n} · ${eqTexte(p)}</small>${I ? `<small><span style="display:inline-block;margin-top:3px;padding:1px 8px;border-radius:9px;background:#1f4d2e;color:#7dffb0;font-weight:bold">✅ Équipé par ${I.nom}</span></small>` : ''}</div><div class="act">${actions}</div></div>`; }
 function fhCase(id, k) {
   const E = equipementDe(id), p = E[k], C = EQ_CASES.find(c => c.k === k), autres = avSac().pieces.filter(x => x.slot === k && x.id !== (p && p.id)).sort((a, b) => b.r - a.r || b.niv - a.niv);
   fhFen(`<h2>${C.e} ${C.n}</h2>
@@ -197,7 +199,7 @@ function fhForge(id) {
   const caseE = p => { const C = EQ_CASES.find(c => c.k === p.slot); return `<div class="fg-place fh-r${p.r}"><span>${C.e}</span><small style="color:${EQ_RARE[p.r].c}">${p.nom}</small><small>+${p.niv}</small></div>`; };
   let apercu = '';
   if (sel) { const C = EQ_CASES.find(c => c.k === sel[0].slot), r2 = sel[0].r + 1, n = { slot:sel[0].slot, nom:sel[0].nom, r:r2, niv:Math.min(sel[0].niv, 5 * (sel[0].r + 2)) }, por = pose.map(p => porteurDe(p.id)).find(Boolean);
-    apercu = `<div class="fg-fleche">⬇</div><div class="fh-piece fh-r${r2} fg-result"><span class="e">${C.e}</span><div><b style="color:${EQ_RARE[r2].c}">${n.nom} <small style="display:inline">+${n.niv}/${eqNivMax(n)}</small></b><small>${C.n} ${EQ_RARE[r2].n} · ${eqTexte(n)}</small>${por ? `<small>Reste équipée par ${fhInfo(por).nom}.</small>` : ''}</div></div>
+    apercu = `<div class="fg-fleche">⬇</div><div class="fh-piece fh-r${r2} fg-result"><span class="e">${fhIcoCase(C)}</span><div><b style="color:${EQ_RARE[r2].c}">${n.nom} <small style="display:inline">+${n.niv}/${eqNivMax(n)}</small></b><small>${C.n} ${EQ_RARE[r2].n} · ${eqTexte(n)}</small>${por ? `<small>Reste équipée par ${fhInfo(por).nom}.</small>` : ''}</div></div>
       <p class="doux" style="text-align:center">Les 3 pièces de l’enclume disparaissent pour donner celle-ci. On garde le meilleur niveau.</p>
       <button class="fh-bt or" style="width:100%" onclick="fhForger('${id}')">🔥 Forger</button>`; }
   fhFen(`<h2>🔥 La fusion</h2><div style="text-align:center"><img src="ui/heros/pnj-forgeron.webp?v=1" alt="" style="width:22%;max-width:90px;border-radius:50%;border:2px solid #f3c96b;box-shadow:0 0 12px #f3a04a88" onerror="this.remove()"></div>
@@ -205,7 +207,7 @@ function fhForge(id) {
     <div class="fg-enclume ${sel ? 'pleine' : ''}" id="fg-enclume">${[0, 1, 2].map(i => pose[i] ? caseE(pose[i]) : '<div class="fg-place vide">?</div>').join('')}</div>
     ${apercu || `<p class="doux" style="text-align:center">${prets.length ? 'Touche une fusion possible ci-dessous pour la poser sur l’enclume.' : 'Aucune fusion possible pour l’instant : il faut 3 pièces de la même case et de la même rareté.'}</p>`}
     ${G.length ? `<div class="fh-bloc"><h4>Tes pièces, par sorte</h4>${G.map(g => { const C = EQ_CASES.find(c => c.k === g[0].slot), R = EQ_RARE[g[0].r], R2 = EQ_RARE[g[0].r + 1], ok = g.length >= 3, k = g[0].slot + ':' + g[0].r;
-      return `<div class="fh-piece fh-r${g[0].r} ${ok ? '' : 'fg-manque'} ${sel && k === FORGE.sel ? 'fg-sel' : ''}" ${ok ? `onclick="FORGE.sel='${k}';fhForge('${id}')" style="cursor:pointer"` : ''}><span class="e">${C.e}</span><div><b>${C.n} · <span style="color:${R.c}">${R.n}</span> · ${Math.min(g.length, 3)}/3</b><small>${ok ? `→ 1 pièce <b style="display:inline;color:${R2.c}">${R2.n}</b>${g.length >= 6 ? ` (de quoi en faire ${Math.floor(g.length / 3)})` : ''}` : `il en manque ${3 - g.length}`}</small></div>${ok ? '<div class="act"><button>Poser</button></div>' : ''}</div>`; }).join('')}</div>` : ''}
+      return `<div class="fh-piece fh-r${g[0].r} ${ok ? '' : 'fg-manque'} ${sel && k === FORGE.sel ? 'fg-sel' : ''}" ${ok ? `onclick="FORGE.sel='${k}';fhForge('${id}')" style="cursor:pointer"` : ''}><span class="e">${fhIcoCase(C)}</span><div><b>${C.n} · <span style="color:${R.c}">${R.n}</span> · ${Math.min(g.length, 3)}/3</b><small>${ok ? `→ 1 pièce <b style="display:inline;color:${R2.c}">${R2.n}</b>${g.length >= 6 ? ` (de quoi en faire ${Math.floor(g.length / 3)})` : ''}` : `il en manque ${3 - g.length}`}</small></div>${ok ? '<div class="act"><button>Poser</button></div>' : ''}</div>`; }).join('')}</div>` : ''}
     <p class="doux">Les pièces tombent des boss, des élites et des meubles des Chroniques ; le forgeron en vend.</p>
     <button class="fh-bt" style="width:100%;margin-top:6px" onclick="FORGE.sel=null;fhFen('')">Fermer</button>`);
 }

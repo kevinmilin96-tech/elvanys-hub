@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-071257"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-073229"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -64,9 +64,9 @@
 </main>
 <script src="cartes.js?v=68497176d5"></script>
 <script src="musique.js?v=44c203b364"></script>
-<script src="rang.js?v=aadc90c69b"></script><script src="heros-etoiles.js?v=6063faeeab"></script>
+<script src="rang.js?v=aadc90c69b"></script><script src="heros-etoiles.js?v=563e97d8e4"></script>
 <script src="donnees.js?v=911da28260"></script>
-<script src="almanach.js?v=53059fe697"></script>
+<script src="almanach.js?v=e30e640efc"></script>
 <script>
 const GENRE = { des:'Dés', titre:'Titre et cadre', depart:'Bonus de départ', carte:'Carte', equip:'Équipement' };
 // 25/11 (choix de l'utilisateur) : 2 onglets 🏆 Rang et 🗓️ Saison ; les quêtes sont dans le carnet (l'ancienne adresse #quetes y mène)
@@ -78,9 +78,12 @@ function onglets() { const ar = aRecuperer().length, sr = typeof almARecuperer =
 function enteteXP() { const d = lireRang(), i = d.info;
   return `<div class="xp"><span class="rg">${emblemeRang(i.rang, 52)}</span><span class="barre"><i style="width:${i.besoin ? Math.round(i.dans / i.besoin * 100) : 100}%"></i><span>${i.besoin ? `${i.dans} / ${i.besoin} XP` : 'Rang le plus haut !'}</span></span>${i.rang < RANG_MAX ? emblemeRang(i.rang + 1, 40, 'suiv-e') : ''}</div>`; }
 function recHTML(n, x) {
-  if (x[0] === 'carte' && typeof CARTES !== 'undefined' && CARTES[x[1]]) { const c = CARTES[x[1]]; return `<span class="ic">🂠</span><b>${c.n}</b><small>Carte${c.heros && typeof HEROS !== 'undefined' ? ' de ' + HEROS[c.heros].nom : ' de la Guilde'}</small>`; }
-  const im = x[0] === 'coffre' ? 'rr-bourse' : x[0] === 'des' ? 'rr-des' : x[0] === 'titre' ? 'rr-titre' : { huile:'rr-lanterne', or:'rr-bourse', potion:'rr-potion', pv:'rr-coeur', relance:'rr-main', cotte:'rr-cotte', heaume:'rr-heaume', anneau:'rr-anneau' }[x[1]];
-  return `<span class="ic">${im ? `<img src="ui/menu/${im}.webp?v=1" alt="" draggable="false">` : x[2]}</span><b>${x[3]}</b><small>${GENRE[x[0]] || ''}</small>`;
+  // 29/11 (l'utilisateur : « dans les rangs, encore des niveaux sans image ») : la carte montre SON illustration, le titre SON cadre, les dés LEUR apparence, le coffre son image
+  if (x[0] === 'carte' && typeof CARTES !== 'undefined' && CARTES[x[1]]) { const c = CARTES[x[1]]; return `<span class="ic"><img src="cartes/${x[1]}.webp?v=1" alt="" draggable="false" style="border-radius:8px;object-fit:cover" onerror="this.outerHTML='🂠'"></span><b>${c.n}</b><small>Carte${c.heros && typeof HEROS !== 'undefined' ? ' de ' + HEROS[c.heros].nom : ' de la Guilde'}</small>`; }
+  if (x[0] === 'titre') return `<span class="ic"><img src="cadres/profil-${x[1]}.webp?v=1" alt="" draggable="false" onerror="this.onerror=null;this.src='ui/menu/rr-titre.webp?v=1'"></span><b>${x[3]}</b><small>${GENRE[x[0]] || ''}</small>`;
+  if (x[0] === 'des' && typeof PEAUX_DES !== 'undefined' && PEAUX_DES[x[1]]) return `<span class="ic"><img src="faces/face-6.webp?v=1" alt="" draggable="false" style="filter:${PEAUX_DES[x[1]][1] || 'none'}"></span><b>${x[3]}</b><small>${GENRE[x[0]] || ''}</small>`;
+  const im = x[0] === 'coffre' ? 'rr-coffre' : x[0] === 'des' ? 'rr-des' : { huile:'rr-lanterne', or:'rr-bourse', potion:'rr-potion', pv:'rr-coeur', relance:'rr-main', cotte:'rr-cotte', heaume:'rr-heaume', anneau:'rr-anneau' }[x[1]];
+  return `<span class="ic">${im ? `<img src="ui/menu/${im}.webp?v=1" alt="" draggable="false"${im === 'rr-coffre' ? ` onerror="this.onerror=null;this.src='ui/menu/rr-bourse.webp?v=1'"` : ''}>` : x[2]}</span><b>${x[3]}</b><small>${GENRE[x[0]] || ''}</small>`;
 }
 function route() {
   const d = lireRang(), r = d.info.rang, ar = aRecuperer();

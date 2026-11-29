@@ -7,9 +7,16 @@ let PIECE_T = null;
 const NOMS_B = { rouagelin:'Rouagelin', coucou:'Coucou mécanique', page:'Page volante', archiviste:'Archiviste (élite)', gardien:'Gardien (élite)', colosse:'Colosse (élite)', gobelin:'Gobelin', chefgobelin:'Chef gobelin (porte la Clé de basalte)', loup:'Loup des cendres',
   salamandre:'Salamandre', scarabee:'Scarabée de feu', elementaire:'Élémentaire de feu (élite)', reinesal:'Salamandre reine (gardienne)', chaman:'Chaman des cendres (gardien)', golemmagma:'Golem de magma (gardien)', osclaque:'Squelette', spectregivre:'Spectre de givre', loupblanc:'Loup des neiges', goule:'Goule', mimique:'Mimique' };
 const nomB = b => NOMS_B[b] || b;
+// 29/11 : chaque pièce a son image (le plan et la bibliothèque la montrent dès qu'elle existe, l'émoji en attendant)
+const PIECE_IMG = { depart:'decor/obj-depart.webp', piege:'decor/crypte-piege.webp', axe:'decor/obj-axe.webp', bosspos:'decor/obj-trone.webp', marchand:'portraits/pnj-colporteur.webp',
+  levier:'decor/obj-levier.webp', livre:'decor/obj-livre.webp', grille:'decor/obj-grille.webp', dalle:'decor/obj-dalle.webp', statue:'decor/obj-statue.webp', feu:'decor/obj-autelfeu.webp',
+  fontaine:'decor/obj-fontaine.webp', source:'decor/obj-source.webp', rune:'decor/obj-rune.webp', cristal:'decor/obj-cristal.webp', lave:'decor/obj-lave.webp', lave2:'decor/obj-eruption.webp' };
+function pieceIco(t, b, cls = 'pi') { const P = CF.PIECES[t] || {}, src = t === 'monstre' && b ? `portraits/m-${b}.webp` : PIECE_IMG[t];
+  const ok = src && typeof imgPrete === 'function' && imgPrete(src + '?v=1', () => { try { if (typeof rendPlan === 'function') rendPlan(); if (ETAPE === 'C' && typeof panneauC === 'function') panneauC(); } catch (e) {} });
+  return ok ? `<img class="${cls}" src="${src}?v=1" alt="">` : (t === 'monstre' ? '👹' : P.e || '❔'); }
 function panneauC() {
   const R = CF.REGLES[CARTE.regles] || CF.REGLES.vaincre, T = CARTE.textes || (CARTE.textes = {});
-  const pieces = Object.entries(CF.PIECES).map(([t, P]) => { const ok = !P.regles || P.regles.includes(CARTE.regles); return `<button class="${PIECE_T === t ? 'on' : ''} ${ok ? '' : 'gris'}" title="${esc(P.d)}${ok ? '' : ' (n’agit qu’avec les règles : ' + P.regles.map(r => CF.REGLES[r].n).join(', ') + ')'}" onclick="PIECE_T=PIECE_T==='${t}'?null:'${t}';panneauC()">${P.e} ${esc(P.n)}</button>`; }).join('');
+  const pieces = Object.entries(CF.PIECES).map(([t, P]) => { const ok = !P.regles || P.regles.includes(CARTE.regles); return `<button class="${PIECE_T === t ? 'on' : ''} ${ok ? '' : 'gris'}" title="${esc(P.d)}${ok ? '' : ' (n’agit qu’avec les règles : ' + P.regles.map(r => CF.REGLES[r].n).join(', ') + ')'}" onclick="PIECE_T=PIECE_T==='${t}'?null:'${t}';panneauC()">${pieceIco(t, null, 'pib')} ${esc(P.n)}</button>`; }).join('');
   let h = `<div class="panneau"><h2>Étape C · Pièces et but</h2>${CARTE.sorte !== 'peinte' && CARTE.etages.length > 1 ? `<div class="etg">${CARTE.etages.map(e => `<button class="${e.id === ETAGE ? 'on' : ''}" onclick="ETAGE='${e.id}';SEL_CASE=null;panneauC();cadre()">${esc(e.nom)}</button>`).join('')}</div>` : ''}
     <label>Les règles (le boss et le but)</label><select onchange="CARTE.regles=this.value;carteChange();panneauC();rendPlan()">${Object.entries(CF.REGLES).map(([k, r]) => `<option value="${k}" ${CARTE.regles === k ? 'selected' : ''}>${esc(r.n)}</option>`).join('')}</select>
     <p class="aide">${esc(R.d)}</p>
@@ -52,7 +59,7 @@ function posePiece(t, x, y) {
 function reglageHTML() {
   if (!SEL_CASE || SEL_CASE.e !== ETAGE) return '<h2>Réglages</h2><p class="aide">Touche une case du plan.</p>';
   const { x, y } = SEL_CASE, L = piecesEn(ETAGE, x, y), M = meubleEn(x, y), Po = porteEn(x, y); let h = `<h2>La case (${x}, ${y})</h2>`;
-  L.filter(k => CARTE.pieces[k].t !== 'meuble').forEach(k => { const q = CARTE.pieces[k], P = CF.PIECES[q.t] || {}; h += `<div style="border-top:1px solid #45457a;padding-top:6px;margin-top:6px"><b>${P.e || ''} ${esc(P.n || q.t)}</b>`;
+  L.filter(k => CARTE.pieces[k].t !== 'meuble').forEach(k => { const q = CARTE.pieces[k], P = CF.PIECES[q.t] || {}; h += `<div style="border-top:1px solid #45457a;padding-top:6px;margin-top:6px"><b>${pieceIco(q.t, q.b, 'pib')} ${esc(P.n || q.t)}</b>`;
     if (q.t === 'monstre') h += `<label>Le monstre</label><select onchange="regle('${k}','b',this.value)">${CF.MONSTRES_LISTE.map(b => `<option value="${b}" ${q.b === b ? 'selected' : ''}>${esc(nomB(b))}</option>`).join('')}</select>
       <label>Il apparaît à partir de</label><select onchange="regle('${k}','nmin',+this.value)">${[1, 2, 3, 4].map(n => `<option value="${n}" ${(q.nmin || 1) === n ? 'selected' : ''}>${n === 1 ? 'toujours (1 héros)' : n + ' héros'}</option>`).join('')}</select>`;
     if (q.t === 'depart') h += `<label>Pour le héros n°</label><select onchange="regle('${k}','n',+this.value)">${[1, 2, 3, 4].map(n => `<option ${q.n === n ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
