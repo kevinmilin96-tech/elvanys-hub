@@ -105,7 +105,9 @@ function equipeCombat(J, O, run, log) {
   // les étoiles du héros (heros-etoiles.js) : seulement contre les monstres
   if (typeof bonusHerosPvE === 'function' && typeof localStorage !== 'undefined' && !run.simu && !run.egal /* 29/11 lot 2b : île du jour équitable */) { const b = bonusHerosPvE(odyProg(run));
     if (b.bouclier) { J.bouclier = (J.bouclier || 0) + b.bouclier; L.push(`⭐ Bouclier ${b.bouclier}`); } if (b.pc) { J.pc = Math.min(6, J.pc + b.pc); L.push(`⭐ +${b.pc} PC`); }
-    if (b.relance) { J.relanceRang = (J.relanceRang || 0) + b.relance; L.push('⭐ +1 relance par tour'); } if (b.main && typeof pioche === 'function') { pioche(J, b.main); L.push('⭐ +1 carte'); } }
+    if (b.relance) { J.relanceRang = (J.relanceRang || 0) + b.relance; L.push(`⭐ +${b.relance} relance${b.relance > 1 ? 's' : ''} par tour`); }
+    // 29/11 (lot 4, partie 1, point 8 du lot 1) : ici on PIOCHE : le « 🎲 bonus de départ » (dés et cartes en plus du héros, bonusHerosPvE.main) devient des cartes, avec le vrai nombre (Odyssée, Tour, Chasse)
+    if (b.main && typeof pioche === 'function') { pioche(J, b.main); L.push(`⭐ +${b.main} carte${b.main > 1 ? 's' : ''} (bonus de départ)`); } }
   if (eq('hache')) { J.pc = Math.min(6, J.pc + V('hache')); L.push(`🪓 Hache : +${V('hache')} PC`); }
   if (eq('anneau')) { J.pc = Math.min(6, J.pc + V('anneau')); L.push(`💍 Anneau des runes : +${V('anneau')} PC`); }
   if (nbBonus(run, 'pc')) { J.pc = Math.min(6, J.pc + nbBonus(run, 'pc')); L.push(`◆ Esprit vif : +${nbBonus(run, 'pc')} PC`); }
