@@ -255,8 +255,8 @@ function guildeEvt(type, n = 1, info = {}) {
     if (info.heros && typeof ECLATS_EVT !== 'undefined' && ECLATS_EVT[type]) donneEclats(info.heros, arr(ECLATS_EVT[type])); // 14/11 nuit : éclats du héros
     // 15/11 : le système des héros : de l'or 🪙 et de la poussière de rune 🔹 à chaque moment fort, et parfois une pièce d'équipement sur un boss ou une élite
     if (typeof GAINS_EVT !== 'undefined' && GAINS_EVT[type]) { const g = GAINS_EVT[type], k = type === 'salle' || type === 'defense_vague' ? Math.min(n, 5) : 1; donneRessources(arr(g[0] * k), arr(g[1] * k), type === 'salle' || type === 'defense_vague');
-      // (lot 4 : le PLAFOND DE NIVEAU D'OBJET du palier se branchera ici, sur la pièce donnée par avGagne)
-      const ch = { boss:.5, titan:.6, elite:.2, etage:.25 }[type]; if (ch && Math.random() < ch + (info.butin || 0) && typeof avGagne === 'function') { const p = avGagne(0, 1, type !== 'elite')[0]; if (p && typeof annonceRang === 'function') annonceRang(`⚒ Équipement trouvé : ${p.nom} (${EQ_RARE[p.r].n})`, true); } }
+      // 29/11 (lot 4, partie 1) : le PLAFOND DE NIVEAU D'OBJET : la pièce arrive avec un +N du palier de la partie (info.palier), jamais au-dessus de son plafond
+      const ch = { boss:.5, titan:.6, elite:.2, etage:.25 }[type]; if (ch && Math.random() < ch + (info.butin || 0) && typeof avGagne === 'function') { const p = avGagne(0, 1, type !== 'elite', info.palier || 0)[0]; if (p && typeof annonceRang === 'function') annonceRang(`⚒ Équipement trouvé : ${p.nom} +${p.niv} (${EQ_RARE[p.r].n})`, true); } }
     if (XP_EVT[type] && !info.sansXP) gagneXP(arr(XP_EVT[type] * (type === 'salle' || type === 'defense_vague' ? n : 1)), NOM_EVT[type]); // 24/11 : sansXP = l'XP attend d'être récupérée dans le carnet (énigme du jour)
     const Q = lireQuetes(); let fini = [];
     [['j', true], ['s', false], ['z', 'z']].forEach(([k, jour]) => (Q[k] || []).forEach(q => {

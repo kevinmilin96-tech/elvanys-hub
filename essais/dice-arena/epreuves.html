@@ -137,7 +137,7 @@ function retour() {
       T.etage++; T.records[cle] = Math.max(T.records[cle] || 0, E.etage); localStorage.setItem(TOUR_CLE, JSON.stringify(T));
       const GI = E.gain && typeof Paliers !== 'undefined' ? Paliers.info(E.gain, true) : {}; // 29/11 (lot 3b) : × le palier, coffre du jour
       guildeEvt('tour_etage', 1, Object.assign({ heros:odyProg(run), voie:run.heros }, GI)); let plus = '';
-      if (E.etage % 5 === 0) { const k = brasse(Math.random, equipDispo())[0]; if (k) { armurerieAjoute(k); plus = ` Le boss laisse tomber ${eqImg(k, 26)} <b>${EQUIP[k][2]}</b> (armurerie).`; } donneLibres(Math.max(1, Math.round(5 * (GI.mult || 1)))); }
+      if (E.etage % 5 === 0) { const k = brasse(Math.random, equipDispo())[0]; if (k) { const pl = armurerieAjoute(k, false, GI.palier || 0); /* 29/11 (lot 4) : plafond du palier */ plus = pl === 'plafond' ? ` Le boss laisse tomber ${eqImg(k, 26)} <b>${EQUIP[k][2]}</b>, déjà au maximum du palier ${Paliers.par(GI.palier).n} : +${REL_PLAFOND_POU} 🔹 à la place.` : ` Le boss laisse tomber ${eqImg(k, 26)} <b>${EQUIP[k][2]}</b> (armurerie).`; } donneLibres(Math.max(1, Math.round(5 * (GI.mult || 1)))); }
       RESULTAT = `<div class="res">🏆 <b>Étage ${E.etage} passé</b> avec ${h} ! +${Math.max(1, Math.round(15 * (GI.mult || 1)))} XP, +${Math.max(1, Math.round(2 * (GI.mult || 1)))} éclats.${plus}${E.gain ? Paliers.texteFin(E.gain) : ''}</div>`;
     } else RESULTAT = `<div class="res perdu">💀 ${h} est tombé à l’étage ${E.etage}. Rien n’est perdu : réessaie, ou change de héros.</div>`;
   } else {

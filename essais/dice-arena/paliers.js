@@ -14,7 +14,7 @@
 (function () {
   const RN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
   // k : numéro (1 à 15) · req : Puissance demandée · monstres / recompense : multiplicateurs · butin : chance de butin en plus (0,05 = +5 %)
-  // nivObjet : PLAFOND DU NIVEAU D'OBJET du butin (réservé au lot 4 : écrit ici, pas encore appliqué) · meca : mécanique que le Gardien gagne à ce palier (lot 4)
+  // nivObjet : PLAFOND DU NIVEAU D'OBJET du butin (lot 4 partie 1 : appliqué, voir nivMax / plafondNiv plus bas) · meca : mécanique que le Gardien gagne à ce palier (lot 4)
   const TABLE = [
     { k:1, n:'I', nom:'Normal', req:0, monstres:1, recompense:1, butin:0, nivObjet:20, meca:'—' },
     { k:2, n:'II', nom:'Difficile', req:100, monstres:1.3, recompense:1.3, butin:.05, nivObjet:40, meca:'se protège sous la moitié de sa vie' },
@@ -73,6 +73,24 @@
       const txt = `<h3 style="margin:0 0 8px;color:#f3c96b">${typeof icoPuiss === 'function' ? icoPuiss(1.6) : '⚡'} La Puissance : ${pu}</h3><p style="margin:0 0 8px;line-height:1.4">Un seul nombre pour dire la force de ton héros : son niveau, son rang, son équipement, son dé forgé et la Constellation. Monte-le et ta Puissance grimpe.</p>`
         + (atelier() ? `<p style="margin:0;line-height:1.4;color:#c9c1ea">🛠 Atelier : paliers ouverts par la Puissance : ${o.map(p => p.n).join(', ')}${s ? ` · prochain : ${s.n} à ${s.req}` : ''}.</p>` : '');
       if (typeof fhFen === 'function') fhFen(txt); else alert(txt.replace(/<[^>]+>/g, ' ')); },
+    // ---------------------------------------------------------------- LOT 4, partie 1 (29/11) : LE PLAFOND DE NIVEAU D'OBJET
+    // Table de la section 10.B (nivObjet : I 20, II 40, III 60, IV 80, V 100, Runes noires 120 à 300). Une pièce d'équipement a un +N (1 à 25) :
+    // 1 point de +N = 4 points de niveau d'objet, donc le plafond d'un palier en +N = nivObjet ÷ 4 : I +5, II +10, III +15, IV +20, V +25
+    // (= le maximum d'une pièce commune, rare, épique, légendaire, mythique). Runes noires : +30 à +75 (aucune pièce n'y monte encore).
+    // Les reliques de l'armurerie (★ à ★★★) : 1 étoile = 20 de niveau d'objet → palier I ★, II ★★, III et plus ★★★.
+    nivMax:x => Math.round(par(x).nivObjet / 4),
+    // le palier le plus haut OUVERT sur le compte (choix fait seul, à valider : commun au compte, pas par héros) :
+    // le plus haut ouvert par la Puissance d'un des héros, ou par un Gardien battu dans un mode ; gardé 2 s (on le lit pour chaque pièce affichée)
+    plafondK:() => { const t = Date.now(); if (P._pk && t - P._pk[1] < 2000) return P._pk[0]; let k = 1;
+      try { const d = typeof lireEtoiles === 'function' ? lireEtoiles() : { heros:{} }; Object.keys(d.heros || {}).forEach(h => { k = Math.max(k, P.maxPuissance(h)); }); } catch (e) {}
+      Object.values(lit(K_OUV)).forEach(v => { k = Math.max(k, nb(v)); }); P._pk = [k, t]; return k; },
+    plafondNiv:() => P.nivMax(P.plafondK()),
+    // le +N d'une pièce TROUVÉE à un palier (choix fait seul, à valider) : palier I = +1 comme avant ; palier k ≥ II = tirée dans la bande
+    // du palier d'avant (+1 à +5 au II, +6 à +10 au III…), jamais plus que le maximum de sa rareté : il reste à l'améliorer jusqu'au plafond du palier.
+    nivTrouve:(x, maxRarete) => { const k = nb(x); if (k <= 1) return 1; const hi = Math.min(maxRarete || 25, P.nivMax(k - 1)), lo = Math.min(hi, P.nivMax(k - 1) - 4);
+      return Math.max(1, lo + Math.floor(Math.random() * (hi - lo + 1))); },
+    // combien d'exemplaires d'une relique un palier laisse tomber au plus (★★ à 3 exemplaires, ★★★ à 5 : heros-etoiles.js niveauEquip)
+    relMax:x => { const k = nb(x); return k >= 3 ? Infinity : k === 2 ? 4 : 2; },
     // ---------------------------------------------------------------- l'option « 🏔 Palier » du configurateur commun (configurateur.js)
     // def.paliers = 'recolte' | 'aventure' | (modeK) => l'un des deux ou null ; def.herosId = () => la clé du héros choisi (ou un tableau) ;
     // def.paliersMode = (modeK) => la clé du mode pour les paliers (sinon def.jeu). VISIBLE SEULEMENT EN MODE ATELIER (lot 1).
@@ -88,7 +106,7 @@
         aide:`${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} Puissance ${pu}${fam === 'aventure' ? ` · ${(g => g ? `prochain Gardien à battre : palier ${g.palier.n}` : 'tous les Gardiens battus')(P.gardien(mode))}` : ''}`,
         choix:vus.map(p => { const r = P.raison(p, h, fam, mode);
           return { v:p.k, dis:!!r, n:`${P.ico(p)}${p.n}${p.k === c.k ? ' ★ Conseillé' : ''}${r ? ` · ${r}` : ''}`,
-            d:`<b>${P.nom(p)}</b> · monstres plus solides · récompenses ×${String(p.recompense).replace('.', ',')}${p.butin ? ` · butin +${Math.round(p.butin * 100)}&nbsp;%` : ''}${branche ? '' : ` · objets jusqu’au niveau ${p.nivObjet} (lot 4)`}${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${p.meca}` : ''}` }; }) };
+            d:`<b>${P.nom(p)}</b> · monstres plus solides · récompenses ×${String(p.recompense).replace('.', ',')}${p.butin ? ` · butin +${Math.round(p.butin * 100)}&nbsp;%` : ''} · objets jusqu’à +${P.nivMax(p)}${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${p.meca}` : ''}` }; }) };
     },
     // ---------------------------------------------------------------- LOT 3a (29/11) : la RÉCOLTE branchée (Crypte au hasard, Descente, Fosse, Défense)
     // Les modes dont le palier change vraiment la partie : le choix du palier y est visible pour tous. (Lot 3b : rempart, expedition, tour, chasse.)

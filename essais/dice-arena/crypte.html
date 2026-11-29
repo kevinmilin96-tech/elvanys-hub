@@ -535,7 +535,7 @@ function finPartie() {
   let objet = null;
   // 29/11 (lot 1, défaut du relevé) : un flash rejoué « pour le plaisir » (S.flash = 'libre') ne redonne ni le boss, ni l'objet d'armurerie : seul le 1er essai du jour paie
   const GI = gagne ? gainInfo(true) : gainInfo(false), eclatsB = Math.max(1, Math.round(5 * (GI.mult || 1)));
-  if (gagne) { son('victoire'); if (S.flash !== 'libre') { if (typeof guildeEvt === 'function') guildeEvt('boss', 1, Object.assign({ heros:herosS(S).prog, voie:S.heros }, GI)); objet = butinArmurerie(et, S.score + S.tour, GI.butin); } try { GM.jingle('victoire'); } catch (e) {} }
+  if (gagne) { son('victoire'); if (S.flash !== 'libre') { if (typeof guildeEvt === 'function') guildeEvt('boss', 1, Object.assign({ heros:herosS(S).prog, voie:S.heros }, GI)); objet = butinArmurerie(et, S.score + S.tour, GI.butin, GI.palier); } try { GM.jingle('victoire'); } catch (e) {} }
   else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function' && S.flash !== 'libre') gagneXP(Math.max(1, Math.round(10 * (GI.mult || 1))), 'Crypte explorée'); }
   try { localStorage.removeItem(CLE_PARTIE); } catch (e) {}
   dessine();
@@ -546,7 +546,7 @@ function finPartie() {
     ${duJour ? amisJourHTML() : ''}${flashTxt}
     ${gagne ? (S.defis ? '' : S.flash ? `<p style="color:var(--doux);font-size:.9em;text-align:center">${S.fdefis ? defisJourTexte(C.FLASH_DEFIS, S.fdefis, S) : ''}</p>` : `<p style="color:var(--doux);font-size:.9em;text-align:center">★★ : finir avec 12 PV ou plus · ★★★ : 25 PV ou plus.</p>`) : `<p style="color:var(--doux);text-align:center">${S.gardien ? 'Tu étais devant le Gardien !' : `Il restait ${S.cols.reduce((t, c) => t + c.length, 0)} monstres.`} Astuce : vide d’abord les monstres qui frappent fort, et garde le creuset pour les sceaux difficiles.</p>`}
     ${S.gain && typeof Paliers !== 'undefined' ? Paliers.texteFin(S.gain) : ''}
-    ${gagne && S.flash !== 'libre' ? `<p style="text-align:center">✨ +${eclatsB} éclats de ${herosS(S).nom}${objet ? ` · 🎒 <b>${objet}</b> rejoint ton armurerie` : ''}</p>` : ''}
+    ${gagne && S.flash !== 'libre' ? `<p style="text-align:center">✨ +${eclatsB} éclats de ${herosS(S).nom}${objet ? ` · ${butinPhrase(objet)}` : ''}</p>` : ''}
     <p style="text-align:center;color:var(--doux);font-size:.9em">Meilleur score : ${D.meilleur} · ${D.victoires} victoire${D.victoires > 1 ? 's' : ''} sur ${D.parties}</p>
     <button class="go" onclick="fenetre('');S=null;accueil()">Retour à l’entrée de la crypte</button>`);
 }

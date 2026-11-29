@@ -116,6 +116,13 @@ const EQ_RARE = [{ n:'commune', c:'#c9c1ea' }, { n:'rare', c:'#4f8bff' }, { n:'�
 const EQ_ST = { pv:['❤', 'PV'], att:['⚔', 'Attaque'], def:['🛡', 'Défense'], agi:['🥾', 'Agilité'], des:['🎲', 'dé de plus'] };
 const eqNivMax = p => 5 * ((p.r || 0) + 1);
 const EQ_NIV_MAX = 25;
+// 29/11 (lot 4, partie 1 : décidé section 9 du plan des modes) : LE PLAFOND DU PALIER. Butin, Forgeron, améliorations : jamais au-dessus du +N
+// que permet le palier le plus haut ouvert sur le compte (paliers.js plafondNiv : I +5, II +10, III +15, IV +20, V +25). Les pièces déjà possédées gardent leur +N.
+const eqPlafond = () => (typeof Paliers !== 'undefined' && Paliers.plafondNiv) ? Paliers.plafondNiv() : EQ_NIV_MAX;
+const eqNivMaxC = p => Math.min(eqNivMax(p), Math.max(p.niv || 1, eqPlafond())); // ce qu'on peut atteindre AUJOURD'HUI (jamais moins que le +N déjà là)
+const eqPlafondBloque = p => eqPlafond() < eqNivMax(p) && (p.niv || 1) >= eqPlafond(); // bloquée par le palier (et pas par sa rareté)
+function eqPlafondTexte() { if (typeof Paliers === 'undefined') return ''; const k = Paliers.plafondK(), s = Paliers.TABLE[k];
+  return `Plafond de ton palier le plus haut (${Paliers.nom(k)}) : +${eqPlafond()}.${s ? ` Ouvre le palier ${s.n} (Puissance ${s.req}, ou bats son Gardien) pour monter jusqu’à +${Paliers.nivMax(s)}.` : ''}`; }
 function eqValeur(st, r, niv) {
   if (st === 'pv') return 2 + 2 * niv + 3 * r;
   if (st === 'def') return 1 + Math.floor((niv - 1) / 4) + (r >= 2 ? 1 : 0) + (r >= 4 ? 1 : 0);
@@ -141,10 +148,13 @@ function eqNouvelle(slot, r) {
   return { id:'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot:C.k, nom:C.noms[Math.floor(Math.random() * C.noms.length)], r, niv:1 };
 }
 // gagner de l'or et des pièces (fin de scénario, fouille, boss) ; renvoie les pièces gagnées
-function avGagne(or, n, meilleure) {
+// 29/11 (lot 4) : palier = le palier de la partie (récolte) : la pièce arrive avec un +N de ce palier (paliers.js nivTrouve), jamais au-dessus de son plafond
+function avGagne(or, n, meilleure, palier) {
   const s = avSac(), gains = [];
   s.or += or || 0;
-  for (let i = 0; i < (n || 0); i++) { const x = Math.random(), p = eqNouvelle(null, meilleure ? (x < .2 ? 2 : x < .6 ? 1 : 0) : null); s.pieces.push(p); gains.push(p); }
+  for (let i = 0; i < (n || 0); i++) { const x = Math.random(), p = eqNouvelle(null, meilleure ? (x < .2 ? 2 : x < .6 ? 1 : 0) : null);
+    if (palier && typeof Paliers !== 'undefined') p.niv = Math.min(Paliers.nivMax(palier), Paliers.nivTrouve(palier, eqNivMax(p)));
+    s.pieces.push(p); gains.push(p); }
   avSacEcrire(s); return gains;
 }
 // qui porte une pièce ?
@@ -167,7 +177,8 @@ function retirePiece(id, slot) { const d = lireEtoiles(), s = avSac(); laisseNiv
 function amelioPiece(pid) {
   const s = avSac(), p = s.pieces.find(x => x.id === pid); if (!p) return 'Pièce introuvable.';
   const qui = porteurDe(pid), n = qui ? nivPorte(qui, p) : p.niv; // portée : c'est la CASE du héros qui monte
-  if (n >= eqNivMax(p)) return 'Niveau maximum pour cette rareté : fusionne-la pour monter plus haut.'; const c = eqPrixAmelio(Object.assign({}, p, { niv:n })); if (s.or < c) return `Il faut ${c} pièces d’or.`;
+  if (n >= eqNivMax(p)) return 'Niveau maximum pour cette rareté : fusionne-la pour monter plus haut.';
+  if (n >= eqPlafond()) return '🏔 ' + eqPlafondTexte(); // 29/11 (lot 4) : le plafond du palier const c = eqPrixAmelio(Object.assign({}, p, { niv:n })); if (s.or < c) return `Il faut ${c} pièces d’or.`;
   s.or -= c;
   // 29/11 : on améliore ce qui fait le +N : la pièce si son +N est le plus haut, sinon la case du héros
   if (qui && lvCase(qui, p.slot) >= p.niv) { avSacEcrire(s); const d = lireEtoiles(), h = etatHerosE(d, qui); h.lv = h.lv || {}; h.lv[p.slot] = n + 1; ecrireEtoiles(d); }
@@ -218,7 +229,7 @@ function forgeronStock(hid) {
   const R = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return h / 4294967296; };
   const cases = EQ_CASES.map(c => [R(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]); // 23/11 (testeurs : « deux fois la même bague ») : 3 cases différentes
   return [0, 1, 2].map(i => { const C = cases[i % cases.length], r = Math.min(EQ_RARE.length - 1, i === 2 ? base + (R() < .35 ? 2 : 1) : base + i); // 1re : sa rareté, 2e : celle au-dessus, 3e : au-dessus ou deux au-dessus
-    const niv = Math.max(1, Math.min(5 * (r + 1), Math.floor((H.niv || 1) / 5)));
+    const niv = Math.max(1, Math.min(5 * (r + 1), eqPlafond(), Math.floor((H.niv || 1) / 5))); // 29/11 (lot 4) : jamais au-dessus du plafond du palier
     return { id:'f' + j + (hid || '') + i, slot:C.k, nom:C.noms[Math.floor(R() * C.noms.length)], r, niv, prix:FORGE_PRIX[r] + 4 * (niv - 1) * (1 + r) }; });
 }
 function forgeronAchete(i, hid) {
@@ -322,8 +333,13 @@ function descEquip(k, niv) {
     cotte:`Bouclier ${v} au début de chaque combat.`, heaume:`+${v} PV max tant que tu le portes.`, trefle:`${v} relance${v > 1 ? 's' : ''} gratuite${v > 1 ? 's' : ''} de plus à chaque tour.`,
     bourse:`+${v} or à chaque combat gagné.`, griffe:`Rend ${v} PV après chaque combat gagné.`, anneau:`+${v} PC au début de chaque combat.` }[k] || '';
 }
-function armurerieAjoute(k, silence) {
-  if (typeof localStorage === 'undefined' || !EQUIP[k]) return; const d = lireEtoiles(), avant = niveauEquip(k); d.armurerie[k] = (d.armurerie[k] || 0) + 1; ecrireEtoiles(d);
+// 29/11 (lot 4) : palier = le palier de la partie : une relique déjà au maximum de ce palier (paliers.js relMax) ne gagne pas d'exemplaire :
+// à la place, 10 poussières de rune. Renvoie 'plafond' dans ce cas.
+const REL_PLAFOND_POU = 10;
+function armurerieAjoute(k, silence, palier) {
+  if (typeof localStorage === 'undefined' || !EQUIP[k]) return; const d = lireEtoiles(), avant = niveauEquip(k);
+  if (palier && typeof Paliers !== 'undefined' && (d.armurerie[k] || 0) >= Paliers.relMax(palier)) { d.poussiere = (d.poussiere || 0) + REL_PLAFOND_POU; ecrireEtoiles(d);
+    if (!silence && typeof annonceRang === 'function') annonceRang(`🏔 ${EQUIP[k][2]} : déjà au maximum du palier ${Paliers.par(palier).n} · +${REL_PLAFOND_POU} 🔹 à la place`); return 'plafond'; } d.armurerie[k] = (d.armurerie[k] || 0) + 1; ecrireEtoiles(d);
   const apres = niveauEquip(k); if (!silence && typeof annonceRang === 'function') annonceRang(apres > avant ? `⚒ ${EQUIP[k][2]} fusionne : ${'★'.repeat(apres)} !` : `🎒 ${EQUIP[k][2]} rejoint ton armurerie`, apres > avant);
 }
 const RELIQUES_PL = { arme:'Relique d’arme', armure:'Relique d’armure', talisman:'Relique-talisman' };

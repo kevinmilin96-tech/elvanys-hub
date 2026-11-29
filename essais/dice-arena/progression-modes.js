@@ -38,11 +38,18 @@ function texteBonus(id, palier) {
 }
 // une récompense d'armurerie à la victoire : sûre avec 3 étoiles, 1 chance sur 4 sinon. Renvoie le nom de l'objet ou null.
 // 29/11 (lot 3a) : bonus = chance en plus donnée par le palier (paliers.js, butin). (Lot 4 : le plafond de niveau d'objet du palier se branchera ici et dans guildeEvt.)
-function butinArmurerie(etoiles, graine, bonus) {
+// 29/11 (lot 4, partie 1) : palier = le palier de la partie : seules les reliques pas encore au maximum de ce palier peuvent tomber
+// (paliers.js relMax : palier I ★, II ★★) ; si elles y sont toutes, 10 poussières de rune à la place (le texte le dit).
+// la phrase de l'écran de fin (29/11, lot 4) : une relique, ou la poussière donnée à la place
+const butinPhrase = o => String(o).startsWith('+') ? `<b>${o}</b>` : `🎒 <b>${o}</b> rejoint ton armurerie`;
+function butinArmurerie(etoiles, graine, bonus, palier) {
   if (typeof lireEtoiles !== 'function' || typeof EQUIP_VAL === 'undefined') return null;
   const r = Math.abs(Math.sin(graine || Date.now())) % 1;
   if (etoiles < 3 && r > .25 + (bonus || 0)) return null;
-  const cles = Object.keys(EQUIP_VAL), k = cles[Math.floor((r * 997) % 1 * cles.length)];
+  let cles = Object.keys(EQUIP_VAL);
+  try { if (palier && typeof Paliers !== 'undefined') { const d = lireEtoiles(), m = Paliers.relMax(palier), ok = cles.filter(c => (d.armurerie[c] || 0) < m);
+    if (!ok.length) { d.poussiere = (d.poussiere || 0) + 10; ecrireEtoiles(d); return `+10 🔹 poussière de rune (tes reliques sont au maximum du palier ${Paliers.par(palier).n})`; } cles = ok; } } catch (e) {}
+  const k = cles[Math.floor((r * 997) % 1 * cles.length)];
   // armurerieAjoute() d'heros-etoiles.js a besoin d'aventure.js (EQUIP) : on écrit ici directement dans l'armurerie (même clé)
   try { const d = lireEtoiles(); d.armurerie[k] = (d.armurerie[k] || 0) + 1; ecrireEtoiles(d); } catch (e) { return null; }
   return NOMS_EQUIP[k] || k;
