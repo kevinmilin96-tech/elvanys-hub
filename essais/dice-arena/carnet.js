@@ -92,7 +92,7 @@
   const CH_PAL = [[40, 4, 30], [80, 8, 60], [130, 15, 100]], CH_TUE = [10, 200];
   const chasseLit = () => { const c = ENV_J('guilde-chasse', {}) || {}; return c.semaine === (typeof semaineCle === 'function' ? semaineCle() : '') ? c : null; };
   window.carnetChasse = () => { const c = chasseLit(); if (!c || !(c.aRec || []).length) return; let xp = 0, ecl = 0;
-    c.aRec.forEach(i => { const g = i === 'tue' ? CH_TUE : [CH_PAL[i][1], CH_PAL[i][2]]; ecl += g[0]; xp += g[1]; }); c.aRec = [];
+    c.aRec.forEach(i => { const g = i === 'tue' ? CH_TUE : [CH_PAL[i][1], CH_PAL[i][2]], m = (c.aRecM || {})[i] || 1; /* 29/11 (lot 3b) : × le palier de la Chasse */ ecl += Math.round(g[0] * m); xp += Math.round(g[1] * m); }); c.aRec = []; c.aRecM = {};
     try { localStorage.setItem('guilde-chasse', JSON.stringify(c)); } catch (e) { return; }
     if (typeof gagneXP === 'function') try { gagneXP(xp, 'Chasse au boss'); } catch (e) {} if (typeof donneLibres === 'function') try { donneLibres(ecl); } catch (e) {}
     if (typeof GM !== 'undefined') GM.son('choisir');

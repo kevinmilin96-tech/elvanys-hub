@@ -668,6 +668,14 @@ function suiviOdyssee(run, id, pvDepart) {
   if (f > 1.05) run.fs = Math.round((1 + ODY_SUIVI.vie * (f - 1)) * 100) / 100;
   if (b.pv > 0) run.fd = Math.round(Math.min(ODY_SUIVI.degMax, 1 + ODY_SUIVI.deg * b.pv / base) * 100) / 100;
 }
+// 29/11 (LOT 3b, la récolte) : la TOUR DES ÉPREUVES et la CHASSE AU BOSS suivent le PALIER choisi, plus le héros (run.fs / run.fd ignorés).
+// PAL_TOUR.k[palier − 1] = [vie des ennemis ×, coups sur le héros ×], puis la pente après le dernier cran (les étages de la Tour s'y ajoutent).
+// PAL_CHASSE : la Chasse garde son boss à 999 PV ; le palier ne change que la force de ses coups (et multiplie les récompenses, paliers.js).
+// Réglé au simulateur (outils/simuler-tour-paliers.mjs, section 15 de Architecture-des-modes-29-11.md).
+const PAL_TOUR = { k:[[1, 1], [2.2, 1.75], [2.9, 2.1], [3.6, 2.4], [4.2, 2.7]], pente:[.4, .15] };
+const PAL_CHASSE = { k:[1, 1.3, 1.6, 1.9, 2.2], pente:.15 };
+function palierTour(k) { const T = PAL_TOUR.k; k = Math.max(1, k | 0); const d = T[Math.min(k, T.length) - 1], e = Math.max(0, k - T.length); return [d[0] + PAL_TOUR.pente[0] * e, d[1] + PAL_TOUR.pente[1] * e].map(x => Math.round(x * 100) / 100); }
+function palierChasse(k) { const T = PAL_CHASSE.k; k = Math.max(1, k | 0); return Math.round((T[Math.min(k, T.length) - 1] + PAL_CHASSE.pente * Math.max(0, k - T.length)) * 100) / 100; }
 // la vie, bornée ; le deck effectif en combat = run.deck (les malédictions y sont déjà)
 const pvMaxEffectif = r => r.pvMax;
 
