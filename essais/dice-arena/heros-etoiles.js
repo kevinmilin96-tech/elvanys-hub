@@ -284,6 +284,8 @@ function parSegments(k, c, id) {
   return { faits:c - a, total:b - a, prochain:parLigneBonus(k, b, id).B };
 }
 const parTexteBonus = B => [B.pv && `❤ +${B.pv} PV`, B.att && `⚔ +${B.att} dégât${B.att > 1 ? 's' : ''}`, B.bouclier && `🛡 +${B.bouclier} bouclier`, B.relance && `🎲 +${B.relance} relance${B.relance > 1 ? 's' : ''}`, B.pc && `◆ +${B.pc} PC`].filter(Boolean).join(' · ');
+// 29/11 soir : l'icône peinte de la Puissance (ui/paliers/puissance.webp), à la place de ⚡ ; taille en em (suit le texte)
+const icoPuiss = (t = 1.25) => `<img src="ui/paliers/puissance.webp?v=1" alt="⚡" style="width:${t}em;height:${t}em;object-fit:contain;vertical-align:-.28em" onerror="this.outerHTML='⚡'">`;
 const PV_BASE = { maelle:44, aldric:47, pip:35, oria:44, gorm:47, zephine:44 };
 // 29/11 (lot 1 du plan des modes, Architecture-des-modes-29-11.md) : LA PUISSANCE = UN seul nombre lisible, commun à tous les modes.
 // Calculée avec ce que gainHeros mesure déjà (niveau, rang, équipement, faces forgées, Parangon), SANS diviser par les PV de base du héros :
