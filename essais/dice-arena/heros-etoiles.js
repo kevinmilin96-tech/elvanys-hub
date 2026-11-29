@@ -200,7 +200,7 @@ function groupesFusion() { const G = {}; avSac().pieces.forEach(p => { if (p.r >
 function fusionnePiece(slot, r) {
   const s = avSac(), g = s.pieces.filter(p => p.slot === slot && p.r === r).sort((a, b) => b.niv - a.niv).slice(0, 3); if (g.length < 3 || r >= EQ_RARE.length - 1) return null;
   const d = lireEtoiles(), porteur = Object.keys(d.heros).find(id => g.some(p => (d.heros[id].gear || {})[slot] === p.id));
-  const n = { id:'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot, nom:g[0].nom, r:r + 1, niv:Math.min(g[0].niv, 5 * (r + 2)) }; if (typeof guildeEvt === 'function') guildeEvt('forge_fusion'); else if (typeof succesCompte === 'function') succesCompte('forge_fusion'); // 27/11 : compte aussi pour la quête de la semaine // 22/11 : succès « Forgeron »
+  const n = { id:'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot, nom:g[0].nom, r:r + 1, niv:Math.min(g[0].niv, 5 * (r + 2)) }; { const pp = g.find(p => p.pan); if (pp) { n.pan = pp.pan; n.nom = pp.nom; } } // 29/11 (lot 4) : la fusion est permise, la pièce reste de sa panoplie if (typeof guildeEvt === 'function') guildeEvt('forge_fusion'); else if (typeof succesCompte === 'function') succesCompte('forge_fusion'); // 27/11 : compte aussi pour la quête de la semaine // 22/11 : succès « Forgeron »
   s.pieces = s.pieces.filter(p => !g.includes(p)); s.pieces.push(n); avSacEcrire(s);
   Object.values(d.heros).forEach(h => { if (h.gear && g.some(p => h.gear[slot] === p.id)) h.gear[slot] = null; });
   // 22/11 (l'utilisateur : « au lieu de l'équiper directement, une validation : voulez-vous l'équiper maintenant ? ») : on garde le niveau de la case,
@@ -239,6 +239,127 @@ function forgeronAchete(i, hid) {
   deja[x.id] = 1; try { localStorage.setItem('guilde-forgeron-achats', JSON.stringify(deja)); } catch (e) {} if (typeof guildeEvt === 'function') guildeEvt('forge_achat'); return 'ok'; // 27/11 : quête de la semaine
 }
 
+// ----------------------------------------------------------------------------------------------- LES PANOPLIES DES PALIERS ET LES MARQUES (29/11, lot 4 partie 2)
+// Cahier des charges : panoplies-proposition.html (validée le 29/11 ~19 h 25, les 6 réponses comme recommandé).
+//   • une panoplie par palier (I Lanternes, II Forge de Bran, III Sève, IV Granit, V Rouages ; Runes noires saison 1 = Givre, préparée mais pas obtenable avant le lot 5)
+//   • 6 pièces = les 6 cases d'équipement ; une pièce = une vraie pièce (rareté du palier, +N, amélioration sous le plafond), avec p.pan = la clé de sa panoplie
+//   • bonus à 2 et 4 pièces : des stats (statsHeros) et deux petits effets de combat ; le pouvoir à 6 pièces : en AVENTURE seulement (duel.html, S.ody sans épreuve)
+//   • les modes équitables ignorent tout l'équipement, donc les panoplies (ils ne lisent pas statsHeros)
+//   • les MARQUES DU PALIER (clé guilde-marques = { 1:n, 2:n, … 5:n, noire:n }) : 2 par victoire d'aventure, 15 au 1er Gardien battu (+ une pièce sûre),
+//     4 ensuite, 1 au coffre du jour d'un mode de récolte, 6 par pièce en double ; une pièce = 20 marques (onglet « 🛡 Panoplies » du Forgeron)
+// Les marques ne s'échangent pas (sinon la panoplie V s'achèterait avec des marques du palier I).
+const PAN_CLE_M = 'guilde-marques', PAN_CLE_G = 'guilde-gardiens', PAN_PRIX = 20, PAN_CHANCE = 0.2;
+const PAN_GAIN = { victoire:2, gardien1:15, gardien:4, coffre:1, doublon:6 };
+const PANOPLIES = [
+  { k:'lanternes', p:1, r:0, nom:'Le Pacte des Lanternes', c:'#f3c96b',
+    h:'Les caravanes de la vallée l’offrent à chaque nouvelle recrue de la Guilde : du cuir chaud, des lanternes de papier, et la promesse qu’on ne marche jamais seul la nuit.',
+    s2:{ pv:4 }, s4:{ relance1:1 }, t2:'+4 PV', t4:'+1 relance au premier tour de chaque combat', n6:'Feu de camp',
+    t6:'après chaque combat gagné, tu reprends 10&nbsp;% de ta vie', meca:'pas de mécanique : c’est la panoplie de départ, simple, qui apprend le principe',
+    noms:{ arme:'Bâton-lanterne', tete:'Capuche de la veillée', anneau:'Anneau de mèche', torse:'Manteau de caravane', pieds:'Bottes de la route', talisman:'Lanterne de papier' } },
+  { k:'bran', p:2, r:1, nom:'La Forge de Bran', c:'#ff9a3c',
+    h:'Les armes que Bran, le père de Maëlle, forgeait avant l’avalanche. Maëlle les a retrouvées dans l’atelier sous la glace : elles chantent quand elles frappent, et aucune armure ne leur résiste longtemps.',
+    s2:{ att:1 }, s4:{ briseB:25 }, t2:'+1 attaque', t4:'+25&nbsp;% de dégâts contre un ennemi qui a du bouclier', n6:'Brise-garde',
+    t6:'une fois par tour, quand tu frappes avec une paire (deux dés pareils), ton coup casse d’abord tout le bouclier de l’ennemi, puis frappe normalement', meca:'le Gardien II se protège sous la moitié de sa vie',
+    noms:{ arme:'Marteau chantant', tete:'Heaume de forgeron', anneau:'Anneau de l’enclume', torse:'Tablier de cuir trempé', pieds:'Bottes de suie', talisman:'Poinçon de Bran' } },
+  { k:'seve', p:3, r:2, nom:'La Sève de l’Arbre-Monde', c:'#7dffb0',
+    h:'Tissée avec l’écorce du grand arbre que les Primordiaux voulaient abattre. Pip dit que l’arbre ne se met jamais en colère : il attend, et il repousse.',
+    s2:{ pv:6 }, s4:{ soinPct:20 }, t2:'+6 PV', t4:'tes soins rendent 20&nbsp;% de plus', n6:'Racines patientes',
+    t6:'tant qu’un ennemi est enragé, tu gagnes au début de chaque tour un bouclier d’écorce de 10&nbsp;% de ta vie maximum ; et un brelan (trois dés pareils) le calme pour un tour', meca:'le Gardien III est enragé après 3 tours',
+    noms:{ arme:'Bâton d’écorce', tete:'Couronne de bourgeons', anneau:'Anneau de racine', torse:'Tunique de sève', pieds:'Sandales de mousse', talisman:'Graine de l’Arbre-Monde' } },
+  { k:'granit', p:4, r:3, nom:'Le Granit du Veilleur', c:'#a8c4e8',
+    h:'Taillée dans la pierre du clocher du monastère, pour les Veilleurs qui tenaient le col seuls face à des vagues entières de loups des neiges. Aubin en garde encore un morceau dans sa poche.',
+    s2:{ bouclier:3 }, s4:{ def:1 }, t2:'bouclier 3 au début de chaque combat', t4:'+1 défense', n6:'Rempart vivant',
+    t6:'chaque renfort qui entre te donne 3 de bouclier, et une suite de 3 dés (par exemple 3-4-5) frappe aussi tous les renforts pour la moitié des dégâts', meca:'le Gardien IV appelle des renforts',
+    noms:{ arme:'Masse du clocher', tete:'Heaume de granit', anneau:'Anneau de pierre grise', torse:'Cuirasse du Veilleur', pieds:'Grèves du col', talisman:'Éclat du clocher' } },
+  { k:'rouages', p:5, r:4, nom:'Les Rouages de l’Horloger', c:'#e2ccff',
+    h:'Les derniers rouages de l’Horloger endormi, remontés par Zéphine. Celui qui les porte peut, une seule fois, faire reculer l’aiguille de quelques secondes.',
+    s2:{ pc:1 }, s4:{ relance:1 }, t2:'+1 PC au premier tour', t4:'+1 relance à chaque tour', n6:'Le temps rattrapé',
+    t6:'quand le Gardien se relève (second souffle), l’horloge recule : il revient avec 25&nbsp;% de sa vie au lieu de 40&nbsp;%, et tu rejoues ton tour aussitôt', meca:'le Gardien V se relève une fois',
+    noms:{ arme:'Aiguille de l’Horloger', tete:'Monocle à rouages', anneau:'Anneau d’échappement', torse:'Gilet à ressorts', pieds:'Bottes du balancier', talisman:'Cœur de l’horloge' } },
+  { k:'givre', p:6, r:4, nom:'Le Givre du Roi brisé', c:'#8fe3ff', noire:true, saison:1, pasEncore:true,
+    h:'Le Roi de l’Hiver a laissé derrière lui sa couronne fendue ; la glace qui en coule ne fond jamais, mais elle obéit à qui l’a vaincu.',
+    s2:{ pv:8 }, s4:{ att:1 }, t2:'+8 PV', t4:'+1 attaque', n6:'Le cœur qui ne gèle pas',
+    t6:'tes dés ne gèlent plus, et chaque 1 que tu lances gèle l’ennemi : −2 à son prochain coup', meca:'Runes noires : toutes les mécaniques II à V, plus la rune de la saison (saison 1 : le froid)',
+    noms:{ arme:'Lame de givre', tete:'Couronne fendue', anneau:'Anneau du Roi brisé', torse:'Manteau de glace éternelle', pieds:'Bottes de la banquise', talisman:'Larme qui ne fond pas' } },
+];
+const panDe = k => PANOPLIES.find(p => p.k === k) || null;
+const panDuPalier = k => (k | 0) >= 6 ? PANOPLIES.find(p => p.noire) : PANOPLIES.find(p => p.p === (k | 0)) || null;
+const marqueCle = k => (k | 0) >= 6 ? 'noire' : String(Math.max(1, k | 0));
+const panImg = (k, slot) => `ui/panoplies/${k}-${slot}.webp?v=1`;
+// l'icône d'une marque du palier (ui/panoplies/marque-N.webp quand elle sera reçue ; en attendant la médaille du palier, puis 🏅)
+function marqueIco(k, t = 1.2) { const c = marqueCle(k), alt = typeof Paliers !== 'undefined' ? Paliers.img((k | 0) >= 6 ? 6 : k | 0 || 1) : '';
+  return `<img src="ui/panoplies/marque-${c}.webp?v=1" alt="" style="width:${t}em;height:${t}em;object-fit:contain;vertical-align:-.25em" onerror="this.onerror=${alt ? `function(){this.outerHTML='🏅'}` : 'null'};${alt ? `this.src='${alt}'` : `this.outerHTML='🏅'`}">`; }
+function lireMarques() { try { return Object.assign({}, JSON.parse(localStorage.getItem(PAN_CLE_M) || '{}')); } catch (e) { return {}; } }
+const marquesDe = k => lireMarques()[marqueCle(k)] | 0;
+function donneMarques(k, n) { if (typeof localStorage === 'undefined' || !n) return 0; const M = lireMarques(), c = marqueCle(k); M[c] = Math.max(0, (M[c] | 0) + n); try { localStorage.setItem(PAN_CLE_M, JSON.stringify(M)); } catch (e) {} return n; }
+// combien de pièces d'une panoplie : possédées (le coffre) et portées par un héros
+const panPossede = (k, slot) => avSac().pieces.some(p => p.pan === k && (!slot || p.slot === slot));
+const panPossedees = k => EQ_CASES.filter(c => panPossede(k, c.k)).map(c => c.k);
+function panCompte(id) { const n = {}; try { Object.values(equipementDe(id)).forEach(p => { if (p && p.pan) n[p.pan] = (n[p.pan] || 0) + 1; }); } catch (e) {} return n; }
+// les bonus de panoplie qui agissent pour CE héros : ajoutés à statsHeros (S) ; S.pan = { clé:nombre porté }, S.pan6 = [panoplies complètes]
+function panStats(id, S) {
+  const N = panCompte(id); S.pan = N; S.pan6 = [];
+  Object.keys(N).forEach(k => { const P = panDe(k); if (!P) return; const n = N[k];
+    if (n >= 2) Object.entries(P.s2).forEach(([x, v]) => { S[x] = (S[x] || 0) + v; });
+    if (n >= 4) Object.entries(P.s4).forEach(([x, v]) => { S[x] = (S[x] || 0) + v; });
+    if (n >= 6) S.pan6.push(k); });
+  return S;
+}
+// une pièce de panoplie neuve : rareté du palier, +N du palier (comme tout le butin depuis le plafond), jamais au-dessus du plafond du compte
+function panNouvelle(k, slot, nivFixe) {
+  const P = panDe(k), C = EQ_CASES.find(c => c.k === slot); if (!P || !C) return null;
+  const p = { id:'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot, nom:P.noms[slot], r:P.r, niv:1, pan:k };
+  const pal = Math.min(5, P.p);
+  if (nivFixe) p.niv = nivFixe; else if (pal > 1 && typeof Paliers !== 'undefined') p.niv = Math.min(Paliers.nivMax(pal), Paliers.nivTrouve(pal, eqNivMax(p)));
+  p.niv = Math.max(1, Math.min(p.niv, eqNivMax(p), Math.max(1, eqPlafond()))); return p;
+}
+// donner une pièce (slot : une case précise, sinon au hasard parmi les 6) ; déjà possédée : elle se change toute seule en 6 marques
+function panDonne(k, slot) {
+  const P = panDe(k); if (!P || P.pasEncore) return null; slot = slot || EQ_CASES[Math.floor(Math.random() * EQ_CASES.length)].k;
+  if (panPossede(k, slot)) { donneMarques(P.p, PAN_GAIN.doublon); return { doublon:true, k, slot, marques:PAN_GAIN.doublon }; }
+  const p = panNouvelle(k, slot); const s = avSac(); s.pieces.push(p); avSacEcrire(s); return { piece:p, k, slot };
+}
+// le Gardien d'un palier, déjà battu dans ce mode ? (guilde-gardiens = { <mode>: { <palier>: date } })
+function gardiensBattus() { try { return JSON.parse(localStorage.getItem(PAN_CLE_G) || '{}') || {}; } catch (e) { return {}; } }
+const gardienBattu = (mode, k) => !!(gardiensBattus()[mode] || {})[k];
+// le palier le plus haut ouvert par un Gardien, tous modes d'aventure confondus (l'onglet Panoplies : une panoplie s'ouvre quand son palier est ouvert)
+function panPalierOuvert() { let k = 1; try { const o = JSON.parse(localStorage.getItem('guilde-paliers') || '{}'); Object.values(o).forEach(v => { k = Math.max(k, v | 0); }); } catch (e) {} return k; }
+const panOuverte = P => !P.pasEncore && P.p <= panPalierOuvert();
+// UNE VICTOIRE D'AVENTURE au palier k dans un mode. gardien : le boss de fin du mode est tombé (il ouvre le palier suivant la 1re fois).
+// Renvoie le bilan pour l'écran de fin : { k, marques, pieces:[…], doublons, ouvert (le palier qui vient de s'ouvrir), premier }
+function panVictoire(mode, k, opts = {}) {
+  if (typeof localStorage === 'undefined') return null; k = Math.max(1, k | 0); const P = panDuPalier(k), B = { k, mode, marques:0, pieces:[], doublons:0, ouvert:null, premier:false };
+  const prend = r => { if (!r) return; if (r.doublon) { B.doublons++; B.marques += r.marques; } else B.pieces.push(r.piece); };
+  B.marques += donneMarques(k, PAN_GAIN.victoire);
+  if (opts.gardien) {
+    const G = gardiensBattus(); G[mode] = G[mode] || {};
+    if (!G[mode][k]) { G[mode][k] = Date.now(); try { localStorage.setItem(PAN_CLE_G, JSON.stringify(G)); } catch (e) {} B.premier = true; B.marques += donneMarques(k, PAN_GAIN.gardien1);
+      if (P && !P.pasEncore) { const manque = EQ_CASES.map(c => c.k).filter(s => !panPossede(P.k, s)); prend(panDonne(P.k, manque.length ? manque[Math.floor(Math.random() * manque.length)] : null)); } // la pièce sûre du coffre de conquête
+      if (typeof Paliers !== 'undefined' && k >= Paliers.ouvertMode(mode) && k < Paliers.TABLE.length) { Paliers.ouvrirSuivant(mode, k); B.ouvert = Paliers.ouvertMode(mode); } }
+    else B.marques += donneMarques(k, PAN_GAIN.gardien);
+  }
+  if (P && !P.pasEncore && Math.random() < (opts.chance != null ? opts.chance : PAN_CHANCE)) prend(panDonne(P.k));
+  return B;
+}
+// le petit bloc de l'écran de fin (marques, pièces, palier ouvert)
+function panTexteFin(B) {
+  if (!B) return ''; const P = panDuPalier(B.k), nom = typeof Paliers !== 'undefined' ? Paliers.nom(B.k) : B.k;
+  return `<div style="margin:8px 0;padding:8px 10px;border-radius:12px;background:#2a2416;border:1px solid #7a6a3a;text-align:center;font-size:.92em">`
+    + (B.ouvert ? `<p style="margin:0 0 6px;font-size:1.15em;color:#7dffb0;font-weight:bold">${typeof Paliers !== 'undefined' ? Paliers.ico(B.ouvert, 2) : ''}Palier ${typeof Paliers !== 'undefined' ? Paliers.par(B.ouvert).n : B.ouvert} ouvert dans ce mode&nbsp;!</p><p style="margin:0 0 6px;color:#c9c1ea">Tu as battu le Gardien du palier ${nom}.</p>` : B.premier ? `<p style="margin:0 0 6px;color:#7dffb0;font-weight:bold">🏆 Gardien du palier ${nom} battu pour la première fois&nbsp;!</p>` : '')
+    + `<p style="margin:0;color:#f3c96b">${marqueIco(B.k, 1.4)} <b>+${B.marques}</b> marque${B.marques > 1 ? 's' : ''} du palier ${nom} · tu en as ${marquesDe(B.k)}</p>`
+    + B.pieces.map(p => `<p style="margin:6px 0 0"><img src="${panImg(p.pan, p.slot)}" alt="" style="width:2em;height:2em;object-fit:contain;vertical-align:middle" onerror="this.remove()"> <b style="color:${(panDe(p.pan) || {}).c || '#f3c96b'}">${p.nom}</b> · ${P ? P.nom : ''} (${panPossedees(p.pan).length}/6)</p>`).join('')
+    + (B.doublons ? `<p style="margin:4px 0 0;color:#c9c1ea">${B.doublons} pièce${B.doublons > 1 ? 's' : ''} déjà possédée${B.doublons > 1 ? 's' : ''} : changée${B.doublons > 1 ? 's' : ''} en marques.</p>` : '')
+    + `<p style="margin:4px 0 0;font-size:.85em;color:#c9c1ea">Les marques achètent les pièces qui manquent chez le Forgeron, onglet 🛡 Panoplies.</p></div>`;
+}
+// acheter une pièce à l'onglet « 🛡 Panoplies » (toute action qui coûte est confirmée par l'écran avant)
+function panAchete(k, slot) {
+  const P = panDe(k); if (!P) return 'Panoplie inconnue.'; if (!panOuverte(P)) return `Bats d’abord le Gardien du palier ${P.p > 1 && typeof Paliers !== 'undefined' ? Paliers.par(P.p - 1).n : ''}.`;
+  if (panPossede(k, slot)) return 'Tu as déjà cette pièce.'; if (marquesDe(P.p) < PAN_PRIX) return `Il faut ${PAN_PRIX} marques du palier.`;
+  donneMarques(P.p, -PAN_PRIX); const p = panNouvelle(k, slot, P.p > 1 && typeof Paliers !== 'undefined' ? Paliers.nivMax(P.p - 1) - 4 : 1); const s = avSac(); s.pieces.push(p); avSacEcrire(s); return 'ok';
+}
+// pour les combats (aventure.js equipeCombat) : les effets des panoplies portées par le héros. aventure = un mode d'aventure (le pouvoir à 6 pièces y agit)
+function panCombat(id) { const S = statsHeros(id); return { pan:S.pan || {}, pan6:S.pan6 || [], relance1:S.relance1 || 0, briseB:S.briseB || 0, soinPct:S.soinPct || 0 }; }
+
 // ----------------------------------------------------------------------------------------------- les caractéristiques et la puissance
 // tout ce que le héros gagne (niveau + rang + équipement), contre les monstres
 function statsHeros(id) {
@@ -247,6 +368,7 @@ function statsHeros(id) {
   S.att += (n >= 100 ? 1 : 0) + (n >= 200 ? 1 : 0); S.def += (n >= 50 ? 1 : 0) + (n >= 150 ? 1 : 0) + (n >= 250 ? 1 : 0); S.agi += n >= 120 ? 1 : 0;
   if (r >= 1) S.pv += 6; if (r >= 3) S.bouclier += 2; if (r >= 5) S.pc += 1; if (r >= 7) S.pv += 10; if (r >= 9) S.relance += 1; if (r >= 12) S.main += 1; if (r >= 14) { S.att += 1; S.bouclier += 2; }
   if (typeof localStorage !== 'undefined') Object.values(equipementDe(id)).filter(Boolean).forEach(p => Object.entries(eqStats(p)).forEach(([k, v]) => { S[k] += v; }));
+  panStats(id, S); // 29/11 (lot 4 partie 2) : les bonus à 2 et 4 pièces des panoplies (S.pan, S.pan6 pour le pouvoir à 6 pièces)
   const PB = parangonBonus(id); Object.keys(PB).forEach(k => { S[k] += PB[k]; }); // 29/11 : le Parangon (pas dans le Duel : le Duel ne lit jamais statsHeros)
   return S;
 }

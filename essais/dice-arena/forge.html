@@ -34,6 +34,14 @@
   .ech-why { color:#ffb36a; font-size:.86em; text-align:center; margin:6px 0; }
   .ech-go { display:block; width:100%; margin-top:8px; padding:13px; border:0; border-radius:14px; background:linear-gradient(#ffb35c, #e0782a); color:#2b1408; font:bold 1.05em Georgia, serif; cursor:pointer; } .ech-go[disabled] { opacity:.4; filter:grayscale(.6); }
   .ech-d { margin-top:10px; color:var(--doux); font-size:.84em; } .ech-d summary { cursor:pointer; color:var(--or); }
+  .onglets { flex-wrap:wrap; } .onglets button { min-width:22%; font-size:13px; padding:9px 4px; }
+  .pan-m { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:0 0 10px; } .pan-m span { background:#14122a; border:1px solid #4b4580; border-radius:20px; padding:3px 10px; font-weight:bold; color:var(--or); }
+  .pan { border:2px solid #4b4580; border-radius:16px; padding:10px; margin:10px 0; background:#14122a; } .pan.ferme { opacity:.55; }
+  .pan h3 { margin:0 0 4px; font-size:1.02em; display:flex; align-items:center; gap:6px; } .pan h3 img { width:2.2em; height:2.2em; object-fit:contain; } .pan .hist { font-style:italic; color:var(--doux); font-size:.86em; margin:4px 0; }
+  .pan ul { list-style:none; padding:0; margin:6px 0; font-size:.88em; } .pan li { margin:3px 0; color:#8a84b0; } .pan li.on { color:var(--texte); }
+  .pan-p { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; } .pan-p button { background:#1c1838; border:2px solid #4b4580; border-radius:12px; padding:4px 2px; color:var(--doux); font:inherit; font-size:.74em; cursor:pointer; min-height:78px; }
+  .pan-p button img { width:40px; height:40px; object-fit:contain; display:block; margin:0 auto; } .pan-p button.eu { border-color:#7dffb0; color:var(--texte); } .pan-p button.manque img { filter:grayscale(1) brightness(.6); }
+  .pan-p button b { display:block; color:var(--or); } .pan .ou { font-size:.8em; color:var(--doux); margin-top:6px; }
   .sous { color:var(--doux); text-align:center; font-size:.85em; margin:6px 0; }
 </style>
 </head>
@@ -58,7 +66,7 @@ const P = new URLSearchParams(location.search), retour = P.get('retour') || 'men
 const ZOK = () => localStorage.getItem('guilde-tuto') === 'fait';
 const herosDispo = () => ['maelle', 'aldric', 'pip', 'oria', 'gorm', 'zephine'].filter(id => id !== 'zephine' || ZOK()).concat(typeof avLire === 'function' ? avLire().map(a => a.id) : []).filter(id => fhInfo(id));
 let qui = localStorage.getItem('guilde-forge-heros'); if (!herosDispo().includes(qui)) qui = herosDispo().sort((a, b) => fhPuissance(b) - fhPuissance(a))[0];
-let onglet = P.get('o') === 'fabrication' || location.hash === '#fabrication' ? 'fab' : P.get('o') === 'echanges' || location.hash === '#echanges' ? 'ech' : 'vendeur';
+let onglet = P.get('o') === 'fabrication' || location.hash === '#fabrication' ? 'fab' : P.get('o') === 'echanges' || location.hash === '#echanges' ? 'ech' : P.get('o') === 'panoplies' || location.hash === '#panoplies' ? 'pan' : 'vendeur';
 let enPage = false;
 const _fen = fhFen;
 fhFen = function (h) { if (!enPage) return _fen(h); if (!h) { _fen(''); dessine(); return; } const z = $('zone'); if (z) z.innerHTML = h; };
@@ -69,10 +77,10 @@ function dessine() {
     ${fhRess()}
     <p class="sous">Pour qui ? <small>(le forgeron propose des pièces à la mesure de ce héros)</small></p>
     <div class="qui">${herosDispo().map(id => { const I = fhInfo(id); return `<button class="${id === qui ? 'sel' : ''}" onclick="choisit('${id}')">${fhImg(I)}${I.nom}</button>`; }).join('')}</div>
-    <div class="onglets"><button class="${onglet === 'vendeur' ? 'sel' : ''}" onclick="change('vendeur')">🛒 Le forgeron</button><button class="${onglet === 'fab' ? 'sel' : ''}" onclick="change('fab')">🔥 Fabrication${nf ? `<span class="pt">${nf}</span>` : ''}</button><button class="${onglet === 'ech' ? 'sel' : ''}" onclick="change('ech')">${fhIco('ech-onglet', '🔄')} Échanges</button></div>
+    <div class="onglets"><button class="${onglet === 'vendeur' ? 'sel' : ''}" onclick="change('vendeur')">🛒 Le forgeron</button><button class="${onglet === 'fab' ? 'sel' : ''}" onclick="change('fab')">🔥 Fabrication${nf ? `<span class="pt">${nf}</span>` : ''}</button><button class="${onglet === 'ech' ? 'sel' : ''}" onclick="change('ech')">${fhIco('ech-onglet', '🔄')} Échanges</button><button class="${onglet === 'pan' ? 'sel' : ''}" onclick="change('pan')"><img src="ui/panoplies/onglet-panoplies.webp?v=1" alt="" style="width:1.3em;height:1.3em;object-fit:contain;vertical-align:middle" onerror="this.outerHTML='🛡'"> Panoplies</button></div>
     <div id="zone"></div>
     <p class="sous">Équiper une pièce se fait dans la fiche du héros : <a href="mes-heros.html?h=${qui}&retour=forge.html" style="color:var(--or)">🏰 ${fhInfo(qui).nom} ›</a></p>`;
-  enPage = true; onglet === 'vendeur' ? fhForgeron(qui) : onglet === 'ech' ? echanges() : fhForge(qui);
+  enPage = true; onglet === 'vendeur' ? fhForgeron(qui) : onglet === 'ech' ? echanges() : onglet === 'pan' ? panoplies() : fhForge(qui);
 }
 // 29/11 (demande de l'utilisateur : « dans beaucoup de jeux, chaque ressource contre une autre ») : LES ÉCHANGES (heros-etoiles.js : ECH_RESS, echOffre, echFaire)
 let echDe = 'or', echVers = 'pou', echFois = 1;
@@ -102,6 +110,32 @@ function echDemande() {
     <div class="fh-bts"><button class="fh-bt" onclick="_fen('')">Annuler</button><button class="fh-bt or" onclick="echOk(${n})">🔄 Valider</button></div>`);
 }
 function echOk(n) { const r = echFaire(echDe, echVers, qui, n); _fen(''); if (r === 'ok') { fhSon('tour-fusion'); fhBulle('🔄 Échange fait !'); } else fhBulle(r); echFois = 1; dessine(); }
+// 29/11 (lot 4 partie 2) : L'ONGLET « 🛡 PANOPLIES » (cahier des charges : panoplies-proposition.html, partie 3). Données : heros-etoiles.js (PANOPLIES, marques, panAchete)
+function panoplies() {
+  const nomP = k => typeof Paliers !== 'undefined' ? Paliers.par(Math.min(k, 6)).n : k, ouv = panPalierOuvert();
+  const M = [1, 2, 3, 4, 5].filter(k => k <= Math.max(ouv, 1) || marquesDe(k)).map(k => `<span>${marqueIco(k)} ${nomP(k)} · ${marquesDe(k)}</span>`).join('');
+  const carte = P => { const ok = panOuverte(P), eu = panPossedees(P.k), n = eu.length, N = panCompte(qui)[P.k] || 0, li = (x, t, nm) => `<li class="${n >= x ? 'on' : ''}">${n >= x ? '✅' : '⬜'} ${x} pièces : ${nm ? `«&nbsp;${nm}&nbsp;» : ` : ''}${t}</li>`;
+    const bat = P.p > 1 && typeof Paliers !== 'undefined' ? Paliers.par(P.p - 1).n : '';
+    return `<div class="pan ${ok ? '' : 'ferme'}"><h3><img src="ui/panoplies/pan-${P.k}.webp?v=1" alt="" onerror="this.remove()"><span style="color:${P.c}">${nomP(P.p)} · ${P.nom} · ${n}/6${n >= 6 ? ' ✨' : ''}</span></h3>
+      <p class="hist">${P.h}</p><ul>${li(2, P.t2)}${li(4, P.t4)}${li(6, P.t6 + ' <i>(en aventure)</i>', P.n6)}</ul>
+      ${ok ? `<div class="pan-p">${EQ_CASES.map(c => { const a = eu.includes(c.k);
+          return `<button class="${a ? 'eu' : 'manque'}" onclick="${a ? `panVoir('${P.k}','${c.k}')` : `panDemande('${P.k}','${c.k}')`}"><img src="${panImg(P.k, c.k)}" alt="" onerror="this.outerHTML='<span style=&quot;font-size:28px&quot;>${c.e}</span>'">${c.n}${a ? ' ✓' : `<b>${marqueIco(P.p, 1)} ${PAN_PRIX}</b>`}</button>`; }).join('')}</div>
+        <p class="ou">${P.p === 1 ? 'Tombe dans les aventures au palier I (une victoire sur cinq, et toujours au Gardien battu la 1re fois).' : `Tombe dans les aventures au palier ${nomP(P.p)} · Gardien ${bat} battu ✓`} ${qui && fhInfo(qui) ? `· ${fhInfo(qui).nom} en porte ${N}/6.` : ''}</p>`
+        : `<p class="ou">🔒 ${P.pasEncore ? 'Les Runes noires arrivent bientôt : cette panoplie tombera aux paliers Runes noires, pendant la saison 1 et ensuite.' : `Bats le Gardien du palier ${bat} pour l’ouvrir (dans un mode d’aventure : l’Odyssée).`}</p>`}</div>`; };
+  $('zone').innerHTML = `<p class="doux" style="margin:0 0 8px">Une panoplie par palier : 6 pièces, une par case. À 2 et 4 pièces portées par le même héros, de petits bonus ; à 6, un vrai pouvoir contre la mécanique du Gardien de ce palier (en aventure). Les pièces tombent en aventure ; celles qui manquent s’achètent ici avec les <b>marques du palier</b> (${PAN_PRIX} marques la pièce).</p>
+    <div class="pan-m">${M}</div>${PANOPLIES.map(carte).join('')}
+    <details class="ech-d"><summary>Comment gagner des marques ?</summary><p>Victoire d’aventure au palier : +${PAN_GAIN.victoire} · Gardien du palier battu la 1re fois : +${PAN_GAIN.gardien1} (et une pièce sûre) · rebattu : +${PAN_GAIN.gardien} · coffre du jour d’un mode de récolte à ce palier : +${PAN_GAIN.coffre} · pièce déjà possédée : changée en +${PAN_GAIN.doublon}. Les marques d’un palier n’achètent que la panoplie de ce palier.</p></details>`;
+}
+function panVoir(k, slot) { const p = avSac().pieces.find(x => x.pan === k && x.slot === slot); if (!p) return; const I = fhInfo(qui), C = EQ_CASES.find(c => c.k === slot), lock = C.niv && niveauH(qui) < C.niv, porte = porteurDe(p.id) === qui;
+  _fen(`<h2>${panDe(k).nom}</h2>${fhPiece(p, '')}<div class="fh-bts">${porte ? `<p class="doux">${I.nom} la porte déjà.</p>` : lock ? `<p class="doux">La case ${C.n} de ${I.nom} s’ouvre au niveau ${C.niv}.</p>` : `<button class="fh-bt or" onclick="panEquipe('${p.id}')">Équiper sur ${I.nom}</button>`}<button class="fh-bt" onclick="_fen('')">Fermer</button></div>`); }
+function panEquipe(pid) { const r = equipePiece(qui, pid); _fen(''); if (r === 'ok') { fhSon('tour-fusion'); fhBulle('🛡 Pièce équipée'); } else fhBulle(r); dessine(); }
+function panDemande(k, slot) { const P = panDe(k), C = EQ_CASES.find(c => c.k === slot), m = marquesDe(P.p);
+  if (!panOuverte(P)) { fhBulle(P.pasEncore ? 'Bientôt : les Runes noires' : `Bats d’abord le Gardien du palier ${Paliers.par(P.p - 1).n}`); return; }
+  _fen(`<h2>🛡 Acheter une pièce</h2><p style="text-align:center"><img src="${panImg(k, slot)}" alt="" style="width:72px;height:72px;object-fit:contain" onerror="this.remove()"><br><b style="color:${P.c}">${P.noms[slot]}</b><br><small class="doux">${C.n} ${EQ_RARE[P.r].n} · ${P.nom}</small></p>
+    <p>Tu donnes <b>${PAN_PRIX} marques du palier ${Paliers.par(P.p).n}</b> ${marqueIco(P.p)} et tu reçois cette pièce (au coffre, à équiper ensuite).</p>
+    <p class="doux">Tu en as ${m}${m < PAN_PRIX ? ` : il en manque ${PAN_PRIX - m}.` : `, il t’en restera ${m - PAN_PRIX}.`} On ne peut pas annuler.</p>
+    <div class="fh-bts"><button class="fh-bt" onclick="_fen('')">Annuler</button><button class="fh-bt or" ${m >= PAN_PRIX ? '' : 'disabled'} onclick="panOk('${k}','${slot}')">🛡 Acheter</button></div>`); }
+function panOk(k, slot) { const r = panAchete(k, slot); _fen(''); if (r === 'ok') { fhSon('tour-fusion'); fhBulle('🛡 Pièce achetée !'); } else fhBulle(r); dessine(); }
 function choisit(id) { qui = id; localStorage.setItem('guilde-forge-heros', id); dessine(); }
 function change(o) { onglet = o; FORGE.sel = null; dessine(); }
 if (typeof GM !== 'undefined') { try { GM.musique('menu'); GM.bouton(); } catch (e) {} }

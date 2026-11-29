@@ -833,6 +833,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) veri
 <script src="odyssee.js?v=bcdd0332fc"></script>
 <script src="bestiaire.js?v=202461b072"></script>
 <script src="aventure.js?v=3eecb016f2"></script>
+<script src="gardiens.js"></script>
 <script src="odyssee-sansfin.js?v=7b3807249c"></script>
 <script src="chronique.js?v=ecf982cfcc"></script>
 <script>
@@ -912,12 +913,13 @@ function altere(J, quoi, n) {
   if (quoi === 'poison') { J.poison += n; log(`${J.nom} reçoit Poison ${n}.`); }
 }
 const atk = (J, u) => Math.max(0, u.a + (J.banniere && u.barriere ? 2 : 0) + (u.tmp || 0) + J.front.filter(x => x.tambour && x !== u).length);
-function soin(J, n) { if (typeof pwSoinN === 'function') n = pwSoinN(J, n); const a = J.pv; J.pv = Math.min(J.pvMax, J.pv + n); if (J.pv > a) { log(`${J.nom} se soigne de ${J.pv - a}.`); fx({ t:'soin', c:ref({ J }), n:J.pv - a, pv:J.pv }); } if (typeof pwSoinApres === 'function') pwSoinApres(J, J.pv - a); }
+function soin(J, n) { if (typeof pwSoinN === 'function') n = pwSoinN(J, n); if (J.soinPct) n = Math.round(n * (1 + J.soinPct / 100)); /* 29/11 (lot 4) : Sève à 4 pièces */ const a = J.pv; J.pv = Math.min(J.pvMax, J.pv + n); if (J.pv > a) { log(`${J.nom} se soigne de ${J.pv - a}.`); fx({ t:'soin', c:ref({ J }), n:J.pv - a, pv:J.pv }); } if (typeof pwSoinApres === 'function') pwSoinApres(J, J.pv - a); }
 function soinCible(k, n) { if (k.u) { const a = k.u.v; k.u.v = Math.min(k.u.vmax, k.u.v + n); log(`${nomVu(k)} se soigne.`); if (k.u.v > a) fx({ t:'soin', c:ref(k), n:k.u.v - a, v:k.u.v }); } else soin(k.J, n); }
 // k = { J, u? } : la cible. ignore = passe Bouclier et Barrière (Instinct de la Louve)
 function degats(k, n, ignore) {
   if (S.fini || n <= 0) return;
   if (typeof pwDegats === 'function') { n = pwDegats(k, n); if (n <= 0 || S.fini) { fin(); return; } } // 22/11 : les pouvoirs du build (pouvoirs-duel.js)
+  if (typeof gardienDegats === 'function') { n = gardienDegats(k, n); if (n <= 0 || S.fini) { fin(); return; } } // 29/11 (lot 4) : la rage du Gardien, les panoplies (gardiens.js)
   if (S.ody) { // Odyssée : reliques du héros
     if (S.acteur === S.J && k.J === S.O && S.J.reliques.includes('brassards')) { n += 2; log('💪 Brassards de la Guilde : +2 dégâts.'); }
     if (k.J === S.J && !k.u && S.ody.fd > 1 && S.acteur !== S.J) n = Math.round(n * S.ody.fd); // 27/11 soir : les coups des ennemis suivent le héros monté (suiviOdyssee)
@@ -947,6 +949,7 @@ function degats(k, n, ignore) {
     J.pv -= r; log(r ? `${J.nom} perd ${r} PV.` : `${J.nom} ne perd aucun PV.`);
     if (pt && pt.apres) pt.apres(J, r);
     if (HEROS[J.id].phases && J.pv > 0) phaseBoss(J);
+    if (typeof gardienApres === 'function') gardienApres(J); // 29/11 (lot 4) : le Gardien se protège, appelle ses renforts
     fx({ t:'degat', c:ref(k), n:r, abs, pv:Math.max(0, J.pv), garde:J.gardeB, bouclier:J.bouclier });
     if (r > 0) { J.degSubis = (J.degSubis || 0) + r; while (J.degSubis >= JAUGE.parDegats) { J.degSubis -= JAUGE.parDegats; remplit(J, 1); } }
     // 14/11 (l'utilisateur : « Fournaise n'a pas fonctionné ») : avant, les PV étaient retirés en silence ; maintenant de vrais dégâts (journal, effet, fin de partie)
@@ -1034,18 +1037,20 @@ function fin() { if (S.fini) return;
         fx({ t:'annonce', txt:`💀 ${h.nom} est à terre…<br><small>🤝 ${autre.nom} le relève grâce à la Cohésion (−${COHESION.relever} 🤝) : ${h.nom} revient avec ${RELEVE_PV} PV</small>`, html:true }); fx({ t:'soin', c:ref({ J:h }), n:RELEVE_PV, pv:h.pv }); }
       else { fx({ t:'annonce', txt:`💀 ${h.nom} est à terre !<br><small>${autre ? `Pas assez de Cohésion pour le relever (${COHESION.relever} 🤝). Il ne joue plus : ${autre.nom} continue seul.` : ''}</small>`, html:true }); if (autre) log(`${h.nom} reste à terre (Cohésion ${S.cohesion}/${COHESION.relever}) : il ne joue plus tant qu’on ne le relève pas (👥 → Relever).`); } } });
     if (S.O.pv <= 0) S.fini = 'gagne'; else if (S.equipe.every(h => h.aTerre)) S.fini = 'perdu'; return; }
+  if (S.O.pv <= 0 && S.J.pv > 0 && typeof gardienSouffle === 'function' && gardienSouffle()) return; // 29/11 (lot 4) : le second souffle du Gardien V
   if (S.J.pv <= 0 || S.O.pv <= 0) S.fini = S.J.pv > 0 ? 'gagne' : 'perdu'; }
 
 function debutTour(J) {
   if (S.chasse && J === S.J && J.tours >= S.chasse && !S.fini) { S.fini = 'gagne'; log(`🎯 Fin de la chasse : ${S.O.pvMax - Math.max(0, S.O.pv)} dégâts infligés.`); return; } // 14/11 nuit : la Chasse au boss (epreuves.html)
   if (J.gardeB > 0 || J.gardeE > 0) fx({ t:'finGarde', s:J === S.J ? 'J' : 'O', n:J.gardeB });
   J.tours++; J.gardeB = 0; J.gardeE = 0; J.contre = J.piege = J.cor = J.fournaise = J.paillasse = J.esquive = J.paratonnerre = J.sangsueTour = false; J.remise = null;
-  J.relance = 2 + (J.relanceRang || 0) + (J.boussole ? 1 : 0) + (J.reliques.includes('oeil') ? 1 : 0) + (J.benes.includes('relance') ? 1 : 0); S.acteur = null; J.cartesJouees = 0; J.six = 0; J.pureteTour = false; J.transmu = false; J.dernierSort = null; J.gardeFaite = false;
+  J.relance = 2 + (J.relanceRang || 0) + (J.boussole ? 1 : 0) + (J.reliques.includes('oeil') ? 1 : 0) + (J.benes.includes('relance') ? 1 : 0) + (J.tours === 1 && J.relance1 ? J.relance1 : 0) /* 29/11 (lot 4) : Lanternes à 4 pièces */; S.acteur = null; S.derVs = null; J.cartesJouees = 0; J.six = 0; J.pureteTour = false; J.transmu = false; J.dernierSort = null; J.gardeFaite = false;
   S.uAtt = null; if (typeof pwDebut === 'function') pwDebut(J); // 22/11 : les effets du build qui s'usent (pouvoirs-duel.js)
   if (J.tours > 1) { J.pc = Math.min(6, J.pc + 1); pioche(J, 1); if (J === S.J && !S.auto && !J.ordi) son('pioche'); }
   if (J.saigne) { log(`${J.nom} saigne : −${J.saigne * 2} PV.`); J.pv -= J.saigne * 2; fx({ t:'degat', c:ref({ J }), n:J.saigne * 2, abs:0, pv:Math.max(0, J.pv), mot:'Saignement' }); fin(); }
   if (J.poison) { log(`${J.nom} : Poison, −${J.poison} PV.`); J.pv -= J.poison; fx({ t:'degat', c:ref({ J }), n:J.poison, abs:0, pv:Math.max(0, J.pv), mot:'Poison', vert:true }); J.poison--; fin(); }
-  { const pt = typeof particularite === 'function' && particularite(J); if (pt && pt.debut && J.pv > 0 && !S.fini) pt.debut(J); } // 14/11 nuit : la particularité du monstre (bestiaire.js)
+  { const pt = typeof particularite === 'function' && particularite(J); if (pt && pt.debut && J.pv > 0 && !S.fini) pt.debut(J); }
+  if (typeof gardienDebut === 'function' && J.pv > 0 && !S.fini) gardienDebut(J); // 29/11 (lot 4) : le Gardien (gardiens.js) // 14/11 nuit : la particularité du monstre (bestiaire.js)
   let n = Math.min(J.desMax || 5, J.tours + 2);
   const base = n; J.neuf = (J.tours > 1 && base > (J.nbBase || 0)) ? base - 1 : -1; if (J === S.J && J.neuf >= 0) fx({ t:'nouveauDe', n:base }); J.nbBase = base;
   if (J.handicap) { n--; J.handicap = 0; log(`Handicap : ${J.nom} lance un dé de moins.`); }
@@ -1124,7 +1129,7 @@ function atkPhoto() { const m = new Map(); if (S && !S.auto) [S.J, S.O].forEach(
 function atkCompare(m) { if (!S || S.auto) return; m.forEach(([P, a0], u) => { if (!P.front.includes(u) || u.cachee) return; const a1 = atk(P, u); if (a1 !== a0) fx({ t:'atk', c:ref({ J:P, u }), a0, a1 }); }); }
 function pose(J, quoi, ds, k, indexMain) { const avant = paraAvant(J), ph = atkPhoto(); S.uAtt = null; if (typeof pwAvantAction === 'function') pwAvantAction(J, quoi, ds && vals(ds)); poseAction(J, quoi, ds, k, indexMain); if (typeof pwApresAction === 'function') pwApresAction(J, quoi); paraApres(J, avant); atkCompare(ph); }
 function poseAction(J, quoi, ds, k, indexMain) {
-  const vs = vals(ds); S.acteur = J; if (J === S.J && !S.auto && !J.ordi && quoi !== 'pcRelance') son('poser');
+  const vs = vals(ds); S.acteur = J; S.derVs = vs; if (typeof gardienPose === 'function') gardienPose(J, vs); /* 29/11 (lot 4) : dé brut des panoplies */ if (J === S.J && !S.auto && !J.ordi && quoi !== 'pcRelance') son('poser');
   if (quoi === 'pcRelance') { J.pc -= 1; const a = ds[0].v; lance(J, ds[0]); log(`${J.nom} paie 1 PC et relance un ${a} : ${ds[0].v}.`); return; }
   if (quoi === 'pcAjuste') { const c = coutAjuste(J); J.pc -= c; const a = ds[0].v, v = Math.max(1, Math.min(6, a + (k && k.sens || 1))); modifie(J, ds[0], v); log(`${J.nom} paie ${c} PC : ${a} devient ${v}.`); return; }
   if (quoi === 'pcSoins') { J.pc -= 2; J.poison = 0; J.souillure = 0; J.saigne = 0; J.handicap = 0; log(`${J.nom} paie 2 PC : Premiers soins, plus aucune altération.`); return; }
@@ -1168,7 +1173,7 @@ function poseAction(J, quoi, ds, k, indexMain) {
   if (c.t === 's' && quoi !== 'echo') J.dernierSort = { key:quoi, vs, k };
 }
 function attaque(J, u, k) {
-  const D = adv(J); S.acteur = J; S.uAtt = u; J.dernier = 'creature';
+  const D = adv(J); S.acteur = J; S.derVs = null; S.uAtt = u; J.dernier = 'creature';
   const embuscade = !!u.cachee; u.pret = false; u.cachee = false;
   if (D.contre) { D.contre = false; log('Contre-attaque : 6 dégâts d’abord !'); degats({ J, u }, 6); if (!J.front.includes(u)) return; }
   if (D.piege) { D.piege = false; log('Piège à mâchoires !'); degats({ J, u }, 3); if (!J.front.includes(u)) return; u.entrave = true; }
@@ -1315,6 +1320,7 @@ function transmutationAuto(J) {
 // 11/11 : plus d'achats « ±1 » ni « Premiers soins » en PC (ce sont maintenant des cartes de la Guilde) ; seule la relance se paie
 function achatsAuto(J) { }
 function joueOrdi() {
+  if (S.gRejoue && !S.coop) { S.gRejoue = false; log('⏳ Le temps rattrapé : le Gardien ne joue pas, tu rejoues ton tour.'); return; } // 29/11 (lot 4) : Rouages à 6 pièces
   fx({ t:'tour', s:'O', nom:S.O.nom });
   S.bilan = { actions:[], gardes:[], pv0:S.J.pv, pvO0:S.O.pv, abs:0, front0:S.J.front.length };
   debutTour(S.O); if (!S.coop) desO(); if (S.coop) sbiresCamp(); if (!S.fini) joueAuto(S.O);
@@ -1504,8 +1510,10 @@ function prepareCombatOdyssee(run, cb, auto) {
     if (run.sansfin) { const f = Math.floor(((run.sansfin.etage || 1) - 1) / 3); if (f) { O.pvMax = Math.round(O.pvMax * (1 + .25 * f)); log(`🪜 Étage ${run.sansfin.etage} : ennemis +${25 * f} % de vie.`); } }
     if (run.epreuve && run.epreuve.force) { O.pvMax = Math.round(O.pvMax * run.epreuve.force); }
     // 29/11 (lot 3b) : Tour et Chasse avec un palier : les ennemis suivent le palier, plus le héros (qui garde ses stats)
-    const PK = run.epreuve && run.epreuve.palierK && typeof palierTour === 'function' ? run.epreuve.palierK : 0;
-    if (PK) { const pt = run.epreuve.type === 'chasse' ? [1, palierChasse(PK)] : palierTour(PK); run.fs = 1; run.fd = 1; if (pt[0] > 1) O.pvMax = Math.round(O.pvMax * pt[0]); if (pt[1] > 1) S.ody.fd = pt[1];
+    // 29/11 (lot 4 partie 2) : l'Odyssée et la Grande aventure jouées à un palier II ou plus : les ennemis suivent le palier, comme la Tour (le boss de fin est le Gardien, plus bas)
+    const PA = !run.epreuve && !run.egal && typeof odyPalier === 'function' ? odyPalier(run) : 0;
+    const PK = typeof palierTour !== 'function' ? 0 : run.epreuve && run.epreuve.palierK ? run.epreuve.palierK : PA >= 2 ? PA : 0;
+    if (PK) { const pt = run.epreuve && run.epreuve.type === 'chasse' ? [1, palierChasse(PK)] : palierTour(PK); run.fs = 1; run.fd = 1; if (pt[0] > 1) O.pvMax = Math.round(O.pvMax * pt[0]); if (pt[1] > 1) S.ody.fd = pt[1];
       log(`🏔 Palier ${typeof Paliers !== 'undefined' ? Paliers.nom(PK) : PK} : ${pt[0] > 1 ? `ennemi ×${String(pt[0]).replace('.', ',')} de vie, ` : ''}coups ×${String(pt[1]).replace('.', ',')}.`); }
     if (run.fs > 1.05 && !(run.epreuve && run.epreuve.chasse)) { O.pvMax = Math.round(O.pvMax * run.fs); log(`👹 L’ennemi suit ta force : vie ×${String(run.fs).replace('.', ',')}.`); } // 15/11 soir
     if (run.fd > 1.05 && !(run.epreuve && run.epreuve.type === 'chasse')) { S.ody.fd = run.fd; log(`👹 Ses coups suivent ta vie : dégâts sur toi ×${String(run.fd).replace('.', ',')}.`); } // 27/11 soir
@@ -1513,7 +1521,9 @@ function prepareCombatOdyssee(run, cb, auto) {
     if (cb.mimique) { O.pvMax = Math.round(O.pvMax * 1.2); log('🗝 Le coffre avait des dents : c’était un monstre déguisé !'); }
     if (cb.grandDefi) log('🎯 Salle du défi : réussis le défi pour +90 or et une carte plus rare.');
     O.pv = O.pvMax; }
+  S.panAv = !run.epreuve && !run.egal; // 29/11 (lot 4) : le pouvoir à 6 pièces des panoplies n'agit qu'en aventure
   if (typeof equipeCombat === 'function') equipeCombat(J, O, run, log); // 14/11 nuit : l'équipement de la Grande aventure
+  if (cb.type === 'boss' && S.panAv && typeof gardienPrepare === 'function') gardienPrepare((typeof odyPalier === 'function' && odyPalier(run)) || 1); // 29/11 (lot 4) : le Gardien du palier
   log(`${S.ody.titre} : ${O.nom}. Salle : ${S.salle.n}. ${S.salle.d}`);
   if (S.ody.defi) log(`🎯 Défi : ${S.ody.defi.n} — ${S.ody.defi.d}`);
   sel = []; attaquant = null; ciblage = null;
@@ -1534,6 +1544,7 @@ function combatAuto(run, c) {
     if (S.J.sacoche.includes('bombe') && S.O.pv <= 8) usePotion(S.J.sacoche.indexOf('bombe'));
     if (S.fini) break; joueAuto(S.J); if (S.fini) break; joueOrdi(); if (!S.fini) debutTour(S.J);
   }
+  if (typeof panFinCombat === 'function') panFinCombat(); // 29/11 (lot 4) : Feu de camp
   cb.resultat = { gagne:S.fini === 'gagne', pv:Math.max(0, S.J.pv), tours:S.J.tours, defiOk:evalueDefi(S.J, S.ody.defi), sacoche:[...S.J.sacoche] };
   run.pv = Math.max(0, S.J.pv); run.sacoche = [...S.J.sacoche];
   return cb.resultat;
@@ -1634,6 +1645,7 @@ function finOdyssee() {
   { const c = document.getElementById('app'); if (c) effetImage(S.fini === 'gagne' ? 'victoire' : 'defaite', c, 2.2); }
   const run = lireOdyssee(); const J = S.J, d = S.ody.defi;
   const defiOk = evalueDefi(J, d);
+  if (typeof panFinCombat === 'function') panFinCombat(); // 29/11 (lot 4) : Feu de camp (Lanternes à 6 pièces)
   if (run && run.combat && run.combat.id === S.ody.id) {
     run.combat.resultat = { gagne:S.fini === 'gagne', degats:S.O.pvMax - Math.max(0, S.O.pv), pv:Math.max(0, J.pv), tours:J.tours, defiOk, sacoche:[...J.sacoche], journal:[...S.log].reverse().slice(-60) };
     run.pv = Math.max(0, J.pv); run.sacoche = [...J.sacoche]; if (J.orForge) run.or = (run.or || 0) + J.orForge; ecrireOdyssee(run);
@@ -1996,7 +2008,7 @@ function effetsListe(P) {
   return [P.contre && ['contre', '⚔', 'Contre-attaque 6'], P.piege && ['piege', '🪤', 'Piège'], P.fournaise && ['fournaise', '🔥', 'Fournaise'], P.paillasse && ['paillasse', '⚗', 'Paillasse'],
     P.esquive && ['esquive', '💨', 'Esquive'], P.cor && ['cor', '📯', 'Cor'], P.gardeE && ['epines', '🌿', `Épines ${P.gardeE}`], P.poison && ['poison', '☠', `Poison ${P.poison}`],
     P.saigne && ['saigne', '🩸', `Saignement ${P.saigne}`], P.handicap && ['handicap', '🎲', 'Handicap'], P.silence && ['silence', '🤐', 'Silence'],
-    P.paratonnerre && ['paratonnerre', '⚡', 'Paratonnerre'], P.sangsue && ['sangsue', '🩸', 'Lame-sangsue'], P.catalyseur && ['catalyseur', '⚗', 'Catalyseur'], P.banniere && ['banniere', '🚩', 'Bannière'], P.boussole && ['boussole', '🧭', 'Boussole'], P.gel && ['gel', '❄', `Dé gelé : ${P.gel}`]].filter(Boolean);
+    P.paratonnerre && ['paratonnerre', '⚡', 'Paratonnerre'], P.sangsue && ['sangsue', '🩸', 'Lame-sangsue'], P.catalyseur && ['catalyseur', '⚗', 'Catalyseur'], P.banniere && ['banniere', '🚩', 'Bannière'], P.boussole && ['boussole', '🧭', 'Boussole'], P.gel && ['gel', '❄', `Dé gelé : ${P.gel}`]].filter(Boolean).concat(typeof gardienEffets === 'function' ? gardienEffets(P) : []); // 29/11 (lot 4) : le Gardien
 }
 const ETQ_DEFAUT = { haut:[79.3, 15.85], bas:[79.3, 74.65] };
 function placeEffet(R, c, i) {
