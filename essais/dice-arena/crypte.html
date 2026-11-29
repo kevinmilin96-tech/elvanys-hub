@@ -210,7 +210,7 @@ function sceauHTML(s, S_, ici, etat) {
     case 'imp': t = '<small>impair</small>'; break;
     case 'tot': t = `Σ ${s.reste}`; break;
     case 'any': t = '✶'; break;
-    case 'dbl': { const j = S_.find(x => x !== s && x.t === 'dbl' && x.g === s.g && x.ok); t = j && j.val ? `= ${j.val}` : j ? '✶' : '<small>jumeau</small>'; break; } // 27/11 soir : jumeau brisé sans dé → ce sceau prend n'importe quel dé (✶)
+    case 'dbl': { const j = S_.find(x => x !== s && x.t === 'dbl' && x.g === s.g && x.ok); t = j && j.val ? `= ${j.val}` : j || !S_.some(x => x !== s && x.t === 'dbl' && x.g === s.g) ? '✶' : '<small>jumeau</small>'; break; } // 27/11 soir : jumeau brisé sans dé → ce sceau prend n'importe quel dé (✶)
   }
   return `<div class="sc ${s.ok ? 'ok' : ''} ${etat || ''}" ${ici ? `onclick="${ici}"` : ''}>${t}</div>`;
 }
