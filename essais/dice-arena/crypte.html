@@ -568,12 +568,12 @@ function defCrypte() {
   const D = lire(), j = D.jours[jour()], vj = C.VARIANTES[C.varianteDuJour('c' + jour())], rj = C.REGLES[C.regleDuJour('c' + jour())];
   const E = lireD(), pg = partieGardee(), dg = descenteGardee(), rjD = C.REGLES[C.regleDuJour('descente-' + jour())];
   const mesB = Object.keys(E.breloques).filter(k => E.breloques[k] > 0);
-  return { jeu:'crypte', herosId:() => choixH, paliers:m => m === 'hasard' || m === 'descente' ? 'recolte' : null, paliersMode:m => m === 'descente' ? 'descente' : 'crypte', equitable:m => m === 'flash', /* 29/11 lot 1 : jour et flash = équitables (famille 1) ; lot 2 : le flash joue aux stats de base */ titre:'🪦 La Crypte aux Sceaux', retour:'menu.html', regles:"CFG.mode==='descente'?descenteRegles():regles()",
+  return { jeu:'crypte', herosId:() => choixH, paliers:m => m === 'hasard' || m === 'descente' ? 'recolte' : null, paliersMode:m => m === 'descente' ? 'descente' : 'crypte', equitable:m => m === 'flash' || m === 'jour', /* 29/11 lot 1 : jour et flash = équitables (famille 1) ; lot 2 : le flash joue aux stats de base ; lot 2b : la crypte du jour aussi */ titre:'🪦 La Crypte aux Sceaux', retour:'menu.html', regles:"CFG.mode==='descente'?descenteRegles():regles()",
     heros:() => choixHerosHTML('accueil'),
-    fiche:() => `${haInfo(choixH) ? `⚔ <b>${haEsc(haInfo(choixH).nom)}</b>, ${haEsc(haInfo(choixH).titre)} · la voie de ${HER[vJ()].n}.<br>` : ''}⚡ <b>${C.POUVOIRS[vJ()].n}</b> : ${C.POUVOIRS[vJ()].d}<br>${CFG.mode === 'flash' ? `❤ ${FLASH_PV} PV dans le flash.` : `❤ ${C.PV_HEROS} PV dans la crypte.<br>✨ ${texteBonus(pJ(), CFG.mode === 'hasard' || CFG.mode === 'descente')}`}`,
+    fiche:() => `${haInfo(choixH) ? `⚔ <b>${haEsc(haInfo(choixH).nom)}</b>, ${haEsc(haInfo(choixH).titre)} · la voie de ${HER[vJ()].n}.<br>` : ''}⚡ <b>${C.POUVOIRS[vJ()].n}</b> : ${C.POUVOIRS[vJ()].d}<br>${CFG.mode === 'flash' ? `❤ ${FLASH_PV} PV dans le flash.` : CFG.mode === 'jour' ? `❤ ${C.PV_HEROS} PV dans la crypte du jour, pour tout le monde.` : `❤ ${C.PV_HEROS} PV dans la crypte.<br>✨ ${texteBonus(pJ(), CFG.mode === 'hasard' || CFG.mode === 'descente')}`}`,
     modes:[
       { k:'jour', e:'🗓️', n:'Crypte du jour', img:'menu-recu/mode-crypte.webp',
-        desc:() => 'La même crypte pour tout le monde aujourd’hui : compare ton score avec tes amis.' + amisJourHTML(),
+        desc:() => 'La même crypte pour tout le monde aujourd’hui, avec les mêmes chances : ton héros joue avec ses stats de base. Compare ton score avec tes amis.' + amisJourHTML(),
         pas:() => [`${vj.e} Plateau : ${vj.n}`, `${rj.e} ${rj.n}`, j ? `Ton record du jour : ${j.score} ${'★'.repeat(j.etoiles)}` : 'Pas encore tentée'],
         partie:() => pg && pg.duJour ? { texte:`${haEsc(herosS(pg.S).nom)} · tour ${pg.S.tour} · ❤ ${pg.S.pv}`, reprendre:'reprend()', abandonner:"localStorage.removeItem('guilde-crypte-partie')" } : null },
       { k:'flash', e:'⚡', n:'Flash du jour', img:'menu-recu/mode-flash.webp?v=1',
@@ -636,12 +636,14 @@ function lanceFlash() {
 }
 function lance(j, o) {
   duJour = j; const D = lire(); D.heros = choixH; ecrire(D);
-  const B = bonusMode(pJ());
+  // 29/11 (lot 2b « défis du jour ») : la crypte du jour devient ÉQUITABLE, comme le flash : aucun bonus du héros (niveau, rang, équipement,
+  // Constellation, faces forgées), donc ni force suivie ni sceaux en plus ; la voie du héros garde son pouvoir de crypte. Règles du jour inchangées.
+  const B = j ? {} : bonusMode(pJ());
   // 29/11 (lot 3a) : la crypte AU HASARD suit le PALIER choisi (plus le héros) ; la crypte du jour ne change pas (lot 2b)
   const pal = !j && typeof Paliers !== 'undefined' ? (o && o.palier) || Paliers.choisi('crypte') : null;
   // 15/11 soir : un plateau (variante), une carte spéciale et 3 défis à étoiles ; la crypte du jour tire tout de la date
   const vh = (o && o.variante) || Object.keys(C.VARIANTES)[Math.floor(Math.random() * Object.keys(C.VARIANTES).length)];
-  S = C.nouvelle(vJ(), j ? 'crypte-' + jour() : 'crypte-' + Date.now() + Math.random(), B, Object.assign({ bonusF:(typeof avTrouve === 'function' && avTrouve(choixH) && avTrouve(choixH).bonus) || null,  variante:j ? C.varianteDuJour('c' + jour()) : vh, speciales:1, defis:true },
+  S = C.nouvelle(vJ(), j ? 'crypte-' + jour() : 'crypte-' + Date.now() + Math.random(), B, Object.assign({ bonusF:(!j && typeof avTrouve === 'function' && avTrouve(choixH) && avTrouve(choixH).bonus) || null,  variante:j ? C.varianteDuJour('c' + jour()) : vh, speciales:1, defis:true },
     pal ? { palierK:pal } : {}, j ? { vies:3 /* 22/11 (l'utilisateur) : le Gardien de la crypte du jour a aussi ses 3 phases */, regle:C.regleDuJour('c' + jour()), maitre:C.regleDuJour('c' + jour()) === 'presse' ? 8 : 0 } : (o && o.regle ? { regle:o.regle, maitre:o.regle === 'presse' ? 8 : 0 } : {})));
   S.av = haInfo(choixH) ? haInfo(choixH).id : null; // 15/11 soir : le héros d'aventure (gardé dans la sauvegarde)
   if (pal) S.gain = Paliers.debut('crypte', pal); // 29/11 (lot 3a) : ce que rapportera la partie (gardé dans la sauvegarde)

@@ -40,14 +40,14 @@ function odyCfgAsc(acte) { const M = ascMax(acte); return M ? [{ k:'asc', titre:
 function defOdyssee() {
   const A = actesFaits(), ij = odyCfgIleJour();
   const mesO = (() => { try { return JSON.parse(localStorage.getItem(RECORDS_CLE) || '[]'); } catch (e) { return []; } })();
-  return { jeu:'odyssee', herosId:() => choixOdy, paliers:m => m === 'jour' ? null : 'aventure', paliersMode:m => m === 'saison' ? 'odyssee' : 'odyssee-' + m, /* 29/11 lot 1 : l'île du jour = la même pour tous */ racine:'app', titre:'⛵ L’Odyssée', retour:'menu.html', regles:"location.href='odyssee-regles.html'", plusieurs:true,
+  return { jeu:'odyssee', herosId:() => choixOdy, paliers:m => m === 'jour' ? null : 'aventure', equitable:m => m === 'jour', /* 29/11 lot 2b : l'île du jour joue aux stats de base */ paliersMode:m => m === 'saison' ? 'odyssee' : 'odyssee-' + m, /* 29/11 lot 1 : l'île du jour = la même pour tous */ racine:'app', titre:'⛵ L’Odyssée', retour:'menu.html', regles:"location.href='odyssee-regles.html'", plusieurs:true,
     heros:() => ORDRE.map(id => id === 'zephine' && !ZOK() ? `<button disabled><img src="${IMG(id)}" alt="" style="filter:grayscale(1)">🔒 ${HEROS[id].nom}<br><small>Fais le tutoriel</small></button>`
         : `<button class="${choixOdy === id ? 'on' : ''}" onclick="odyCfgChoisit('${id}')"><img src="${IMG(id)}" alt="">${HEROS[id].nom}</button>`).join('')
       + (typeof haListe === 'function' ? haListe().map(a => haInfo('av:' + a.id)).filter(Boolean).map(i => i.voie === 'zephine' && !ZOK() ? ''
         : `<button class="${choixOdy === i.cle ? 'on' : ''}" onclick="odyCfgChoisit('${i.cle}')">${haImg(i, `box-shadow:0 0 0 2px ${i.couleur}`)}${haEsc(i.nom)}<small class="ha-t">⚔ ${haEsc(i.titre)}</small></button>`).join('') : ''),
     fiche:() => { const h = odyHeros(choixOdy), H = HEROS[h.voie]; return `⚔ <b>${haEsc ? haEsc(h.nom) : h.nom}</b>${h.av ? ` · la voie de ${H.nom}` : ''}<br>❤ <b>${Math.round(H.pv * (ODY_PV[h.voie] || 1.8))} PV</b> en Odyssée (la vie ne remonte presque pas toute seule).<br>🂠 Il part avec son deck ⭐ (Mes decks).`; },
     modes:[
-      { k:'jour', e:'🗓', n:'L’île du jour', img:'menu-recu/ody-jour.webp?v=1', desc:() => `La même île pour tout le monde aujourd’hui : une partie, une île, un score à comparer. Ouverte à tous.`,
+      { k:'jour', e:'🗓', n:'L’île du jour', img:'menu-recu/ody-jour.webp?v=1', desc:() => `La même île et les mêmes chances pour tout le monde aujourd’hui : ton héros joue avec ses stats de base. Une partie, une île, un score à comparer avec tes amis. Ouverte à tous.` + (typeof amisJourListe === 'function' ? amisJourListe('ile', new Date().toISOString().slice(0, 10)) : ''),
         pas:() => [`Aujourd’hui : ${ODY_ILE_TXT[ij]}`, 'Sans Ascension'], parties:() => odyCfgParties('jour') },
       { k:'saison', e:'📖', n:'Saison 1', img:'menu-recu/mode-odyssee.webp', desc:() => 'L’Odyssée, saison 1 : une histoire en trois chapitres. Les Terres brûlées, l’île du Givre, puis l’Abîme du Vide. Gagne une île pour ouvrir la suivante.',
         pas:() => [`🔥 ${A.brulees ? '✅' : 'ouverte'}`, `❄️ ${A.brulees ? (A.givre ? '✅' : 'ouverte') : '🔒'}`, `🌌 ${A.givre ? (localStorage.getItem('guilde-odyssee-finie') ? '✅' : 'ouverte') : '🔒'}`, `🏆 ${mesO.filter(r => r.gagne).length} victoire(s)`], parties:() => odyCfgParties('saison') },

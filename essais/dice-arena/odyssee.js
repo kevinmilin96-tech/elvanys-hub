@@ -636,22 +636,27 @@ function nouvelleOdyssee(heros, graine, acte, niveau, avent) {
   const run = { v:1, heros, av:HA_.av, graine, acte, asc:Math.max(0, Math.min(10, niveau || 0)), ile:ile.cases, pos:{ ...ile.dep }, porte:ile.porte, bossPos:ile.boss, direct:ile.direct, debut:Date.now(),
     pv, pvMax:pv, or:OR_DEPART, vivres:VIVRES_DEPART, deck:(typeof deckDe === 'function' ? deckDe(HA_.av ? 'av:' + HA_.av : heros) : deckBase(heros)), /* 28/11 : un héros d'aventure part de SES decks */ reliques:[], sacoche:['soin'], benes:[], males:[], fragments:0, cles:0,
     stats:{ cases:1, combats:0, victoires:0, tours:0, defis:0, cartesVues:[] }, combat:null, journal:[`Débarquement sur ${ILES[acte].nom} (${HA_.nom})${niveau ? ` · Ascension ${niveau}` : ''}.`] };
+  // 29/11 (lot 2b « défis du jour ») : l'ÎLE DU JOUR est ÉQUITABLE : la même île et les mêmes chances pour tous. Le héros part avec ses stats
+  // de base (ni niveau, ni rang, ni équipement, ni Constellation, ni Panthéon, ni bonus du Rang de la Guilde, ni Némésis) et les ennemis
+  // ne le suivent pas (run.fs = run.fd = 1). Ce qu'on CHOISIT compte toujours : le héros (sa voie), son deck ⭐ et ses pouvoirs choisis.
+  run.egal = !avent && String(graine).startsWith('jour-');
   run.deckDepart = run.deck.slice(); // 22/11 : le deck choisi au départ (les cartes en plus vont à la collection en fin d'Odyssée)
   if (asc(run, 3)) run.vivres -= 4;
   if (asc(run, 8)) donneMalediction(run, Object.keys(MALEDICTIONS)[0]);
   if (asc(run, 10)) { run.pvMax = Math.round(run.pvMax * .9); run.pv = run.pvMax; }
-  if (typeof pantheonDepart === 'function') pantheonDepart(run);
+  if (typeof pantheonDepart === 'function' && !run.egal) pantheonDepart(run);
   // 14/11 nuit : les étoiles et l'équipement du héros (heros-etoiles.js) ; la Grande aventure gère son équipement elle-même
   // Les ennemis suivent la force du héros : vie à 10 % (ODY_SUIVI.vie) et coups selon les PV gagnés (ODY_SUIVI.deg), voir suiviOdyssee plus bas.
   // La Grande aventure (avent) fait son propre suivi dans aventure.js (même suiviOdyssee). [commentaire remis d'accord avec le code le 29/11]
-  if (!avent && typeof bonusHerosPvE === 'function' && typeof localStorage !== 'undefined') { const b = bonusHerosPvE(run.av || heros); if (b.pv) { run.pvMax += b.pv; run.pv += b.pv; }
+  if (!avent && !run.egal && typeof bonusHerosPvE === 'function' && typeof localStorage !== 'undefined') { const b = bonusHerosPvE(run.av || heros); if (b.pv) { run.pvMax += b.pv; run.pv += b.pv; }
     run.equipH = equipHeros(run.av || heros); if (run.equipH.armure === 'heaume') { run.pvMax += valEquip('heaume'); run.pv += valEquip('heaume'); }
     if (run.equipH.armure === 'cape') run.vivres += valEquip('cape');
     if (b.pv || Object.values(run.equipH).some(Boolean)) run.journal.push(`⭐ ${NIVEAUX_H[niveauHeros(run.av || heros)]}${Object.values(run.equipH).filter(Boolean).length ? ' · équipement : ' + Object.values(run.equipH).filter(Boolean).map(k => EQUIP[k][2]).join(', ') : ''}.`); }
-  if (!avent) suiviOdyssee(run, run.av || heros, pv); // 27/11 soir : les ennemis suivent le héros monté (vie ET coups)
+  if (run.egal) { run.fs = 1; run.fd = 1; run.journal.push('⚖ Île du jour équitable : ton héros joue avec ses stats de base, comme tout le monde.'); }
+  else if (!avent) suiviOdyssee(run, run.av || heros, pv); // 27/11 soir : les ennemis suivent le héros monté (vie ET coups)
   // 14/11 nuit : bonus de départ gagnés avec le Rang de la Guilde (route des récompenses, rang.js)
-  if (typeof bonusDepart === 'function' && typeof localStorage !== 'undefined') { const b = bonusDepart(); run.vivres += b.huile; run.or += b.or; run.pvMax += b.pv; run.pv += b.pv; if (b.potion && run.sacoche.length < 2) run.sacoche.push('soin'); run.relanceRang = b.relance; if (b.huile || b.or || b.pv || b.potion || b.relance) run.journal.push('🏆 Bonus de ton Rang de la Guilde : ' + [b.huile && `+${b.huile} huile`, b.or && `+${b.or} or`, b.pv && `+${b.pv} PV max`, b.potion && 'une potion de soin', b.relance && 'une relance de plus par combat'].filter(Boolean).join(', ') + '.'); }
-  const nem = typeof localStorage !== 'undefined' ? lireNemesis()[heros] : null;
+  if (typeof bonusDepart === 'function' && typeof localStorage !== 'undefined' && !run.egal) { const b = bonusDepart(); run.vivres += b.huile; run.or += b.or; run.pvMax += b.pv; run.pv += b.pv; if (b.potion && run.sacoche.length < 2) run.sacoche.push('soin'); run.relanceRang = b.relance; if (b.huile || b.or || b.pv || b.potion || b.relance) run.journal.push('🏆 Bonus de ton Rang de la Guilde : ' + [b.huile && `+${b.huile} huile`, b.or && `+${b.or} or`, b.pv && `+${b.pv} PV max`, b.potion && 'une potion de soin', b.relance && 'une relance de plus par combat'].filter(Boolean).join(', ') + '.'); }
+  const nem = typeof localStorage !== 'undefined' && !run.egal ? lireNemesis()[heros] : null;
   if (nem && HEROS[nem.rival]) { const el = run.ile.flat().filter(c => c.t === 'elite'); const c = el.find(x => x.ennemi === 'heros') || el[0]; if (c) { c.nemesis = nem.rival; c.nemNiv = nem.niv; c.ennemi = nem.rival; run.journal.push(`😈 ${HEROS[nem.rival].nom}, ta Némésis, est sur l’île.`); } }
   return run;
 }
@@ -832,6 +837,8 @@ function finOdysseeRun(r, gagne) {
   }
   const rec = { quand:new Date().toISOString(), acte:r.acte || 'brulees', asc:r.asc || 0, heros:r.heros, av:r.av || null, gagne, score, cases:r.stats.cases, combats:r.stats.combats, combatsIle:r.sansfin || r.route || !r.ile ? null : r.ile.flat().filter(c => ['monstre', 'elite', 'boss'].includes(c.t)).length, victoires:r.stats.victoires, tours:r.stats.tours, defis:r.stats.defis, or:r.or, duree, graine:r.graine, pv:r.pv, etage, sansfin:!!r.sansfin, route:!!r.route, regle:r.sansfin ? r.sansfin.regle : null, aventure:r.aventure ? { chapitre:r.aventure.chapitre, niveau:r.aventure.niveau } : null };
   if (typeof localStorage !== 'undefined') { const l = lireRecords(); l.unshift(rec); localStorage.setItem(RECORDS_CLE, JSON.stringify(l.slice(0, 50))); ecrireOdyssee(null); }
+  // 29/11 (lot 2b) : le meilleur score de l'île du jour part chez les amis (amis.js), la date est celle de l'île (graine « jour-AAAA-MM-JJ »)
+  if (duJour && !r.simu && typeof amisJourGarde === 'function') try { rec.jourNouveau = amisJourGarde('ile', String(r.graine).slice(5, 15), score, 0); } catch (e) {}
   if (gagne && typeof succesCompte === 'function') { if (duJour) succesCompte('ody_jour'); else if (r.route) succesCompte('ody_route'); else if (!r.sansfin) succesCompte('ody_gagne'); } // 22/11 : les succès
   // 25/11 : le bilan de fin dans le journal, puis l'envoi au carnet des parties
   if (r.journal && !r.journalEnvoye) { r.journal.push(`🏁 ${gagne ? 'Victoire' : 'Défaite'} · ${score} points · ${r.stats.cases} cases · ${r.stats.victoires} combats gagnés sur ${r.stats.combats} · ${r.stats.tours} tours · ${r.stats.defis} défis · ${r.or} or restant · ${duree} min`);

@@ -217,7 +217,7 @@ function nouveauVoyage(heros, opts) {
   const graine = opts.graine || (opts.flash ? 'flash-' + new Date().toISOString().slice(0, 10) : opts.jour ? 'jour-' + new Date().toISOString().slice(0, 10) : uid());
   const X = nouvelleExpedition(heros, graine);
   const R = rngDe(graine + '/v4');
-  X.v = 4; X.mer = opts.mer || 'nuages'; X.palK = !opts.jour && !opts.flash && opts.palierK ? opts.palierK | 0 : 0; X.asc = X.palK ? ascPalier(X.palK) : opts.asc || 0; X.jour = !!opts.jour; X.debloques = opts.debloques != null ? opts.debloques : opts.flash ? 0 : meta.gagnes; // 29/11 (lot 2, équitable) : le flash = les recrues de base pour tous, jamais celles débloquées par ses voyages
+  X.v = 4; X.mer = opts.mer || 'nuages'; X.palK = !opts.jour && !opts.flash && opts.palierK ? opts.palierK | 0 : 0; X.asc = X.palK ? ascPalier(X.palK) : opts.asc || 0; X.jour = !!opts.jour; X.debloques = opts.debloques != null ? opts.debloques : opts.flash || opts.jour ? 0 : meta.gagnes; // 29/11 (lot 2, équitable) : le flash = les recrues de base pour tous, jamais celles débloquées par ses voyages ; lot 2b : le voyage du jour aussi
   // 25/11 (choix de l'utilisateur : « trop de choix de monstres dans mon magasin ») : le recruteur ne propose que 6 SORTES de recrues par voyage
   // (3 de base, 2 moyennes, 1 forte), tirées au départ : on retrouve plus souvent les mêmes, donc plus de fusions
   if (!globalThis.SANS_SORTES) { const R2 = rngDe(graine + '/sortes'), d = recruesDispo(X); X.sortes = [];
@@ -379,7 +379,9 @@ function finVoyageMeta(X) {
     m.bossVus = Array.from(new Set((m.bossVus || []).concat(X.boss && (X.boss.n || X.boss.id || X.boss) || []))); // 22/11 : succès « Chasseur de boss »
     m.gagnes = (m.gagnes || 0) + 1; const nv = Object.entries(RECRUES_V4).find(([, r]) => r.verrou === m.gagnes); if (nv) apport.push(`🎖 Nouvelle recrue au recruteur : ${nv[1].n} !`);
   }
-  if (X.jour) { const j = new Date().toISOString().slice(0, 10), s = scoreV4(X); m.jour = m.jour && m.jour.j === j ? m.jour : { j, best:0, essais:0 }; m.jour.essais++; if (s > m.jour.best) { m.jour.best = s; apport.push(`📅 Meilleur score du voyage du jour : ${s} !`); } }
+  if (X.jour) { const j = new Date().toISOString().slice(0, 10), s = scoreV4(X); m.jour = m.jour && m.jour.j === j ? m.jour : { j, best:0, essais:0 }; m.jour.essais++; if (s > m.jour.best) { m.jour.best = s; apport.push(`🗓️ Meilleur score du voyage du jour : ${s} !`); }
+    // 29/11 (lot 2b) : le meilleur score du voyage du jour part chez les amis (amis.js)
+    if (!X.simu && typeof amisJourGarde === 'function') try { amisJourGarde('voyage', j, s, 0); } catch (e) {} }
   ecritMeta4(m); return apport;
 }
 
