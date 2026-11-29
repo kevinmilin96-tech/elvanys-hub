@@ -579,7 +579,7 @@ function specialiser(S, i, k) {
 // des vagues suivantes) monte doucement si tout est écrasé loin, descend si le rempart souffre ; bornes 0,8-1,25 (niveau 1 : jamais au-dessus de 1).
 // Rien n'est montré au joueur ; une ligne « ⚖ » par vague dans le journal de la partie.
 // 27/11 nuit : maxN1 vaut pour les niveaux 1 ET 2 (ils ne durcissent jamais, retour de l'utilisateur battu au niveau 2)
-const ADAPT = { min:.8, max:1.6 /* 28/11 : 1,25 → 1,6, l’utilisateur gagnait le niveau 3 sans perdre un PV au plafond */, maxN1:1, monte:.08, monteDoux:.04, baisse:.07, baisseFort:.1 };
+const ADAPT = { min:.8, max:2.2 /* 28/11 : 1,25 → 1,6 ; 29/11 : 1,6 → 2,2, l’utilisateur gagnait encore le niveau 3 sans perdre un PV au plafond */, maxN1:1, monteFort:.16, monte:.08, monteDoux:.04, baisse:.07, baisseFort:.1 };
 // 28/11 : après une grosse vague finie, si la suivante est encore loin, on annonce l'accalmie (le temps de bâtir)
 function calme(S, iv) { if (!S.grosses.includes(iv) || iv >= S.nbVagues - 1) return; S.deObjet++;
   if (S.am.macon) S.rempart = Math.min(S.rempartMax, S.rempart + 1);
@@ -595,6 +595,7 @@ function bilanVague(S, iv) {
   const loin = V.morts.length ? V.morts.reduce((a, y) => a + y, 0) / V.morts.length : 0, avant = S.adapt; let txt;
   if (V.pertes >= 5) { S.adapt -= ADAPT.baisseFort; txt = 'pression forte → monstres moins forts'; }
   else if (V.pertes >= 3) { S.adapt -= ADAPT.baisse; txt = 'pression assez forte → monstres un peu moins forts'; }
+  else if (V.pertes === 0 && loin > 7) { S.adapt += ADAPT.monteFort; txt = 'pression très faible (ils tombent tout en haut) → monstres plus forts'; } // 29/11
   else if (V.pertes === 0 && loin > 3) { S.adapt += ADAPT.monte; txt = 'pression faible → monstres un peu plus forts'; }
   else if (V.pertes === 0 && loin > 2) { S.adapt += ADAPT.monteDoux; txt = 'pression un peu faible → monstres à peine plus forts'; }
   else if (V.pertes > 0 && loin < 1.5) { S.adapt -= ADAPT.monteDoux; txt = 'le rempart souffre un peu → monstres à peine moins forts'; }
