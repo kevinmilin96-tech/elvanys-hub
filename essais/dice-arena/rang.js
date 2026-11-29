@@ -103,6 +103,7 @@ const QUETES_JOUR = [
   ['dv2', 'Tiens 2 vagues dans la Défense de la porte', 'defense_vague', 2],
   ['to1', 'Passe 1 étage de la Tour des épreuves', 'tour_etage', 1],
   ['fl1', 'Fais un flash du jour (Crypte ou Expédition)', 'flash', 1], // 23/11 : les flashs du jour (3 minutes)
+  ['fa1', 'Achète une pièce d’équipement au Forgeron', 'forge_achat', 1], // 29/11 (l'utilisateur : « ça se fait beaucoup dans d'autres jeux »)
 ];
 const QUETE_VA = { flash:'crypte.html#flash', butin:'menu.html', coeur:'menu.html?amis=1', enigme:'duel.html?enigme=1', duel_gagne:'duel.html?ordi=1', carte:'duel.html?ordi=1', escale:'expedition-v4.html',
   crypte_tombe:'crypte.html', salle:'menu.html#odyssee', elite:'menu.html#odyssee', boss:'menu.html#odyssee', defense_vague:'defense.html', tour_etage:'epreuves.html', titan:'expedition-v4.html',
@@ -158,7 +159,11 @@ function lireQuetes() {
   // 22/11 : nouvelle liste du jour (v:2) : « Passe à la Guilde » toujours, puis 2 gestes courts ; la liste d'aujourd'hui est refaite une fois
   if (Q.jour !== j || Q.vj !== 2) { const garde = Q.jour === j ? (Q.j || []).filter(q => q.fait && QUETES_JOUR.some(x => x[0] === q.id)) : [];
     Q.jour = j; Q.vj = 2; Q.j = garde.concat(tireQuetes(QUETES_JOUR.filter(q => q[0] === 'cx'), 1, 'j' + j, garde.map(q => q.id)), tireQuetes(QUETES_JOUR.filter(q => q[0] !== 'cx'), 3, 'j' + j, garde.map(q => q.id))).slice(0, 3); Q.change = false; change = true; }
-  if (Q.semaine !== s) { Q.semaine = s; Q.s = tireQuetes(QUETES_SEMAINE, 3, 's' + s); change = true; }
+  // 29/11 (l'utilisateur) : chaque semaine, UNE quête du Forgeron garantie (acheter 3 pièces / forger, une semaine sur deux) + 2 tirées au hasard
+  const FORGE_Q = ['fa3', 'ff1'], forgeQ = () => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return QUETES_SEMAINE.find(q => q[0] === FORGE_Q[h % 2]); };
+  const avecForge = () => [{ id:forgeQ()[0], prog:0, fait:false, heros:null }].concat(tireQuetes(QUETES_SEMAINE.filter(q => !FORGE_Q.includes(q[0])), 2, 's' + s));
+  if (Q.semaine !== s) { Q.semaine = s; Q.vs = 2; Q.s = avecForge(); change = true; }
+  else if (Q.vs !== 2) { Q.vs = 2; if (!(Q.s || []).some(q => FORGE_Q.includes(q.id))) { const k = (Q.s || []).map((q, i) => [q, i]).reverse().find(([q]) => !q.fait && !q.prog); if (k) Q.s[k[1]] = { id:forgeQ()[0], prog:0, fait:false, heros:null }; else (Q.s = Q.s || []).push({ id:forgeQ()[0], prog:0, fait:false, heros:null }); } change = true; }
   if (Q.zsem !== zs) { Q.zsem = zs; Q.z = zs ? tireQuetes(QUETES_SAISON.filter(q => q[0] === 'zch'), 1, 'z' + zs).concat(tireQuetes(QUETES_SAISON.filter(q => q[0] !== 'zch'), 1, 'z' + zs)) : []; change = true; }
   if (!Q.z) Q.z = [];
   if (change) localStorage.setItem(QUETES_CLE, JSON.stringify(Q));
