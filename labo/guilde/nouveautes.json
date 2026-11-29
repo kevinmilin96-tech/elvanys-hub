@@ -1,5 +1,9 @@
 [
 {
+"v": "20261129-192104",
+"m": "Défense de la porte : les cases de piège sont en orange, et les épines retirent une part de la vie du monstre"
+},
+{
 "v": "20261129-191517",
 "m": "Défense de la porte : on voit maintenant la boue, les épines et la barricade agir, et le tutoriel les explique"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261128-211237",
 "m": "Terres brûlées refaites : Le Cœur de Braise en 3 actes (camp pillé, fontaine, 3 gardiens, Titan de feu), monstres plus agressifs ; héros d'aventure : le portrait choisi dans le profil les habille ; retour au menu corrigé"
-},
-{
-"v": "20261128-202154",
-"m": "Héros d'aventure : bouton « Changer d'apparence » dans leur fiche"
 }
 ]

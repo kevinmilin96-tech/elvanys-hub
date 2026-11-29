@@ -624,7 +624,7 @@ const echelleD = D => Math.pow(DEF.hpVague, D.sansFin && D.vague >= VAGUES.lengt
 // ---- 2. Les pièges : un dé posé sur une case de chemin vide (1 PC). 1 = boue (arrête un tour, 2 passages), 2-5 = ronces (valeur × 3), 6 = barricade (fait changer de chemin, 2 coups)
 const PIEGES = {
   boue:{ n:'Boue', e:'🟫', d:'Le premier monstre qui marche dedans s’arrête un tour. Tient 2 passages.' },
-  ronces:{ n:'Ronces', e:'🌿', d:'Le premier monstre qui passe prend la valeur du dé × 3 (plus fort à chaque vague).' },
+  ronces:{ n:'Épines', e:'🌿', d:'Le premier monstre qui passe perd une part de sa vie : valeur du dé × 4 % (un 5 = 20 % de sa vie). Les boss les écrasent.' },
   barricade:{ n:'Barricade', e:'🪨', d:'Bloque la case : le monstre part sur le chemin voisin le moins chargé. Tient 2 coups.' },
 };
 const sortePiege = v => v === 1 ? 'boue' : v === 6 ? 'barricade' : 'ronces';
@@ -653,7 +653,7 @@ function marcheD(D, m) {
     return true;
   }
   else if (p && !M.vol && p.k === 'boue') { m.row = nr; m.colle = 1; usePiege(D, key); logD(D, `🟫 ${M.n} s’enlise dans la boue.`); fxD(D, { t:'boue', id:m.id }); return true; }
-  else if (p && !M.vol && p.k === 'ronces') { const n = Math.round((p.dg != null ? p.dg : p.v * 3 + (D.bonus.ronces || 0)) * echelleD(D) * (D.heros === 'pip' ? REG.pip.ronces : 1)); /* p.dg : les ronces de la Rune de Pip */ usePiege(D, key); m.row = nr; logD(D, `🌿 Les ronces griffent ${M.n} : ${n}.`); fxD(D, { t:'ronces', r:nr, col:m.col }); blesse(D, m, n); return !D.monstres.includes(m); }
+  else if (p && !M.vol && p.k === 'ronces') { const n = Math.round((p.dg != null ? p.dg * echelleD(D) : Math.max((p.v * 3 + (D.bonus.ronces || 0)) * echelleD(D), (m.pvMax || m.pv) * (p.v * 4 + (D.bonus.ronces || 0)) / 100)) * (D.heros === 'pip' ? REG.pip.ronces : 1)); /* 29/11 (l'utilisateur : « 3 × 6 sur un monstre à 800 PV ça sert à rien ») : les épines retirent un pourcentage de la vie du monstre (dé × 4 %) */ /* p.dg : les ronces de la Rune de Pip */ usePiege(D, key); m.row = nr; logD(D, `🌿 Les ronces griffent ${M.n} : ${n}.`); fxD(D, { t:'ronces', r:nr, col:m.col }); blesse(D, m, n); return !D.monstres.includes(m); }
   m.row = nr;
   if (m.sous && m.row >= DEF.sortieMineur) { m.sous = false; logD(D, `⛏ Le Mineur sort de terre sur le chemin ${m.col + 1} !`); fxD(D, { t:'surgit', id:m.id }); return true; }
   if (m.row >= DEF.chemin) { const dg = dgM(m, D); D.monstres = D.monstres.filter(x => x !== m); D.porte -= dg; D.degatsVague += dg; if (D.vague >= VAGUES.length - 1) D.degatsDerniere += dg; logD(D, `🚪 ${M.e} ${M.n} frappe la porte : −${dg >= 99 ? 'tout' : dg} PV.`); fxD(D, { t:'porte', n:dg }); verifieFinD(D); return true; }
@@ -671,7 +671,7 @@ const BONUS_D = {
   porte:{ e:'🧱', n:'Maçons', d:'La porte récupère 5 PV.', f:D => { D.porte = Math.min(D.porteMax, D.porte + 5); } },
   pc:{ e:'◆', n:'Trésor', d:'+2 PC tout de suite.', f:D => { D.pc = Math.min(DEF.pcMax, D.pc + 2); } },
   relance:{ e:'🎲', n:'Dés chanceux', d:'Une relance de plus à chaque tour.', f:D => { D.bonus.relance = (D.bonus.relance || 0) + 1; D.relance++; } },
-  ronces:{ e:'🌿', n:'Épines', d:'Tes ronces font +3 (plus fort à chaque vague).', f:D => { D.bonus.ronces = (D.bonus.ronces || 0) + 3; } },
+  ronces:{ e:'🌿', n:'Épines', d:'Tes épines retirent 3 % de vie en plus.', f:D => { D.bonus.ronces = (D.bonus.ronces || 0) + 3; } },
   recharge:{ e:'⚙', n:'Mécanismes huilés', d:'Les pouvoirs de tes tours à 5 ★ se rechargent un tour plus vite (1 tour au moins).', f:D => { D.bonus.recharge = (D.bonus.recharge || 0) + 1; } },
   jauge:{ e:'⚡', n:'Élan du héros', d:'Ta jauge d’Ultime se remplit de 3 d’un coup.', f:D => { gagneJaugeD(D, 3); } },
   double:{ e:'🏹', n:'Salve', d:'Tous tes canons tirent deux fois au prochain tour.', f:D => { D.bonus.doubleProchain = true; } },
