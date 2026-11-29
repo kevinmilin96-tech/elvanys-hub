@@ -120,7 +120,10 @@
   const compte = () => { const L = envieRendezVous().filter(x => x[0] !== 'quetes'), Q = typeof lireQuetes === 'function' ? lireQuetes() : { j:[], s:[] };
     const sem = typeof regleDeLaSemaine === 'function' ? regleDeLaSemaine() : null, sc = sem && ENV_J('guilde-sceaux', {})[sem.semaine];
     const jf = L.filter(x => x[4]).length + Q.j.filter(x => x.fait).length, jn = L.length + Q.j.length, ch = chasseLit(), sf = Q.s.filter(x => x.fait).length + (Q.z || []).filter(x => x.fait).length + (sc ? 1 : 0) + (ch && ((ch.meilleur || 0) > 0 || (ch.mortMax || 0) > 0) ? 1 : 0), sn = Q.s.length + (Q.z || []).length + 2;
-    return { jf, jn, sf, sn, rec:[...Q.j, ...Q.s, ...(Q.z || [])].filter(x => x.fait && x.recup === false).length + (ch && (ch.aRec || []).length ? 1 : 0), sem, sc }; };
+    // 29/11 soir (retour de l'utilisateur : « les cadeaux ne marchent plus sur le bandeau de l'accueil ») : les flashs, l'énigme et « Si tu as le temps » à récupérer
+    // n'étaient pas comptés (seulement les quêtes) : le bandeau ne montrait pas le 🎁 alors que le carnet avait un « Récupérer »
+    const rd = L.filter(x => flashRec(x[0]) || tempsRec(x[0], x[4])).length;
+    return { jf, jn, sf, sn, rec:rd + [...Q.j, ...Q.s, ...(Q.z || [])].filter(x => x.fait && x.recup === false).length + (ch && (ch.aRec || []).length ? 1 : 0), sem, sc }; };
 
   let onglet = 'jour';
   window.carnetOuvre = function (o) {
@@ -151,6 +154,6 @@
   const _band = envieBandeau;
   window.envieBandeau = envieBandeau = function () {
     _band(); const b = document.getElementById('env-bandeau'); if (!b) return; const C = compte();
-    b.innerHTML = `<span class="sol" style="font-size:28px"><img src="ui/barre/ui-carnet.webp?v=1" alt="" draggable="false" style="width:40px;height:40px;object-fit:contain;display:block" onerror="this.outerHTML='📜'"></span><span class="t"><b>Le carnet de la Guilde</b><small>Aujourd’hui <b style="color:#ffd27a">${C.jf}/${C.jn}</b> · Semaine <b style="color:#ffd27a">${C.sf}/${C.sn}</b>${C.rec ? ` · <b style="color:#7dff8a">🎁 ${C.rec} à récupérer</b>` : ''}</small></span><span class="n">${C.jf}/${C.jn}</span>`;
+    b.innerHTML = `<span class="sol" style="font-size:28px"><img src="ui/barre/ui-carnet.webp?v=1" alt="" draggable="false" style="width:40px;height:40px;object-fit:contain;display:block" onerror="this.outerHTML='📜'"></span><span class="t"><b>Le carnet de la Guilde</b><small>Aujourd’hui <b style="color:#ffd27a">${C.jf}/${C.jn}</b> · Semaine <b style="color:#ffd27a">${C.sf}/${C.sn}</b>${C.rec ? ` · <b style="color:#7dff8a">🎁 ${C.rec} à récupérer</b>` : ''}</small></span><span class="n"${C.rec ? ' style="background:linear-gradient(#7dff8a,#2fbf47);color:#0b3a12"' : ''}>${C.rec ? '🎁 ' + C.rec : C.jf + '/' + C.jn}</span>`;
   };
 })();
