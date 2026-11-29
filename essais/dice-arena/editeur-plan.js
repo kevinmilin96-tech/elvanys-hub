@@ -96,7 +96,7 @@ function rendPlan() {
   const off = peinte ? 0 : offEtage(e), Y1 = off + H;
   try { CF.etatPortes(CARTE).forEach(p => { if (p.y < off || p.y >= Y1) return; h += `<div class="pd ${p.ok ? '' : 'ko'}" style="${pos(p.x, p.y - off)}" title="${p.ok ? 'porte reliée' : 'cette porte ne mène nulle part'}"></div>`; }); } catch (err) {}
   // les pièces spéciales (étape C ; à peine visibles à l'étape B)
-  Object.entries(CARTE.pieces || {}).forEach(([k, q]) => { const D = CF.deP(k); if ((peinte ? 'e1' : D.e) !== e || q.t === 'meuble') return; const T = CF.PIECES[q.t] || {}; h += `<div class="pp" style="${pos(D.x, D.y)};opacity:${ETAPE === 'C' ? 1 : .45}">${q.t === 'monstre' ? '👹' : T.e || '❔'}${q.t === 'monstre' && (q.nmin || 1) > 1 ? `<small>${q.nmin}+</small>` : q.t === 'depart' ? `<small>${q.n || ''}</small>` : ''}</div>`; });
+  Object.entries(CARTE.pieces || {}).forEach(([k, q]) => { const D = CF.deP(k); if ((peinte ? 'e1' : D.e) !== e || q.t === 'meuble') return; const T = CF.PIECES[q.t] || {}; h += `<div class="pp" style="${pos(D.x, D.y)};opacity:${ETAPE === 'C' ? 1 : .45}">${pieceIco(q.t, q.b)}${q.t === 'monstre' && (q.nmin || 1) > 1 ? `<small>${q.nmin}+</small>` : q.t === 'depart' ? `<small>${q.n || ''}</small>` : ''}</div>`; });
   if (ETAPE === 'C') Object.entries(CARTE.pieces || {}).forEach(([k, q]) => { if (q.t !== 'meuble') return; const D = CF.deP(k); if ((peinte ? 'e1' : D.e) !== e) return; const ic = q.cache === 'quete' ? '⭐' : q.verrou ? '🔒' : q.cache && q.cache !== 'hasard' ? '•' : ''; if (ic) h += `<div class="pp" style="${pos(D.x, D.y)}"><small>${ic}</small></div>`; });
   if (SEL_CASE && SEL_CASE.e === e) h += `<div class="hl" style="${pos(SEL_CASE.x, SEL_CASE.y)}"></div>`;
   P.innerHTML = h; messagesBC(); }

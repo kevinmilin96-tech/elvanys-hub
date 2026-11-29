@@ -1,3 +1,10 @@
+// 29/11 : chaque palier montre une image peinte (or, poussière, pièce, cadre, dés, costume), l'émoji seulement si elle manque
+function almIco(R, S) { const im = (src, st = '') => `<img src="${src}" alt="" style="width:40px;height:40px;object-fit:contain;${st}" onerror="this.outerHTML='${R.e}'">`;
+  if (R.genre === 'or') return im('ui/heros/ress-or.webp?v=1'); if (R.genre === 'pou') return im('ui/heros/ress-poussiere.webp?v=1');
+  if (R.genre === 'equip') return im('ui/menu/rr-cotte.webp?v=1'); if (R.genre === 'titre') return im(`cadres/profil-${S && S.titre || 'hiver1'}.webp?v=1`);
+  if (R.genre === 'des') return im('ui/menu/rr-des.webp?v=1', 'filter:hue-rotate(170deg) saturate(.6) brightness(1.3)');
+  if (R.genre === 'profil' && S) return im(`portraits/skin-${S.heros}-${S.skin}.webp`, 'border-radius:50%');
+  return R.e; }
 // 25/11 : L'ALMANACH, l'écran et les récompenses (le compteur et les saisons sont dans rang.js).
 // Décisions de l'utilisateur (saisons-proposition.html, almanach-saison1-scenario.html) : 30 paliers de 500 XP, saison de 8 semaines ;
 // or (≈ 300) ou poussière (≈ 150) en alternance ; équipement rare / épique / légendaire aux paliers 5, 15, 25 ; un titre et son cadre au 10 ;
@@ -36,14 +43,14 @@ function almPageHTML() {
   const S = saisonActive() || saisonProchaine(); if (!S) return '<p class="aide">Pas de saison en ce moment : la prochaine arrive bientôt.</p>';
   const actif = !!saisonActive(), i = almInfo(S.id), j = actif ? almJoursRestants(S) : Math.max(0, Math.ceil((new Date(S.debut + 'T00:00:00') - new Date()) / 864e5));
   const cases = Array.from({ length:ALM_NB }, (_, k) => { const p = k + 1, R = almRecompense(S, p), pris = i.x.recup.includes(p), dispo = actif && p <= i.palier && !pris, grand = [5, 10, 15, 20, 25, 30].includes(p);
-    return `<div class="acase ${pris ? 'prise' : dispo ? 'dispo' : 'verrou'}${grand ? ' grand' : ''}" id="a${p}" onclick="almDetail(${p})"><div class="rec">${pris ? '<span class="coche">✔</span>' : ''}<span class="ic">${R.e}</span><b>${R.n}</b>${dispo ? `<button class="recup" onclick="event.stopPropagation();if(almPrendre(${p}))dessine(${p})">Récupérer</button>` : !pris ? '<small>🔒</small>' : ''}</div><span class="anum">${p}</span></div>`; }).join('');
+    return `<div class="acase ${pris ? 'prise' : dispo ? 'dispo' : 'verrou'}${grand ? ' grand' : ''}" id="a${p}" onclick="almDetail(${p})"><div class="rec">${pris ? '<span class="coche">✔</span>' : ''}<span class="ic">${almIco(R, S)}</span><b>${R.n}</b>${dispo ? `<button class="recup" onclick="event.stopPropagation();if(almPrendre(${p}))dessine(${p})">Récupérer</button>` : !pris ? '<small>🔒</small>' : ''}</div><span class="anum">${p}</span></div>`; }).join('');
   const nb = i.aRec.length + i.bonusARec;
   return `<div class="alm"><div class="alm-banniere" style="background-image:url('decor/almanach-${S.id}-fond.webp?v=1')"><img src="ui/almanach.webp?v=1" alt="" onerror="this.remove()"><b>${S.e} Saison ${S.n} · ${S.nom}${S.heros ? `<small>la saison de ${typeof HEROS !== 'undefined' && HEROS[S.heros] ? HEROS[S.heros].nom : S.heros}</small>` : ''}</b></div><div class="alm-tete">
     ${actif ? `<p class="alm-fin">Palier <b>${i.palier}</b> / ${ALM_NB} · fin dans <b>${j}</b> jour${j > 1 ? 's' : ''}</p>
     <div class="xp"><span class="barre"><i style="width:${Math.round(i.dans / i.besoin * 100)}%"></i><span>${i.dans} / ${i.besoin} XP ${i.palier >= ALM_NB ? 'vers le prochain coffre' : `vers le palier ${i.palier + 1}`}</span></span></div>`
     : `<p class="alm-fin bientot">L’Almanach ouvre le <b>1er décembre</b>${j > 0 ? ` (dans ${j} jour${j > 1 ? 's' : ''})` : ''}. Voici ce qui t’attend.</p>`}</div>
     ${nb > 1 ? `<button class="tout" onclick="almToutPrendre();dessine()">🎁 Tout récupérer (${nb})</button>` : ''}
-    <div class="piste" id="apiste"><div class="rail">${cases}<div class="acase bonus ${i.bonusARec ? 'dispo' : 'verrou'}" id="a31"><div class="rec"><span class="ic">🎁</span><b>Coffres bonus</b><small>un tous les 1 000 XP après le palier 30</small>${i.bonusARec ? `<button class="recup" onclick="event.stopPropagation();if(almPrendreCoffre())dessine()">Récupérer ×${i.bonusARec}</button>` : ''}</div><span class="anum">+</span></div></div></div>
+    <div class="piste" id="apiste"><div class="rail">${cases}<div class="acase bonus ${i.bonusARec ? 'dispo' : 'verrou'}" id="a31"><div class="rec"><span class="ic"><img src="ui/menu/rr-coffre.webp?v=1" alt="" style="width:40px;height:40px;object-fit:contain" onerror="this.outerHTML='🎁'"></span><b>Coffres bonus</b><small>un tous les 1 000 XP après le palier 30</small>${i.bonusARec ? `<button class="recup" onclick="event.stopPropagation();if(almPrendreCoffre())dessine()">Récupérer ×${i.bonusARec}</button>` : ''}</div><span class="anum">+</span></div></div></div>
     <p class="aide">Toute l’expérience que tu gagnes pendant la saison remplit <b>en même temps</b> ton rang et l’Almanach. Touche une case pour la lire.</p>
     <details class="gains"><summary>La saison en bref</summary><ul>
       <li>Une aventure en chapitres dans les Chroniques : <b>« ${S.aventure} »</b>.</li>

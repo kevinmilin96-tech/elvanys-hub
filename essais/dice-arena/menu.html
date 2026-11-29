@@ -451,8 +451,10 @@ function dessin(p) {
   if (p.img) return `<img src="${p.img}" alt="">${p.fx === 'lave' ? '<img class="fx lave" src="menu-recu/fx-lave.webp?v=1" alt="">' + particules('etincelles', 10) : p.fx === 'aurore' ? '<img class="fx aurore" src="menu-recu/fx-aurore.webp?v=1" alt="">' + particules('neige', 14) : ''}`;
   // 14/11 : l'Arène repeinte sans dés ; le jeu pose deux VRAIS dés de héros au-dessus du piédestal (Gemini ne sait pas peindre nos dés)
   if (p.pro === 'arene' && !p.sansImg) return `<img src="menu-recu/mode-arene.webp?v=3" alt="">`; // 14/11 : sans les dés posés par-dessus (« pas terrible »)
-  if (PRO_IMG[p.pro] && !p.sansImg) return `<img src="menu-recu/${PRO_IMG[p.pro]}.webp?v=${PRO_V[p.pro] || 1}" alt="">`;
-  const [e, fond, g] = PRO[p.pro]; let et = '';
+  if (PRO_IMG[p.pro] && !p.sansImg) return `<img src="menu-recu/${PRO_IMG[p.pro]}.webp?v=${PRO_V[p.pro] || 1}" alt="" onerror="this.outerHTML=proDessinHTML('${p.pro}')">`; // 29/11 : image pas encore reçue → le dessin provisoire
+  return proDessinHTML(p.pro);
+}
+function proDessinHTML(pro) { const [e, fond, g] = PRO[pro] || ['✨', '#221d42', '#fff']; let et = '';
   for (let i = 0; i < 9; i++) et += `<i class="et" style="left:${(i * 37) % 100}%;top:${(i * 23) % 60}%;animation-delay:${i * .3}s"></i>`;
   return `<div class="pro" style="--fond:${fond};--g:${g}">${et}<b>${e}</b></div>`;
 }
@@ -666,7 +668,7 @@ function grillePortails() {
   let g = document.getElementById('grille-p'); if (g) { g.remove(); return; }
   const L = window.GRILLE_L = MENU_ENVIE ? envieGrille(ETAGES) : (ETAGES[''] || { portes:[] }).portes;
   const im = p => { if (p.avenir) return '<img src="menu-recu/mystere.webp" alt="">'; if (p.img) return `<img src="${p.img}" alt="">`;
-    if (PRO_IMG[p.pro] && !p.sansImg) return `<img src="menu-recu/${PRO_IMG[p.pro]}.webp?v=${PRO_V[p.pro] || 1}" alt="" loading="lazy">`;
+    if (PRO_IMG[p.pro] && !p.sansImg) return `<img src="menu-recu/${PRO_IMG[p.pro]}.webp?v=${PRO_V[p.pro] || 1}" alt="" loading="lazy" onerror="const x=PRO['${p.pro}']||['✨','#221d42'];this.outerHTML='<div class=&quot;pro&quot; style=&quot;background:'+x[1]+'&quot;>'+x[0]+'</div>'">`;
     const x = PRO[p.pro] || ['✨', '#221d42', '#fff']; return `<div class="pro" style="background:${x[1]}">${x[0]}</div>`; };
   g = document.createElement('div'); g.id = 'grille-p';
   g.innerHTML = `<button class="x" onclick="grillePortails()" aria-label="Fermer">✕</button><h2>🌀 Tous les portails</h2><div class="gp">${L.map((p, i) => `<button class="${p.ferme || p.avenir ? 'ferme' : ''}" onclick="grilleVa(${i})"><div class="im">${im(p)}</div>${p.nom}</button>`).join('')}</div>`;

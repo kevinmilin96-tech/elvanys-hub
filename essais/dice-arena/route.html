@@ -78,9 +78,12 @@ function onglets() { const ar = aRecuperer().length, sr = typeof almARecuperer =
 function enteteXP() { const d = lireRang(), i = d.info;
   return `<div class="xp"><span class="rg">${emblemeRang(i.rang, 52)}</span><span class="barre"><i style="width:${i.besoin ? Math.round(i.dans / i.besoin * 100) : 100}%"></i><span>${i.besoin ? `${i.dans} / ${i.besoin} XP` : 'Rang le plus haut !'}</span></span>${i.rang < RANG_MAX ? emblemeRang(i.rang + 1, 40, 'suiv-e') : ''}</div>`; }
 function recHTML(n, x) {
-  if (x[0] === 'carte' && typeof CARTES !== 'undefined' && CARTES[x[1]]) { const c = CARTES[x[1]]; return `<span class="ic">🂠</span><b>${c.n}</b><small>Carte${c.heros && typeof HEROS !== 'undefined' ? ' de ' + HEROS[c.heros].nom : ' de la Guilde'}</small>`; }
-  const im = x[0] === 'coffre' ? 'rr-bourse' : x[0] === 'des' ? 'rr-des' : x[0] === 'titre' ? 'rr-titre' : { huile:'rr-lanterne', or:'rr-bourse', potion:'rr-potion', pv:'rr-coeur', relance:'rr-main', cotte:'rr-cotte', heaume:'rr-heaume', anneau:'rr-anneau' }[x[1]];
-  return `<span class="ic">${im ? `<img src="ui/menu/${im}.webp?v=1" alt="" draggable="false">` : x[2]}</span><b>${x[3]}</b><small>${GENRE[x[0]] || ''}</small>`;
+  // 29/11 (l'utilisateur : « dans les rangs, encore des niveaux sans image ») : la carte montre SON illustration, le titre SON cadre, les dés LEUR apparence, le coffre son image
+  if (x[0] === 'carte' && typeof CARTES !== 'undefined' && CARTES[x[1]]) { const c = CARTES[x[1]]; return `<span class="ic"><img src="cartes/${x[1]}.webp?v=1" alt="" draggable="false" style="border-radius:8px;object-fit:cover" onerror="this.outerHTML='🂠'"></span><b>${c.n}</b><small>Carte${c.heros && typeof HEROS !== 'undefined' ? ' de ' + HEROS[c.heros].nom : ' de la Guilde'}</small>`; }
+  if (x[0] === 'titre') return `<span class="ic"><img src="cadres/profil-${x[1]}.webp?v=1" alt="" draggable="false" onerror="this.onerror=null;this.src='ui/menu/rr-titre.webp?v=1'"></span><b>${x[3]}</b><small>${GENRE[x[0]] || ''}</small>`;
+  if (x[0] === 'des' && typeof PEAUX_DES !== 'undefined' && PEAUX_DES[x[1]]) return `<span class="ic"><img src="faces/face-6.webp?v=1" alt="" draggable="false" style="filter:${PEAUX_DES[x[1]][1] || 'none'}"></span><b>${x[3]}</b><small>${GENRE[x[0]] || ''}</small>`;
+  const im = x[0] === 'coffre' ? 'rr-coffre' : x[0] === 'des' ? 'rr-des' : { huile:'rr-lanterne', or:'rr-bourse', potion:'rr-potion', pv:'rr-coeur', relance:'rr-main', cotte:'rr-cotte', heaume:'rr-heaume', anneau:'rr-anneau' }[x[1]];
+  return `<span class="ic">${im ? `<img src="ui/menu/${im}.webp?v=1" alt="" draggable="false"${im === 'rr-coffre' ? ` onerror="this.onerror=null;this.src='ui/menu/rr-bourse.webp?v=1'"` : ''}>` : x[2]}</span><b>${x[3]}</b><small>${GENRE[x[0]] || ''}</small>`;
 }
 function route() {
   const d = lireRang(), r = d.info.rang, ar = aRecuperer();

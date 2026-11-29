@@ -162,7 +162,7 @@ function ficheMonstres() {
   const L2 = monstresEnFace();
   fenetre(`<h2>👹 Les monstres d’en face</h2>${L2.length ? `<p style="text-align:center;color:var(--doux);font-size:.9em;margin:0 0 .6em">Touche un monstre pour sa fiche complète : ses sceaux et ce qu’ils demandent.</p>` : '<p style="text-align:center;color:var(--doux)">Aucun monstre en vue.</p>'}
     <div class="fm-liste">${L2.map(m => { const i = R_IDX(m), reste = (m.sceaux || []).filter(s => !s.ok).length, f = ECR_IT[m.it];
-      return `<button onclick="infoMonstre(${i})"><img src="portraits/m-${m.img}.webp" alt="" onerror="this.onerror=null;this.src='portraits/m-gobelin.webp'"><span><b>${esc(m.n)}</b><small>${f ? f(m) : ''}</small></span><span class="sx">🔒 ${reste}</span></button>`; }).join('')}</div>
+      return `<button onclick="infoMonstre(${i})"><img src="portraits/m-${typeof imgBete === 'function' ? imgBete(m) : m.img}.webp" alt="" onerror="this.onerror=null;this.src='portraits/m-gobelin.webp'"><span><b>${esc(m.n)}</b><small>${f ? f(m) : ''}</small></span><span class="sx">🔒 ${reste}</span></button>`; }).join('')}</div>
     <button class="go" onclick="fenetre('')">Fermer</button>`);
 }
 // infoMonstre reçoit un objet ; depuis la liste, on passe par un numéro (le boss = -1)

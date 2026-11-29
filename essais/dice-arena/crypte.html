@@ -267,7 +267,7 @@ function dessine() {
   if (S.gardien) table = `<div class="table boss">${carteHTML(S.gardien)}</div>`;
   else table = `<div class="table" style="grid-template-columns:repeat(${S.cols.length}, 1fr)">${S.cols.map(col => {
     if (!col.length) return '<div class="col"><div class="vide">✓</div></div>';
-    const caches = col.slice(0, -1).map(c => S.voitTout ? `<div class="dos vu">${c.special ? `<span class="se">${c.e}</span>` : `<img src="portraits/m-${c.m}.webp" alt="">`}${c.nom}</div>` : '<div class="dos"></div>').join('');
+    const caches = col.slice(0, -1).map(c => S.voitTout ? `<div class="dos vu">${c.special ? (SPE_IMG[c.special] ? `<img src="${SPE_IMG[c.special]}" alt="">` : `<span class="se">${c.e}</span>`) : `<img src="portraits/m-${c.m}.webp" alt="">`}${c.nom}</div>` : '<div class="dos"></div>').join('');
     return `<div class="col">${caches}${carteHTML(col[col.length - 1])}</div>`;
   }).join('')}</div>`;
   const m = C.menace(S);
