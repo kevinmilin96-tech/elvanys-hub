@@ -421,7 +421,7 @@ function confFin() { if (anim) return; if (!lances4(D)) return dis('Lance d’ab
   finTour(); }
 function finTour() { sel = []; selTour = -1; mode = null; const v0 = D.vague;
   D.fx = []; finTour4(D); const fx = D.fx.slice(); D.fx = [];
-  joue(fx, () => { rendu(); if (D.vague !== v0 && !D.fini) annonceVague(); }); }
+  dis(`Tour ${D.tour} : lance tes dés 🎲. Les coups annoncés sont en rouge.`); joue(fx, () => { rendu(); if (D.vague !== v0 && !D.fini) annonceVague(); }); }
 // une action du joueur : on la fait, on rejoue ses effets sur l'écran d'avant, puis on redessine
 function agit(f) { D.fx = []; const e = f(); const fx = D.fx.slice(); D.fx = []; if (e) { dis(e, true); son('erreur'); return rendu(); } dis(''); joue(fx, rendu); }
 
@@ -504,7 +504,7 @@ function joue(fx, fin) {
     else if (f.t === 'reaction') { const R = REACT4[f.k], cl = { vapeur:'#bfe0ff', electro:'#8ad8ff', nuage:'#7dff6a', cristaux:'#9fd8ff' }[f.k];
       at(0, () => { if (pm) { if (f.k === 'cristaux') for (let i = 0; i < 9; i++) { const e = fxA('reacF cristaux', pm[0], pm[1], 700); const a = i / 9 * 6.28; e.animate([{ transform:'translate(-50%,-50%) scale(1)' }, { transform:`translate(${Math.cos(a) * 50 - 6}px, ${Math.sin(a) * 50 - 6}px) rotate(200deg) scale(.4)`, opacity:0 }], { duration:650 }); }
           else fxA('reacF ' + f.k, pm[0], pm[1], 1000); fxA('reacL', pm[0], pm[1] - 26, 1300, `${R.e} ${R.n}${f.faible ? ' ×2 !' : ''}`, `--rc:${cl}`); }
-        if (f.chaine > 1) fxA('chaine4', 0, 0, 750, `Chaîne ×${f.chaine} !`); son(f.k === 'electro' ? 'magie' : f.k === 'nuage' ? 'poison' : 'gros'); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} });
+        if (f.chaine > 1) fxA('chaine4', innerWidth / 2, innerHeight * .2, 750, `Chaîne ×${f.chaine} !`); son(f.k === 'electro' ? 'magie' : f.k === 'nuage' ? 'poison' : 'gros'); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} });
       wait(f.chaine > 1 ? 420 : 340); }
     else if (f.t === 'arc') { const a = elM(f.de), b = elM(f.id); if (a && b) { const pa = centre(a), pb = centre(b); at(0, () => arcEclair(pa, pb)); wait(110); } }
     else if (f.t === 'etat') { if (m) { const E = ETATS4[f.e]; at(0, () => fxA('reacL', pm[0], pm[1] - 22, 900, E.e, `--rc:${E.c};font-size:.9em`)); wait(30); } }
