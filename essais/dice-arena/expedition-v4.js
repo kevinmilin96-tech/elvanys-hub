@@ -366,6 +366,7 @@ function finVoyageMeta(X) {
       const xp = 10 + 5 * et, or = 5 * et; // 24/11 : à récupérer dans le carnet
       m.flash[j] = { gagne, etoiles:et, score:scoreV4(X), rec:{ xp, or }, recup:false }; Object.keys(m.flash).sort().slice(0, -30).forEach(k => delete m.flash[k]);
       if (typeof guildeEvt === 'function') try { guildeEvt('flash', 1); } catch (e) {}
+      if (et >= 3 && typeof succesCompte === 'function') try { succesCompte('exp_3etoiles'); } catch (e) {} // 29/11 soir : le succès « Expédition parfaite »
       apport.push(`⚡ Flash du jour compté : ${gagne ? '★'.repeat(et) + '☆'.repeat(3 - et) : 'perdu'} · +${xp} XP${or ? ` · 🪙 +${or}` : ''} à récupérer dans 📜 le carnet. Reviens demain !`);
       if (X.fdefis && typeof defisJourTexte === 'function') apport.push(defisJourTexte(FLASH_DEFIS_EXP, X.fdefis, X));
     } else apport.push('⚡ Essai pour le plaisir : ton flash du jour était déjà compté.');

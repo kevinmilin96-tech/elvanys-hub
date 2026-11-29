@@ -45,6 +45,9 @@ const SUCCES = [
 
   ['voyages', 'exp', 'Voyages gagnés', 'Vaincre le boss de la mer.', [1, 5, 15, 30, 60], () => (meta4().gagnes || 0) + JS('guilde-expedition2-records', []).filter(r => r.gagne).length, ['🧭', 'Capitaine légendaire']],
   ['chasseur', 'exp', 'Chasseur de boss', 'Vaincre les boss différents des mers, une fois chacun.', [1, 2, 3, 4, 5], () => (meta4().bossVus || []).length, ['🐙', 'Terreur des mers']],
+  // 29/11 soir (l'utilisateur) : finir une Expédition avec 3 étoiles. Seul le FLASH du jour des Expéditions a des étoiles (le voyage du jour a un score,
+  // le voyage normal n'en a pas) : les flashs à ★★★ déjà gardés comptent au départ, puis chaque nouveau.
+  ['exp3', 'exp', 'Expédition parfaite', 'Finir le flash du jour des Expéditions avec ★★★.', [1, 5, 10, 30, 60], () => baseEv('exp3', () => Object.values(meta4().flash || {}).filter(f => f && f.etoiles >= 3).length, 'exp_3etoiles'), ['🌟', 'Capitaine sans faute']],
   ['mers', 'exp', 'Mers conquises', 'Gagner un voyage sur chaque mer.', [1, 2, 3], () => Object.keys(meta4().mers || {}).length, ['🌊', 'Seigneur des trois mers']],
   ['equipages', 'exp', 'Duel d’équipages', 'Gagner des Duels d’équipages contre l’ordinateur.', [1, 5, 15, 30, 60], () => ev('eq_gagne'), ['🏴‍☠️', 'Amiral de la Guilde']],
 
