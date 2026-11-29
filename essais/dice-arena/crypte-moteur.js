@@ -269,17 +269,28 @@ function intentions(S) {
 // par le héros (S.fd = 1 + SUIVI_COUPS × PV gagnés / PV de base, au plus FD_MAX) : ses PV en plus ne rendent plus la Crypte triviale
 let SUIVI_COUPS = 0.7, FD_MAX = 2; // simulateur 27/11 soir (héros façon Fez : +60 PV) : 0 → 89 % (Zéphine 100 %), 0,6 → 87 %, 0,8 → 78 %, 0,7 retenu
 let SUIVI_FORCE = 0.75, SUIVI_SCEAU = 3; // simulateur : héros montés 87-89 % (débutant 82 %)
+// 29/11 (LOT 3a, la récolte) : dans la crypte au hasard et la Descente, les monstres NE SUIVENT PLUS le héros. Ils suivent le PALIER choisi
+// (opts.palierK = le numéro du palier de paliers.js, 1 à 15) : + force, + sceaux « ≥ », coups plus forts. Le héros garde toutes ses stats.
+// La crypte du jour et le flash n'ont pas de palierM : rien ne change pour eux. Réglé au simulateur (Architecture-des-modes-29-11.md, section 13).
+// PAL_CRYPTE.k[palier − 1] = [coups ×, force +, sceaux « ≥ » +] : une table plutôt qu'une formule, car les PV du héros montent beaucoup plus vite
+// que le multiplicateur commun (paliers.js) : c'est surtout la force des coups qui fait le mur. Après le dernier cran : on prolonge la pente.
+const PAL_CRYPTE = { k:[[1, 0, 0], [2, 0, 1], [4, 0, 1], [6, 0, 1], [7.5, 0, 1]], pente:[.6, .25, .2] };
+function palierCrypte(k) { k = Math.max(1, k | 0 || 1); const T = PAL_CRYPTE.k, d = T[Math.min(k, T.length) - 1].slice(), e = Math.max(0, k - T.length);
+  if (e) { d[0] += PAL_CRYPTE.pente[0] * e; d[1] += Math.floor(PAL_CRYPTE.pente[1] * e); d[2] = Math.min(3, d[2] + Math.floor(PAL_CRYPTE.pente[2] * e)); }
+  return { fd:Math.round(d[0] * 100) / 100, plus:d[1], sceaux:d[2] }; }
 function nouvelle(heros, graine, bonus = {}, opts = {}) {
   const R = rng(graine); let n = 0;
+  const PM = opts.palierD ? { fd:opts.palierD[0], plus:opts.palierD[1], sceaux:opts.palierD[2] } : opts.palierK ? palierCrypte(opts.palierK) : null; // palierD : la Descente donne sa propre table
+  if (PM) bonus = Object.assign({}, bonus, { fs:1 }); // plus de force suivie quand un palier est choisi
   // 15/11 soir : les monstres suivent la force du héros (bonus.fs, voir heros-etoiles.js) : +round((fs − 1) × SUIVI_FORCE) de force (0,75 : ≈ +1 par 1,33 de force suivie) [commentaire remis d'accord le 29/11]
-  const fsPlus = Math.max(0, Math.round(((bonus.fs || 1) - 1) * SUIVI_FORCE));
+  const fsPlus = PM ? PM.plus : Math.max(0, Math.round(((bonus.fs || 1) - 1) * SUIVI_FORCE));
   const etage = opts.etage || 0, plus = Math.max(0, etage - 1) + fsPlus;
   const cols = [];
   if (opts.gardien !== 'seul') {
     const plan = opts.cols || (opts.variante && VARIANTES[opts.variante] ? VARIANTES[opts.variante].plan : Array.from({ length:NB_COL }, () => [4, 3, 2, 1]));
     const fv = opts.variante && VARIANTES[opts.variante] ? VARIANTES[opts.variante].force || 0 : 0;
     // 15/11 soir : les monstres suivent aussi par leurs SCEAUX (un héros très monté a plus de dés) : +1 sceau « ≥ » par tranche de SUIVI_SCEAU = 3 de force au-dessus de 1 (le 1er à fs 4), 3 au plus [29/11]
-    const fsSceaux = Math.min(3, Math.floor(((bonus.fs || 1) - 1) / SUIVI_SCEAU));
+    const fsSceaux = PM ? PM.sceaux : Math.min(3, Math.floor(((bonus.fs || 1) - 1) / SUIVI_SCEAU));
     for (const p of plan) { const col = p.map(niv => { const c = carte(R, niv, n++, plus + (niv >= 3 ? fv : 0)); for (let k = 0; k < fsSceaux; k++) c.sceaux.push(sceau('min', 3 + Math.min(2, niv >> 1))); return c; }); if (col.length) col[col.length - 1].vue = true; cols.push(col); }
     // 15/11 soir : des cartes spéciales cachées dans les colonnes (jamais au fond ni sur le dessus)
     if (opts.speciales) { const places = []; cols.forEach((col, i) => col.forEach((c, j) => { if (j > 0 && j < col.length - 1) places.push([i, j]); }));
@@ -304,7 +315,8 @@ function nouvelle(heros, graine, bonus = {}, opts = {}) {
   if (rg === 'lourd') { S.desPlus++; obj.forcePlus = (obj.forcePlus || 0) + 1; }
   if (rg === 'precis') { S.relanceBase = 0; S.runes = Math.min(RUNES_MAX, S.runes + 2); }
   if (fsPlus) S.fsPlus = fsPlus;
-  if (bonus.pv > 0 && !opts.pvmax) S.fd = Math.round(Math.min(FD_MAX, 1 + SUIVI_COUPS * bonus.pv / PV_HEROS) * 100) / 100;
+  if (PM) { if (PM.fd > 1) S.fd = PM.fd; S.palierK = opts.palierK || null; }
+  else if (bonus.pv > 0 && !opts.pvmax) S.fd = Math.round(Math.min(FD_MAX, 1 + SUIVI_COUPS * bonus.pv / PV_HEROS) * 100) / 100;
   if (opts.gardien === 'seul') { S.gardien = gardien(R, etage, S.vies, S.fsPlus || 0); S.gardien.it = 'frappe'; for (let k = 0; k < (obj.bossDur || 0); k++) S.gardien.sceaux.push(sceau('min', 4)); }
   if (obj.eliteDur) cols.forEach(col => col.forEach(c => { if (c.elite) c.sceaux.push(sceau('tot', 9)); }));
   if (obj.talisman) { S.pouvoir.slice(0, obj.talisman).forEach(brise); if (S.pouvoir.every(x => x.ok)) S.pret = true; } // 15/11 soir : tout brisé = prêt
@@ -528,7 +540,7 @@ function couteau(S) { if (S.fin || !S.rel.couteau || S.couteauUse || S.pv <= 5) 
 // 15/11 soir : avec des défis, une étoile par défi réussi (victoire obligatoire) ; sinon l'ancienne règle (la Descente)
 const etoiles = S => S.fin !== 'gagne' ? 0 : S.defis ? defisEtat(S).filter(x => x.ok).length : S.flash ? 1 + (S.fdefis ? S.fdefis.filter(k => FLASH_DEFIS[k] && FLASH_DEFIS[k].ok(S)).length : (S.pv >= 10 ? 1 : 0) + (S.tour <= 6 ? 1 : 0)) /* 23/11 : le flash du jour (30 PV) ; 24/11 (l'utilisateur) : 3e étoile = gagner en 6 tours ou moins */ : 1 + (S.pv >= 12 ? 1 : 0) + (S.pv >= 25 ? 1 : 0);
 
-const API = { sceau, couteau, COMBOS, choisirCreuset, reglerSuivi:(f, sc, co) => { SUIVI_FORCE = f; SUIVI_SCEAU = sc; if (co != null) SUIVI_COUPS = co; }, INTENTIONS, intentions, NB_DES, NB_COL, PROF, RESERVE, RUNES_MAX, PV_HEROS, SCEAU_TXT, TRAITS, POUVOIRS, COMPAGNONS, COULEURS,
+const API = { PAL_CRYPTE, palierCrypte, sceau, couteau, COMBOS, choisirCreuset, reglerSuivi:(f, sc, co) => { SUIVI_FORCE = f; SUIVI_SCEAU = sc; if (co != null) SUIVI_COUPS = co; }, INTENTIONS, intentions, NB_DES, NB_COL, PROF, RESERVE, RUNES_MAX, PV_HEROS, SCEAU_TXT, TRAITS, POUVOIRS, COMPAGNONS, COULEURS,
   FLASH_DEFIS, REGLES, regleDuJour, VARIANTES, varianteDuJour, SPECIALES, GAINS_COFFRE, DEFIS, defisEtat, CONSOS, conso, nouvelle, lancer, relancer, placer, rune, pouvoir, competence, finTour, visibles, menace, menaceComp, accepte, etoiles, trouve, force, silence, plafond, rng };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else racine.CRYPTE = API;
 })(typeof window !== 'undefined' ? window : globalThis);

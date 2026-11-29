@@ -3,7 +3,7 @@
 // Les combats utilisent l'écran de la Crypte (dessine() de crypte.html) avec la crypte DR.S.
 const D = DESCENTE;
 const CLE_D = 'guilde-descente', CLE_DP = 'guilde-descente-partie';
-let DR = null, choixPacte = null, choixProf = 0;
+let DR = null, choixPacte = null, choixProf = 0, choixPalD = 1; // 29/11 (lot 3a) : choixPalD = le palier choisi (la profondeur le suit)
 // 15/11 soir : une image (si elle existe déjà : prompts.html) sinon l'émoji
 const ico = (src, e, cl = 'ico') => `<img class="${cl}" src="${src}" alt="" onerror="this.outerHTML='${e}'">`;
 const SALLE_IMG = ['combat', 'elite', 'marchand', 'feu', 'evenement', 'tresor', 'boss', 'enclume', 'defi']; // 25/11 : toutes les cases de la carte sont peintes
@@ -126,7 +126,8 @@ function lanceDescente(duJ) {
   const E = lireD(); const L = lire(); L.heros = choixH; ecrire(L);
   // 15/11 soir : la descente du jour ouvre toute la réserve (renommée ignorée), pour qu'elle soit la même pour tout le monde
   // 15/11 soir : le moteur joue la VOIE (vJ) ; la progression vient du héros d'aventure (pJ) ; DR.av le garde dans la sauvegarde
-  DR = D.nouvelle(vJ(), duJ ? 'descente-jour-' + jour() : 'descente-' + Date.now() + Math.random(), bonusMode(pJ()), { breloque:E.equipee, pacte:choixPacte, profondeur:choixProf, renommee:duJ ? null : lireRen() });
+  DR = D.nouvelle(vJ(), duJ ? 'descente-jour-' + jour() : 'descente-' + Date.now() + Math.random(), bonusMode(pJ()), { breloque:E.equipee, pacte:choixPacte, profondeur:choixProf, renommee:duJ ? null : lireRen(), palierK:typeof Paliers !== 'undefined' ? choixPalD : null });
+  if (typeof Paliers !== 'undefined') DR.gain = Paliers.debut('descente', choixPalD); // 29/11 (lot 3a) : la récompense × le palier, gardée dans la sauvegarde
   DR.av = haInfo(choixH) ? haInfo(choixH).id : null;
   DR.duJour = !!duJ; if (duJ) DR.regle = C.regleDuJour('descente-' + jour());
   son('melange'); descenteEcran();
@@ -344,14 +345,14 @@ function prendD(k) {
 // fin d'un combat de la descente (appelé par finPartie() de crypte.html)
 function descenteFinCombat() {
   const gagne = S.fin === 'gagne', type = DR.salle.type;
-  if (gagne) { son('victoire'); if (typeof guildeEvt === 'function') guildeEvt(type === 'boss' ? 'boss' : 'salle', 1, { heros:herosS(S).prog, voie:S.heros }); }
+  if (gagne) { son('victoire'); if (typeof guildeEvt === 'function') guildeEvt(type === 'boss' ? 'boss' : 'salle', 1, Object.assign({ heros:herosS(S).prog, voie:S.heros }, DR.gain && typeof Paliers !== 'undefined' ? Paliers.info(DR.gain, false) : {})); }
   D.apresCombat(DR); S = null;
   setTimeout(descenteEcran, gagne ? 500 : 900);
 }
 function descenteFin() {
   lireRen(); // (avant de compter la partie : un tout nouveau joueur ne doit pas être pris pour un ancien)
   const E = lireD(), gagne = DR.fin === 'gagne', et = D.etoiles(DR);
-  E.parties++; if (gagne) E.victoires++; E.meilleur = Math.max(E.meilleur, DR.score); E.etageMax = Math.max(E.etageMax || 0, gagne ? 4 : DR.etage); if (gagne && (DR.prof || 0) >= (E.profMax || 0)) { E.profMax = Math.min(10, (DR.prof || 0) + 1); setTimeout(() => bulle(`🕳 Profondeur ${E.profMax} ouverte !`), 1200); }
+  E.parties++; if (gagne) E.victoires++; E.meilleur = Math.max(E.meilleur, DR.score); E.etageMax = Math.max(E.etageMax || 0, gagne ? 4 : DR.etage); if (gagne && (DR.prof || 0) >= (E.profMax || 0)) E.profMax = Math.min(10, (DR.prof || 0) + 1); /* 29/11 (lot 3a) : gardé pour mémoire ; la profondeur suit maintenant le palier */
   if (DR.duJour) { E.jours = E.jours || {}; const j = E.jours[jour()]; const sc = gagne ? DR.score : DR.etage * 100 + DR.pas * 10; if (!j || sc > j.score) E.jours[jour()] = { score:sc, etoiles:et, etage:gagne ? 0 : DR.etage }; }
   ecrireD(E);
   // 15/11 nuit : la Descente entière va aussi au carnet des parties (les combats y sont déjà, un par un, sous « Combat de la Descente »)
@@ -363,9 +364,12 @@ function descenteFin() {
   { const avant = lireRen(); if (DR.renGain == null) { DR.renGain = D.renommeeGagnee(DR); DR.renAvant = avant; ecrireRen(avant + DR.renGain); }
     const a = DR.renAvant, apres = a + DR.renGain, P = D.PALIERS, ia = D.palierDe(a), ib = D.palierDe(apres);
     renTxt = `<p class="pv-h" style="text-align:center;font-size:3.4cqw" onclick="descenteRenommee()">🏅 +${DR.renGain} renommée (total ${apres})${ib > ia ? `<br><b style="color:var(--or)">Nouveau palier : ${P[ib].n} !</b> De nouveaux trésors rejoignent la réserve (touche pour voir).` : P[ib + 1] ? `<br><small>Encore ${P[ib + 1].ren - apres} pour « ${P[ib + 1].n} ».</small>` : ''}</p>`; }
-  let objet = null;
-  if (gagne) { try { GM.jingle('victoire'); } catch (e) {} if (typeof gagneXP === 'function') gagneXP(150, 'Descente réussie'); objet = butinArmurerie(et, DR.score); }
-  else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function') gagneXP(20 * DR.etage, 'Descente'); }
+  // 29/11 (lot 3a) : la récompense de fin × le palier (× 2 pour le coffre du jour, × 0,7 après la 15e partie) ; donnée UNE seule fois (l'écran peut se redessiner)
+  const GI = DR.gain && typeof Paliers !== 'undefined' ? Paliers.info(DR.gain, gagne) : { mult:1 }, xpF = Math.max(1, Math.round((gagne ? 150 : 20 * DR.etage) * (GI.mult || 1)));
+  if (!DR.paye) { DR.paye = true;
+    if (gagne) { try { GM.jingle('victoire'); } catch (e) {} if (typeof gagneXP === 'function') gagneXP(xpF, 'Descente réussie'); DR.objet = butinArmurerie(et, DR.score, GI.butin); }
+    else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function') gagneXP(xpF, 'Descente'); } }
+  const objet = DR.objet || null;
   try { localStorage.removeItem(CLE_DP); } catch (e) {}
   $('jeu').innerHTML = `<div class="dsc"><div class="haut"><a href="#" onclick="DR=null;descenteAccueil();return false">‹ Entrée</a><span class="titre"></span></div>
     <h1>${gagne ? '🏆 Tu es remonté des profondeurs !' : '☠ La descente s’arrête ici…'}</h1>
@@ -373,7 +377,8 @@ function descenteFin() {
     <p class="pv-h" style="font-size:3.6cqw;text-align:center">${gagne ? `Les trois étages sont vaincus. Score : <b style="color:var(--or)">${DR.score}</b>` : `Tombé à l’étage ${DR.etage}, salle ${DR.pas}.`} · ${DR.combats} combats · 🪙 ${DR.or} or</p>
     ${sacHTML()}
     ${renTxt}
-    ${gagne ? `<p style="text-align:center">✨ +150 XP de Guilde${objet ? ` · 🎒 <b>${objet}</b> rejoint ton armurerie` : ''}</p>` : '<p style="text-align:center;color:var(--doux)">Astuce : ta vie ne remonte pas toute seule. Les feux de camp et le marchand sont tes amis avant le boss.</p>'}
+    ${DR.gain && typeof Paliers !== 'undefined' ? Paliers.texteFin(DR.gain) : ''}
+    ${gagne ? `<p style="text-align:center">✨ +${xpF} XP de Guilde${objet ? ` · 🎒 <b>${objet}</b> rejoint ton armurerie` : ''}</p>` : '<p style="text-align:center;color:var(--doux)">Astuce : ta vie ne remonte pas toute seule. Les feux de camp et le marchand sont tes amis avant le boss.</p>'}
     <button class="grosbtn" onclick="DR=null;descenteAccueil()">Recommencer une descente</button>
     <button class="grosbtn b2" onclick="DR=null;S=null;accueil()">Retour à la Crypte</button></div>`;
 }

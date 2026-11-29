@@ -85,10 +85,10 @@ const W = 360, H = 600, DUREE = 300, BOSS_A = 240, PV0 = 25;
 const SUIVI_FOSSE = { pv:0.35, deg:0.22, vie:0.12, degMax:2, desMax:1 }; // 27/11 soir : le suivi du héros monté (voir nouvelle) ; 28/11 (choix de l'utilisateur) : suivi moitié moins fort (le simulateur donnait 21 % à un héros très monté)
 // ce que la progression du héros donne VRAIMENT ici (les chiffres de nouvelle), pour la fiche du configurateur
 function texteFosse(id) {
-  const B = typeof bonusMode === 'function' ? bonusMode(id) : null; if (!B || !(B.pv + B.bouclier + B.des + B.relance)) return texteBonus(id);
+  const B = typeof bonusMode === 'function' ? bonusMode(id) : null; if (!B || !(B.pv + B.bouclier + B.des + B.relance)) return texteBonus(id, true);
   const pvB = Math.round((B.pv + B.bouclier) * SUIVI_FOSSE.pv), de = Math.min(SUIVI_FOSSE.desMax, B.des + B.relance), v = x => String(x).replace('.', ',');
-  const fs = Math.round((1 + SUIVI_FOSSE.vie * ((B.fs || 1) - 1)) * 100) / 100, fd = Math.round(Math.min(SUIVI_FOSSE.degMax, 1 + SUIVI_FOSSE.deg * pvB / PV0) * 100) / 100;
-  return `Ta progression ici\u202F: ❤ +${pvB} PV${de ? ` · 🎲 +${de} dé` : ''}${fs > 1.05 || fd > 1.05 ? ` · 👹 les monstres suivent\u202F: vie ×${v(fs)}, coups ×${v(fd)}` : ''}`;
+  // 29/11 (lot 3a) : les monstres suivent le palier choisi, plus le héros
+  return `Ta progression ici\u202F: ❤ +${pvB} PV${de ? ` · 🎲 +${de} dé (bonus de départ)` : ''} · 🏔 les monstres suivent le palier choisi, pas ton héros`;
 }
 const $ = id => document.getElementById(id);
 const ZEPH_OK = () => localStorage.getItem('guilde-tuto') === 'fait';
@@ -202,7 +202,12 @@ let J = null, cv, ctx, ech = 1, boucle = 0, dernierT = 0, choixH = haValide(lire
 // sa progression vient de SON id (J.av), son nom et son portrait sont les siens.
 const vJ = () => haVoie(choixH), pJ = () => haProg(choixH);
 const nomJ = () => J && J.av && haInfo('av:' + J.av) ? haEsc(haInfo('av:' + J.av).nom) : HER[J ? J.heros : vJ()].n;
-function nouvelle(h) {
+// 29/11 (LOT 3a, la récolte) : les monstres NE SUIVENT PLUS le héros, ils suivent le PALIER choisi (paliers.js). Le héros garde ses stats
+// (ses PV et son bouclier ramenés à l'échelle de la Fosse, SUIVI_FOSSE.pv ; « +1 carte » devient un dé : le bonus de départ).
+// PAL_FOSSE.k[palier − 1] = [vie des monstres ×, coups ×], puis la pente après le dernier cran. Réglé au simulateur (section 13 de Architecture-des-modes-29-11.md).
+const PAL_FOSSE = { k:[[1, 1], [1.25, 1.3], [1.5, 1.6], [1.8, 2], [2.1, 2.4]], pente:[.25, .3] };
+function palierFosse(k) { const T = PAL_FOSSE.k, d = T[Math.min(k, T.length) - 1].slice(), e = Math.max(0, k - T.length); return [d[0] + PAL_FOSSE.pente[0] * e, d[1] + PAL_FOSSE.pente[1] * e].map(x => Math.round(x * 100) / 100); }
+function nouvelle(h, palier) {
   const avF = haInfo(h); h = haVoie(h); // un héros d'aventure → sa voie ; avF garde qui il est
   const B = typeof bonusMode === 'function' ? bonusMode(avF ? avF.id : h) : { pv:0, bouclier:0, relance:0, des:0 };
   // 27/11 soir (l'utilisateur : « mon personnage a +200 PV, certains modes sont faciles ») : avant, les PV gagnés comptaient EN ENTIER
@@ -210,7 +215,8 @@ function nouvelle(h) {
   // de la Fosse (SUIVI_FOSSE.pv), les coups des monstres suivent ce bonus (J.fd) et leur vie suit la force (J.fs). Réglé au simulateur
   // outils/simuler-fosse-temps-reel.mjs (Equilibrage-personnages.md, 27/11 soir).
   const pvB = Math.round((B.pv + B.bouclier) * SUIVI_FOSSE.pv), pvmax = PV0 + pvB;
-  J = { fs:Math.round((1 + SUIVI_FOSSE.vie * ((B.fs || 1) - 1)) * 100) / 100, fd:Math.round(Math.min(SUIVI_FOSSE.degMax, 1 + SUIVI_FOSSE.deg * pvB / PV0) * 100) / 100, heros:h, pv:pvmax, pvmax, t:0, etat:'jeu', score:0, tues:0, xp:0, niv:1, besoin:5, lv:{}, balles:[], monstres:[], tirs:[], gemmes:[], capsules:[], eclats:[], textes:[],
+  const PF = palierFosse(palier || (typeof Paliers !== 'undefined' ? Paliers.choisi('fosse') : 1));
+  J = { fs:PF[0], fd:PF[1], palier:palier || 1, heros:h, pv:pvmax, pvmax, t:0, etat:'jeu', score:0, tues:0, xp:0, niv:1, besoin:5, lv:{}, balles:[], monstres:[], tirs:[], gemmes:[], capsules:[], eclats:[], textes:[],
     raq:{ x:W / 2, w:70 + (h === 'aldric' ? 18 : 0) }, faces:[1, 2, 3, 4, 5, 6], perdus:[], pops:[], onde:0, prochainSpawn:1, foudreT:3, regenT:15, gardeT:0, boss:false, bossMort:false, tremble:0, effets:{}, fini:false };
   J.av = avF ? avF.id : null; // 15/11 soir : le héros d'aventure de la partie
   if (h === 'maelle') J.lv.force = 1; if (h === 'gorm') J.lv.multi = 1; if (h === 'oria') J.lv.aimant = 2; if (h === 'zephine') { J.lv.vitesse = 1; J.lv.cadence = 1; }
@@ -345,7 +351,7 @@ function meurt(m) {
   if (M.mini) { J.capsules.push({ x:m.x - 20, y:m.y, k:'soin' }); J.capsules.push({ x:m.x + 20, y:m.y, k:'multi' }); texte(W / 2, H / 3, `🏆 ${M.mini} est tombé !`, '#f3c96b', 2); }
   else if (M.elite || Math.random() < .05) J.capsules.push({ x:m.x, y:m.y, k:pick(['multi', 'gel', 'soin', 'large']) });
   if (M.boss) { J.bossMort = true; texte(W / 2, H / 3, '🏆 Le Titan est tombé !', '#f3c96b', 3); }
-  if (J.tues % 10 === 0 && typeof guildeEvt === 'function') guildeEvt('salle', 1, { heros:J.av || J.heros, voie:J.heros });
+  if (J.tues % 10 === 0 && typeof guildeEvt === 'function') guildeEvt('salle', 1, Object.assign({ heros:J.av || J.heros, voie:J.heros }, J.gain && typeof Paliers !== 'undefined' ? Paliers.info(J.gain, false) : {}));
 }
 function coupRempart(n, x, crachat) {
   if (J.heros === 'aldric' && J.gardeT <= 0) { J.gardeT = 60; texte(x, H - 70, '🛡 Paré !', '#ffd27a', 1); son('bouclier', true); return; }
@@ -497,12 +503,14 @@ function fin(gagne) {
   const et = gagne ? 1 + (J.pv >= J.pvmax / 3 ? 1 : 0) + (J.pv >= J.pvmax * .66 ? 1 : 0) : 0;
   const D = lire(); D.parties++; if (gagne) D.victoires++; D.meilleur = Math.max(D.meilleur, J.score); D.meilleurTemps = Math.max(D.meilleurTemps, Math.floor(J.t)); ecrire(D);
   let objet = null;
-  if (gagne) { son('victoire', true); try { GM.jingle('victoire'); } catch (e) {} if (typeof guildeEvt === 'function') guildeEvt('boss', 1, { heros:J.av || J.heros, voie:J.heros }); if (typeof butinArmurerie === 'function') objet = butinArmurerie(et, J.score); }
-  else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function' && J.t > 60) gagneXP(10, 'Fosse défendue'); }
+  const GI = J.gain && typeof Paliers !== 'undefined' ? Paliers.info(J.gain, gagne) : { mult:1 }; // 29/11 (lot 3a) : × le palier, coffre du jour, rendements doux
+  if (gagne) { son('victoire', true); try { GM.jingle('victoire'); } catch (e) {} if (typeof guildeEvt === 'function') guildeEvt('boss', 1, Object.assign({ heros:J.av || J.heros, voie:J.heros }, GI)); if (typeof butinArmurerie === 'function') objet = butinArmurerie(et, J.score, GI.butin); }
+  else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function' && J.t > 60) gagneXP(Math.max(1, Math.round(10 * (GI.mult || 1))), 'Fosse défendue'); }
   fenetre(`<h2>${gagne ? '🏆 La Fosse est refermée !' : '☠ Le rempart est tombé…'}</h2>
     <p style="text-align:center;font-size:2em;margin:6px 0">${gagne ? '★'.repeat(et) + '☆'.repeat(3 - et) : ''}</p>
     <p style="text-align:center">${J.av ? `⚔ ${nomJ()} · ` : ''}Tenu <b>${Math.floor(J.t / 60)}:${String(Math.floor(J.t % 60)).padStart(2, '0')}</b> · score <b style="color:var(--or)">${J.score}</b> · ${J.tues} monstres · niveau ${J.niv}</p>
     <p style="text-align:center">${Object.entries(J.lv).filter(([, n]) => n).map(([k, n]) => `${AMELIO[k].e}${n}`).join(' ')}</p>
+    ${J.gain && typeof Paliers !== 'undefined' ? Paliers.texteFin(J.gain) : ''}
     ${gagne && objet ? `<p style="text-align:center">🎒 <b>${objet}</b> rejoint ton armurerie</p>` : ''}
     <p style="text-align:center;color:var(--doux);font-size:.9em">Meilleur score : ${D.meilleur} · plus longue survie : ${Math.floor(D.meilleurTemps / 60)}:${String(D.meilleurTemps % 60).padStart(2, '0')}</p>
     <button class="go" onclick="fenetre('');cancelAnimationFrame(boucle);J=null;accueil()">Retour au bord de la Fosse</button>`, false);
@@ -517,10 +525,11 @@ function accueil() {
       pas:() => [`Meilleur score : ${D.meilleur}`, `Plus longue survie : ${Math.floor(D.meilleurTemps / 60)}:${String(D.meilleurTemps % 60).padStart(2, '0')}`, `${D.victoires} victoire${D.victoires > 1 ? 's' : ''} sur ${D.parties}`]
         .concat(localStorage.getItem('guilde-atelier') === '1' ? ['<a href="fosse-v2.html" style="color:inherit">l’ancien casse-briques</a>', '<a href="fosse-v1.html" style="color:inherit">la version tour par tour</a>'] : []) }],
     options:() => [{ k:'t', titre:'⏱ 5 minutes, puis le Titan', aide:'Un niveau gagné = une amélioration au choix parmi 3, dont toujours une sur tes dés.' }],
-    resume:() => `🕳️ La Fosse · <b>${haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HER[vJ()].n}</b>`,
-    lancer:() => commence() });
+    resume:(m, v) => `🕳️ La Fosse · <b>${haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HER[vJ()].n}</b>${typeof Paliers !== 'undefined' && v && v.palier ? ` · 🏔 ${Paliers.par(v.palier).n}${Paliers.resume('fosse')}` : ''}`,
+    lancer:(m, v) => commence(v && v.palier) });
 }
-function commence() { if (window.CFG) CFG.ferme(); const D = lire(); D.heros = choixH; ecrire(D); nouvelle(choixH); ecranJeu(); son('portail', true); if (!localStorage.getItem('guilde-fosse3-guide')) { localStorage.setItem('guilde-fosse3-guide', '1'); regles(true); } }
+function commence(pal) { if (window.CFG) CFG.ferme(); const D = lire(); D.heros = choixH; ecrire(D); pal = pal || (typeof Paliers !== 'undefined' ? Paliers.choisi('fosse') : 1); nouvelle(choixH, pal);
+  if (typeof Paliers !== 'undefined') J.gain = Paliers.debut('fosse', pal); /* 29/11 (lot 3a) */ ecranJeu(); son('portail', true); if (!localStorage.getItem('guilde-fosse3-guide')) { localStorage.setItem('guilde-fosse3-guide', '1'); regles(true); } }
 if (typeof GM !== 'undefined') { try { GM.musique('combat2'); GM.bouton(); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (document.hidden && J && J.etat === 'jeu') pause(); });
 accueil();
