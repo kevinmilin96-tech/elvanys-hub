@@ -74,6 +74,27 @@ const fhImg = (I, px) => `<img src="${I.img}" onerror="this.onerror=null;this.sr
 const fhIco = (nom, e, t) => `<img src="ui/heros/${nom}.webp?v=1" alt="" style="width:${t || '1.3em'};height:${t || '1.3em'};object-fit:contain;vertical-align:middle;filter:drop-shadow(0 1px 2px #000a)" onerror="this.replaceWith(document.createTextNode('${e}'))">`;
 // 29/11 : les listes de pièces montrent l'image de la case (l'anneau reprend celle de la Grande aventure), plus l'émoji
 const fhIcoCase = (C, t) => C.k === 'anneau' ? `<img src="ui/equip/eq-anneau.webp?v=1" alt="" style="width:${t || '1.3em'};height:${t || '1.3em'};object-fit:contain;vertical-align:middle" onerror="this.replaceWith(document.createTextNode('${C.e}'))">` : fhIco('eq-' + C.k, C.e, t);
+// 29/11 (lot 4 partie 2) : une pièce de panoplie montre SA propre image (ui/panoplies/<panoplie>-<case>.webp), sinon l'image de la case
+const fhIcoP = (p, C, t) => p && p.pan && typeof panImg === 'function' ? `<img src="${panImg(p.pan, p.slot)}" alt="" style="width:${t || '1.3em'};height:${t || '1.3em'};object-fit:contain;vertical-align:middle;filter:drop-shadow(0 1px 2px #000a)" onerror="this.outerHTML='${C.e}'">` : fhIcoCase(C, t);
+// la petite ligne « panoplie » d'une pièce, et le bloc des panoplies de la fiche (bonus 2 / 4 / 6, actifs en clair, les autres en gris)
+function fhPanLigne(k, n, hid) { const P = typeof panDe === 'function' ? panDe(k) : null; if (!P) return '';
+  const b = (x, t) => `<span style="color:${n >= x ? '#7dffb0' : '#8a84b0'}">${n >= x ? '✅' : '⬜'} ${x}</span>`;
+  return `<small onclick="event.stopPropagation();fhPanFen('${k}'${hid ? `,'${hid}'` : ''})" style="cursor:pointer;color:${P.c}">🛡 <b>${P.nom}</b> ${n}/6 · ${b(2)} ${b(4)} ${b(6)} <u>›</u></small>`; }
+function fhPanFen(k, hid) {
+  const P = panDe(k); if (!P) return; const n = hid ? (panCompte(hid)[k] || 0) : 0, eu = panPossedees(k), pal = typeof Paliers !== 'undefined' ? Paliers.nom(Math.min(P.p, 6)) : P.p;
+  const li = (x, t, nm) => `<li style="margin:4px 0;color:${n >= x ? '#f1ecff' : '#8a84b0'}">${n >= x ? '✅' : '⬜'} <b>${x} pièces</b> : ${nm ? `«&nbsp;${nm}&nbsp;» : ` : ''}${t}${x === 6 ? ' <i>(en aventure seulement)</i>' : ''}</li>`;
+  fhFen(`<h2><img src="ui/panoplies/pan-${k}.webp?v=1" alt="" style="width:2.2em;height:2.2em;object-fit:contain;vertical-align:middle" onerror="this.remove()"> ${P.nom}</h2>
+    <p class="doux" style="font-style:italic">${P.h}</p>
+    <ul style="list-style:none;padding:0;margin:6px 0">${li(2, P.t2)}${li(4, P.t4)}${li(6, P.t6, P.n6)}</ul>
+    ${hid ? `<p class="doux">${fhInfo(hid) ? fhInfo(hid).nom : ''} en porte <b>${n}/6</b>.</p>` : ''}
+    <p class="doux">Pièces possédées : <b>${eu.length}/6</b> · ${EQ_CASES.map(c => `${eu.includes(c.k) ? '✓' : '·'} ${c.n}`).join(' · ')}</p>
+    <p class="doux">${P.pasEncore ? 'Elle tombera aux paliers Runes noires (bientôt).' : `Elle tombe dans les aventures au palier ${pal} (Odyssée, Grande aventure ; une victoire sur cinq), et toujours dans le coffre du Gardien de ce palier. Les pièces qui manquent s’achètent avec les marques du palier chez le Forgeron (🛡 Panoplies).`} Contre : ${P.meca}.</p>
+    <p class="doux" style="font-size:.82em">Les modes équitables (île du jour, crypte du jour, voyage du jour, défi de la Défense, flashs, Duel) ignorent l’équipement, donc les panoplies.</p>`); }
+function fhPanBloc(id) {
+  if (typeof panCompte !== 'function') return ''; const N = panCompte(id), ks = Object.keys(N); if (!ks.length) return '';
+  return `<div class="fh-bloc"><h4>🛡 Panoplies</h4>${ks.map(k => { const P = panDe(k), n = N[k]; if (!P) return '';
+    const l = (x, t) => `<li class="${n >= x ? 'on' : ''}">${n >= x ? '✅' : '⬜'} ${x} pièces : ${t}</li>`;
+    return `<div onclick="fhPanFen('${k}','${id}')" style="cursor:pointer;margin:4px 0"><b style="color:${P.c}"><img src="ui/panoplies/pan-${k}.webp?v=1" alt="" style="width:1.6em;height:1.6em;object-fit:contain;vertical-align:middle" onerror="this.remove()"> ${P.nom} · ${n}/6${n >= 6 ? ' ✨' : ''}</b><ul class="fh-bonus">${l(2, P.t2)}${l(4, P.t4)}${l(6, '«&nbsp;' + P.n6 + '&nbsp;» (aventure)')}</ul></div>`; }).join('')}</div>`; }
 const fhRess = () => { const s = avSac(), d = lireEtoiles(); return `<div class="fh-ress"><span>${fhIco('ress-or', '🪙')} ${s.or}</span><span>${fhIco('ress-poussiere', '🔹')} ${d.poussiere || 0}</span><span>${fhIco('ress-eclats', '💠')} ${d.libres || 0}</span></div>`; };
 
 // ------------------------------------------------------------------------------------------------ la fiche
@@ -81,7 +102,7 @@ function ficheHerosHTML(id) {
   const I = fhInfo(id); if (!I) return '<p>Héros introuvable.</p>';
   const H = etatH(id), S = statsHeros(id), R = RANGS[H.rang], E = equipementDe(id), pvTot = I.pvBase + S.pv;
   const slot = c => { const p = E[c.k], lock = c.niv && H.niv < c.niv;
-    return `<button class="fh-slot ${p ? 'fh-r' + p.r : ''} ${lock ? 'lock' : ''}" onclick="${lock ? `fhBulle('Cette case s’ouvre au niveau ${c.niv}')` : `fhCase('${id}','${c.k}')`}">${lock ? `<span class="e">🔒</span><small>niveau ${c.niv}</small>` : p ? `<span class="e">${fhIcoCase(c, '1.6em')}</span><small>${p.nom}</small><i>+${p.niv}</i>` : `<span class="e vide">${fhIcoCase(c, '1.6em')}</span><small>${c.n}</small>`}</button>`; };
+    return `<button class="fh-slot ${p ? 'fh-r' + p.r : ''} ${lock ? 'lock' : ''}" onclick="${lock ? `fhBulle('Cette case s’ouvre au niveau ${c.niv}')` : `fhCase('${id}','${c.k}')`}">${lock ? `<span class="e">🔒</span><small>niveau ${c.niv}</small>` : p ? `<span class="e">${fhIcoP(p, c, '1.6em')}</span><small>${p.nom}</small><i>+${p.niv}</i>${p.pan ? '<i style="left:4px;right:auto;color:#7dffb0">🛡</i>' : ''}` : `<span class="e vide">${fhIcoCase(c, '1.6em')}</span><small>${c.n}</small>`}</button>`; };
   const cn = coutNiveau(H.niv), etatN = peutMonterNiveau(id), coutR = COUT_NIV[H.rang];
   const max10 = (() => { let n = H.niv, or = avSac().or, pou = poussiereH(), k = 0; while (k < 10 && n < R.max) { const c = coutNiveau(n); if (or < c.or || pou < c.pou) break; or -= c.or; pou -= c.pou; n++; k++; } return k; })();
   return `<div class="fh-scene" style="--hc:${I.c};--rc:${R.c}">
@@ -95,6 +116,7 @@ function ficheHerosHTML(id) {
       <div><b>${S.agi}</b><span>🥾 Agilité</span></div><div><b>${S.bouclier}</b><span>🛡 Bouclier</span></div><div><b>${S.pc}</b><span>◆ PC</span></div><div><b>${S.relance + S.des + S.main}</b><span>🎲 Bonus</span></div>
     </div>
     <p class="doux" style="font-size:.82em;color:#c9c1ea;margin:6px 2px">Tout cela rend ton héros plus fort contre les monstres (Odyssée, Crypte, Descente, Fosse, Chroniques, Défense, épreuves). Dans les modes de récolte (Crypte au hasard, Descente, Fosse, Défense, Rempart, Expéditions, Tour des épreuves, Chasse au boss), les monstres ne grandissent plus avec lui : tu choisis un 🏔 palier, et ta ⚡ Puissance ouvre les plus durs (et les mieux payés). 🎲 Bonus de départ&nbsp;: un dé de plus dans la Crypte, la Descente et la Fosse. Le Duel de l’Arène et les flashs restent équitables (stats de base).</p>
+    ${fhPanBloc(id)}
     ${typeof pouvoirsDe === 'function' ? fhPouvoirs(id) : ''}
     ${I.av && typeof avForge === 'function' ? fhDe(I.av) : ''}
     ${fhRess()}
@@ -141,7 +163,8 @@ function fhConvertit(id) { const n = eclatsEnTrop(id); if (!n) return;
 function fhRang(id) { if (promouvoir(id)) { fhSon('victoire'); fhBulle(`⭐ ${RANGS[niveauHeros(id)].n} !`); FH.apres(); const p = document.getElementById('fh-portrait'); if (p) p.classList.add('fh-monte'); } }
 function fhVerse(id) { const h = etatH(id), d = lireEtoiles(), n = Math.min(d.libres, Math.max(1, COUT_NIV[h.rang] - h.e)); if (verseLibres(id, n)) { fhSon('magie'); fhBulle(`💠 ${n} éclats versés`); FH.apres(); } }
 function fhPiece(p, actions) { const C = EQ_CASES.find(c => c.k === p.slot), por = porteurDe(p.id), I = por ? fhInfo(por) : null;
-  return `<div class="fh-piece fh-r${p.r}"><span class="e">${fhIcoCase(C)}</span><div><b style="color:${EQ_RARE[p.r].c}">${p.nom} <small style="display:inline">+${p.niv}/${eqNivMax(p)}</small></b><small>${C.n} ${EQ_RARE[p.r].n} · ${eqTexte(p)}</small>${I ? `<small><span style="display:inline-block;margin-top:3px;padding:1px 8px;border-radius:9px;background:#1f4d2e;color:#7dffb0;font-weight:bold">✅ Équipé par ${I.nom}</span></small>` : ''}</div><div class="act">${actions}</div></div>`; }
+  const pn = p.pan ? (por ? (panCompte(por)[p.pan] || 0) : 0) : 0;
+  return `<div class="fh-piece fh-r${p.r}"><span class="e">${fhIcoP(p, C)}</span><div><b style="color:${EQ_RARE[p.r].c}">${p.nom} <small style="display:inline">+${p.niv}/${eqNivMax(p)}</small></b><small>${C.n} ${EQ_RARE[p.r].n} · ${eqTexte(p)}</small>${p.pan ? fhPanLigne(p.pan, pn, por) : ''}${I ? `<small><span style="display:inline-block;margin-top:3px;padding:1px 8px;border-radius:9px;background:#1f4d2e;color:#7dffb0;font-weight:bold">✅ Équipé par ${I.nom}</span></small>` : ''}</div><div class="act">${actions}</div></div>`; }
 function fhCase(id, k) {
   const E = equipementDe(id), p = E[k], C = EQ_CASES.find(c => c.k === k), autres = avSac().pieces.filter(x => x.slot === k && x.id !== (p && p.id)).sort((a, b) => b.r - a.r || b.niv - a.niv);
   fhFen(`<h2>${C.e} ${C.n}</h2>

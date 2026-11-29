@@ -79,7 +79,7 @@ function defOdyssee() {
       if (m === 'saison' && ile === 'brulees') try { localStorage.setItem('guilde-mode-av', v.voyage === 'ile' ? 'ile' : 'av'); } catch (e) {}
       try { localStorage.removeItem(odyCfgCle(sm, v.slot)); localStorage.setItem('guilde-odyssee-emplacement' + odyCfgSuf(sm), String(v.slot)); } catch (e) {}
       location.href = 'odyssee.html?' + (m === 'sansfin' ? 'sansfin=1&' : m === 'route' ? 'route=1&' : '') + (ile !== 'brulees' ? 'ile=' + ile + '&' : '') + (m === 'jour' ? 'jour=1&' : '')
-        + `go=${encodeURIComponent(choixOdy)}&slot=${v.slot}&asc=${v.asc || 0}&av=${m === 'saison' && ile === 'brulees' && v.voyage !== 'ile' ? 1 : 0}`;
+        + `go=${encodeURIComponent(choixOdy)}&slot=${v.slot}&asc=${v.asc || 0}${m !== 'jour' && v.palier ? `&palier=${v.palier}` : ''}&av=${m === 'saison' && ile === 'brulees' && v.voyage !== 'ile' ? 1 : 0}`;
     } };
 }
 // le mode ouvert d'abord : celui de l'adresse (sans fin, Route, île du jour), sinon le dernier choisi

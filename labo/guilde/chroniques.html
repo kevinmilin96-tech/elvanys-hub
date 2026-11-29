@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-192104"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-223624"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -253,8 +253,8 @@
 <script src="rang.js?v=e29177c3e4"></script>
 <script>window.AMIS_SANS_BOUTON = true;</script>
 <script src="amis.js?v=94f2300cdd"></script>
-<script src="heros-etoiles.js?v=8b5083d742"></script>
-<script src="paliers.js?v=2ada46ad41"></script>
+<script src="heros-etoiles.js?v=f00310dfea"></script>
+<script src="paliers.js?v=78fb34a624"></script>
 <script src="progression-modes.js?v=3ef4a777ea"></script>
 <script src="aventuriers.js?v=5f7c8cf9d2"></script>
 <script src="pouvoirs-heros.js?v=04c20f667f"></script>
@@ -1448,6 +1448,8 @@ function finPartie() {
     const or = (S.orAv || 0) + (gagne ? 25 : 5), pou = gagne ? 30 : 10, g = avGagne(or, (S.equipTrouve || 0) + (gagne ? 1 : 0), gagne);
     if (typeof donneRessources === 'function') donneRessources(0, pou, true); // 16/11 : la poussière de rune en plus (pour monter les héros)
     butin = `<p style="text-align:center">⚒ Pour tes héros : 🪙 +${or} or · 🔹 +${pou} poussière de rune${g.length ? ` · ${g.map(p => `<b style="color:${EQ_RARE[p.r].c}">${EQ_CASES.find(c => c.k === p.slot).e} ${p.nom}</b>`).join(', ')}` : ''}</p>`; }
+  // 29/11 (lot 4 partie 2) : une victoire d'aventure (les Chroniques n'ont pas encore leurs paliers : palier I) : 2 marques, une chance de pièce de la panoplie des Lanternes
+  if (gagne && !dejaFait && typeof panVictoire === 'function') { const B = panVictoire('chroniques', 1); if (B) butin += panTexteFin(B); }
   fenetre(gagne ? `<h2>${SCT().gagne[0]}</h2>${(S.scen || 'horloger') === 'horloger' ? '<img src="decor/chron-horloger-fin.webp?v=1" alt="" style="width:100%;border-radius:12px;margin:2px 0 8px;display:block">' : ''}<div class="moust"><img src="ui/moustache.webp" alt=""><div class="lu">${SCT().gagne[1]}</div></div>
       <p style="text-align:center">Score : <b style="color:var(--or)">${S.score}</b> · ${S.tours} tours${(S.scen || 'horloger') === 'horloger' && !S.textes ? ` · ⌛ ${S.sablier} grains${S.sablier > 0 ? '<br>🏅 Titre « <b>Gardiens du temps</b> » : le sablier n’est jamais tombé à zéro !' : ''}` : ''}</p>
       <p style="text-align:center">✨ Chaque héros gagne des éclats et de l’XP${objet ? ` · 🎒 <b>${objet}</b> rejoint l’armurerie` : ''}.</p>${butin}${gagne && S.scen === 'crypte' && !S.aventure && typeof epilogueS1 === 'function' ? '<button class="go" onclick="fenetre(\'\');epilogueS1(fin)">📖 L’épilogue de la saison</button>' : ''}${campagne}${salleBt}<button class="${campagne || salleBt || (gagne && S.scen === 'crypte') ? 'sec' : 'go'}" onclick="fin()">Retour à la Guilde</button>`

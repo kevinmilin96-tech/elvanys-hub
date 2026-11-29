@@ -623,7 +623,10 @@ function odyHeros(k) {
   return { voie:k, av:null, nom:HEROS[k] ? HEROS[k].nom : k };
 }
 const odyAvInfo = r => r && r.av && typeof haInfo === 'function' ? haInfo('av:' + r.av) : null;
-const odyProg = r => odyAvInfo(r) ? r.av : r.heros;                  // l'id de progression (heros-etoiles.js)
+const odyProg = r => odyAvInfo(r) ? r.av : r.heros;
+// 29/11 (lot 4 partie 2) : le PALIER d'une Odyssée (choisi au configurateur, gardé dans la partie ; la Grande aventure le garde dans r.aventure) et la clé du mode pour les paliers
+const odyPalier = r => (r && (r.palierK || (r.aventure && r.aventure.palierK))) | 0;
+const odyPalMode = r => (r && (r.palMode || (r.aventure && r.aventure.palMode))) || 'odyssee';                  // l'id de progression (heros-etoiles.js)
 const odyNom = r => odyAvInfo(r) ? odyAvInfo(r).nom : HEROS[r.heros].nom;
 const odyChoix = r => odyAvInfo(r) ? 'av:' + r.av : r.heros;            // pour relancer une partie avec le même héros
 const odyImg = r => { const i = odyAvInfo(r); return i ? { src:i.img, sec:i.sec } : { src:`portraits/${r.heros}.webp`, sec:`portraits/${r.heros}.webp` }; };
@@ -680,6 +683,10 @@ function suiviOdyssee(run, id, pvDepart) {
 const PAL_TOUR = { k:[[1, 1], [2.2, 1.75], [2.9, 2.1], [3.6, 2.4], [4.2, 2.7]], pente:[.4, .15] };
 const PAL_CHASSE = { k:[1, 1.3, 1.6, 1.9, 2.2], pente:.15 };
 function palierTour(k) { const T = PAL_TOUR.k; k = Math.max(1, k | 0); const d = T[Math.min(k, T.length) - 1], e = Math.max(0, k - T.length); return [d[0] + PAL_TOUR.pente[0] * e, d[1] + PAL_TOUR.pente[1] * e].map(x => Math.round(x * 100) / 100); }
+// 29/11 (lot 4 partie 2) : l'AVENTURE (Odyssée, Grande aventure) à un palier : [vie des ennemis ×, coups ×] plus doux que la Tour (le héros enchaîne
+// toute une île avant le boss) ; réglé au simulateur outils/simuler-gardiens.mjs (section 22 du plan des modes)
+const PAL_AV = { k:[[1, 1], [1.5, 1.3], [1.8, 1.45], [2.1, 1.6], [2.4, 1.75]], pente:[.3, .1] };
+function palierAventure(k) { const T = PAL_AV.k; k = Math.max(1, k | 0); const d = T[Math.min(k, T.length) - 1], e = Math.max(0, k - T.length); return [d[0] + PAL_AV.pente[0] * e, d[1] + PAL_AV.pente[1] * e].map(x => Math.round(x * 100) / 100); }
 function palierChasse(k) { const T = PAL_CHASSE.k; k = Math.max(1, k | 0); return Math.round((T[Math.min(k, T.length) - 1] + PAL_CHASSE.pente * Math.max(0, k - T.length)) * 100) / 100; }
 // la vie, bornée ; le deck effectif en combat = run.deck (les malédictions y sont déjà)
 const pvMaxEffectif = r => r.pvMax;
@@ -747,7 +754,12 @@ function recompenseCombat(r) {
   if (cb.type === 'elite') { r.fragments++; r.cles++; out.fragment = true; if (r.sacoche.length < 2) { r.sacoche.push('soin'); out.potion = true; } }
   if (cb.ombre) { r.or += 40; out.or += 40; out.ombre = OMBRES[cb.ombre].n; r.journal.push(`🌑 Ombre majeure (${OMBRES[cb.ombre].n}) vaincue : double butin !`); }
   if (cb.anomalie) { const g = cb.anomalie === 3 ? 80 : 10 * cb.anomalie; r.or += g; out.or += g; out.anomalie = cb.anomalie; r.journal.push(`🌀 Anomalie (niveau ${cb.anomalie}) vaincue : +${g} or.`); }
-  if (cb.type === 'boss') { out.boss = true; r.journal.push(`👑 ${ILE(r).bossNom} est tombé${r.acte === 'givre' ? 'e' : ''} ! +${or} or.`); return out; }
+  if (cb.type === 'boss') { out.boss = true; r.journal.push(`👑 ${ILE(r).bossNom} est tombé${r.acte === 'givre' ? 'e' : ''} ! +${or} or.`);
+    // 29/11 (lot 4 partie 2) : le boss de FIN du mode est le GARDIEN du palier : marques, pièce de panoplie, et la 1re fois le palier suivant s'ouvre
+    // (Grande aventure : seulement au chapitre 3 ; île du jour, épreuves et simulations : rien)
+    if (!r.simu && !r.egal && !r.epreuve && typeof panVictoire === 'function' && !(r.aventure && (r.aventure.chapitre || 1) < 3)) { out.pan = r.panFin = panVictoire(odyPalMode(r), odyPalier(r) || 1, { gardien:true });
+      if (out.pan) r.journal.push(`🏅 +${out.pan.marques} marques du palier${out.pan.ouvert ? ` · palier ${typeof Paliers !== 'undefined' ? Paliers.par(out.pan.ouvert).n : out.pan.ouvert} ouvert !` : ''}${out.pan.pieces.length ? ' · ' + out.pan.pieces.map(p => p.nom).join(', ') : ''}.`); }
+    return out; }
   out.draft = draft(hasard(r), cb.type === 'elite' || out.grandDefi ? (out.grandDefi ? 2 : 1) : 0, r.deck, r.heros); if (asc(r, 7)) out.draft = out.draft.slice(0, 2); if (cb.ombre) out.draft2 = draft(hasard(r), 1, r.deck, r.heros); if (cb.anomalie === 3) out.garde2 = true;
   r.journal.push(`🏆 ${out.ennemi} vaincu : +${or} or${out.fragment ? ', un fragment de rune et une clé' : ''}.`);
   return out;

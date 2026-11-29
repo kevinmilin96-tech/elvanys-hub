@@ -99,7 +99,7 @@
     modeDe:(def, m) => def.paliersMode ? def.paliersMode(m) : def.jeu,
     option:(def, m) => {
       // 29/11 (lot 3a) : visible POUR TOUS dans les modes qui lisent vraiment le palier (P.RECOLTE_OUVERTE) ; ailleurs, toujours en mode atelier seulement
-      const fam = P.familleDe(def, m); if (!fam) return null; const branche = P.RECOLTE_OUVERTE.includes(P.modeDe(def, m)); if (!branche && !atelier()) return null;
+      const fam = P.familleDe(def, m); if (!fam) return null; const branche = P.RECOLTE_OUVERTE.includes(P.modeDe(def, m)) || P.AVENTURE_OUVERTE.includes(P.modeDe(def, m)); if (!branche && !atelier()) return null;
       const h = def.herosId ? def.herosId() : null, mode = P.modeDe(def, m), pu = puissance(h), c = P.conseille(h, fam, mode);
       // on montre les paliers ouverts, puis le premier fermé (et le reste replié : 15 pastilles, c'est trop)
       const ok = P.ouverts(h, fam, mode), noire = ok.length > 5, vus = TABLE.slice(0, noire ? Math.min(TABLE.length, ok.length + 1) : 5); // 29/11 soir : tant qu'aucune Rune noire n'est ouverte, UNE pastille pour les 10
@@ -112,6 +112,8 @@
     },
     // ---------------------------------------------------------------- LOT 3a (29/11) : la RÉCOLTE branchée (Crypte au hasard, Descente, Fosse, Défense)
     // Les modes dont le palier change vraiment la partie : le choix du palier y est visible pour tous. (Lot 3b : rempart, expedition, tour, chasse.)
+    // 29/11 (lot 4 partie 2) : l'AVENTURE branchée : l'Odyssée (Saison 1 et la Grande aventure, Sans fin, Route) lit le palier, son boss de fin est le Gardien
+    AVENTURE_OUVERTE:['odyssee', 'odyssee-sansfin', 'odyssee-route'],
     RECOLTE_OUVERTE:['crypte', 'descente', 'fosse', 'defense', 'rempart', 'expeditions', 'tour', 'chasse'],
     // Rendements doux : à partir de la 15e partie de récolte du JOUR (tous les modes de récolte comptés ENSEMBLE : choix le plus simple, à valider),
     // les récompenses passent à 70 %. Coffre du jour : la 1re partie GAGNÉE du jour, dans CHAQUE mode, double la récompense de fin.
@@ -124,13 +126,13 @@
     // la récompense de FIN : à appeler une seule fois ; le coffre du jour (×2) si c'est la 1re victoire du jour dans ce mode
     fin:(G, gagne) => { if (!G) return { mult:1, butin:0, coffre:false };
       if (G.fini == null) { G.fini = !!gagne; G.coffre = false;
-        if (gagne) { const j = jourK(); let o = lit(K_JOUR); if (o.j !== j) o = { j, n:1, g:{} }; o.g = o.g || {}; if (!o.g[G.mode]) { o.g[G.mode] = 1; G.coffre = true; ecrit(K_JOUR, o); } } }
+        if (gagne) { const j = jourK(); let o = lit(K_JOUR); if (o.j !== j) o = { j, n:1, g:{} }; o.g = o.g || {}; if (!o.g[G.mode]) { o.g[G.mode] = 1; G.coffre = true; ecrit(K_JOUR, o); /* 29/11 (lot 4 partie 2) : 1 marque du palier au coffre du jour */ if (typeof donneMarques === 'function') { donneMarques(G.k, PAN_GAIN.coffre); G.marque = PAN_GAIN.coffre; } } } }
       return { mult:Math.round(G.m * G.doux * (G.coffre ? 2 : 1) * 100) / 100, butin:G.butin || 0, coffre:G.coffre }; },
     // les infos à passer à guildeEvt (rang.js) : la récompense × palier, la chance de butin en plus
     info:(G, fin) => G ? { mult:fin ? P.fin(G, true).mult : P.enCours(G), butin:G.butin || 0, palier:G.k, fin:!!fin } : {}, // 29/11 soir : palier et fin pour la quête « palier II ou plus »
     // le petit texte de l'écran de fin
     texteFin:G => { if (!G) return ''; const v = x => String(x).replace('.', ',');
-      return `<p style="text-align:center;font-size:.92em;margin:6px 0;color:#f3c96b">${P.ico(G.k, 2)}Palier ${P.nom(G.k)} · récompenses ×${v(G.m)}${G.coffre ? '<br>🎁 <b>Coffre du jour ×2</b>&nbsp;: ta première victoire d’aujourd’hui dans ce mode !' : ''}${G.doux < 1 ? `<br><span style="color:#c9c1ea">Récompenses à ${Math.round(G.doux * 100)}&nbsp;% aujourd’hui (${G.n}e partie de récolte). Reviens demain !</span>` : ''}</p>`; },
+      return `<p style="text-align:center;font-size:.92em;margin:6px 0;color:#f3c96b">${P.ico(G.k, 2)}Palier ${P.nom(G.k)} · récompenses ×${v(G.m)}${G.coffre ? `<br>🎁 <b>Coffre du jour ×2</b>&nbsp;: ta première victoire d’aujourd’hui dans ce mode !${G.marque && typeof marqueIco === 'function' ? `<br>${marqueIco(G.k)} +${G.marque} marque du palier ${P.par(G.k).n} (tu en as ${marquesDe(G.k)})` : ''}` : ''}${G.doux < 1 ? `<br><span style="color:#c9c1ea">Récompenses à ${Math.round(G.doux * 100)}&nbsp;% aujourd’hui (${G.n}e partie de récolte). Reviens demain !</span>` : ''}</p>`; },
     // la ligne du récapitulatif du configurateur
     resume:mode => { const j = jourK(), o = lit(K_JOUR), n = o.j === j ? o.n : 0, g = o.j === j && o.g && o.g[mode];
       return `${g ? '' : ' · 🎁 coffre du jour ×2 à ta 1re victoire'}${n + 1 >= P.DOUX_APRES ? ` · récompenses à ${Math.round(P.DOUX * 100)}&nbsp;% (${n + 1}e partie aujourd’hui)` : ''}`; },
