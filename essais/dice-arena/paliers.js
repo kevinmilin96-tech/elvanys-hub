@@ -102,12 +102,13 @@
       const fam = P.familleDe(def, m); if (!fam) return null; const branche = P.RECOLTE_OUVERTE.includes(P.modeDe(def, m)); if (!branche && !atelier()) return null;
       const h = def.herosId ? def.herosId() : null, mode = P.modeDe(def, m), pu = puissance(h), c = P.conseille(h, fam, mode);
       // on montre les paliers ouverts, puis le premier fermé (et le reste replié : 15 pastilles, c'est trop)
-      const ok = P.ouverts(h, fam, mode), vus = TABLE.slice(0, Math.min(TABLE.length, Math.max(5, ok.length + 1)));
+      const ok = P.ouverts(h, fam, mode), noire = ok.length > 5, vus = TABLE.slice(0, noire ? Math.min(TABLE.length, ok.length + 1) : 5); // 29/11 soir : tant qu'aucune Rune noire n'est ouverte, UNE pastille pour les 10
       return { k:'palier', titre:branche ? '🏔 Palier' : '🏔 Palier <i>(🛠 atelier : les modes ne le lisent pas encore)</i>', def:c.k,
-        aide:`${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} Puissance ${pt(pu)}${fam === 'aventure' ? ` · ${(g => g ? `prochain Gardien à battre : palier ${g.palier.n}` : 'tous les Gardiens battus')(P.gardien(mode))}` : ''}`,
+        aide:`${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} Puissance ${pt(pu)}${fam === 'aventure' ? ` · ${(g => g ? `prochain Gardien à battre : palier ${g.palier.n}` : 'tous les Gardiens battus')(P.gardien(mode))}` : ''}${noire ? '' : ' · après le palier V viennent 10 paliers de Runes noires'}`,
         choix:vus.map(p => { const r = P.raison(p, h, fam, mode);
           return { v:p.k, dis:!!r, n:`${P.ico(p)}${p.n}${p.k === c.k ? ' ★ Conseillé' : ''}${r ? ` · ${r}` : ''}`,
-            d:`<b>${P.nom(p)}</b> · monstres plus solides · récompenses ×${String(p.recompense).replace('.', ',')}${p.butin ? ` · butin +${Math.round(p.butin * 100)}&nbsp;%` : ''} · objets jusqu’à +${P.nivMax(p)}${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${p.meca}` : ''}` }; }) };
+            d:`<b>${P.nom(p)}</b> · monstres plus solides · récompenses ×${String(p.recompense).replace('.', ',')}${p.butin ? ` · butin +${Math.round(p.butin * 100)}&nbsp;%` : ''} · objets jusqu’à +${P.nivMax(p)}${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${p.meca}` : ''}` }; }).concat(noire ? [] : [{ v:6, dis:true, n:`${P.ico(6)}Runes noires I à X · après le palier V`,
+            d:`Après le palier V viennent 10 paliers de Runes noires (Puissance ${pt(TABLE[5].req)} à ${pt(TABLE[TABLE.length - 1].req)}), toujours plus durs, toujours mieux payés.` }]) };
     },
     // ---------------------------------------------------------------- LOT 3a (29/11) : la RÉCOLTE branchée (Crypte au hasard, Descente, Fosse, Défense)
     // Les modes dont le palier change vraiment la partie : le choix du palier y est visible pour tous. (Lot 3b : rempart, expedition, tour, chasse.)
