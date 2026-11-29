@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-223624"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-224503"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -43,6 +43,7 @@
   .pan-p button img { width:40px; height:40px; object-fit:contain; display:block; margin:0 auto; } .pan-p button.eu { border-color:#7dffb0; color:var(--texte); } .pan-p button.manque img { filter:grayscale(1) brightness(.6); }
   .pan-p button b { display:block; color:var(--or); } .pan .ou { font-size:.8em; color:var(--doux); margin-top:6px; }
   .sous { color:var(--doux); text-align:center; font-size:.85em; margin:6px 0; }
+  .ou .yaller { display:inline-block; margin-top:4px; color:#f3c96b; font-weight:bold; text-decoration:none; border:1px solid #f3c96b88; border-radius:8px; padding:2px 8px; }
 </style>
 </head>
 <body>
@@ -120,8 +121,10 @@ function panoplies() {
       <p class="hist">${P.h}</p><ul>${li(2, P.t2)}${li(4, P.t4)}${li(6, P.t6 + ' <i>(en aventure)</i>', P.n6)}</ul>
       ${ok ? `<div class="pan-p">${EQ_CASES.map(c => { const a = eu.includes(c.k);
           return `<button class="${a ? 'eu' : 'manque'}" onclick="${a ? `panVoir('${P.k}','${c.k}')` : `panDemande('${P.k}','${c.k}')`}"><img src="${panImg(P.k, c.k)}" alt="" onerror="this.outerHTML='<span style=&quot;font-size:28px&quot;>${c.e}</span>'">${c.n}${a ? ' ✓' : `<b>${marqueIco(P.p, 1)} ${PAN_PRIX}</b>`}</button>`; }).join('')}</div>
-        <p class="ou">${P.p === 1 ? 'Tombe dans les aventures au palier I (une victoire sur cinq, et toujours au Gardien battu la 1re fois).' : `Tombe dans les aventures au palier ${nomP(P.p)} · Gardien ${bat} battu ✓`} ${qui && fhInfo(qui) ? `· ${fhInfo(qui).nom} en porte ${N}/6.` : ''}</p>`
-        : `<p class="ou">🔒 ${P.pasEncore ? 'Les Runes noires arrivent bientôt : cette panoplie tombera aux paliers Runes noires, pendant la saison 1 et ensuite.' : `Bats le Gardien du palier ${bat} pour l’ouvrir (dans un mode d’aventure : l’Odyssée).`}</p>`}</div>`; };
+        <p class="ou">${OU_PANO(P.p, P.p === 1 ? '' : `Gardien ${bat} battu ✓. `)} ${qui && fhInfo(qui) ? `· ${fhInfo(qui).nom} en porte ${N}/6.` : ''}</p>`
+        : `<p class="ou">🔒 ${P.pasEncore ? 'Les Runes noires arrivent bientôt : cette panoplie tombera aux paliers Runes noires, pendant la saison 1 et ensuite.' : `Pour l’ouvrir : gagne l’Odyssée au palier ${bat} (🗺 Partir à l’aventure → L’Odyssée, choisis le palier ${bat} dans les options) : le boss de fin y est le Gardien du palier.`}</p>`}</div>`; };
+  // 29/11 soir (l'utilisateur : « c'est marqué aventure palier I, c'est quoi ? ») : on nomme les vrais modes et on y mène
+  const OU_PANO = (p, deb) => `<b>Où la trouver :</b> ${deb}gagne une aventure au palier ${nomP(p)} : 🗺 Partir à l’aventure → <b>L’Odyssée</b> (Saison 1, sans fin ou Route du Titan, palier ${nomP(p)} choisi dans les options)${p === 1 ? ', <b>les Chroniques</b> ou <b>l’Invasion</b>' : ''}. Chaque victoire : 2 marques et une chance sur cinq d’avoir une pièce (toujours une au premier Gardien battu). Ou achète la pièce qui manque ici, 20 marques. <a class="yaller" href="odyssee.html">🗺 Aller à l’Odyssée</a>`;
   $('zone').innerHTML = `<p class="doux" style="margin:0 0 8px">Une panoplie par palier : 6 pièces, une par case. À 2 et 4 pièces portées par le même héros, de petits bonus ; à 6, un vrai pouvoir contre la mécanique du Gardien de ce palier (en aventure). Les pièces tombent en aventure ; celles qui manquent s’achètent ici avec les <b>marques du palier</b> (${PAN_PRIX} marques la pièce).</p>
     <div class="pan-m">${M}</div>${PANOPLIES.map(carte).join('')}
     <details class="ech-d"><summary>Comment gagner des marques ?</summary><p>Victoire d’aventure au palier : +${PAN_GAIN.victoire} · Gardien du palier battu la 1re fois : +${PAN_GAIN.gardien1} (et une pièce sûre) · rebattu : +${PAN_GAIN.gardien} · coffre du jour d’un mode de récolte à ce palier : +${PAN_GAIN.coffre} · pièce déjà possédée : changée en +${PAN_GAIN.doublon}. Les marques d’un palier n’achètent que la panoplie de ce palier.</p></details>`;
