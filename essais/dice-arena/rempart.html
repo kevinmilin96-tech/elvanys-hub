@@ -220,9 +220,8 @@
   .grilleC { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; } .grilleC .c { border:2px solid #9a94b8; border-radius:10px; padding:5px 3px; text-align:center; font-size:11px; background:#0004; min-height:78px; }
   .grilleC .c .em { font-size:22px; display:block; } .grilleC .c.inc { filter:grayscale(1) brightness(.35); } .grilleC .c.r-r { border-color:#4ea5ff; } .grilleC .c.r-e { border-color:#b46bff; } .grilleC .c.r-d { border-color:#ff7ad9; } .grilleC .c.r-l { border-color:#ffd76b; } .grilleC .c.r-x { border-color:#ff5a4a; }
   /* 29/11 : LE 2e MONDE (en attendant le plateau peint decor/fond-rempart2.webp : mer en haut, chemins de sable) */
-  #plateau.monde2 { background:url('decor/fond-rempart2.webp') center / 100% 100% no-repeat, linear-gradient(180deg, #2b8fc4 0%, #48b6dd 9%, #bfe9f0 12%, #9fcf7a 15%, #8cc46a 60%, #7db85c 100%) !important; }
-  #plateau.monde2 .voie { top:12% !important; background:linear-gradient(180deg, #f6e6b8, #ead39a) !important; border-radius:14px 14px 0 0; border-left:1px solid #fff5; border-right:1px solid #b8955a44; }
-  #plateau.monde2 #rempart { background:repeating-linear-gradient(90deg, #cdb98a 0 22px, #b59d6c 22px 24px), #c8b07a !important; border-top:3px solid #8a6f3d !important; }
+  #plateau.monde2 { background:url('decor/fond-rempart2.webp?v=1') center / 100% 100% no-repeat, linear-gradient(180deg, #2b8fc4 0%, #48b6dd 9%, #bfe9f0 12%, #9fcf7a 15%, #8cc46a 60%, #7db85c 100%) !important; }
+  /* 29/11 : plateau peint reçu (chemins de sable aux mêmes places que le 1er monde, COLX ; rempart peint en bas) : plus de chemins ni de rempart dessinés */
   .case.ponton { border:2px solid #6aa7c9; background:repeating-linear-gradient(0deg, #2f7fae99 0 6px, #4aa3d499 6px 12px); } .case.ponton::after { content:'🌊'; font-size:18px; opacity:.7; }
   .case.noye { box-shadow:inset 0 0 0 999px #2f8fd877; border-color:#9fe3ff; } .case.mareeA { animation:mareeA .6s ease-in-out infinite alternate; } @keyframes mareeA { to { box-shadow:inset 0 0 0 999px #2f8fd855, 0 0 10px #9fe3ff; } }
   .case .noyeI { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px; z-index:4; pointer-events:none; background:#1b5f9a99; border-radius:10px; }
@@ -233,6 +232,7 @@
   .annc.der b { animation:der .35s steps(2) infinite; filter:drop-shadow(0 0 8px #ff4b3a); } @keyframes der { 50% { opacity:.25; } }
   #decorB { position:absolute; right:4px; bottom:76px; z-index:31; display:flex; flex-direction:column; gap:6px; }
   #decorB button { position:relative; width:46px; height:46px; border-radius:50%; border:3px solid #ffd76b; background:#3a2410e6; font-size:22px; padding:0; color:#fff; box-shadow:0 0 10px #ffd76b88; }
+  #decorB button .dimg { width:34px; height:34px; object-fit:contain; display:block; margin:auto; pointer-events:none; }
   #decorB button.cd { border-color:#777; box-shadow:none; filter:grayscale(.7); } #decorB button.pret { animation:pulse 1.2s infinite; }
   #decorB button small { position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); font-size:10px; background:#000c; border-radius:6px; padding:0 3px; white-space:nowrap; }
   #kraken { position:absolute; left:0; right:0; top:0; z-index:7; pointer-events:none; }
@@ -283,7 +283,8 @@ const herosOk = k => { const v = haVoie(k), d = lire(); return d.heros.includes(
 const imgHeros = k => haEst(k) && haInfo(k) ? haInfo(k).img : `portraits/${haVoie(k)}.webp`;
 const IMG_M = { dore:'portraits/d-gobelin.webp?v=1', chauve:'portraits/d-chauve.webp?v=1', gobelin:'portraits/d-gobelin.webp?v=1', sanglier:'portraits/d-sanglier.webp?v=1', bouclier:'portraits/d-bouclier.webp?v=1',
   titan:'portraits/m-titan.webp?v=1', spectre:'portraits/m-spectregivre.webp', golem:'portraits/m-golem.webp', troll:'portraits/d-troll.webp?v=1',
-  chaman:'portraits/m-chaman.webp', mineur:'portraits/d-mineur.webp?v=1', matelot:'portraits/d-gobelin.webp?v=1', cochon:'portraits/d-sanglier.webp?v=1' }; // 29/11 : les matelots gardent l'image du 1er monde en attendant les leurs (r2-*) // le troll : émoji en attendant son image
+  chaman:'portraits/m-chaman.webp', mineur:'portraits/d-mineur.webp?v=1', matelot:'portraits/r2-matelot.webp?v=1', cochon:'portraits/r2-cochon.webp?v=1', perroquet:'portraits/r2-perroquet.webp?v=1',
+  crabe:'portraits/r2-crabe.webp?v=1', singe:'portraits/r2-singe.webp?v=1', corail:'portraits/r2-corail.webp?v=1', anguille:'portraits/r2-anguille.webp?v=1', ktete:'decor/kraken-tete.webp?v=1', ktent:'decor/kraken-tentacule.webp?v=1' }; // 29/11 : images du 2e monde reçues (le pirate fantôme est à refaire) // 29/11 : les matelots gardent l'image du 1er monde en attendant les leurs (r2-*) // le troll : émoji en attendant son image
 const imgM = (t, cls = '') => IMG_M[t] ? `<img src="${IMG_M[t]}" alt="" class="${cls}">` : `<span>${P.MONSTRES[t].e}</span>`;
 const fenetre = h => { fen.innerHTML = `<div class="fenetre" onclick="if(event.target===this)fermer()"><div><button class="x" onclick="fermer()">✕</button>${nbsp(h)}</div></div>`; };
 const fileF = [];
@@ -750,7 +751,7 @@ function presente(t) { const B = P.MONSTRES[t]; son('miaou');
 function majDecor() { const pl = document.getElementById('plateau'); if (!pl || !S) return; let b = document.getElementById('decorB');
   if (!S.decor.length) { if (b) b.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'decorB'; pl.appendChild(b); }
   const sig = S.decor.map(x => x.k + Math.ceil(x.cd)).join(',') + (sel && sel.t === 'decor' ? sel.n : ''); if (b.dataset.sig === sig) return; b.dataset.sig = sig;
-  b.innerHTML = S.decor.map((x, n) => `<button class="${x.cd > 0 ? 'cd' : 'pret'}" onpointerdown="event.preventDefault();event.stopPropagation();choisitDecor(${n})">${P.DECOR[x.k].e}<small>${x.cd > 0 ? Math.ceil(x.cd) + ' s' : 'prêt'}</small></button>`).join(''); }
+  b.innerHTML = S.decor.map((x, n) => `<button class="${x.cd > 0 ? 'cd' : 'pret'}" onpointerdown="event.preventDefault();event.stopPropagation();choisitDecor(${n})"><img class="dimg" src="decor/piege-${x.k}.webp?v=1" alt="${P.DECOR[x.k].e}"><small>${x.cd > 0 ? Math.ceil(x.cd) + ' s' : 'prêt'}</small></button>`).join(''); }
 function choisitDecor(n) { marqueGeste(); if (!S || S.fini || pause || fen.innerHTML) return; const x = S.decor[n], D = P.DECOR[x.k];
   if (x.cd > 0) { dis(`${D.e} ${D.n} : prêt dans ${Math.ceil(x.cd)} s. ${D.d}`); return; }
   if (!D.vise) { const e = P.piegeDecor(S, n); if (e) dis(e, true); else { joueFx(); rafraichit(); } return; }
@@ -759,7 +760,7 @@ function choisitDecor(n) { marqueGeste(); if (!S || S.fini || pause || fen.inner
   v.onclick = ev => { const r = pl.getBoundingClientRect(), p = versJeu(ev.clientX - r.left, ev.clientY - r.top); v.remove(); sel = null; const e = P.piegeDecor(S, n, p.c, p.y); if (e) dis(e, true); else { dis(''); joueFx(); } rafraichit(); };
   pl.appendChild(v); rafraichit(); }
 // le KRAKEN : la tête au centre, quatre tentacules ; images decor/kraken-tete.webp et decor/kraken-tentacule.webp (attente : émojis)
-const KR_IMG = { tete:'decor/kraken-tete.webp', tent:'decor/kraken-tentacule.webp' };
+const KR_IMG = { tete:'decor/kraken-tete.webp?v=1', tent:'decor/kraken-tentacule.webp?v=1' };
 function majKraken() { const box = document.getElementById('kraken'); if (!box || !S) return; const parts = S.monstres.filter(m => P.MONSTRES[m.t].fixe && !m.mort);
   if (!parts.length) { if (box.innerHTML) box.innerHTML = ''; ['ombres', 'encres'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); return; }
   const A = S.kraken && S.kraken.annonce;
