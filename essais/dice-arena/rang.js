@@ -166,9 +166,16 @@ function lireQuetes() {
   else if (Q.vs !== 2) { Q.vs = 2; if (!(Q.s || []).some(q => FORGE_Q.includes(q.id))) { const k = (Q.s || []).map((q, i) => [q, i]).reverse().find(([q]) => !q.fait && !q.prog); if (k) Q.s[k[1]] = { id:forgeQ()[0], prog:0, fait:false, heros:null }; else (Q.s = Q.s || []).push({ id:forgeQ()[0], prog:0, fait:false, heros:null }); } change = true; }
   if (Q.zsem !== zs) { Q.zsem = zs; Q.z = zs ? tireQuetes(QUETES_SAISON.filter(q => q[0] === 'zch'), 1, 'z' + zs).concat(tireQuetes(QUETES_SAISON.filter(q => q[0] !== 'zch'), 1, 'z' + zs)) : []; change = true; }
   if (!Q.z) Q.z = [];
+  // 29/11 soir (l'utilisateur : « j'avais acheté aujourd'hui, ce n'est pas compté ») : la quête du Forgeron est arrivée en cours de semaine (vs:2),
+  // après ses achats. Les achats sont datés (id 'fAAAA-MM-JJ…' de forgeronStock) : la quête compte TOUS ceux de la semaine (ou du jour), même faits avant elle.
+  const achats = forgeAchatsDates(), synchro = (L, n) => (L || []).forEach(q => { const d = QUETES_SEMAINE.concat(QUETES_JOUR).find(x => x[0] === q.id); if (!d || d[2] !== 'forge_achat' || q.fait) return;
+    if (n > (q.prog || 0)) { q.prog = Math.min(n, d[3]); if (q.prog >= d[3]) { q.fait = true; q.recup = false; } change = true; } });
+  synchro(Q.s, achats.filter(x => semaineCle(new Date(x + 'T12:00:00')) === s).length); synchro(Q.j, achats.filter(x => x === new Date().toISOString().slice(0, 10)).length);
   if (change) localStorage.setItem(QUETES_CLE, JSON.stringify(Q));
   return Q;
 }
+// la date de chaque achat au Forgeron (une entrée par pièce achetée)
+function forgeAchatsDates() { try { return Object.keys(JSON.parse(localStorage.getItem('guilde-forgeron-achats') || '{}')).map(k => (k.match(/^f(\d{4}-\d\d-\d\d)/) || [])[1]).filter(Boolean); } catch (e) { return []; } }
 const defQuete = (q, jour) => (jour === 'z' ? QUETES_SAISON : jour ? QUETES_JOUR : QUETES_SEMAINE).find(x => x[0] === q.id);
 function texteQuete(q, jour) { const d = defQuete(q, jour); return d ? d[1].replace('%H', q.heros && typeof HEROS !== 'undefined' ? HEROS[q.heros].nom : 'ton héros') : '?'; }
 // changer UNE quête du jour par jour
