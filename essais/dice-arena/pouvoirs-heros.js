@@ -160,7 +160,7 @@ const POUVOIRS_H = {
     ],
     ultime:[
       P('A', 'La Pierre philosophale', 'soutien', 'alchimie', '#e0a0ff', '💎', 'somme12', 'Somme 12 → 12 dégâts, Poison 4, unités 1 / 1.', 'Trois dés qui font 12 ou plus → chaque monstre à 4 cases perd tous ses sceaux « Σ ».', 'a radiant red philosopher stone floating above a flask'),
-      P('B', 'Le grand orage', 'degats', 'eclair', '#ff3030', '⛈', 'haut34', '3 dés de 5 ou plus → Pendant 2 tours : l’adversaire lance un dé de moins, et tous tes coups font +1 dégât.', 'Trois dés de 4 ou plus → pendant 2 tours, les monstres frappent de 1 de moins et le groupe a +1 sur les sceaux « ≥ » et « Σ ».', 'a huge thunderstorm with many red lightning bolts'),
+      P('B', 'Le grand orage', 'degats', 'eclair', '#ff3030', '⛈', 'haut34', '3 dés de 4 ou plus → 6 dégâts au héros adverse, puis pendant 2 tours : l’adversaire lance un dé de moins, et tous tes coups font +2 dégâts.', 'Trois dés de 4 ou plus → chaque monstre à 4 cases perd un sceau tout de suite, puis pendant 2 tours les monstres frappent de 1 de moins et le groupe a +1 sur les sceaux « ≥ » et « Σ ».', 'a huge thunderstorm with many red lightning bolts'),
     ],
   },
 };

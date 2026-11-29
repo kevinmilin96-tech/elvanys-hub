@@ -1728,7 +1728,7 @@ function pwEffet(S, hi, emp, des, essai) {
     case 'zephine:pouvoir:B': { const L = aDist(S, h, 3).slice(0, 3); if (!L.length) return non('Aucun monstre à 3 cases.'); if (!essai) L.forEach(m => briseN(S, m, 1, null, ev)); return fin(L.map(m => idM(S, m)), `la chaîne d’éclairs brise un sceau de ${L.map(m => m.n).join(', ')}.`); }
     case 'zephine:pouvoir:C': { const L = aDist(S, h, 3).filter(m => m !== R.boss).slice(0, 3); if (!L.length) return non('Aucun monstre à 3 cases.'); if (!essai) L.forEach(m => repousse(S, m, h, 2)); return fin(L.map(m => m.id), `la tornade repousse ${L.map(m => m.n).join(', ')} de 2 cases.`); }
     case 'zephine:ultime:A': { const L = aDist(S, h, 4).filter(m => m.sceaux.some(s => !s.ok && s.t === 'tot')); if (!L.length) return non('Aucun monstre à 4 cases n’a de sceau « Σ ».'); if (!essai) L.forEach(m => briseN(S, m, 9, s => s.t === 'tot', ev)); return fin(L.map(m => idM(S, m)), `la Pierre philosophale efface les sceaux « Σ » de ${L.map(m => m.n).join(', ')}.`); }
-    case 'zephine:ultime:B': { if (!essai) S.orage = R.tour + 1; return fin(S.heros.map((z, i) => 'h' + i), 'le grand orage : 2 tours, les monstres frappent de 1 de moins et le groupe a +1 sur les sceaux.'); }
+    case 'zephine:ultime:B': { const L = aDist(S, h, 4); if (!essai) { S.orage = R.tour + 1; L.forEach(m => briseN(S, m, 1, null, ev)); } return fin(S.heros.map((z, i) => 'h' + i).concat(L.map(m => idM(S, m))), `le grand orage : la foudre brise un sceau${L.length ? ' de ' + L.map(m => m.n).join(', ') : ''} ; 2 tours, les monstres frappent de 1 de moins et le groupe a +1 sur les sceaux.`); } // 29/11 soir : plus fort (un sceau tout de suite)
   }
   return non('Pouvoir inconnu.');
 }
