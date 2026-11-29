@@ -107,7 +107,7 @@
     info:(G, fin) => G ? { mult:fin ? P.fin(G, true).mult : P.enCours(G), butin:G.butin || 0 } : {},
     // le petit texte de l'écran de fin
     texteFin:G => { if (!G) return ''; const v = x => String(x).replace('.', ',');
-      return `<p style="text-align:center;font-size:.92em;margin:6px 0;color:#f3c96b">🏔 Palier ${P.nom(G.k)} · récompenses ×${v(G.m)}${G.coffre ? '<br>🎁 <b>Coffre du jour ×2</b> : ta première victoire d’aujourd’hui dans ce mode !' : ''}${G.doux < 1 ? `<br><span style="color:#c9c1ea">Récompenses à ${Math.round(G.doux * 100)}&nbsp;% aujourd’hui (${G.n}e partie de récolte). Reviens demain !</span>` : ''}</p>`; },
+      return `<p style="text-align:center;font-size:.92em;margin:6px 0;color:#f3c96b">🏔 Palier ${P.nom(G.k)} · récompenses ×${v(G.m)}${G.coffre ? '<br>🎁 <b>Coffre du jour ×2</b>&nbsp;: ta première victoire d’aujourd’hui dans ce mode !' : ''}${G.doux < 1 ? `<br><span style="color:#c9c1ea">Récompenses à ${Math.round(G.doux * 100)}&nbsp;% aujourd’hui (${G.n}e partie de récolte). Reviens demain !</span>` : ''}</p>`; },
     // la ligne du récapitulatif du configurateur
     resume:mode => { const j = jourK(), o = lit(K_JOUR), n = o.j === j ? o.n : 0, g = o.j === j && o.g && o.g[mode];
       return `${g ? '' : ' · 🎁 coffre du jour ×2 à ta 1re victoire'}${n + 1 >= P.DOUX_APRES ? ` · récompenses à ${Math.round(P.DOUX * 100)}&nbsp;% (${n + 1}e partie aujourd’hui)` : ''}`; },
