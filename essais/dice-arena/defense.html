@@ -21,6 +21,11 @@
   .entete { display:flex; gap:6px; align-items:center; background:#1e1838; border-radius:12px; padding:5px 7px; font-size:.82em; }
   .entete img { width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid var(--or); }
   .entete .bloc { flex:1; }
+  /* 29/11 (l'utilisateur) : Porte et Ultime l'une sous l'autre, les 4 icônes dans un seul bouton ☰ */
+  .entete .pile { flex:1; display:flex; flex-direction:column; gap:6px; min-width:0; } .entete .pile .bloc { flex:none; }
+  .entete .droiteD { display:flex; flex-direction:column; align-items:flex-end; gap:4px; } .entete .droiteD .p { white-space:nowrap; }
+  .menuD { width:38px; height:38px; border-radius:50%; padding:0; font-size:20px; line-height:1; background:#2a2650; color:#f3c96b; border:2px solid #f3c96b88; cursor:pointer; }
+  .menuDL button { display:flex; align-items:center; gap:10px; width:100%; margin:8px 0; padding:12px 14px; text-align:left; font:inherit; font-size:1.05em; color:#f1ecff; background:#1c1838; border:1px solid #4b4580; border-radius:12px; cursor:pointer; }
   .barre { height:9px; background:#0007; border-radius:6px; overflow:hidden; margin-top:2px; } .barre i { display:block; height:100%; background:linear-gradient(90deg, #c0392b, #f39c12); transition:width .4s; }
   .jauge i { background:linear-gradient(90deg, #6b2bd9, #f3c96b); }
   .p { display:inline-block; background:#0006; border-radius:9px; padding:1px 6px; margin-right:3px; }
@@ -367,10 +372,9 @@ function rendu() {
   GM.retour(null); // 22/11 : la partie commence
   app.innerHTML = `
   <div class="entete"><button class="ultB ${ultimePretD(D) ? 'pret' : ''}" onclick="confirmeUltime()" title="Ultime">${imgD()}</button>
-    <div class="bloc">🚪 Porte <b>${D.porte}</b>/${D.porteMax}<div class="barre"><i style="width:${D.porte / D.porteMax * 100}%"></i></div></div>
-    <div class="bloc blocU ${ultimePretD(D) ? 'pret' : ''}" onclick="confirmeUltime()">⚡ ${ultimePretD(D) ? `<b>Ultime prêt !</b>${D.jaugeRes ? ` <small>+${D.jaugeRes} d’avance</small>` : ''}` : `Ultime ${D.jauge}/${DEF.jaugeMax}`}<div class="barre jauge"><i style="width:${Math.min(100, D.jauge / DEF.jaugeMax * 100)}%"></i></div></div>
-    <div class="bas icones"><button onclick="toutesTours()" title="Les tours">🏰</button><button onclick="regles()" title="Règles">📜</button><button onclick="journal()" title="Journal">📖</button><button onclick="quitter()" title="Quitter">⌂</button></div>
-    <div style="text-align:right"><span class="p" title="${DIFFS_D[diffD(D)].n}">${DIFFS_D[diffD(D)].e} 🌊 ${D.sansFin ? `${D.vague + 1} ♾` : `${Math.min(D.vague + 1, VAGUES.length)}/${VAGUES.length}`}</span><br><span class="p">◆ ${D.pc} PC</span></div></div>
+    <div class="pile"><div class="bloc">🚪 Porte <b>${D.porte}</b>/${D.porteMax}<div class="barre"><i style="width:${D.porte / D.porteMax * 100}%"></i></div></div>
+      <div class="bloc blocU ${ultimePretD(D) ? 'pret' : ''}" onclick="confirmeUltime()">⚡ ${ultimePretD(D) ? `<b>Ultime prêt !</b>${D.jaugeRes ? ` <small>+${D.jaugeRes} d’avance</small>` : ''}` : `Ultime ${D.jauge}/${DEF.jaugeMax}`}<div class="barre jauge"><i style="width:${Math.min(100, D.jauge / DEF.jaugeMax * 100)}%"></i></div></div></div>
+    <div class="droiteD"><button class="menuD" onclick="menuD()" title="Menu" aria-label="Menu">☰</button><span class="p" title="${DIFFS_D[diffD(D)].n}">${DIFFS_D[diffD(D)].e} 🌊 ${D.sansFin ? `${D.vague + 1} ♾` : `${Math.min(D.vague + 1, VAGUES.length)}/${VAGUES.length}`}</span><span class="p">◆ ${D.pc} PC</span></div></div>
   ${bandeVague()}
   <div class="zoneP">${PD ? '<div class="plateauD">' : ''}<div class="${PD ? 'cheminD' : 'chemin'}">${chemin.map(({ r, col }) => `<div class="cc ${okPiege(r, col) ? 'ok' : ''} ${besoinCase ? 'vise' : ''}" style="${PD ? posCC(r, col) : ''}" onclick="toucheChemin(event, ${r}, ${col})">${piegeHTML(r, col)}${D.monstres.filter(m => m.row === r && m.col === col).map(m => { const M = MONSTRES[m.t];
       return `<div class="mo ${M.boss ? 'boss' : ''} ${m.elite ? 'elite' : ''} ${m.gel || m.colle > 0 ? 'gele' : ''} ${m.poison > 0 ? 'empoisonne' : ''} ${m.inv ? 'invisible' : ''} ${m.sous ? 'sous' : ''} ${besoinMonstre && !m.sous ? 'cible' : ''}" data-m="${m.id}" onclick="toucheMonstre(${m.id})">${IMG_D[m.t] ? `<img class="e" src="${IMG_D[m.t]}" alt="">` : `<span class="e">${M.e}</span>`}<span class="pv">${m.pv}</span>${tagsM(m)}${m.colle > 0 || m.gel ? `<span class="bloque" title="Bloqué : il ne bougera pas au prochain pas">❄</span>` : ''}</div>`; }).join('')}</div>`).join('')}</div>
@@ -836,6 +840,7 @@ function fin() {
 function journal() { fenetre(`<h2>📖 Journal</h2><div class="journal">${D.log.map(t => `<div>${t}</div>`).join('')}</div><div class="choixh"><button onclick="fermer()">Fermer</button></div>`); }
 function confirmeAbandonD() { fenetre(`<h2>Abandonner ?</h2><p>La partie en cours sera effacée.</p><div class="choixh"><button onclick="fermer()">Garder</button><button class="or" onclick="fermer();localStorage.removeItem(CLE_EN_COURS);accueil()">✕ Abandonner</button></div>`); }
 function quitter(ok) { if (D && !D.fini && !ok) { fenetre(`<h2>Quitter ?</h2><p>Ta partie est gardée : « Reprendre » à l’accueil de la Défense.</p><div class="choixh"><button onclick="fermer()">Rester</button><button class="or" onclick="quitter(1)">⌂ Quitter</button></div>`); return; } location.href = 'menu.html'; }
+function menuD() { fenetre(`<h2>☰ Menu</h2><div class="menuDL"><button onclick="fermer();toutesTours()">🏰 Les tours</button><button onclick="fermer();regles()">📜 Les règles</button><button onclick="fermer();journal()">📖 Le journal de la partie</button><button onclick="fermer();quitter()">⌂ Quitter la partie</button></div>`); }
 function regles() {
   fenetre(`<h2>📜 La Défense de la porte</h2>
   <p>Les monstres descendent les 3 chemins. À la fin de chaque tour, <b>tes tours tirent</b> sur le monstre le plus avancé de leur colonne, puis <b>les monstres avancent</b>. Celui qui sort du chemin frappe la porte.</p>
