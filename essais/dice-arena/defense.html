@@ -118,6 +118,7 @@
   .carte .tx { color:#7a5a2a; } .carte.ok { border-color:#2a9f4a; box-shadow:0 0 8px #2a9f4a; } .carte.attente { border-color:var(--or); box-shadow:0 0 10px var(--or); }
   .bas { display:flex; gap:6px; justify-content:center; margin-top:6px; } .bas button { background:#1e1838; color:var(--doux); border:1px solid #3e3370; border-radius:10px; padding:4px 10px; font-size:.8em; }
   .dg { position:absolute; left:50%; top:20%; transform:translateX(-50%); color:#ff5a3a; font-weight:bold; font-size:1.25em; text-shadow:0 0 5px #000; animation:monte .9s forwards; pointer-events:none; z-index:3; }
+  .dg.piegeFx { font-size:.85em; white-space:nowrap; z-index:5; }
   .tire { animation:tir .35s; } @keyframes tir { 50% { transform:translateY(-5px) scale(1.06); filter:brightness(1.6); } }
   .projectile { position:fixed; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:radial-gradient(circle, #fff 0 25%, var(--c1) 45%, var(--c2) 75%, transparent 76%); box-shadow:0 0 10px var(--c1), 0 0 18px var(--c2); z-index:31; pointer-events:none; }
   .projectile.rune { width:24px; height:24px; margin:-12px 0 0 -12px; }
@@ -399,7 +400,7 @@ function rendu() {
     <div class="droiteD"><button class="menuD" onclick="menuD()" title="Menu" aria-label="Menu">☰</button><span class="p" title="${DIFFS_D[diffD(D)].n}">${DIFFS_D[diffD(D)].e} 🌊 ${D.sansFin ? `${D.vague + 1} ♾` : `${Math.min(D.vague + 1, VAGUES.length)}/${VAGUES.length}`}</span><span class="p">◆ ${D.pc} PC</span></div></div>
   ${bandeVague()}
   <div class="zoneP">${PD ? '<div class="plateauD">' : ''}<div class="${PD ? 'cheminD' : 'chemin'}">${chemin.map(({ r, col }) => `<div class="cc ${okPiege(r, col) ? 'ok' : ''} ${besoinCase ? 'vise' : ''}" style="${PD ? posCC(r, col) : ''}" onclick="toucheChemin(event, ${r}, ${col})">${piegeHTML(r, col)}${D.monstres.filter(m => m.row === r && m.col === col).map(m => { const M = MONSTRES[m.t];
-      return `<div class="mo ${M.boss ? 'boss' : ''} ${m.elite ? 'elite' : ''} ${m.gel || m.colle > 0 ? 'gele' : ''} ${m.poison > 0 ? 'empoisonne' : ''} ${m.inv ? 'invisible' : ''} ${m.sous ? 'sous' : ''} ${besoinMonstre && !m.sous ? 'cible' : ''}" data-m="${m.id}" onclick="toucheMonstre(${m.id})">${IMG_D[m.t] ? `<img class="e" src="${IMG_D[m.t]}" alt="">` : `<span class="e">${M.e}</span>`}<span class="pv">${m.pv}</span>${tagsM(m)}${m.colle > 0 || m.gel ? `<span class="bloque" title="Bloqué : il ne bougera pas au prochain pas">❄</span>` : ''}</div>`; }).join('')}</div>`).join('')}</div>
+      return `<div class="mo ${M.boss ? 'boss' : ''} ${m.elite ? 'elite' : ''} ${m.gel || m.colle > 0 ? 'gele' : ''} ${m.poison > 0 ? 'empoisonne' : ''} ${m.inv ? 'invisible' : ''} ${m.sous ? 'sous' : ''} ${besoinMonstre && !m.sous ? 'cible' : ''}" data-m="${m.id}" onclick="toucheMonstre(${m.id})">${IMG_D[m.t] ? `<img class="e" src="${IMG_D[m.t]}" alt="">` : `<span class="e">${M.e}</span>`}<span class="pv">${m.pv}</span>${tagsM(m)}${m.colle > 0 || m.gel ? `<span class="bloque" title="Bloqué : il ne bougera pas au prochain pas">${m.colle > 0 && !m.gel ? '🟫' : '❄'}</span>` : ''}</div>`; }).join('')}</div>`).join('')}</div>
   ${prevHTML()}
   <div class="${PD ? 'rempartD' : 'rempart'}">${D.rempart.map((t, c) => { const okVide = !t && !attente && ((un && D.pc >= DEF.coutBatir) || (paire && D.pc >= DEF.coutRune)); const okFus = t && ((t.rune && paire && t.paire === paire && t.rv < RUNE_MAX && D.pc >= DEF.coutRune && !attente) || (!t.rune && un && un.v === t.v && !un.gele && !attente && D.pc >= DEF.coutBatir) || (selTour >= 0 && selTour !== c && voisinsD(selTour).includes(c) && fusionPossible(D.rempart[selTour], t)));
       const okDep = !t && selTour >= 0 && !coutDeplaceD(D, selTour, c), payant = !t && selTour >= 0 && !okDep && D.pc >= DEF.coutDeplace;
@@ -586,6 +587,14 @@ function joueFx() {
     if (f.t === 'soin') { const e = app.querySelector(`[data-m="${f.id}"]`); if (e) { const s = document.createElement('span'); s.className = 'soinM'; s.textContent = '+' + f.n; e.appendChild(s); } }
     if (f.t === 'poison' && !CALME) { const e = app.querySelector(`[data-m="${f.id}"]`); if (e) { const r = e.getBoundingClientRect(); bulles(r.left + r.width / 2, r.top + r.height / 2); } }
     if (['recule', 'surgit', 'fuit', 'resiste'].includes(f.t)) { const e = app.querySelector(`[data-m="${f.id}"]`); if (e) { const s = document.createElement('span'); s.className = 'dg'; s.style.color = f.t === 'resiste' ? '#ffd76b' : '#9fd8ff'; s.textContent = ({ recule:'❄↩', surgit:'⛏ !', fuit:'🔀', resiste:f.e })[f.t]; e.appendChild(s); } }
+    // 29/11 (l'utilisateur : « les épines, la boue… on ne voit pas trop l'effet ») : chaque piège qui se déclenche se voit sur le monstre
+    // ou sur la case, et la 1re fois Moustache explique ce qu'il fait
+    if (['boue', 'barricade', 'ronces', 'piegeCasse'].includes(f.t)) {
+      const e = f.id != null ? app.querySelector(`[data-m="${f.id}"]`) : null, cc = !e && f.r != null ? app.querySelectorAll('.cc')[f.r * 3 + f.col] : null, cible = e || cc;
+      if (cible) { const s = document.createElement('span'); s.className = 'dg piegeFx'; s.style.color = ({ boue:'#d9a066', barricade:'#d6d6d6', ronces:'#7dff8a', piegeCasse:'#ff9a5a' })[f.t];
+        s.textContent = ({ boue:'🟫 englué !', barricade:'🪨 dévié !', ronces:'🌿 épines !', piegeCasse:'💥 écrasé' })[f.t]; cible.appendChild(s); cible.style.animation = 'tremble .35s'; }
+      const k = f.t === 'piegeCasse' ? null : f.t; try { if (k && !localStorage.getItem('guilde-def-piege-vu-' + k)) { localStorage.setItem('guilde-def-piege-vu-' + k, '1');
+        dis(({ boue:'🟫 Ta boue a englué un monstre : il reste coincé un tour (les tours tirent sur lui plus longtemps). Elle sert 2 fois.', barricade:'🪨 Ta barricade a dévié un monstre sur le chemin voisin le moins chargé. Elle tient 2 coups.', ronces:'🌿 Tes épines ont griffé le premier monstre qui est passé : valeur du dé × 3, puis elles disparaissent.' })[k]); } } catch (x) {} }
     if (f.t === 'porte') { const e = document.getElementById('porte'); if (e) { e.classList.add('touche'); e.textContent = `🚪 La porte encaisse −${f.n} !`; } }
   });
 }
