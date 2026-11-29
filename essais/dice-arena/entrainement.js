@@ -3,7 +3,8 @@
 // Ce fichier = le moteur commun : le PROJECTEUR (copié du tutoriel du Duel : l'écran s'assombrit, seul l'élément utile reste touchable, une main montre où toucher)
 // et un déroulé d'étapes. Chaque mode a son scénario (ex. expedition-entrainement.js) et l'appelle par Entrainement.lance(cle, etapes, options).
 // Une étape : { c:'texte de Moustache', g:'réponse du héros' (facultatif), cible:'sélecteur' | () => élément | [éléments], ok:() => vrai quand c'est fait,
-//   montre:() => vrai quand l'étape peut s'afficher (sinon le projecteur s'efface : animation, fenêtre…), libre:true (tout reste touchable) }.
+//   montre:() => vrai quand l'étape peut s'afficher (sinon le projecteur s'efface : animation, fenêtre…), libre:true (tout reste touchable),
+//   avant:() => … (29/11 : préparé une seule fois en arrivant sur l'étape) }.
 // Une étape sans « ok » a un bouton « Suivant ». La liste de tous les entraînements est dans ⚙️ Paramètres (musique.js, ENTRAINEMENTS).
 const Entrainement = (() => {
   let E = null, minuteur = null;
@@ -65,7 +66,9 @@ const Entrainement = (() => {
   }
   function maj() {
     if (!E) { cache(); return; }
-    while (E.i < E.etapes.length && E.etapes[E.i].ok && E.etapes[E.i].ok()) E.i++;
+    // 29/11 : « avant » (facultatif) = ce que l'étape prépare une seule fois en arrivant (dés imposés, monstres placés…)
+    const prepare = x => { if (x && x.avant && !x._av) { x._av = true; try { x.avant(); } catch (er) { console.error(er); } } };
+    while (E.i < E.etapes.length) { prepare(E.etapes[E.i]); if (E.etapes[E.i].ok && E.etapes[E.i].ok()) E.i++; else break; }
     const e = E.etapes[E.i]; if (!e) { arrete(); if (E.fin) E.fin(); return; }
     if (e.montre && !e.montre()) { cache(); return; }
     let c = e.cible ? (typeof e.cible === 'function' ? e.cible() : document.querySelector(e.cible)) : null;
