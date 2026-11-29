@@ -15,7 +15,7 @@ const R = {
   niv:[0, 1, 1.75, 2.8, 4.2], nivMax:4, etoileMax:5, etoile:0.35, pouvoirRecharge:20, pouvoirNiv:2, besaceMax:2, reforge:6, accalmie:25, etire:1 /* 28/11 : les temps de NIVEAUX sont écrits pour des niveaux de 4-5 min avec accalmies (avant : ×1,35) */,
   runeBonus:0.25, pv:5, nombre:3 /* 28/11 : 3 fois plus de monstres, chacun bien moins solide */, runeMax:3, puitsDelai:6, comboBonus:0.3, bowling:90,
   // 27/11 soir (plus d'action) : les runes ◆ à toucher, l'appel de la vague, le sort du héros
-  suivi:0.9, cristalVie:6, cristalAuto:6 /* 28/11 : l'utilisateur : 6 s, pas de bonus au toucher */, cristalPuits:2, cristalMonstre:2, cristalChance:1 / 3, puitsDelaiC:10, appelMin:3, appelMax:8, sortRecharge:30, sortDepart:12,
+  suivi:0.9, heroBoss:1.8 /* 29/11 (lot 1) : boss et Kraken en Héroïque, comme leurs troupes (×1,8) */, cristalVie:6, cristalAuto:6 /* 28/11 : l'utilisateur : 6 s, pas de bonus au toucher */, cristalPuits:2, cristalMonstre:2, cristalChance:1 / 3, puitsDelaiC:10, appelMin:3, appelMax:8, sortRecharge:30, sortDepart:12,
 };
 R.regenE = 3.0; // l'énergie qui monte seule baisse d'autant (3 s par ◆ au lieu de 2,4) : le reste vient des runes ramassées
 // les sortes de tours (une par face de dé) : prix en ◆, cadence (s), dégâts au niveau 1
@@ -316,7 +316,7 @@ function nouvelle(heros, niveau, o) {
   if (o.heroique) { const v = L.vagues, gs = v.map((w, k) => w[2] ? k : -1).filter(k => k >= 0), der = v[v.length - 1], mod = v[gs.length > 1 ? gs[1] : gs[0]];
     L = Object.assign({}, L, { vagues:[...v.slice(0, -1), [der[0], mod[1].slice(), true], [der[0] + 45, der[1], true]] }); }
   const fs = 1 + R.suivi * Math.max(0, (o.force || 1) - 1), f = L.f * R.pv * (o.pv || 1) * fs * (o.heroique ? 1.8 : 1); // la maison : les monstres suivent la force du héros (27/11 soir : R.suivi = 90 % du gain au Rempart, 40 % avant : un héros très monté écrasait tout)
-  const S = { heros, niveau, L, rng, f, puiss:Math.max(1, o.force || 1), fBoss:fs * (o.pvBoss || 1), t:0, energie:R.energieDepart, eAcc:0, rempart:R.rempart, rempartMax:R.rempart,
+  const S = { heros, niveau, L, rng, f, puiss:Math.max(1, o.force || 1), fBoss:fs * (o.pvBoss || 1) * (o.heroique ? R.heroBoss : 1) /* 29/11 (lot 1) : les boss prennent aussi l'Héroïque */, t:0, energie:R.energieDepart, eAcc:0, rempart:R.rempart, rempartMax:R.rempart,
     cases:Array(NC * NR).fill(null), monstres:[], file:[], des:[], deT:R.deDelai, jauge:0, ultimes:0, bowling:L.bowling ? 1 : 0,
     kills:0, fini:null, fx:[], log:[], effets:{}, vus:{}, puitsGratuit:heros === 'pip', gelPartout:0,
     cristaux:[], ramasses:0, perdus:0, sortT:R.sortDepart, sorts:0, evtT:30, cadeau:null, orage:0, defi:null, murs:[], pieges:[], detours:[], appats:[], besace:[], deObjet:0, appels:0, bati:0, bowlings:0, perteMax:0,
@@ -664,7 +664,7 @@ const runesAutour = (S, i) => voisins(i).map(x => S.cases[x]).filter(t => t && t
 const effetsPaire = (S, i) => new Set(runesAutour(S, i).map(r => r.paire));
 // COMBO DE LIGNE : 3 tours de la même sorte sur un chemin
 function comboChemin(S, c) { const n = {}; for (let r = 0; r < NR; r++) { const t = S.cases[ix(c, r)]; if (t && t.v) n[t.v] = (n[t.v] || 0) + 1; } const v = Object.keys(n).find(k => n[k] >= 3); return v ? +v : 0; }
-// la force du héros (niveau, rang, équipement : forceSuiveuse) rend ses tours plus fortes ; les monstres suivent à 40 % (règle de la maison)
+// la force du héros (niveau, rang, équipement : forceSuiveuse) rend ses tours plus fortes ; les monstres suivent à 90 % (R.suivi, depuis le 27/11 soir)
 function degat(S, t, i) { return SORTES[t.v].dg * R.niv[t.niv] * (1 + R.etoile * t.et) * mul(S, t, i) * (S.puiss || 1); }
 function cadence(S, t, i) { let c = SORTES[t.v].cad; if (t.spe === 'a' && t.v === 3) c /= 1.6; if (t.spe === 'b' && t.v === 4) c *= 1.25; if (S.heros === 'oria' && t.v === 3) c /= 1.12; if (effetsPaire(S, i).has(3)) c /= 1.3; if (S.effets.rapide > 0) c /= 2; if (t.surch > 0) c /= 2; if (S.am.verre) c /= 1.25; return c; }
 // 27/11 soir : le mineur est SOUS TERRE sur 2 cases (en haut des tours) ; le spectre n'est visible que près d'une tour de foudre

@@ -6,7 +6,9 @@
 //   def = { jeu, titre, retour:'menu.html', regles:'regles()', heros:()=>html des boutons, fiche:()=>html,
 //           modes:[{ k, e, n, img, desc:()=>html, pas:()=>[texte…], partie:()=>null|{ texte, reprendre:'code', abandonner:'code' } }],
 //           options:(mode)=>[{ k, titre, aide?, verrou?:texte, choix?:[{ v, n, d? }], def? }],
-//           resume:(mode, opts)=>texte, lancer:(mode, opts)=>{} }
+//           resume:(mode, opts)=>texte, lancer:(mode, opts)=>{},
+//           herosId?:()=>clé du héros choisi (ou tableau : une équipe) → « ⚡ Puissance » sous le choix du héros,
+//           paliers?:'recolte'|'aventure'|(mode)=>…, paliersMode?:(mode)=>clé → l'option commune « 🏔 Palier » (paliers.js ; 29/11 : mode atelier seulement) }
 // Le dernier mode et les options choisies sont gardés sur le téléphone (clé guilde-config-<jeu>).
 (function () {
   const css = document.createElement('style');
@@ -40,6 +42,7 @@
   .cfg .heros button { background:#221d42; border:2px solid #4b4580; border-radius:3cqw; padding:2cqw 1cqw; font-size:3.2cqw; color:#efe6ff; cursor:pointer; }
   .cfg .heros button.on { border-color:var(--or, #ffd98a); background:#3a2f12; } .cfg .heros button:disabled { opacity:.35; }
   .cfg .heros img { width:16cqw; height:16cqw; border-radius:50%; object-fit:cover; display:block; margin:0 auto 1cqw; }
+  .cfg .cfg-puiss { text-align:center; margin-top:2.4cqw; font-size:3.6cqw; color:#f3c96b; } .cfg .cfg-puiss b { font-size:4.4cqw; }
   .cfg .heros small { display:block; font-size:2.5cqw; color:var(--doux, #c9c1ea); }
   .cfg .fiche { display:block !important; text-align:left; background:#ffffff0d; border-radius:3cqw; padding:2.5cqw 3cqw; margin-top:3cqw; font-size:3.2cqw; color:#ddd3ff; line-height:1.4; }
   .cfg .opt { background:#ffffff0c; border:1px solid #ffffff1c; border-radius:3cqw; padding:2.4cqw 3cqw; margin-bottom:2.4cqw; }
@@ -88,10 +91,13 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp
   CFG.mode_ = k => { if (CFG.mode !== k) bip('choisir'); CFG.mode = k; garde(); CFG.dessine(); };
   // un mode sans choix du héros (sansHeros : l'énigme, le tutoriel) saute l'étape 2
   CFG.va = n => { const M = leMode(); if (n === 2 && M.sansHeros) n = CFG.etape === 3 ? 1 : 3; CFG.etape = n; bip('choisir'); CFG.dessine(); try { window.scrollTo(0, 0); } catch (e) {} };
-  CFG.choix = (k, v) => { const o = CFG.opts[CFG.mode] = CFG.opts[CFG.mode] || {}; o[k] = v; garde(); bip('choisir'); CFG.dessine(); };
+  CFG.choix = (k, v) => { const o = CFG.opts[CFG.mode] = CFG.opts[CFG.mode] || {}; o[k] = v; garde(); bip('choisir');
+    if (k === 'palier' && typeof Paliers !== 'undefined') Paliers.choisir(Paliers.modeDe(CFG.def, CFG.mode), v); CFG.dessine(); };
+  // 29/11 (lot 1 du plan des modes) : les options du jeu + l'option commune « 🏔 Palier » en tête (paliers.js, visible en mode atelier seulement)
+  const optionsDe = m => { const D = CFG.def, L = D.options ? D.options(m) : [], p = typeof Paliers !== 'undefined' && D.paliers ? Paliers.option(D, m) : null; return p ? [p].concat(L) : L; };
   // les options du mode, avec leur valeur (gardée, ou celle par défaut)
   CFG.valeurs = function () {
-    const L = CFG.def.options ? CFG.def.options(CFG.mode) : [], o = CFG.opts[CFG.mode] || {}, r = {};
+    const L = optionsDe(CFG.mode), o = CFG.opts[CFG.mode] || {}, r = {};
     L.forEach(x => { if (!x.choix) return; const v = o[x.k]; const ok = x.choix.filter(c => !c.dis), t = ok.find(c => String(c.v) === String(v)); r[x.k] = t ? t.v : (x.def !== undefined && ok.some(c => c.v === x.def) ? x.def : (ok[0] || x.choix[0]).v); });
     return r;
   };
@@ -117,12 +123,12 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp
         : partie ? `<button class="go2" onclick="CFG.ferme();${partie.reprendre}">▶ Reprendre</button><button class="go3" onclick="CFG.va(2)">Nouvelle partie ›</button><button class="ab" onclick="if(confirm('Abandonner cette partie ? Elle sera effacée.')){${partie.abandonner};CFG.dessine()}">✕ abandonner la partie en cours</button>`
         : `<button class="go" onclick="CFG.va(2)">Suivant ›</button>`;
     } else if (E === 2) {
-      corps = `<div class="etape">2 · Avec qui ?</div><div class="heros">${D.heros()}</div>${D.fiche ? `<div class="fiche">${D.fiche()}</div>` : ''}`;
+      corps = `<div class="etape">2 · Avec qui ?</div><div class="heros">${D.heros()}</div>${puissHTML()}${D.fiche ? `<div class="fiche">${D.fiche()}</div>` : ''}`;
       // 23/11 (les Chroniques : de 1 à 4 héros) : un jeu peut dire qu'il manque un héros (herosOk : '' = bon, sinon le message)
       const manque = D.herosOk ? D.herosOk() : '';
       bas = manque ? `<button class="go" disabled>${manque}</button>` : `<button class="go" onclick="CFG.va(3)">Suivant ›</button>`;
     } else {
-      const L = D.options ? D.options(M.k) : [], V = CFG.valeurs();
+      const L = optionsDe(M.k), V = CFG.valeurs();
       corps = `<div class="etape">3 · Les options</div>${L.length ? L.map(x => {
         if (!x.choix) return `<div class="opt"><h4>${x.titre}${x.verrou ? ` <i>🔒 ${x.verrou}</i>` : ''}</h4>${x.aide ? `<div class="aide">${x.aide}</div>` : ''}</div>`;
         const c = x.choix.find(c => c.v === V[x.k]);
@@ -137,6 +143,15 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp
     // 23/11 (l'utilisateur : « que le scroll soit bloqué ») : si tout tient sur l'écran au-dessus de la barre du bas, la page ne défile plus du tout
     fige(); jeu.querySelectorAll('img').forEach(i => i.complete || i.addEventListener('load', fige, { once:true }));
   };
+  // 29/11 (lot 1) : la Puissance du héros choisi (ou de chaque héros de l'équipe), sous le choix du héros
+  function puissHTML() {
+    const D = CFG.def; if (!D.herosId || typeof puissanceHeros !== 'function') return '';
+    if (D.paliers && typeof Paliers !== 'undefined' && !Paliers.familleDe(D, CFG.mode)) return ''; // un mode équitable (flash, jour, Duel d'équipages) : la Puissance n'y compte pas
+    let h = null; try { h = D.herosId(); } catch (e) {} const L = (Array.isArray(h) ? h : [h]).filter(Boolean); if (!L.length) return '';
+    const id = k => typeof k === 'string' && k.startsWith('av:') ? k.slice(3) : k, nom = k => { try { return typeof nomHeros === 'function' ? nomHeros(id(k)) : id(k); } catch (e) { return id(k); } };
+    const pu = k => { try { return puissanceHeros(id(k)); } catch (e) { return 0; } };
+    return `<div class="cfg-puiss">${L.length === 1 ? `⚡ Puissance <b>${pu(L[0])}</b>` : L.map(k => `${esc(nom(k))} ⚡ <b>${pu(k)}</b>`).join(' · ')}</div>`;
+  }
   function fige() {
     const cfg = document.querySelector('.cfg'), b = document.getElementById('cfg-bas'), H = document.documentElement;
     if (!cfg || !b) { H.classList.remove('cfg-fige'); return; }

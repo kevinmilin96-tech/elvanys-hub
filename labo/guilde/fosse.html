@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-130738"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-135518"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -61,9 +61,10 @@
 <div id="fen"></div>
 <script src="musique.js?v=770d391164"></script>
 <script src="rang.js?v=4410d7b6ab"></script>
-<script src="heros-etoiles.js?v=76b0ade11d"></script>
-<script src="progression-modes.js?v=5beed3e8fc"></script>
-<script src="configurateur.js?v=4c1cf7d25b"></script>
+<script src="heros-etoiles.js?v=a2d3ac97e9"></script>
+<script src="paliers.js?v=3cf5b2966e"></script>
+<script src="progression-modes.js?v=5920ac5b69"></script>
+<script src="configurateur.js?v=bc921e7f67"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script>
 // =============================================================================================== LA FOSSE AUX RUNES v3 (15/11) : SURVIE NERVEUSE façon Vampire Survivors
@@ -509,7 +510,7 @@ function fin(gagne) {
 // 22/11 (configurateur validé : « déploie-le aux autres modes ») : l'entrée de la Fosse = le configurateur commun (configurateur.js)
 function accueil() {
   const D = lire(); choixH = haValide(choixH, ZEPH_OK()); window.onresize = null;
-  CFG.ouvre({ jeu:'fosse', racine:'app', place:'13cqw' /* le ⚙️ flottant en haut à droite */, titre:'🕳️ La Fosse aux Runes', retour:'menu.html', regles:'regles()',
+  CFG.ouvre({ jeu:'fosse', herosId:() => choixH, paliers:'recolte', /* 29/11 lot 1 */ racine:'app', place:'13cqw' /* le ⚙️ flottant en haut à droite */, titre:'🕳️ La Fosse aux Runes', retour:'menu.html', regles:'regles()',
     heros:() => Object.entries(HER).map(([k, h]) => `<button class="${choixH === k ? 'on' : ''}" ${k === 'zephine' && !ZEPH_OK() ? 'disabled' : ''} onclick="choixH='${k}';accueil()"><img src="portraits/${k}.webp" alt="">${h.n}${k === 'zephine' && !ZEPH_OK() ? '<small>🔒 tutoriel</small>' : ''}</button>`).join('') + haBoutons(choixH, k => `choixH='${k}';accueil()`, ZEPH_OK()),
     fiche:() => `${haInfo(choixH) ? `⚔ <b>${haEsc(haInfo(choixH).nom)}</b>, ${haEsc(haInfo(choixH).titre)} · la voie de ${HER[vJ()].n}.<br>` : ''}✦ <b>${HER[vJ()].t}</b> : ${HER[vJ()].d}${typeof texteBonus === 'function' ? '<br>✨ ' + texteFosse(pJ()) : ''}`,
     modes:[{ k:'fosse', e:'🕳️', n:'La Fosse', img:'menu-recu/mode-fosse.webp', desc:() => 'Ça grouille. Tes dés partent tout seuls, les monstres attaquent, chaque niveau t’offre une amélioration. Tiens 5 minutes… et abats le Titan.',

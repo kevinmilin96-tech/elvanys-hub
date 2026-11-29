@@ -1,7 +1,7 @@
 // =============================================================================================== LA PROGRESSION DES HÉROS DANS LES NOUVEAUX MODES (15/11)
 // Demande de l'utilisateur : « les personnages, les armures… pour que les gens reviennent ». La Crypte et la Fosse lisent ici
 // ce que le héros a gagné ailleurs (étoiles et prestige de heros-etoiles.js, équipement de l'armurerie) et le traduisent en bonus simples.
-// Et à la victoire, ces modes donnent des éclats (par guildeEvt) et parfois un objet pour l'armurerie.
+// Et à la victoire (le boss, guildeEvt('boss')), la Crypte, la Descente et la Fosse donnent des éclats et parfois un objet pour l'armurerie ; les autres modes : ECLATS_EVT (heros-etoiles.js).
 // Chargé APRÈS heros-etoiles.js. Si heros-etoiles.js manque, tout vaut zéro (les modes marchent quand même).
 // Les noms des héros pour heros-etoiles.js (donneEclats en a besoin) quand donnees.js n'est pas chargé :
 if (typeof HEROS === 'undefined') {

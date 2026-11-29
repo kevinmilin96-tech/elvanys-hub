@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-130738"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-135518"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -252,17 +252,18 @@
 <script src="musique.js?v=770d391164"></script>
 <script src="rang.js?v=4410d7b6ab"></script>
 <script>window.AMIS_SANS_BOUTON = true;</script>
-<script src="amis.js?v=448087716c"></script>
-<script src="heros-etoiles.js?v=76b0ade11d"></script>
-<script src="progression-modes.js?v=5beed3e8fc"></script>
-<script src="aventuriers.js?v=f8271b58a0"></script>
+<script src="amis.js?v=1b2089812c"></script>
+<script src="heros-etoiles.js?v=a2d3ac97e9"></script>
+<script src="paliers.js?v=3cf5b2966e"></script>
+<script src="progression-modes.js?v=5920ac5b69"></script>
+<script src="aventuriers.js?v=5f7c8cf9d2"></script>
 <script src="pouvoirs-heros.js?v=3e71b87378"></script>
-<script src="chroniques-moteur.js?v=7884900317"></script>
+<script src="chroniques-moteur.js?v=05bbc09912"></script>
 <script src="cartes-format.js?v=5d93de01d6"></script>
 <script src="cartes-local.js?v=9b0b41bbce"></script>
 <script src="chroniques-ambiance.js?v=cdc992dc3a"></script>
-<script src="configurateur.js?v=4c1cf7d25b"></script>
-<script src="chroniques-config.js?v=da83600506"></script>
+<script src="configurateur.js?v=bc921e7f67"></script>
+<script src="chroniques-config.js?v=5622c342e5"></script>
 <script>
 // =============================================================================================== LES CHRONIQUES DE LA GUILDE v2 (15/11, écran « façon HeroQuest »)
 // Une grande carte qui défile : les salles restent dans le noir jusqu'à ce qu'on ouvre leur porte ; les couloirs se dévoilent en avançant ;
@@ -1423,6 +1424,7 @@ function finPartie() {
   sauve(); const gagne = S.fin === 'gagne'; let objet = null, niv = [];
   // 17/11 : chacun reçoit ses récompenses sur son téléphone, une seule fois (avant : le 1er téléphone notait « fait » dans la partie partagée)
   const cleFin = 'guilde-chron-fini-' + (S.graine || '') + '-' + S.tours; let dejaFait = false; try { dejaFait = !!localStorage.getItem(cleFin); localStorage.setItem(cleFin, '1'); } catch (e) {}
+  if (S.essai || S.scen === 'atelier') dejaFait = true; // 29/11 (lot 1, défaut du relevé) : l'essai d'une carte de l'Atelier des cartes ne donne AUCUNE récompense (c'est un essai)
   if (!dejaFait && L && typeof succesCompte === 'function') { succesCompte('en_ligne'); if (gagne) succesCompte('chron_amis'); } // 22/11 : les succès
   if (!dejaFait) S.heros.forEach(z => { if (z.av && avTrouve(z.av)) { const g = avGagneXP(z.av, gagne ? 120 : 40, gagne); if (g) niv.push(nomH(z)); } });
   if (niv.length) setTimeout(() => bulle(`⬆ Niveau gagné : ${niv.join(', ')} ! (à forger dans la Forge des héros)`), 900);
@@ -1716,7 +1718,7 @@ else if (ESSAI) essaiAtelier(ESSAI); else if (sessionStorage.getItem('chron-en-j
 { const s = new URLSearchParams(location.search).get('salle'); if (s) { history.replaceState(null, '', location.pathname); const c = (typeof AMIS !== 'undefined' && AMIS.carte) || null, nom = (c && c.pseudo) || localStorage.getItem('guilde-pseudo');
     if (nom || moiCompte()) rejoindre(s, moiCompte() || { id:'j' + Math.random().toString(36).slice(2, 10), nom }); else { rejoindreForm(); setTimeout(() => { const i = $('fCode'); if (i) i.value = s; }, 150); } } }
 </script>
-<script src="chroniques-aventures.js?v=076115f1dd"></script>
+<script src="chroniques-aventures.js?v=7b9239b2dc"></script>
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="guides-modes.js?v=e111523360"></script>
 <script src="entrainement.js?v=824e2ffe6e"></script>

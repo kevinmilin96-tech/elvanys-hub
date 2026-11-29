@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-130738"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
+<head><meta name="guilde-version" content="20261129-135518"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -261,10 +261,11 @@
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="musique.js?v=770d391164"></script>
 <script src="rang.js?v=4410d7b6ab"></script>
-<script src="heros-etoiles.js?v=76b0ade11d"></script>
+<script src="heros-etoiles.js?v=a2d3ac97e9"></script>
+<script src="paliers.js?v=3cf5b2966e"></script>
 <script src="donnees.js?v=911da28260"></script>
-<script src="rempart-moteur.js?v=8e7e78a61e"></script>
-<script src="configurateur.js?v=4c1cf7d25b"></script>
+<script src="rempart-moteur.js?v=7b337b7a56"></script>
+<script src="configurateur.js?v=bc921e7f67"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script>
 // =============================================================================================== LE REMPART DES RUNES · l'ÉCRAN (27/11)
@@ -875,7 +876,7 @@ let choixH = localStorage.getItem('guilde-config-rempart-heros') || 'maelle';
 function choisitH(k) { if (!herosOk(k)) return; choixH = k; try { localStorage.setItem('guilde-config-rempart-heros', k); } catch (e) {} CFG.dessine(); }
 function defRempart() {
   const d = lire(), etT = Object.values(d.et).reduce((a, x) => a + x, 0);
-  return { jeu:'rempart', racine:'app', titre:'🏰 Le Rempart des runes<br><button class="mesC" onclick="event.stopPropagation();mesCartes()">📖 Mes cartes du Rempart</button>', retour:'menu.html', regles:'regles()',
+  return { jeu:'rempart', herosId:() => choixH, paliers:'recolte', /* 29/11 lot 1 */ racine:'app', titre:'🏰 Le Rempart des runes<br><button class="mesC" onclick="event.stopPropagation();mesCartes()">📖 Mes cartes du Rempart</button>', retour:'menu.html', regles:'regles()',
     heros:() => ORDRE_HEROS.map(h => herosOk(h) ? `<button class="${choixH === h ? 'on' : ''}" onclick="choisitH('${h}')"><img src="portraits/${h}.webp" alt="">${HEROS[h].nom}</button>`
         : `<button disabled><img src="portraits/${h}.webp" alt="" style="filter:grayscale(1)">🔒 ${HEROS[h].nom}<small>${d.heros.includes(h) ? 'après le tutoriel' : `niveau ${ORDRE_HEROS.indexOf(h)} gagné`}</small></button>`).join('')
       + haListe().map(a => haInfo('av:' + a.id)).filter(i => i && herosOk(i.cle)).map(i => `<button class="${choixH === i.cle ? 'on' : ''}" onclick="choisitH('${i.cle}')">${haImg(i, `box-shadow:0 0 0 2px ${i.couleur}`)}${haEsc(i.nom)}<small>voie de ${HEROS[i.voie].nom}</small></button>`).join(''),

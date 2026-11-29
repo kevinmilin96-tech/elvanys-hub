@@ -24,7 +24,10 @@ const BONUS_RANG = [[1, '❤', '+6 PV'], [3, '🛡', 'Bouclier 2 au début de ch
   [14, '⚔', '+1 Attaque et bouclier +2']];
 const BONUS_NIVH = [null].concat(BONUS_RANG.map(b => [b[1], b[2]])); // (ancien nom)
 // ce que rapporte chaque moment fort (appelé par guildeEvt de rang.js) : éclats au héros joué, or et poussière pour tous
-const ECLATS_EVT = { duel_gagne:2, elite:2, boss:5, escale:1, titan:5, etage:3, tour_etage:2 };
+// 29/11 (lot 1 du plan des modes) : des éclats aussi en Défense (1 par vague tenue, comme une escale), au Rempart (3 par niveau gagné),
+// à la Chasse au boss (2 par essai, 2 essais par jour), à l'Invasion (3 à chacun des 2 héros, duel.html) et à la fin d'une aventure en scènes (5 par héros, chroniques-aventures.js)
+const ECLATS_EVT = { duel_gagne:2, elite:2, boss:5, escale:1, titan:5, etage:3, tour_etage:2, defense_vague:1, rempart:3, chasse:2 };
+const ECLATS_INVASION = 3, ECLATS_AVENTURE = 5;
 const GAINS_EVT = { duel_gagne:[15, 8], elite:[20, 10], boss:[50, 25], escale:[8, 4], titan:[50, 25], etage:[25, 12], tour_etage:[20, 10], salle:[4, 2], defense_vague:[5, 3] };
 const ECLATS_QUETE = { jour:3, semaine:10 }, ECLATS_RANG = 5;
 // la force des reliques selon leur niveau (★, ★★, ★★★)
@@ -264,19 +267,26 @@ function parangonBonus(id) {
 }
 const parTexteBonus = B => [B.pv && `❤ +${B.pv} PV`, B.att && `⚔ +${B.att} dégât${B.att > 1 ? 's' : ''}`, B.bouclier && `🛡 +${B.bouclier} bouclier`, B.relance && `🎲 +${B.relance} relance${B.relance > 1 ? 's' : ''}`, B.pc && `◆ +${B.pc} PC`].filter(Boolean).join(' · ');
 const PV_BASE = { maelle:44, aldric:47, pip:35, oria:44, gorm:47, zephine:44 };
-function puissanceHeros(id, pvBase) {
-  const S = statsHeros(id), pv = (pvBase || (typeof HEROS !== 'undefined' && HEROS[id] && HEROS[id].pv) || PV_BASE[id] || 15) + S.pv;
-  return Math.round(10 * pv + 60 * S.att + 50 * S.def + 40 * S.agi + 120 * (S.des + S.main) + 80 * S.bouclier + 150 * S.pc + 150 * S.relance + 15 * S.niv + 120 * S.rang);
+// 29/11 (lot 1 du plan des modes, Architecture-des-modes-29-11.md) : LA PUISSANCE = UN seul nombre lisible, commun à tous les modes.
+// Calculée avec ce que gainHeros mesure déjà (niveau, rang, équipement, faces forgées, Parangon), SANS diviser par les PV de base du héros :
+// deux héros pareillement montés ont la même Puissance. + les crans effectifs du Parangon (rendements doux compris), pour que chaque cran se voie
+// (les bonus du Parangon sont des paliers entiers : sans ça, 7 crans de Force ne montreraient rien).
+// Repères (outils/profils-heros.mjs, mesurés le 29/11) : débutant 0, moyen ≈ 110, Fez ≈ 350, Fez + Parangon 40 ≈ 540. Sert aux paliers (paliers.js).
+// pvBase : ancien paramètre, ignoré (gardé pour les appels existants).
+const puissanceBrute = id => { const S = statsHeros(id); return S.pv + 1.5 * S.bouclier + 3 * S.def + 4 * S.att + 2 * S.agi + 8 * (S.des + S.main) + 5 * S.relance + 5 * S.pc + 1.5 * forgeHeros(id); };
+function puissanceHeros(id) {
+  try { const C = parCrans(), par = PAR_LIGNES.reduce((t, L) => t + parEffectif(C[L.k] | 0), 0); return Math.max(0, Math.round(1.5 * puissanceBrute(id) + par)); } catch (e) { return 0; }
 }
 // 15/11 soir (choix de l'utilisateur : « les ennemis qui suivent ») : LE FACTEUR DE FORCE. Contre les monstres, les ennemis prennent de la force
 // selon ce que le héros a VRAIMENT gagné (PV, bouclier, défense, attaque, dés, relances, PC), ramené à ses PV de base. Ils rattrapent
 // SUIVI = 70 % de ce gain : monter son héros reste utile (il garde 30 % d'avance), mais un héros très monté n'écrase plus tout.
-// ACTIF dans la Crypte et la Descente (force + sceaux des monstres, réglé au simulateur : héros montés 87-89 %, débutant 82 %).
-// PAS dans la Défense (mesuré : la force vient des tours ; monstres ×2 = 0 %). Odyssée et Fosse : prêts (run.fs, J.fs) mais coupés, à mesurer. Jamais en Duel.
+// État vérifié le 29/11 (Releve-stats-par-mode-29-11.md) : ACTIF dans la Crypte, la Descente, la Fosse, l'Odyssée (et sa famille : Grande aventure,
+// sans fin, Route, Tour des épreuves), les Expéditions v4, les Chroniques et le Rempart, chacun avec SON taux. La Défense a sa propre formule
+// (suiviDefense, defense-moteur.js), sans forceSuiveuse. Jamais en Duel. Le lot 3 du plan des modes la remplacera par les paliers (paliers.js).
 const SUIVI = 0.7;
 // 22/11 (l'utilisateur : « le mode se met au niveau de l'aventurier choisi ») : les faces FORGÉES du dé (héros d'aventure) comptent aussi, 1,5 par point
 const forgeHeros = id => { try { const a = typeof avTrouve === 'function' ? avTrouve(id) : null; return a && a.bonus ? a.bonus.reduce((t, v) => t + (v | 0), 0) : 0; } catch (e) { return 0; } };
-function gainHeros(id) { const S = statsHeros(id), base = PV_BASE[id] || 44; return Math.max(0, (S.pv + 1.5 * S.bouclier + 3 * S.def + 4 * S.att + 2 * S.agi + 8 * (S.des + S.main) + 5 * S.relance + 5 * S.pc + 1.5 * forgeHeros(id)) / base); }
+function gainHeros(id) { return Math.max(0, puissanceBrute(id) / (PV_BASE[id] || 44)); }
 function forceSuiveuse(id) { if (typeof localStorage === 'undefined') return 1; try { return Math.round((1 + SUIVI * gainHeros(id)) * 100) / 100; } catch (e) { return 1; } }
 // (ancien nom) les bonus contre les monstres, utilisés par l'Odyssée, la Grande aventure, les épreuves…
 function bonusHerosPvE(id) { const S = statsHeros(id); return { pv:S.pv, bouclier:S.bouclier + S.def, pc:S.pc, relance:S.relance, main:S.main + S.des, att:S.att, agi:S.agi, des:S.des }; }

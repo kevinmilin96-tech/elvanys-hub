@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-130738"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-135518"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -208,11 +208,12 @@
 <script src="cartes.js?v=68497176d5"></script>
 <script src="musique.js?v=770d391164"></script>
 <script src="rang.js?v=4410d7b6ab"></script>
-<script src="heros-etoiles.js?v=76b0ade11d"></script>
+<script src="heros-etoiles.js?v=a2d3ac97e9"></script>
+<script src="paliers.js?v=3cf5b2966e"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="attente.js?v=4d257f32f6"></script>
-<script src="defense-moteur.js?v=b4a8bfccc5"></script>
-<script src="configurateur.js?v=4c1cf7d25b"></script>
+<script src="defense-moteur.js?v=90516117ab"></script>
+<script src="configurateur.js?v=bc921e7f67"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script>
 // =============================================================================================== LA DÉFENSE DE LA PORTE · l'ÉCRAN (13/11)
@@ -923,7 +924,7 @@ function defDefense() {
   const nomG = g ? (g.D.av && haInfo('av:' + g.D.av) ? haEsc(haInfo('av:' + g.D.av).nom) : (HEROS[g.D.heros] || {}).nom || '') : '';
   const partie = sf => g && !!g.modeSF === sf ? { texte:`${nomG} · vague ${g.D.vague || 1} · porte ${g.D.porte}/${g.D.porteMax}`, reprendre:'reprendD()', abandonner:`localStorage.removeItem('${CLE_EN_COURS}')` } : null;
   const recSF = (() => { try { return JSON.parse(localStorage.getItem('guilde-defense-sansfin') || '{}').vague || 0; } catch (e) { return 0; } })();
-  return { jeu:'defense', racine:'app', titre:'🏰 La Défense de la porte', retour:'menu.html', regles:'regles()',
+  return { jeu:'defense', herosId:() => choixD, paliers:'recolte', /* 29/11 lot 1 */ racine:'app', titre:'🏰 La Défense de la porte', retour:'menu.html', regles:'regles()',
     heros:() => ['maelle', 'gorm', 'aldric', 'pip', 'oria', 'zephine'].map(h => h === 'zephine' && !z ? `<button disabled><img src="${IMG(h)}" alt="" style="filter:grayscale(1)">🔒 ${HEROS[h].nom}</button>`
         : `<button class="${choixD === h ? 'on' : ''}" onclick="choisitD('${h}')"><img src="${IMG(h)}" alt="">${HEROS[h].nom}<small>✨ ${DHEROS[h].rune.n}</small></button>`).join('')
       + haListe().map(a => haInfo('av:' + a.id)).filter(i => i && (i.voie !== 'zephine' || z)).map(i => `<button class="${choixD === i.cle ? 'on' : ''}" onclick="choisitD('${i.cle}')">${haImg(i, `box-shadow:0 0 0 2px ${i.couleur}`)}${haEsc(i.nom)}<small>✨ ${DHEROS[i.voie].rune.n}</small></button>`).join(''),

@@ -1,0 +1,90 @@
+// =============================================================================================== LES PALIERS DE DIFFICULTÉ (29/11, lot 1 du plan des modes)
+// Plan validé : ~/perso/dice-arena/Architecture-des-modes-29-11.md (sections 2, 8 et 9). Fichier commun, chargé juste après heros-etoiles.js.
+// LOT 1 = LE SOCLE SEULEMENT : la table des paliers, ce qui est ouvert, ce qui est choisi. RIEN ICI NE CHANGE ENCORE UN COMBAT
+// (les modes ne lisent pas le palier choisi : lot 3 pour la récolte, lot 4 pour l'aventure). Le choix ne se voit qu'en mode atelier.
+//   • Famille 2, la RÉCOLTE (Rempart, Défense, Crypte, Descente, Expéditions, Fosse, Tour, Chasse) : un palier s'ouvre quand la PUISSANCE
+//     du héros (puissanceHeros, heros-etoiles.js) atteint la Puissance demandée.
+//   • Famille 3, l'AVENTURE (Chroniques, Odyssée, Grande aventure, Invasion) : il faut AUSSI avoir battu le Gardien du palier d'avant,
+//     MODE PAR MODE (choix de l'utilisateur) ; la Puissance reste commune. Un palier ouvert ne se referme jamais.
+// Après le palier V viennent les RUNES NOIRES I à X (nom validé ; image : rune noire parcourue de veines de lumière violette qui grandissent).
+// Stockage (clés guilde-… : sauvegardées sur le serveur par sauvegarde.js comme toutes les autres) :
+//   guilde-paliers        = { <mode>: numéro du palier le plus haut ouvert par un Gardien }   (aventure)
+//   guilde-palier-choisi  = { <mode>: numéro du palier choisi la dernière fois }
+// ATTENTION : le nom global PALIERS est déjà pris (epreuves.html, descente-moteur.js) : tout passe par window.Paliers.
+(function () {
+  const RN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  // k : numéro (1 à 15) · req : Puissance demandée · monstres / recompense : multiplicateurs · butin : chance de butin en plus (0,05 = +5 %)
+  // nivObjet : PLAFOND DU NIVEAU D'OBJET du butin (réservé au lot 4 : écrit ici, pas encore appliqué) · meca : mécanique que le Gardien gagne à ce palier (lot 4)
+  const TABLE = [
+    { k:1, n:'I', nom:'Normal', req:0, monstres:1, recompense:1, butin:0, nivObjet:20, meca:'—' },
+    { k:2, n:'II', nom:'Difficile', req:100, monstres:1.3, recompense:1.3, butin:.05, nivObjet:40, meca:'se protège sous la moitié de sa vie' },
+    { k:3, n:'III', nom:'Expert', req:200, monstres:1.7, recompense:1.7, butin:.10, nivObjet:60, meca:'enragé après 3 tours' },
+    { k:4, n:'IV', nom:'Maître', req:350, monstres:2.2, recompense:2.2, butin:.15, nivObjet:80, meca:'appelle des renforts' },
+    { k:5, n:'V', nom:'Légende', req:500, monstres:2.8, recompense:2.8, butin:.20, nivObjet:100, meca:'second souffle (se relève une fois)' },
+  ].concat(RN.map((r, i) => ({ k:6 + i, n:'Rune noire ' + r, nom:'Rune noire ' + r, noire:i + 1, req:600 + 100 * i,
+    monstres:Math.round((2.8 + .32 * (i + 1)) * 100) / 100, recompense:Math.round((2.8 + .32 * (i + 1)) * 100) / 100, butin:Math.round((.20 + .02 * (i + 1)) * 100) / 100,
+    nivObjet:100 + 20 * (i + 1), meca:'une rune noire de plus (lot 4)' })));
+  const K_OUV = 'guilde-paliers', K_CH = 'guilde-palier-choisi';
+  const lit = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+  const ecrit = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} };
+  const nb = x => { const p = typeof x === 'object' && x ? x.k : +x; return Math.max(1, Math.min(TABLE.length, p | 0 || 1)); };
+  const par = x => TABLE[nb(x) - 1];
+  // l'id de progression d'un héros (« av:xxx » → xxx) ; une équipe (tableau) prend la Puissance de son héros le plus faible
+  const idProg = h => typeof h === 'string' && h.startsWith('av:') ? h.slice(3) : h;
+  function puissance(h) {
+    if (Array.isArray(h)) return h.length ? Math.min(...h.map(puissance)) : 0;
+    if (!h || typeof puissanceHeros !== 'function') return 0;
+    try { return puissanceHeros(idProg(h)) | 0; } catch (e) { return 0; }
+  }
+  const atelier = () => { try { return localStorage.getItem('guilde-atelier') === '1'; } catch (e) { return false; } };
+
+  const P = window.Paliers = {
+    TABLE, atelier, puissance, par,
+    liste:() => TABLE.slice(),
+    nom:x => { const p = par(x); return p.noire ? p.nom : `${p.n} · ${p.nom}`; },
+    // RÉCOLTE : les paliers que la Puissance ouvre
+    ouvertsPuissance:h => { const pu = puissance(h); return TABLE.filter(p => pu >= p.req); },
+    maxPuissance:h => P.ouvertsPuissance(h).length || 1,
+    // AVENTURE : le palier le plus haut ouvert par les Gardiens, dans CE mode (au moins le I)
+    ouvertMode:mode => nb(lit(K_OUV)[mode] || 1),
+    // le prochain Gardien à battre dans ce mode : { palier, Puissance demandée pour l'affronter } (null : tout est ouvert)
+    gardien:mode => { const o = P.ouvertMode(mode); if (o >= TABLE.length) return null; const p = TABLE[o - 1]; return { palier:p, ouvre:TABLE[o], req:p.req }; },
+    // à appeler quand le Gardien du palier le plus haut est battu (lot 4) ; ne redescend jamais
+    ouvrirSuivant:(mode, battu) => { const o = lit(K_OUV), cur = nb(o[mode] || 1), b = battu ? nb(battu) : cur; if (b < cur || cur >= TABLE.length) return par(cur);
+      o[mode] = Math.min(TABLE.length, b + 1); ecrit(K_OUV, o); return par(o[mode]); },
+    // un palier est-il jouable ? → '' si oui, sinon la raison (affichée sur la pastille)
+    raison:(x, h, famille, mode) => { const p = par(x);
+      if (famille === 'aventure' && p.k > P.ouvertMode(mode)) return `bats le Gardien du palier ${TABLE[p.k - 2].n}`;
+      return puissance(h) >= p.req ? '' : `Puissance ${p.req} demandée`; },
+    ouverts:(h, famille, mode) => TABLE.filter(p => !P.raison(p, h, famille, mode)),
+    choisi:mode => nb(lit(K_CH)[mode] || 1),
+    choisir:(mode, x) => { const o = lit(K_CH); o[mode] = nb(x); ecrit(K_CH, o); return par(o[mode]); },
+    // le palier CONSEILLÉ (choix fait seul, à valider) : le plus haut où la Puissance dépasse la moitié du chemin vers le palier suivant
+    // (≈ 55-70 % de victoires visés au lot 3) ; sinon celui d'en dessous. Parmi les paliers ouverts seulement.
+    conseille:(h, famille, mode) => { const pu = puissance(h), ok = P.ouverts(h, famille, mode); let c = ok[0] || TABLE[0];
+      ok.forEach(p => { const s = TABLE[p.k]; if (!s || pu >= p.req + (s.req - p.req) / 2) c = p; }); return c; },
+    // la petite ligne sous la Puissance sur la fiche du héros (rien pour les joueurs tant que les modes ne lisent pas les paliers)
+    ligne:h => { if (!atelier()) return ''; const o = P.ouvertsPuissance(h), m = o[o.length - 1]; return `🛠 paliers de récolte ouverts : ${o.length > 1 ? 'I à ' + m.n : 'I'}`; },
+    // l'explication de la Puissance (toucher le chiffre sur la fiche)
+    explique:h => { const pu = puissance(h), o = P.ouvertsPuissance(h), s = TABLE[o.length];
+      const txt = `<h3 style="margin:0 0 8px;color:#f3c96b">⚡ La Puissance : ${pu}</h3><p style="margin:0 0 8px;line-height:1.4">Un seul nombre pour dire la force de ton héros : son niveau, son rang, son équipement, son dé forgé et le Parangon. Monte-le et ta Puissance grimpe.</p>`
+        + (atelier() ? `<p style="margin:0;line-height:1.4;color:#c9c1ea">🛠 Atelier : paliers ouverts par la Puissance : ${o.map(p => p.n).join(', ')}${s ? ` · prochain : ${s.n} à ${s.req}` : ''}.</p>` : '');
+      if (typeof fhFen === 'function') fhFen(txt); else alert(txt.replace(/<[^>]+>/g, ' ')); },
+    // ---------------------------------------------------------------- l'option « 🏔 Palier » du configurateur commun (configurateur.js)
+    // def.paliers = 'recolte' | 'aventure' | (modeK) => l'un des deux ou null ; def.herosId = () => la clé du héros choisi (ou un tableau) ;
+    // def.paliersMode = (modeK) => la clé du mode pour les paliers (sinon def.jeu). VISIBLE SEULEMENT EN MODE ATELIER (lot 1).
+    familleDe:(def, m) => { const f = typeof def.paliers === 'function' ? def.paliers(m) : def.paliers; return f === 'recolte' || f === 'aventure' ? f : null; },
+    modeDe:(def, m) => def.paliersMode ? def.paliersMode(m) : def.jeu,
+    option:(def, m) => {
+      const fam = P.familleDe(def, m); if (!fam || !atelier()) return null;
+      const h = def.herosId ? def.herosId() : null, mode = P.modeDe(def, m), pu = puissance(h), c = P.conseille(h, fam, mode);
+      // on montre les paliers ouverts, puis le premier fermé (et le reste replié : 15 pastilles, c'est trop)
+      const ok = P.ouverts(h, fam, mode), vus = TABLE.slice(0, Math.min(TABLE.length, Math.max(5, ok.length + 1)));
+      return { k:'palier', titre:'🏔 Palier <i>(🛠 atelier : les modes ne le lisent pas encore)</i>', def:c.k,
+        aide:`⚡ Puissance ${pu}${fam === 'aventure' ? ` · ${(g => g ? `prochain Gardien à battre : palier ${g.palier.n}` : 'tous les Gardiens battus')(P.gardien(mode))}` : ''}`,
+        choix:vus.map(p => { const r = P.raison(p, h, fam, mode);
+          return { v:p.k, dis:!!r, n:`${p.n}${p.k === c.k ? ' ★ Conseillé' : ''}${r ? ` · ${r}` : ''}`,
+            d:`<b>${P.nom(p)}</b> · monstres ×${String(p.monstres).replace('.', ',')} · récompense ×${String(p.recompense).replace('.', ',')} · butin +${Math.round(p.butin * 100)} % · objets jusqu’au niveau ${p.nivObjet} (lot 4)${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${p.meca}` : ''}` }; }) };
+    },
+  };
+})();

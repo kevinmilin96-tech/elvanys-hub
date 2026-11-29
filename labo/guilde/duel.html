@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-130738"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-135518"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -792,7 +792,7 @@
 // Si le téléphone a gardé une ancienne page en mémoire, elle se recharge toute seule sur la nouvelle.
 // 14/11 : l'Odyssée sans fin a ses propres emplacements (odyssee.js lit SANSFIN)
 const SANSFIN = new URLSearchParams(location.search).get('sansfin') === '1', ROUTE_TITAN = new URLSearchParams(location.search).get('route') === '1', EPREUVE_PAGE = new URLSearchParams(location.search).get('epreuve') === '1', ODY_PAGE = EPREUVE_PAGE ? 'epreuves.html' : 'odyssee.html' + (SANSFIN ? '?sansfin=1' : ROUTE_TITAN ? '?route=1' : '');
-const VERSION = '20261129-130738';
+const VERSION = '20261129-135518';
 fetch('version.txt?t=' + Date.now(), { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if (v && v !== VERSION && !sessionStorage.getItem('recharge-' + v)) { sessionStorage.setItem('recharge-' + v, '1'); { const q = new URLSearchParams(location.search); q.set('v', v); location.replace('duel.html?' + q); } }
@@ -814,12 +814,13 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) veri
 <script src="cartes.js?v=68497176d5"></script>
 <script src="musique.js?v=770d391164"></script>
 <script src="rang.js?v=4410d7b6ab"></script>
-<script src="heros-etoiles.js?v=76b0ade11d"></script>
+<script src="heros-etoiles.js?v=a2d3ac97e9"></script>
+<script src="paliers.js?v=3cf5b2966e"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script src="pouvoirs-heros.js?v=3e71b87378"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="pouvoirs-duel.js?v=84906c8572"></script>
-<script src="odyssee.js?v=593c8c5b57"></script>
+<script src="odyssee.js?v=8c1693762b"></script>
 <script src="bestiaire.js?v=202461b072"></script>
 <script src="aventure.js?v=78f58d0886"></script>
 <script src="odyssee-sansfin.js?v=7b3807249c"></script>
@@ -2348,7 +2349,11 @@ function enregistrePartie() {
   const p = { quand:new Date().toISOString(), version:VERSION, moi:S.J.id, ordi:S.O.id, salle:S.salle.n, resultat:S.fini, tours:S.J.tours,
     pvMoi:Math.max(0, S.J.pv), pvOrdi:Math.max(0, S.O.pv), ultimeMoi:!!S.J.ultimeFait, ultimeOrdi:!!S.O.ultimeFait, journal:[...S.log].reverse() };
   const l = parties(); l.unshift(p); localStorage.setItem(HIST, JSON.stringify(l.slice(0, 50)));
-  if ((!S.deux || !S.ligne) && !S.tuto) typeof guildeEvt === 'function' && guildeEvt(S.fini === 'gagne' ? 'duel_gagne' : 'duel_perdu', 1, { heros:S.J.id });
+  // 29/11 (lot 1, défaut du relevé) : « Contre un proche » (S.deux sans S.ligne) : les deux joueurs sont sur le même téléphone (le même compte) ;
+  // S.J change de camp à chaque tour, donc la récompense tombait sur le héros du dernier à jouer. Maintenant : la victoire va au HÉROS GAGNANT, et rien pour le perdant.
+  // Le duel contre un ami en ligne (S.deux et S.ligne) ne donne toujours rien ici (ses succès plus bas).
+  if (S.deux && !S.ligne) { const g = S.J.pv > 0 ? S.J : S.O; typeof guildeEvt === 'function' && guildeEvt('duel_gagne', 1, { heros:g.id }); }
+  else if (!S.deux && !S.tuto) typeof guildeEvt === 'function' && guildeEvt(S.fini === 'gagne' ? 'duel_gagne' : 'duel_perdu', 1, { heros:S.J.id });
   if (typeof succesCompte === 'function' && S.fini === 'gagne' && !S.tuto) { // 22/11 : les succès
     if (S.ligne) succesCompte('duel_ami'); if (S.ligne) succesCompte('en_ligne');
     if (!S.ody && !S.coop && !S.ligne && !S.deux && !S.enigme) succesCompte('duel_arene');
@@ -2391,7 +2396,7 @@ function journalCombat() {
 function montrerFin() {
   journalCombat();
   if (S.ody) { finOdyssee(); return; }
-  if (S.coop) { if (S.enregistre) return; S.enregistre = true; if (S.fini === 'gagne') typeof guildeEvt === 'function' && guildeEvt('invasion_acte', 1); if (S.fini === 'gagne' && S.choix) { try { const v = JSON.parse(localStorage.getItem('guilde-invasion') || '{}'); v[S.choix] = (v[S.choix] || 0) + 1; localStorage.setItem('guilde-invasion', JSON.stringify(v)); } catch (e) {} } arreteMusique(1.2); son(S.fini === 'gagne' ? 'victoire' : 'defaite'); effetImage(S.fini === 'gagne' ? 'victoire' : 'defaite', document.getElementById('app'), 2.2);
+  if (S.coop) { if (S.enregistre) return; S.enregistre = true; if (S.fini === 'gagne') { typeof guildeEvt === 'function' && guildeEvt('invasion_acte', 1); if (!S.auto && typeof donneEclats === 'function' && typeof ECLATS_INVASION !== 'undefined') S.equipe.forEach(h => donneEclats(h.id, ECLATS_INVASION)); } // 29/11 (lot 1) : des éclats aux deux héros if (S.fini === 'gagne' && S.choix) { try { const v = JSON.parse(localStorage.getItem('guilde-invasion') || '{}'); v[S.choix] = (v[S.choix] || 0) + 1; localStorage.setItem('guilde-invasion', JSON.stringify(v)); } catch (e) {} } arreteMusique(1.2); son(S.fini === 'gagne' ? 'victoire' : 'defaite'); effetImage(S.fini === 'gagne' ? 'victoire' : 'defaite', document.getElementById('app'), 2.2);
     chronique([(CHRON_CAMP_B[S.O.id] || CHRON_CAMP)[S.fini === 'gagne' ? 'victoire' : 'defaite']], () => fenetre(`<h2>${S.fini === 'gagne' ? '🏆 Le boss est tombé !' : '💀 Le campement est perdu…'}</h2><p>${S.equipe.map(h => `${h.nom} : ${h.aTerre ? 'à terre' : h.pv + ' PV'}`).join(' · ')} · ${S.O.nom} : ${Math.max(0, S.O.pv)} PV · ${S.equipe[0].tours} tours.</p><div class="choixh"><button onclick="location.href='campement.html'">🔥 Rejouer</button><button onclick="location.href='menu.html'">⌂ Menu</button></div>`)); return; }
   enregistrePartie();
   jingleFin();
@@ -2908,16 +2913,16 @@ document.addEventListener('pointerdown', () => { if (fxOn && !(S && S.tuto)) fxV
 <script src="profil.js?v=f8f2df35d8"></script>
 <script src="pantheon.js?v=1a6f59e92e"></script>
 <script src="tuto.js?v=3c6eefd6ff"></script>
-<script src="deux.js?v=593d7a8800"></script>
+<script src="deux.js?v=67ff9be3ee"></script>
 <script>window.AMIS_SANS_BOUTON = true;</script>
-<script src="amis.js?v=448087716c"></script>
+<script src="amis.js?v=1b2089812c"></script>
 <script src="duel-ligne.js?v=da0520a0b3"></script>
 <script src="invasion.js?v=f552808589"></script>
 <script src="enigme-table.js?v=80c517ec18"></script>
 <script src="forge.js?v=beb857648f"></script>
 <script src="semaine.js?v=17bb6dac69"></script>
 <script src="enigme.js?v=79f3bdd306"></script>
-<script src="configurateur.js?v=4c1cf7d25b"></script>
+<script src="configurateur.js?v=bc921e7f67"></script>
 <script src="defis-jour.js?v=7524fb7576"></script>
 <script src="duel-config.js?v=61bc0e02df"></script>
 </body>

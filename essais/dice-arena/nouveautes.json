@@ -1,5 +1,9 @@
 [
 {
+"v": "20261129-135518",
+"m": "La Puissance de tes héros s'affiche partout ; la Crypte flash ne paie qu'au premier essai du jour ; des éclats en plus en Défense, au Rempart, à la Chasse et dans l'Invasion ; « Contre un proche » compte enfin la victoire."
+},
+{
 "v": "20261129-100354",
 "m": "Défense de la porte : entraînement réparé, dégâts prévus en force entière, bandeau du haut rangé (menu ☰). Le Parangon des pouvoirs quand tout est à 10/10, et les échanges de ressources chez le Forgeron."
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261128-195050",
 "m": "Chroniques entre amis : tu vois maintenant les coups de tes amis (sceaux qui sautent, monstres qui tombent, soins et blessures)"
-},
-{
-"v": "20261128-194544",
-"m": "Entre amis : un vrai bouton « Créer un salon » (dans la porte Entre amis et dans Mes amis)"
 }
 ]

@@ -59,6 +59,7 @@ const _montrerFinDeux = montrerFin;
 montrerFin = function () {
   if (!S || !S.deux) return _montrerFinDeux();
   if (S.deuxFin) return; S.deuxFin = true;
+  try { if (typeof enregistrePartie === 'function') enregistrePartie(); } catch (e) {} // 29/11 (lot 1) : « Mes parties » + la victoire au héros GAGNANT (duel.html, enregistrePartie)
   const g = S.J.pv > 0 ? S.J : S.O, p = g === S.J ? S.O : S.J;
   arreteMusique(1.2); son('victoire'); effetImage('victoire', document.getElementById('app'), 2.2);
   fenetre(`<div style="text-align:center"><img src="${IMG(g.id)}" alt="" style="width:110px;height:110px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px #f3c96b,0 0 30px #f3c96b">
