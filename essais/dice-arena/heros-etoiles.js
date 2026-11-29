@@ -147,13 +147,13 @@ function avGagne(or, n, meilleure) {
 // qui porte une pièce ?
 function porteurDe(pid) { const d = lireEtoiles(); return Object.keys(d.heros).find(id => Object.values(d.heros[id].gear || {}).includes(pid)) || null; }
 // 16/11 soir (choix de l'utilisateur, comme AFK Journey) : l'amélioration reste sur la CASE du héros. Changer de pièce ne fait rien perdre :
-// la pièce portée prend le niveau de la case (au plus le maximum de sa rareté) ; une pièce qui quitte la case lui laisse son niveau.
+// la pièce portée prend le niveau de la case (au plus le maximum de sa rareté) ; 29/11 : une pièce qui quitte la case garde son propre +N.
 const lvCase = (id, k) => { try { const h = lireEtoiles().heros[id]; return (h && h.lv && h.lv[k]) || 0; } catch (e) { return 0; } };
 const nivPorte = (id, p) => Math.min(eqNivMax(p), Math.max(p.niv, lvCase(id, p.slot)));
 function equipementDe(id) { const s = avSac(), g = etatH(id).gear, E = {}; EQ_CASES.forEach(c => { const p = g[c.k] ? s.pieces.find(x => x.id === g[c.k]) || null : null; E[c.k] = p ? Object.assign({}, p, { niv:nivPorte(id, p) }) : null; }); return E; }
-// une pièce quitte la case d'un héros : la case garde le niveau atteint, la pièce repart au niveau 1
-function laisseNiveau(d, s, hid, slot) { const h = d.heros[hid]; if (!h || !h.gear || !h.gear[slot]) return; const p = s.pieces.find(x => x.id === h.gear[slot]); if (!p) return;
-  h.lv = h.lv || {}; h.lv[slot] = Math.max(h.lv[slot] || 0, p.niv); p.niv = 1; }
+// 29/11 (l'utilisateur : une pièce achetée +15, équipée puis retirée, montait la case à +15 sans payer) : LE +N RESTE À LA PIÈCE.
+// La case ne garde que les améliorations PAYÉES pendant qu'elle était plus haute que la pièce ; une pièce qui part garde son propre +N.
+function laisseNiveau(d, s, hid, slot) { /* plus rien ne passe de la pièce à la case */ }
 function equipePiece(id, pid) {
   const s = avSac(), p = s.pieces.find(x => x.id === pid); if (!p) return 'Pièce introuvable.';
   const C = EQ_CASES.find(c => c.k === p.slot); if (C.niv && niveauH(id) < C.niv) return `Cette case s’ouvre au niveau ${C.niv}.`;
@@ -165,8 +165,10 @@ function amelioPiece(pid) {
   const s = avSac(), p = s.pieces.find(x => x.id === pid); if (!p) return 'Pièce introuvable.';
   const qui = porteurDe(pid), n = qui ? nivPorte(qui, p) : p.niv; // portée : c'est la CASE du héros qui monte
   if (n >= eqNivMax(p)) return 'Niveau maximum pour cette rareté : fusionne-la pour monter plus haut.'; const c = eqPrixAmelio(Object.assign({}, p, { niv:n })); if (s.or < c) return `Il faut ${c} pièces d’or.`;
-  s.or -= c; p.niv = n + 1; avSacEcrire(s);
-  if (qui) { const d = lireEtoiles(), h = etatHerosE(d, qui); h.lv = h.lv || {}; h.lv[p.slot] = Math.max(h.lv[p.slot] || 0, n + 1); ecrireEtoiles(d); }
+  s.or -= c;
+  // 29/11 : on améliore ce qui fait le +N : la pièce si son +N est le plus haut, sinon la case du héros
+  if (qui && lvCase(qui, p.slot) >= p.niv) { avSacEcrire(s); const d = lireEtoiles(), h = etatHerosE(d, qui); h.lv = h.lv || {}; h.lv[p.slot] = n + 1; ecrireEtoiles(d); }
+  else { p.niv = n + 1; avSacEcrire(s); }
   return 'ok';
 }
 function recyclePiece(pid) {
@@ -189,7 +191,7 @@ function fusionnePiece(slot, r) {
   Object.values(d.heros).forEach(h => { if (h.gear && g.some(p => h.gear[slot] === p.id)) h.gear[slot] = null; });
   // 22/11 (l'utilisateur : « au lieu de l'équiper directement, une validation : voulez-vous l'équiper maintenant ? ») : on garde le niveau de la case,
   // mais la nouvelle pièce n'est PAS équipée ; l'écran le propose à l'ancien porteur (n.porteur)
-  if (porteur) { const h = d.heros[porteur]; h.lv = h.lv || {}; h.lv[slot] = Math.max(h.lv[slot] || 0, ...g.map(p => p.niv)); n.porteur = porteur; } ecrireEtoiles(d); return n;
+  if (porteur) { n.porteur = porteur; } /* 29/11 : la fusion ne monte plus la case */ ecrireEtoiles(d); return n;
 }
 // le forgeron : 3 pièces par jour.
 // 15/11 soir (l'utilisateur : « le forgeron donne en fonction du niveau ? à Élite + et niveau 50, des équipements en fonction ? ») :

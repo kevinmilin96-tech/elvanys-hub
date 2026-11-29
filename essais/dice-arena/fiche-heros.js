@@ -152,12 +152,13 @@ function fhCase(id, k) {
 function fhNoteCase(id, x, porte) { const n = nivPorte(id, x), l = [];
   if (porte && x.nom === porte.nom && x.r === porte.r) l.push('🟰 Identique à celle portée');
   const plaf = lvCase(id, x.slot) > n ? ` ; la case est à +${lvCase(id, x.slot)}, mais sa rareté s’arrête à +${n} : fusionne pour aller plus haut` : '';
-  if (n > x.niv) l.push(`ici, elle passerait <b>+${n}</b> (la case garde son niveau${plaf})`);
+  if (n > x.niv) l.push(`ici, elle passerait <b>+${n}</b> (ta case est à +${lvCase(id, x.slot)}${plaf})`);
+  else if (x.niv > lvCase(id, x.slot) && lvCase(id, x.slot) > 0) l.push(`son <b>+${x.niv}</b> reste à la pièce : ta case reste à +${lvCase(id, x.slot)}`);
   else if (plaf) l.push(`ici, elle reste à <b>+${n}</b>${plaf}`);
   return l.length ? `<p class="doux" style="margin:-4px 0 8px 10px;font-size:.85em">↳ ${l.join(' · ')}</p>` : ''; }
 function fhEquipe(id, pid) { const x = avSac().pieces.find(q => q.id === pid), avant = x ? x.niv : 0, r = equipePiece(id, pid);
-  if (r === 'ok') { fhSon('tour-fusion'); const n = x ? nivPorte(id, Object.assign({}, x, { niv:avant })) : 0; fhBulle(n > avant ? `Équipé ! La case garde son niveau : +${n}` : 'Équipé !'); fhFen(''); FH.apres(); } else fhBulle(r); }
-function fhRetire(id, k) { const p = equipementDe(id)[k]; retirePiece(id, k); fhFen(''); FH.apres(); if (p && p.niv > 1) fhBulle(`Retirée. La case garde son +${p.niv} pour la prochaine pièce ; ${p.nom} retourne au coffre en +1.`); }
+  if (r === 'ok') { fhSon('tour-fusion'); const n = x ? nivPorte(id, Object.assign({}, x, { niv:avant })) : 0; fhBulle(n > avant ? `Équipé ! Ta case lui donne +${n}` : 'Équipé !'); fhFen(''); FH.apres(); } else fhBulle(r); }
+function fhRetire(id, k) { const p = equipementDe(id)[k]; retirePiece(id, k); fhFen(''); FH.apres(); if (p) fhBulle(`Retirée. ${p.nom} retourne au coffre avec son propre +N ; ta case reste à +${lvCase(id, k)}.`); }
 function fhAmelio(id, k, pid) { const r = amelioPiece(pid); if (r === 'ok') { fhSon('tour-fusion'); fhBulle('⬆ Amélioré !'); FH.apres(); if (k) fhCase(id, k); else fhCoffre(id); } else fhBulle(r); }
 // 21/11 (l'utilisateur : « un bouton vendre tout par rareté, blanc, bleu… comme dans beaucoup de jeux ») : on vend (or) ou on recycle (poussière)
 // d'un coup toutes les pièces NON PORTÉES d'une rareté ; confirmation avec le total
@@ -241,15 +242,16 @@ function fhStockTxt(x) { const n = fhMemes(x), C = EQ_CASES.find(c => c.k === x.
   return `<small style="display:block;margin:-4px 0 8px 14px;color:#c9c1ea">🎒 Dans ton coffre : <b style="color:${rr.c}">${n}</b> ${C.n.toLowerCase()} ${rr.n}${n > 1 ? 's' : ''} ${fin}</small>`; }
 function fhCompare(id, i) {
   const x = forgeronStock(id)[i]; if (!x) return; const s = avSac(), cur = equipementDe(id)[x.slot], C = EQ_CASES.find(c => c.k === x.slot);
-  const a = cur ? eqStats(cur) : {}, b = eqStats(x), cles = Object.keys(EQ_ST).filter(k => a[k] || b[k]);
+  const xp = Object.assign({}, x, { niv:nivPorte(id, x) }), a = cur ? eqStats(cur) : {}, b = eqStats(xp), cles = Object.keys(EQ_ST).filter(k => a[k] || b[k]);
   const lignes = cles.map(k => { const d = (b[k] || 0) - (a[k] || 0), nom = k === 'des' ? 'dé de plus' : EQ_ST[k][1];
     return `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #2e2a55"><span>${EQ_ST[k][0]} ${nom}</span><span>${a[k] || 0} → <b>${b[k] || 0}</b> <b style="color:${d > 0 ? '#7dffb0' : d < 0 ? '#ff8a7a' : '#c9c1ea'}">${d > 0 ? '+' + d : d < 0 ? d : '='}</b></span></div>`; }).join('');
   const mieux = cles.reduce((t, k) => t + Math.sign((b[k] || 0) - (a[k] || 0)), 0);
   const verdict = !cur ? `✨ ${fhInfo(id).nom} n’a rien sur la case ${C.n} : tout est gagné.` : mieux > 0 ? '👍 Meilleure que ta pièce actuelle.' : mieux < 0 ? '👎 Moins bonne que ta pièce actuelle.' : '⚖️ Ni mieux ni moins bien : à toi de voir.';
+  const noteN = x.niv > lvCase(id, x.slot) ? `<p class="doux" style="text-align:center;font-size:.88em">Son <b>+${x.niv}</b> reste à la pièce : ta case reste à +${lvCase(id, x.slot)} pour tes autres pièces.</p>` : '';
   fhFen(`<h2>⚒ Comparer</h2><p class="doux" style="text-align:center;margin:0 0 6px">${C.e} ${C.n} de ${fhInfo(id).nom}</p>
     <p class="doux" style="margin:4px 0">Porté aujourd’hui :</p>${cur ? fhPiece(cur, '') : '<p class="doux" style="text-align:center">— rien —</p>'}
     <p class="doux" style="margin:8px 0 4px">Chez le forgeron :</p>${fhPiece(x, '')}${fhStockTxt(x)}
-    <div style="margin:10px 0;padding:8px 12px;border-radius:12px;background:#14122a">${lignes}<p style="margin:8px 0 0;text-align:center"><b>${verdict}</b></p></div>
+    <div style="margin:10px 0;padding:8px 12px;border-radius:12px;background:#14122a">${lignes}<p style="margin:8px 0 0;text-align:center"><b>${verdict}</b></p>${noteN}</div>
     <div style="display:flex;gap:8px"><button class="fh-bt" style="flex:1" onclick="fhForgeron('${id}')">‹ Retour</button><button class="fh-bt or" style="flex:2" ${s.or < x.prix ? 'disabled style="flex:2;opacity:.4"' : ''} onclick="fhAchete('${id}',${i})">Acheter · ${x.prix} 🪙</button></div>
     ${s.or < x.prix ? '<p class="doux" style="text-align:center">Pas assez d’or.</p>' : ''}<p class="doux" style="text-align:center;margin-top:6px">L’achat va dans le coffre ; on l’équipe ensuite dans la fiche du héros.</p>`);
 }
