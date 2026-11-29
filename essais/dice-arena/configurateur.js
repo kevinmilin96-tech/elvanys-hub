@@ -46,6 +46,7 @@
   .cfg-equi { text-align:center; margin:2.4cqw auto 0; padding:1.6cqw 3cqw; border-radius:3cqw; background:#1d3a4a; color:#bfe8ff; font-size:3.3cqw; line-height:1.35; max-width:92%; } .cfg-bas .cfg-equi { margin:0 auto 1.6cqw; font-size:3cqw; }
   .cfg .cfg-puiss { text-align:center; margin-top:2.4cqw; font-size:3.6cqw; color:#f3c96b; } .cfg .cfg-puiss b { font-size:4.4cqw; }
   .cfg .heros small { display:block; font-size:2.5cqw; color:var(--doux, #c9c1ea); }
+  .cfg .recomp { margin:1.5cqw 0; background:#2a1f45; border:1px solid #f3c96b55; border-radius:2.5cqw; padding:1.5cqw 2.5cqw; font-size:3cqw; color:#ddd3ff; text-align:left; } .cfg .recomp summary { color:#f3c96b; font-weight:bold; cursor:pointer; } .cfg .recomp p { margin:1.5cqw 0 0; line-height:1.4; }
   .cfg .fiche { display:block !important; text-align:left; background:#ffffff0d; border-radius:3cqw; padding:2.5cqw 3cqw; margin-top:3cqw; font-size:3.2cqw; color:#ddd3ff; line-height:1.4; }
   .cfg .opt { background:#ffffff0c; border:1px solid #ffffff1c; border-radius:3cqw; padding:2.4cqw 3cqw; margin-bottom:2.4cqw; }
   .cfg .opt h4 { margin:0 0 1.5cqw; font-size:3.7cqw; color:var(--or, #ffd98a); } .cfg .opt h4 i { font-style:normal; font-weight:normal; color:var(--doux, #c9c1ea); font-size:2.9cqw; }
@@ -70,6 +71,52 @@
   const CFG = window.CFG = { def:null, etape:1, mode:null, opts:{} };
   const cle = () => 'guilde-config-' + CFG.def.jeu;
   const garde = () => { try { localStorage.setItem(cle(), JSON.stringify({ mode:CFG.mode, opts:CFG.opts })); } catch (e) {} };
+  // 29/11 soir (l'utilisateur : « une case récompense dans les descriptions, pour voir ce qu'on peut avoir dans chaque mode ») :
+  // relevé dans le code (~/perso/dice-arena/Recompenses-par-mode.md) ; clé « jeu:mode » ; affiché repliable sous la description du mode
+  const RECOMP_MODES = {
+    // ---------------------------------------------------------------- CRYPTE
+    'crypte:jour': '⚖ Mode équitable (stats de base pour tous) · ✨🪙🔹 par monstre tombé (5 ✨ · 4 🪙 · 2 🔹) · à la victoire sur le Gardien : 60 ✨ · 50 🪙 · 25 🔹 · 5 💎 et 1 chance sur 2 de 🛡 · 🎒 relique d’armurerie (sûre à 3 ★) · ★ étoiles du jour · pas de palier, pas de coffre du jour ×2 · classement entre amis',
+    'crypte:flash': '⚖ Mode équitable · 1er essai du jour : +10 ✨ et 🪙 5 par ★ (+5 ✨ par ★), à récupérer dans le carnet · en plus ✨🪙🔹 par monstre tombé et, si tu gagnes, la récompense du Gardien (60 ✨ · 50 🪙 · 25 🔹 · 5 💎 · chance de 🛡 et 🎒) · rejoué « pour le plaisir » : plus rien',
+    'crypte:hasard': '✨🪙🔹 par monstre tombé (× palier) · Gardien vaincu : 60 ✨ · 50 🪙 · 25 🔹 · 5 💎 (× palier) · 🛡 1 chance sur 2 (+ palier) · 🎒 relique d’armurerie (sûre à 3 ★, 1 chance sur 4 sinon ; plafonnée par le palier, sinon 10 🔹) · 🎁 coffre du jour ×2 + 1 🏅 à la 1re victoire du jour · 3 défis à ★ · défaite : 10 ✨ (× palier)',
+    'crypte:descente': '✨🪙🔹 à chaque combat gagné (× palier) · élite/boss d’étage : 💎 et 🛡 (1 chance sur 2 au boss) · fin gagnée : 150 ✨ + 🎒 relique d’armurerie (défaite : 20 ✨ par étage atteint) · 🏅 renommée de la Descente (nouveaux trésors) · 🎁 coffre du jour ×2 + 1 🏅 à la 1re victoire du jour · tout × palier',
+    // ---------------------------------------------------------------- ODYSSÉE
+    'odyssee:jour': '⚖ Mode équitable (stats de base) · ✨🪙🔹 par salle vidée (5 ✨ · 4 🪙 · 2 🔹), élite (20 ✨ · 💎 2 · 🛡 1 chance sur 5), boss (60 ✨ · 💎 5 · 🛡 1 chance sur 2) · en fin d’île : 🪙 et 🔹 au coffre des héros (60 🪙 + 15 par victoire, 40 🔹 + 8 par victoire) · score + classement entre amis · ne fait pas avancer le scénario, pas de 🏅 ni de Gardien',
+    'odyssee:saison': '✨🪙🔹 par salle vidée, élite (20 ✨ · 💎 2 · 🛡 1 chance sur 5), boss (60 ✨ · 💎 5 · 🛡 1 chance sur 2) · en fin d’Odyssée : 🪙 (60 + 15 par victoire) et 🔹 (40 + 8 par victoire), +25 % par cran d’Ascension (40 % si perdue) · boss de fin = 👑 Gardien du palier : 🏅 2 marques (15 la 1re fois, 4 ensuite) + 1 chance sur 5 de 🛡 de la panoplie du palier + ouvre le palier suivant la 1re fois · Pantheon, titres, cartes nouvelles, Ascension',
+    'odyssee:sansfin': '✨🪙🔹 par salle, élite, boss · à chaque étage descendu : 40 ✨ · 25 🪙 · 12 🔹 · 3 💎 · 🛡 1 chance sur 4 · 🪙 et 🔹 en fin d’Odyssée (comme la Saison) · boss d’étage : 🏅 marques du palier · record d’étage',
+    'odyssee:route': '✨🪙🔹 par salle, élite, boss (60 ✨ · 💎 5 · 🛡 1 chance sur 2 au Titan) · 🪙 et 🔹 en fin de route · Titan = 👑 Gardien du palier : 🏅 marques, panoplie, ouvre le palier suivant · titres et succès de la Route',
+    // ---------------------------------------------------------------- EXPÉDITIONS
+    'expeditions:voyage': '15 ✨ · 8 🪙 · 4 🔹 · 1 💎 à chaque escale gagnée (× palier) · Titan/boss vaincu : 60 ✨ · 50 🪙 · 25 🔹 · 5 💎 · 🛡 3 chances sur 5 (× palier, plafonné) · 🎁 coffre du jour ×2 + 1 🏅 à la 1re victoire du jour · nouvelles mers, Ascension, recrues à débloquer · ★ traversée parfaite = succès',
+    'expeditions:jour': '⚖ Mode équitable (capitaine et recrues de base) · 15 ✨ · 8 🪙 · 4 🔹 · 1 💎 par escale gagnée · boss vaincu : 60 ✨ · 50 🪙 · 25 🔹 · 5 💎 · 🛡 3 chances sur 5 · score + classement entre amis · pas de palier ni de coffre du jour ×2',
+    'expeditions:flash': '⚖ Mode équitable · 1er essai du jour : +10 ✨ et 🪙 5 par ★ (+5 ✨ par ★), à récupérer dans le carnet · en plus 15 ✨ · 8 🪙 · 4 🔹 · 1 💎 par combat gagné et la récompense du boss si tu gagnes · ★★★ = succès « Expédition parfaite » · rejoué : récompense des combats seulement',
+    'expeditions:duel': 'Duel d’équipages contre l’ordinateur : 15 ✨ · 8 🪙 · 4 🔹 · 1 💎 quand tu gagnes · pas de palier, pas de butin d’équipement',
+    // ---------------------------------------------------------------- DÉFENSE
+    'defense:vagues': '10 ✨ · 5 🪙 · 3 🔹 · 1 💎 par vague tenue (× palier) · Titan abattu : 60 ✨ · 50 🪙 · 25 🔹 · 5 💎 · 🛡 1 chance sur 2 (× palier, plafonné) · 🎁 coffre du jour ×2 + 1 🏅 à la 1re victoire du jour · ★ (3 étoiles dont le défi du jour) · score',
+    'defense:jour': '⚖ Mode équitable (Normal imposé, stats de base) · 10 ✨ · 5 🪙 · 3 🔹 · 1 💎 par vague tenue · pas de Titan/coffre/palier ni de pièce d’équipement · ★ (3 étoiles) · score + classement entre amis',
+    'defense:sansfin': '10 ✨ · 5 🪙 · 3 🔹 · 1 💎 par vague tenue (× palier) · pas de boss final, donc ni 🛡 ni coffre du jour · record de vagues · points de sauvegarde après chaque boss',
+    // ---------------------------------------------------------------- DUEL
+    'duel:ordi': 'Duel gagné : 30 ✨ · 15 🪙 · 8 🔹 · 2 💎 (perdu : 10 ✨) · à chances égales : pas de butin d’équipement ni de palier · quêtes, succès, trophées',
+    'duel:semaine': 'Comme le duel contre l’ordinateur (30 ✨ · 15 🪙 · 8 🔹 · 2 💎) + 🔏 Sceau de la semaine à ta 1re victoire · règle de la semaine pour toi ET l’ordinateur · à chances égales : pas de butin d’équipement',
+    'duel:eclair': '⚖ Mode équitable · 1er essai du jour : +10 ✨ et 🪙 5 par ★ (+5 ✨ par ★), à récupérer dans le carnet · en plus le gain d’un duel gagné (30 ✨ · 15 🪙 · 8 🔹 · 2 💎) · rejoué : rien de plus · à chances égales : pas de butin d’équipement',
+    'duel:enigme': '20 ✨ à récupérer dans le carnet (1re réussite du jour) · série de jours (titres à 7, 30 et 100 jours) · titre Sphinx de la Guilde · à chances égales : pas de butin d’équipement',
+    'duel:tuto': '+100 ✨ la 1re fois (entraînement de Moustache) · débloque Zéphine et le cadre « Diplômé de la Guilde » · pas d’autre récompense',
+    // ---------------------------------------------------------------- REMPART
+    'rempart:monde': '✨ 10 + 5 par ★ et 🪙 10 + 5 par ★ à chaque victoire (× palier), 1re victoire d’un niveau : +30 ✨ +10×niveau et 🪙 +20 +10×niveau · 💎 3 · 🏅 médailles (3 défis par niveau : +15 ✨ · +10 🪙 chacune), 100 % du niveau : +60 ✨ · +50 🪙 · ★ jusqu’à 3 par niveau · 🎁 coffre du jour ×2 + 1 🏅 · héros débloqués · pas de 🛡 ni de 🔹',
+    'rempart:monde2': 'Comme le premier monde (✨ 🪙 💎 3 × palier, ★ ★ ★, 🏅 médailles +15 ✨ · +10 🪙, coffre du jour ×2 + 1 🏅) · niveaux 6 à 10 de la côte des pirates · +80 ✨ · +60 🪙 une fois quand tu as vu toutes les cartes d’amélioration · pas de 🛡 ni de 🔹',
+    'rempart:heroique': 'Niveaux déjà gagnés rejoués plus durs : +20 ✨ · +15 🪙 par victoire, 👑 couronne la 1re fois (+100 ✨ · +80 🪙) · plus les ✨ 🪙 💎 3 de base (× palier) et 🎁 coffre du jour ×2 + 1 🏅 · pas de 🛡 ni de 🔹',
+    'rempart:sansfin': 'Pas encore ouvert (« Bientôt ») : aucune récompense',
+    // ---------------------------------------------------------------- FOSSE
+    'fosse:fosse': 'Tous les 10 monstres abattus : 5 ✨ · 4 🪙 · 2 🔹 (× palier) · Titan vaincu : 60 ✨ · 50 🪙 · 25 🔹 · 5 💎 · 🛡 1 chance sur 2 · 🎒 relique d’armurerie (sûre à 3 ★ ; plafonnée par le palier) · 🎁 coffre du jour ×2 + 1 🏅 à la 1re victoire du jour · défaite après 1 min : 10 ✨ · ★ jusqu’à 3 · records',
+    // ---------------------------------------------------------------- ÉPREUVES
+    'epreuves:tour': '15 ✨ · 20 🪙 · 10 🔹 · 2 💎 par étage passé (× palier, un combat gagné par étage) · tous les 5 étages : 🎒 relique d’armurerie (plafonnée par le palier, sinon 10 🔹) + 💠 5 éclats de Guilde · 🎁 coffre du jour ×2 + 1 🏅 à la 1re victoire du jour · record d’étage · perdre ne coûte rien',
+    'epreuves:chasse': '2 💎 par essai (× palier) · paliers de dégâts de la semaine : 40 dégâts = 💠 4 + 30 ✨, 80 = 💠 8 + 60 ✨, 130 = 💠 15 + 100 ✨ (× palier), à récupérer dans le carnet · 🪙 30 si le défi du combat est réussi · 2 essais par jour',
+    'epreuves:mort': 'Comme la Chasse (2 💎 par essai) · boss tombé (999 dégâts) : 💠 10 + 200 ✨ une fois par semaine, à récupérer dans le carnet · record de dégâts · 2 essais par jour',
+    // ---------------------------------------------------------------- CHRONIQUES
+    'chroniques:partie': 'Par héros, à la victoire sur le boss (une fois par partie) : 60 ✨ · 50 🪙 · 25 🔹 · 5 💎 · 🛡 1 chance sur 2 · 🎒 relique d’armurerie (★★★ si le sablier n’est pas vide) · ⬆ XP de tes héros d’aventure (120) · 🪙 25 + 🔹 30 + 🛡 pour la Forge · 🏅 2 marques du palier I + 1 chance sur 5 de 🛡 de la panoplie des Lanternes · chapitre de saison : +150 ✨ · pas de palier encore',
+    'chroniques:campagne': 'Chaque chapitre gagné rapporte comme « Une partie » (60 ✨ · 50 🪙 · 25 🔹 · 5 💎 par héros, 🛡, 🎒, 🏅 2 marques) · tes héros deviennent plus forts d’un chapitre à l’autre · objets du sac gardés',
+    'chroniques:aventures': 'Fin d’aventure : +150 ✨ (selon l’aventure) · 5 💎 à chaque héros de l’équipe · 🎒 relique d’armurerie ★★★ · 🪙 60 + 1 🛡 pour la Forge · ⬆ XP des héros d’aventure · or et 🛡 trouvés pendant le donjon · aventure de saison : quête « chapitre de la saison » · pas de 🏅 ni de palier',
+    'chroniques:ligne': 'Chacun sur son téléphone : boss vaincu = 60 ✨ · 50 🪙 · 25 🔹 · 5 💎 pour chacun de TES héros · 📬 dans la boîte aux lettres, une seule fois : 🪙 25 + 🔹 30 + jusqu’à 3 🛡 (🪙 5 + 🔹 10 si perdu) · 🏅 2 marques · chapitre de saison : +150 ✨'
+  };
+  const recompHTML = M => { const t = RECOMP_MODES[CFG.def.jeu + ':' + M.k]; return t ? `<details class="recomp" onclick="event.stopPropagation()"><summary>🎁 Ce que tu peux gagner</summary><p>${t}</p></details>` : ''; };
   const leMode = () => CFG.def.modes.find(m => m.k === CFG.mode) || CFG.def.modes[0];
   // 25/11 : un mot trop long pour la carte (« l’ordinateur ») : le nom rétrécit au lieu d’être coupé
 const taillNom = n => { const L = Math.max(...String(n).split(/[\s-]+/).map(w => w.length)); return L > 10 ? ` style="font-size:${Math.max(2.2, 3 * 10.5 / L).toFixed(2)}cqw"` : ''; };
@@ -119,7 +166,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp
     if (E === 1) {
       corps = `<div class="etape">1 · Choisis ton mode</div>
         <div class="modes"${D.modes.length < 2 ? ' style="display:none"' : ''}>${D.modes.map(m => `<button class="mode ${m.k === M.k ? 'on' : ''}" onclick="CFG.mode_('${m.k}')">${enCours(m)}<img src="${m.img}" alt="" onerror="this.style.visibility='hidden'"><b${taillNom(m.n)}>${m.e} ${esc(m.n)}</b></button>`).join('')}</div>
-        <div class="cfg-grand" id="cfg-grand"><div class="fond"><i style="background-image:url('${M.img}')"></i><img src="${M.img}" alt="" onerror="this.remove()"></div><div class="t"><b>${M.e} ${esc(M.n)}</b><p>${M.desc ? M.desc() : ''}</p>${(M.pas ? M.pas() : []).map(p => `<span class="pas">${p}</span>`).join('')}${parties.length === 1 ? `<span class="pas" style="background:#163a2a;color:#7ff0a8">Partie en cours : ${partie.texte}</span>` : ''}${verrou ? `<span class="pas" style="background:#3a1a1a;color:#ffb3a8">🔒 ${verrou}</span>` : ''}</div></div>`;
+        <div class="cfg-grand" id="cfg-grand"><div class="fond"><i style="background-image:url('${M.img}')"></i><img src="${M.img}" alt="" onerror="this.remove()"></div><div class="t"><b>${M.e} ${esc(M.n)}</b><p>${M.desc ? M.desc() : ''}</p>${recompHTML(M)}${(M.pas ? M.pas() : []).map(p => `<span class="pas">${p}</span>`).join('')}${parties.length === 1 ? `<span class="pas" style="background:#163a2a;color:#7ff0a8">Partie en cours : ${partie.texte}</span>` : ''}${verrou ? `<span class="pas" style="background:#3a1a1a;color:#ffb3a8">🔒 ${verrou}</span>` : ''}</div></div>`;
       bas = verrou && !parties.length ? `<button class="go" disabled>🔒 ${verrou}</button>`
         : parties.length > 1 ? parties.map(x => `<div class="lig"><button class="go2" onclick="CFG.ferme();${x.reprendre}">▶ ${x.texte}</button><button class="x" onclick="if(confirm('Effacer cette partie ? Elle sera perdue.')){${x.abandonner};CFG.dessine()}">✕</button></div>`).join('') + (verrou ? '' : `<button class="go3" onclick="CFG.va(2)">Nouvelle partie ›</button>`)
         : partie ? `<button class="go2" onclick="CFG.ferme();${partie.reprendre}">▶ Reprendre</button><button class="go3" onclick="CFG.va(2)">Nouvelle partie ›</button><button class="ab" onclick="if(confirm('Abandonner cette partie ? Elle sera effacée.')){${partie.abandonner};CFG.dessine()}">✕ abandonner la partie en cours</button>`
