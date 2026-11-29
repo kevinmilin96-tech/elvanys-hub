@@ -216,9 +216,15 @@ const FORGE_CHOIX = ['plus', 'rouge', 'bleu', 'gris', 'orange'];
 
 // ------------------------------------------------------------------ une descente
 // bonus : la progression du héros (étoiles, équipement) ; opts : { breloque, pacte }
+// 29/11 (LOT 3a) : le PALIER (paliers.js) remplace la force suivie dans les combats de la Descente (opts.palierK = numéro du palier).
+// Une descente enchaîne ≈ 19 combats sans presque se soigner : sa table est plus douce que celle de la crypte au hasard (PAL_CRYPTE).
+// PAL_DESCENTE.k[palier − 1] = [coups ×, force +, sceaux « ≥ » +], puis la pente après le dernier cran. Réglé au simulateur (section 13 de Architecture-des-modes-29-11.md).
+// La PROFONDEUR suit le palier : palier I = profondeur 0, II = 1… (10 au plus) ; ses règles restent (boss qui frappent 1 de plus…) et le score ×(1 + 0,1 × profondeur).
+const PAL_DESCENTE = { k:[[1, 0, 0], [1.4, 0, 0], [1.65, 0, 0], [1.9, 0, 0], [2.2, 0, 0]], pente:[.15, 0, 0] };
+function palierDescente(k) { const T = PAL_DESCENTE.k, d = T[Math.min(k, T.length) - 1].slice(), e = Math.max(0, k - T.length); d[0] = Math.round((d[0] + PAL_DESCENTE.pente[0] * e) * 100) / 100; return d; }
 function nouvelle(heros, graine, bonus = {}, opts = {}) {
   const R = { reliques:{}, bene:{}, heros, graine, rs:0, etage:1, pas:0, pvmax:C.PV_HEROS + (bonus.pv || 0), pv:0, or:0, obj:{}, comp:null, bonus,
-    breloque:opts.breloque || null, pacte:opts.pacte || null, prof:Math.max(0, Math.min(10, opts.profondeur || 0)), consos:['potion'], ecran:'carte', choix:[], salle:null, S:null, fin:null, score:0, journal:[], combats:0, chemin:[], souffleUtilise:false };
+    palierK:opts.palierK || null, breloque:opts.breloque || null, pacte:opts.pacte || null, prof:Math.max(0, Math.min(10, opts.profondeur || 0)), consos:['potion'], ecran:'carte', choix:[], salle:null, S:null, fin:null, score:0, journal:[], combats:0, chemin:[], souffleUtilise:false };
   const h0 = C.rng(graine); R.rs = Math.floor(h0() * 4294967296); const h = RR(R);
   // 15/11 soir : renommée (null = tout ouvert : la descente du jour est la même pour tout le monde), thèmes des 3 étages (tirés par la graine), forge des dés
   R.ren = opts.renommee == null ? null : Math.max(0, opts.renommee); R.forge = {}; R.victoires = 0; R.boss = 0;
@@ -319,7 +325,7 @@ function optsCombat(R, type) {
   if (df === 'rage') obj.forcePlus = (obj.forcePlus || 0) + 1;
   obj.besace = Math.max(-C.RESERVE, obj.besace || 0); // jamais moins de 0 place (sinon le moteur plante)
   return { cols, gardien:type === 'boss' ? 'seul' : false, etage:e, vies:type === 'boss' ? [0, 2, 3, 3][e] : 1, pv:R.pv, pvmax:R.pvmax, obj, comp:R.comp && R.comp.pv > 0 ? R.comp : null, or:R.or,
-    combos:true, fond:true, reliques:R.reliques || {}, maitre, couleur, secours:!!R.obj.souffle && !R.souffleUtilise, consos:R.consos || [], regle:R.regle || null };
+    palierD:R.palierK ? palierDescente(R.palierK) : null, combos:true, fond:true, reliques:R.reliques || {}, maitre, couleur, secours:!!R.obj.souffle && !R.souffleUtilise, consos:R.consos || [], regle:R.regle || null };
 }
 // 15/11 soir : ce que crypte-moteur.js ne sait pas faire, ajouté juste après la création du combat : les monstres et le boss du thème,
 // le Gel / la Repousse des thèmes, le bouclier de la Garde et de la Glace, la Braise ardente, la forge des dés.
@@ -545,7 +551,7 @@ const etoiles = R => R.fin !== 'gagne' ? 0 : 1 + (R.pv >= R.pvmax * .3 ? 1 : 0) 
 // 15/11 soir : la rareté visible d'un objet (une gemme de couleur et le mot)
 const rarete = k => OBJETS[k] && OBJETS[k].rare ? { n:'Rare', coul:'#4aa8ff' } : { n:'Commun', coul:'#b8c0d0' };
 
-const API = { RELIQUES, choisirRelique, changerComp, BENES, ECOLES, nbEcole, choisirBene, relancerBene, prixBene, choisirComp, PROFONDEURS, ETAPES, ETAGES, SALLES, OBJETS, BRELOQUES, PACTES, EVENEMENTS, nouvelle, choisir, acheter, feu, evenement, apresCombat, recompense, suite, etoiles, prix,
+const API = { PAL_DESCENTE, RELIQUES, choisirRelique, changerComp, BENES, ECOLES, nbEcole, choisirBene, relancerBene, prixBene, choisirComp, PROFONDEURS, ETAPES, ETAGES, SALLES, OBJETS, BRELOQUES, PACTES, EVENEMENTS, nouvelle, choisir, acheter, feu, evenement, apresCombat, recompense, suite, etoiles, prix,
   FAMILLES, familles, bonusFamilles, THEMES, theme, PALIERS, palierDe, debloque, renommeeGagnee, DEFIS, FORGE_CHOIX, forger, relancerEtal, prixRelance, rarete };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else racine.DESCENTE = API;
 })(typeof window !== 'undefined' ? window : globalThis);

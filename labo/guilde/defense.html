@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-140256"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-144126"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -207,12 +207,12 @@
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="cartes.js?v=68497176d5"></script>
 <script src="musique.js?v=770d391164"></script>
-<script src="rang.js?v=4410d7b6ab"></script>
+<script src="rang.js?v=54eefbea07"></script>
 <script src="heros-etoiles.js?v=a2d3ac97e9"></script>
-<script src="paliers.js?v=3cf5b2966e"></script>
+<script src="paliers.js?v=49d2e271ab"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="attente.js?v=4d257f32f6"></script>
-<script src="defense-moteur.js?v=90516117ab"></script>
+<script src="defense-moteur.js?v=643b8aaa8c"></script>
 <script src="configurateur.js?v=4b2147521e"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script>
@@ -255,10 +255,14 @@ function herosAventureD() {
 const cleD = () => D && D.av && haInfo('av:' + D.av) ? 'av:' + D.av : D.heros;  // pour « Rejouer » avec le même héros
 const imgD = () => { const i = D && D.av ? haInfo('av:' + D.av) : null; return i ? haImg(i) : `<img src="${IMG(D.heros)}" alt="">`; };
 let diffJeu = (() => { try { return localStorage.getItem('guilde-defense-diff') || 'normal'; } catch (e) { return 'normal'; } })(); // 29/11 : la difficulté choisie
-function demarre(h) { const i = haInfo(h); D = nouvelleDefense(haVoie(h), null, diffJeu); D.av = i ? i.id : null; D.sansFin = modeSF;
+// 29/11 (lot 3a) : le PALIER choisi (paliers.js) remplace la difficulté et le suivi du héros : I = Facile, II = Normal, III = Difficile, puis plus dur
+let palierJeu = (() => { try { return typeof Paliers !== 'undefined' ? Paliers.choisi('defense') : 0; } catch (e) { return 0; } })();
+function demarre(h) { const i = haInfo(h), avecP = typeof Paliers !== 'undefined' && palierJeu > 0;
+  D = nouvelleDefense(haVoie(h), null, diffJeu, avecP && typeof bonusHerosPvE === 'function' ? { k:palierJeu, B:bonusHerosPvE(haProg(h)) } : null); D.av = i ? i.id : null; D.sansFin = modeSF;
+  if (avecP) { diffJeu = D.diff; D.gain = Paliers.debut('defense', palierJeu); }
   // 15/11 : le système des héros : la porte gagne les PV du héros (niveau, rang, équipement), et ses PC de départ
   // 15/11 soir : le bonus de porte est plafonné à +20 (avec +81, la porte d'Aldric dépassait les 99 de dégâts du Titan : 100 % de victoires)
-  if (typeof bonusHerosPvE === 'function') suiviDefense(D, bonusHerosPvE(haProg(h))); /* 27/11 soir : la porte suit le héros, et les monstres suivent la porte (defense-moteur.js) */ sel = []; selTour = -1; attente = null; dis('Touche 🎲 Lancer, puis choisis un dé : bâtis une tour (touche une case verte) ou pose un piège sur un chemin.'); vagueAnnonce(); rendu(); }
+  if (!avecP && typeof bonusHerosPvE === 'function') suiviDefense(D, bonusHerosPvE(haProg(h))); /* 27/11 soir : la porte suit le héros, et les monstres suivent la porte (defense-moteur.js) */ sel = []; selTour = -1; attente = null; dis('Touche 🎲 Lancer, puis choisis un dé : bâtis une tour (touche une case verte) ou pose un piège sur un chemin.'); vagueAnnonce(); rendu(); }
 function dis(t, e) { msg = t; err = !!e; }
 function vagueAnnonce() { const v = D.fx.find(f => f.t === 'vague'); if (v) GM.son('vague');
   const txt = v && (v.boss && (D.sansFin || v.n > VAGUES.length) ? MOUSTACHE_M[v.boss] : CORBIN[v.n]);
@@ -829,11 +833,14 @@ function fin() {
   const g = D.fini === 'gagne', sc = scoreD(D), r = lesRecords();
   if (D.sansFin && !D.enregistre) { try { const sf = JSON.parse(localStorage.getItem('guilde-defense-sansfin') || '{}'); if ((D.vague || 0) > (sf.vague || 0)) localStorage.setItem('guilde-defense-sansfin', JSON.stringify({ vague:D.vague, heros:D.heros })); } catch (e) {} }
   if (!D.enregistre && D.sansFin) majPointsMax();
+  // 29/11 (lot 3a) : la Défense donne enfin une récompense de FIN (le Titan, comme un boss) : × le palier, × 2 pour le coffre du jour, × 0,7 après la 15e partie
+  if (!D.enregistre && g && D.gain && !D.sansFin && typeof guildeEvt === 'function' && typeof Paliers !== 'undefined') guildeEvt('boss', 1, Object.assign({ heros:D.av || D.heros, voie:D.heros }, Paliers.info(D.gain, true)));
   if (!D.enregistre) { D.enregistre = true; r.push({ heros:D.heros, av:D.av || null, gagne:g, porte:D.porte, score:g ? sc : 0, vague:D.vague, quand:new Date().toISOString() }); try { localStorage.setItem(REC, JSON.stringify(r.slice(-50))); } catch (e) {} }
   fenetre(`<h2>${g ? '🏆 La porte a tenu !' : '💥 La porte est tombée…'}</h2>
     <p>${g ? `Le Titan de feu est tombé. Porte : ${D.porte}/${D.porteMax} PV · vagues sans dégâts : ${D.sansDegats} · monstres abattus : ${D.kills}.<br><b>Score : ${sc}</b>` : (D.sansFin ? `♾ Tu as tenu ${D.vague} vague${D.vague > 1 ? 's' : ''} · monstres abattus : ${D.kills}.` : `Vague ${Math.min(D.vague + 1, VAGUES.length)} sur ${VAGUES.length} · monstres abattus : ${D.kills}.`)}</p>
     ${(() => { const e = etoilesD(D), df = defiDuJourD(); if (g) { const E = lesEtoiles(), n = e.filter(Boolean).length; if (!E[jourCle()] || E[jourCle()] < n) { E[jourCle()] = n; try { localStorage.setItem(ETO_CLE, JSON.stringify(E)); } catch (x) {} } }
       return `<div class="etoiles">${e.map(x => `<span class="${x ? 'on' : ''}">★</span>`).join('')}</div><p class="doux" style="text-align:center;font-size:.85em">★ la victoire · ★ la porte à 15 PV ou plus · ★ le défi du jour : ${df.n}</p>`; })()}
+    ${D.gain && typeof Paliers !== 'undefined' && !D.sansFin ? Paliers.texteFin(D.gain) : ''}
     ${!g && D.sansFin && lesPoints()[cleD()] && lesPoints()[cleD()].length ? `<p><b>💾 Repartir d’un point de sauvegarde</b></p>${listePointsH(cleD())}` : ''}
     <div class="corbin">Moustache : « ${g ? 'Pas mal. La porte est encore là, mon coussin aussi. Tout le monde est content.' : 'Bon. On reconstruit la porte et on recommence ? Moi, je ne porte rien. Je suis un chat.'} »</div>
     <div class="choixh"><button class="or" onclick="fermer();demarre('${cleD()}')">↺ Rejouer</button><button onclick="fermer();accueil()">Changer de héros</button><button onclick="location.href='menu.html'">⌂ Menu</button></div>`);
@@ -934,10 +941,11 @@ function defDefense() {
         pas:() => [`🎯 Défi du jour : ${defiDuJourD().n}${lesEtoiles()[jourCle()] ? ' · ' + '★'.repeat(lesEtoiles()[jourCle()]) : ''}`, `🏆 ${gg.length} victoire${gg.length > 1 ? 's' : ''} sur ${r.length}`], partie:() => partie(false) },
       { k:'sansfin', e:'♾', n:'Sans fin', img:'menu-recu/mode-defense.webp', desc:() => 'Les vagues ne s’arrêtent jamais, toujours plus fortes ; un boss différent toutes les 6 vagues (Titan, Colosse, Roi des Os, Roi de l’Hiver). Jusqu’où tiendras-tu ?',
         pas:() => [`Ton record : ${recSF} vague${recSF > 1 ? 's' : ''}`], partie:() => partie(true) } ],
-    options:m => [optDiff(m), ...(m === 'vagues' ? [{ k:'d', titre:`🎯 Le défi du jour : ${defiDuJourD().n}`, verrou:'le même pour tous', aide:'★ la victoire · ★ la porte à 15 PV ou plus · ★ le défi du jour.' }]
+    options:m => [...(typeof Paliers === 'undefined' ? [optDiff(m)] : [{ k:'dp', titre:'⚖ La difficulté suit le palier', aide:'Palier I&nbsp;: 🌱 Facile · II&nbsp;: ⚔️ Normal · III&nbsp;: 🔥 Difficile · au-dessus&nbsp;: des monstres encore plus solides, qui frappent plus fort. Ton héros garde ses stats (porte +15 PV au plus, ses PC de départ) ; les monstres ne le suivent plus.' }]), ...(m === 'vagues' ? [{ k:'d', titre:`🎯 Le défi du jour : ${defiDuJourD().n}`, verrou:'le même pour tous', aide:'★ la victoire · ★ la porte à 15 PV ou plus · ★ le défi du jour.' }]
       : [{ k:'r', titre:'♾ Les vagues sans fin', aide:`Ton record : ${recSF} vagues. Un boss différent toutes les 6 vagues.` }, { k:'p', titre:'💾 Tes points de sauvegarde', aide:listePointsH() }])],
-    resume:m => `${m === 'sansfin' ? '♾ Sans fin' : '🌊 6 vagues et le Titan'} · ${(DIFFS_D[CFG.valeurs().diff] || DIFFS_D.normal).e} ${(DIFFS_D[CFG.valeurs().diff] || DIFFS_D.normal).n} · <b>${haInfo(choixD) ? haEsc(haInfo(choixD).nom) : HEROS[haVoie(choixD)].nom}</b>`,
-    lancer:m => { if (!okD(choixD)) return CFG.va(2); modeSF = m === 'sansfin'; diffJeu = DIFFS_D[CFG.valeurs().diff] ? CFG.valeurs().diff : 'normal'; try { localStorage.setItem('guilde-defense-diff', diffJeu); } catch (e) {} try { localStorage.removeItem(CLE_EN_COURS); } catch (e) {} demarre(choixD); } };
+    resume:m => { const v = CFG.valeurs(), dk = typeof Paliers !== 'undefined' && v.palier ? palierDefenseK(v.palier)[0] : v.diff, dd = DIFFS_D[dk] || DIFFS_D.normal;
+      return `${m === 'sansfin' ? '♾ Sans fin' : '🌊 6 vagues et le Titan'} · ${typeof Paliers !== 'undefined' && v.palier ? `🏔 ${Paliers.par(v.palier).n} (${dd.e} ${dd.n})${m === 'sansfin' ? '' : Paliers.resume('defense')}` : `${dd.e} ${dd.n}`} · <b>${haInfo(choixD) ? haEsc(haInfo(choixD).nom) : HEROS[haVoie(choixD)].nom}</b>`; },
+    lancer:m => { if (!okD(choixD)) return CFG.va(2); modeSF = m === 'sansfin'; diffJeu = DIFFS_D[CFG.valeurs().diff] ? CFG.valeurs().diff : 'normal'; palierJeu = typeof Paliers !== 'undefined' ? +(CFG.valeurs().palier || Paliers.choisi('defense')) : 0; try { localStorage.setItem('guilde-defense-diff', diffJeu); } catch (e) {} try { localStorage.removeItem(CLE_EN_COURS); } catch (e) {} demarre(choixD); } };
 }
 accueil = function () { D = null; app.classList.remove('jeu'); if (!okD(choixD)) choixD = 'maelle'; CFG.ouvre(defDefense()); try { GM.retour(null); } catch (e) {} };
 { const _rd = reprendD; reprendD = function () { CFG.ferme(); return _rd.apply(this, arguments); }; }

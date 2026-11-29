@@ -76,15 +76,42 @@
     familleDe:(def, m) => { const f = typeof def.paliers === 'function' ? def.paliers(m) : def.paliers; return f === 'recolte' || f === 'aventure' ? f : null; },
     modeDe:(def, m) => def.paliersMode ? def.paliersMode(m) : def.jeu,
     option:(def, m) => {
-      const fam = P.familleDe(def, m); if (!fam || !atelier()) return null;
+      // 29/11 (lot 3a) : visible POUR TOUS dans les modes qui lisent vraiment le palier (P.RECOLTE_OUVERTE) ; ailleurs, toujours en mode atelier seulement
+      const fam = P.familleDe(def, m); if (!fam) return null; const branche = P.RECOLTE_OUVERTE.includes(P.modeDe(def, m)); if (!branche && !atelier()) return null;
       const h = def.herosId ? def.herosId() : null, mode = P.modeDe(def, m), pu = puissance(h), c = P.conseille(h, fam, mode);
       // on montre les paliers ouverts, puis le premier fermé (et le reste replié : 15 pastilles, c'est trop)
       const ok = P.ouverts(h, fam, mode), vus = TABLE.slice(0, Math.min(TABLE.length, Math.max(5, ok.length + 1)));
-      return { k:'palier', titre:'🏔 Palier <i>(🛠 atelier : les modes ne le lisent pas encore)</i>', def:c.k,
+      return { k:'palier', titre:branche ? '🏔 Palier' : '🏔 Palier <i>(🛠 atelier : les modes ne le lisent pas encore)</i>', def:c.k,
         aide:`⚡ Puissance ${pu}${fam === 'aventure' ? ` · ${(g => g ? `prochain Gardien à battre : palier ${g.palier.n}` : 'tous les Gardiens battus')(P.gardien(mode))}` : ''}`,
         choix:vus.map(p => { const r = P.raison(p, h, fam, mode);
           return { v:p.k, dis:!!r, n:`${p.n}${p.k === c.k ? ' ★ Conseillé' : ''}${r ? ` · ${r}` : ''}`,
-            d:`<b>${P.nom(p)}</b> · monstres ×${String(p.monstres).replace('.', ',')} · récompense ×${String(p.recompense).replace('.', ',')} · butin +${Math.round(p.butin * 100)} % · objets jusqu’au niveau ${p.nivObjet} (lot 4)${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${p.meca}` : ''}` }; }) };
+            d:`<b>${P.nom(p)}</b> · monstres plus solides · récompenses ×${String(p.recompense).replace('.', ',')}${p.butin ? ` · butin +${Math.round(p.butin * 100)}&nbsp;%` : ''}${branche ? '' : ` · objets jusqu’au niveau ${p.nivObjet} (lot 4)`}${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${p.meca}` : ''}` }; }) };
     },
+    // ---------------------------------------------------------------- LOT 3a (29/11) : la RÉCOLTE branchée (Crypte au hasard, Descente, Fosse, Défense)
+    // Les modes dont le palier change vraiment la partie : le choix du palier y est visible pour tous. (Lot 3b : rempart, expedition, tour, chasse.)
+    RECOLTE_OUVERTE:['crypte', 'descente', 'fosse', 'defense'],
+    // Rendements doux : à partir de la 15e partie de récolte du JOUR (tous les modes de récolte comptés ENSEMBLE : choix le plus simple, à valider),
+    // les récompenses passent à 70 %. Coffre du jour : la 1re partie GAGNÉE du jour, dans CHAQUE mode, double la récompense de fin.
+    DOUX_APRES:15, DOUX:0.7,
+    // au lancement d'une partie : on la compte et on fige ce qu'elle rapportera (gardé dans la sauvegarde de la partie)
+    debut:(mode, x) => { const j = jourK(); let o = lit(K_JOUR); if (o.j !== j) o = { j, n:0, g:{} }; o.n++; ecrit(K_JOUR, o);
+      const p = par(x || P.choisi(mode)); return { mode, k:p.k, m:p.recompense, butin:p.butin, mon:p.monstres, doux:o.n >= P.DOUX_APRES ? P.DOUX : 1, n:o.n }; },
+    // le multiplicateur des récompenses PENDANT la partie (monstre tombé, vague tenue, combat de la Descente)
+    enCours:G => G ? Math.round(G.m * G.doux * 100) / 100 : 1,
+    // la récompense de FIN : à appeler une seule fois ; le coffre du jour (×2) si c'est la 1re victoire du jour dans ce mode
+    fin:(G, gagne) => { if (!G) return { mult:1, butin:0, coffre:false };
+      if (G.fini == null) { G.fini = !!gagne; G.coffre = false;
+        if (gagne) { const j = jourK(); let o = lit(K_JOUR); if (o.j !== j) o = { j, n:1, g:{} }; o.g = o.g || {}; if (!o.g[G.mode]) { o.g[G.mode] = 1; G.coffre = true; ecrit(K_JOUR, o); } } }
+      return { mult:Math.round(G.m * G.doux * (G.coffre ? 2 : 1) * 100) / 100, butin:G.butin || 0, coffre:G.coffre }; },
+    // les infos à passer à guildeEvt (rang.js) : la récompense × palier, la chance de butin en plus
+    info:(G, fin) => G ? { mult:fin ? P.fin(G, true).mult : P.enCours(G), butin:G.butin || 0 } : {},
+    // le petit texte de l'écran de fin
+    texteFin:G => { if (!G) return ''; const v = x => String(x).replace('.', ',');
+      return `<p style="text-align:center;font-size:.92em;margin:6px 0;color:#f3c96b">🏔 Palier ${P.nom(G.k)} · récompenses ×${v(G.m)}${G.coffre ? '<br>🎁 <b>Coffre du jour ×2</b>&nbsp;: ta première victoire d’aujourd’hui dans ce mode !' : ''}${G.doux < 1 ? `<br><span style="color:#c9c1ea">Récompenses à ${Math.round(G.doux * 100)}&nbsp;% aujourd’hui (${G.n}e partie de récolte). Reviens demain !</span>` : ''}</p>`; },
+    // la ligne du récapitulatif du configurateur
+    resume:mode => { const j = jourK(), o = lit(K_JOUR), n = o.j === j ? o.n : 0, g = o.j === j && o.g && o.g[mode];
+      return `${g ? '' : ' · 🎁 coffre du jour ×2 à ta 1re victoire'}${n + 1 >= P.DOUX_APRES ? ` · récompenses à ${Math.round(P.DOUX * 100)}&nbsp;% (${n + 1}e partie aujourd’hui)` : ''}`; },
   };
+  const K_JOUR = 'guilde-recolte-jour';
+  function jourK() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 })();

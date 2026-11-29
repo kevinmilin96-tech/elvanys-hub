@@ -148,13 +148,14 @@ const texteCoupD = (D, t) => String(t).replace(/(\d+) dégâts/g, (x, n) => `${d
 // ---------------------------------------------------------------- la partie
 let DID = 0;
 function melangeD(a, rng) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function nouvelleDefense(heros, rng, diff) {
+function nouvelleDefense(heros, rng, diff, pal) { // pal (29/11, lot 3a) = { k:palier, B:bonusHerosPvE du héros } : la partie suit le palier
   rng = rng || Math.random;
   const D = { v3:true, heros, rng, diff:DIFFS_D[diff] ? diff : 'normal', jaugeRes:0, porte:DEF.porte, porteMax:DEF.porte, pc:DEF.pcDepart, des:[], relance:0, sortesVues:[], killsPC:0,
     rempart:Array(9).fill(null), monstres:[], vague:0, pas:0, repit:0, tour:0, jauge:0, deplace:false, double:false, cri:0,
     kills:0, sansDegats:0, pouvoirsT:0, ultimes:0, degatsVague:0, log:[], fini:null, fx:[],
     pieges:{}, bonus:{}, choix:null, piegesPoses:0, maxCanons:0, degatsDerniere:0 };
   if (heros === 'aldric') { D.porte += REG.aldric.porte; D.porteMax += REG.aldric.porte; }
+  if (pal) palierDefense(D, pal.B, pal.k);
   apparitionsD(D); debutTourD(D); return D;
 }
 const logD = (D, t) => { D.log.unshift(t); if (D.log.length > 120) D.log.length = 120; };
@@ -278,6 +279,19 @@ function suiviDefense(D, B) {
   D.porte += bp; D.porteMax += bp; D.pc += pc;
   D.fd = Math.round((1 + SUIVI_DEF.deg * r) * 100) / 100;
   D.fs = Math.round((1 + SUIVI_DEF.vie * r + SUIVI_DEF.viePC * pc) * 100) / 100;
+  return { bp, pc };
+}
+// 29/11 (LOT 3a, la récolte) : LES PALIERS remplacent la difficulté choisie ET le suivi du héros. Palier I = Facile, II = Normal, III = Difficile,
+// puis au-dessus : Difficile avec des monstres plus solides (vie, boss compris) et qui frappent plus fort. Le héros garde ses stats :
+// la porte gagne ses PV (+15 au plus, SUIVI_DEF.porteMax) et ses PC de départ ; les monstres, eux, ne le suivent plus.
+// PAL_DEFENSE.k[palier − 1] = [difficulté, vie ×, coups ×], puis la pente après le dernier cran. Réglé au simulateur (section 13 de Architecture-des-modes-29-11.md).
+const PAL_DEFENSE = { k:[['facile', 1, 1], ['normal', 1.3, 1.2], ['difficile', 1.5, 1.35], ['difficile', 2, 1.6], ['difficile', 2.5, 1.8]], pente:[.4, .15] };
+function palierDefenseK(k) { const T = PAL_DEFENSE.k, d = T[Math.min(k, T.length) - 1].slice(), e = Math.max(0, k - T.length); d[1] += PAL_DEFENSE.pente[0] * e; d[2] += PAL_DEFENSE.pente[1] * e; return d; }
+function palierDefense(D, B, k) {
+  k = Math.max(1, k | 0 || 1); const d = palierDefenseK(k); D.palier = k; D.diff = d[0];
+  const bp = Math.min(SUIVI_DEF.porteMax, Math.max(0, (B && B.pv) || 0)), pc = Math.max(0, (B && B.pc) || 0);
+  D.porte += bp; D.porteMax += bp; D.pc += pc;
+  D.fs = Math.round(d[1] * 100) / 100; D.fd = Math.round(d[2] * 100) / 100;
   return { bp, pc };
 }
 const dgM = (m, D) => { const d = m.dg || MONSTRES[m.t].dg; return D && D.fd > 1 ? Math.round(d * D.fd) : d; };
@@ -589,7 +603,7 @@ function apparitionsD(D) {
     if (elite) { m.elite = true; m.dg = Math.round(M.dg * ELITE.dg); const ps = Object.keys(POUVOIRS_ELITE).filter(k => !(k === 'regen' && M.regen) && !(k === 'meneur' && M.etendard)); m.pouv = ps[Math.floor(D.rng() * ps.length)]; }
     D.monstres.push(m); });
   D.pas++;
-  if (D.pas >= V.length) { if (!D.degatsVague) D.sansDegats++; D.vague++; if (D.heros === 'aldric') D.porte = Math.min(D.porteMax, D.porte + REG.aldric.porteVague); if (typeof guildeEvt === 'function' && D.vague > (D.xpDes || 0)) { guildeEvt('defense_vague', 1, { heros:D.av || D.heros, voie:D.heros }); /* 29/11 : + 1 éclat du héros (heros-etoiles.js) */ if (DIFFS_D[diffD(D)].xp && typeof gagneXP === 'function' && typeof XP_EVT !== 'undefined') gagneXP(Math.round(XP_EVT.defense_vague * DIFFS_D[diffD(D)].xp), 'Vague tenue en Difficile'); } /* 27/11 : reparti d'un point de sauvegarde, les vagues déjà récompensées ne redonnent rien */ D.pas = 0; D.repit = DEF.repit; if (D.vague < VAGUES.length || D.sansFin) D.choix = tirageBonus(D); }
+  if (D.pas >= V.length) { if (!D.degatsVague) D.sansDegats++; D.vague++; if (D.heros === 'aldric') D.porte = Math.min(D.porteMax, D.porte + REG.aldric.porteVague); if (typeof guildeEvt === 'function' && D.vague > (D.xpDes || 0)) { guildeEvt('defense_vague', 1, Object.assign({ heros:D.av || D.heros, voie:D.heros }, D.gain && typeof Paliers !== 'undefined' ? Paliers.info(D.gain, false) : {})); /* 29/11 (lot 3a) : × le palier */ /* 29/11 : + 1 éclat du héros (heros-etoiles.js) */ if (!D.palier && DIFFS_D[diffD(D)].xp && typeof gagneXP === 'function' && typeof XP_EVT !== 'undefined') gagneXP(Math.round(XP_EVT.defense_vague * DIFFS_D[diffD(D)].xp), 'Vague tenue en Difficile'); } /* 27/11 : reparti d'un point de sauvegarde, les vagues déjà récompensées ne redonnent rien */ D.pas = 0; D.repit = DEF.repit; if (D.vague < VAGUES.length || D.sansFin) D.choix = tirageBonus(D); }
 }
 function finTourD(D) {
   if (D.fini) return;

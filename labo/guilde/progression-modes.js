@@ -27,17 +27,21 @@ function bonusMode(id) {
   } catch (e) { console.error(e); }
   return B;
 }
-function texteBonus(id) {
+// 29/11 (lot 3a) : palier = vrai dans les modes de récolte branchés (crypte au hasard, Descente, Fosse) : les monstres ne suivent plus le héros,
+// ils suivent le palier choisi. « +1 carte » (main) y devient un dé : c'est le « 🎲 bonus de départ » (bonusHerosPvE fusionne main et dés).
+function texteBonus(id, palier) {
   const B = bonusMode(id);
-  const p = [B.pv && `❤ +${B.pv}`, B.bouclier && `🛡 ${B.bouclier}`, B.relance && `🎲 +${B.relance} relance`, B.des && `🎲 +${B.des} dé`].filter(Boolean);
-  if (B.fs > 1.05) p.push('👹 les monstres suivent ton héros (plus solides, coups plus forts)'); // 27/11 soir : plus un « × force » trompeur
+  const p = [B.pv && `❤ +${B.pv}`, B.bouclier && `🛡 ${B.bouclier}`, B.relance && `🎲 +${B.relance} relance`, B.des && `🎲 +${B.des} dé (bonus de départ)`].filter(Boolean);
+  if (palier) { if (p.length) p.push('🏔 les monstres suivent le palier choisi, pas ton héros'); }
+  else if (B.fs > 1.05) p.push('👹 les monstres suivent ton héros (plus solides, coups plus forts)'); // 27/11 soir : plus un « × force » trompeur
   return p.length ? `Ta progression : ${p.join(' · ')}` : 'Fais monter ton héros (niveau, rang, équipement) dans « Mes héros » : il sera plus fort ici aussi.';
 }
 // une récompense d'armurerie à la victoire : sûre avec 3 étoiles, 1 chance sur 4 sinon. Renvoie le nom de l'objet ou null.
-function butinArmurerie(etoiles, graine) {
+// 29/11 (lot 3a) : bonus = chance en plus donnée par le palier (paliers.js, butin). (Lot 4 : le plafond de niveau d'objet du palier se branchera ici et dans guildeEvt.)
+function butinArmurerie(etoiles, graine, bonus) {
   if (typeof lireEtoiles !== 'function' || typeof EQUIP_VAL === 'undefined') return null;
   const r = Math.abs(Math.sin(graine || Date.now())) % 1;
-  if (etoiles < 3 && r > .25) return null;
+  if (etoiles < 3 && r > .25 + (bonus || 0)) return null;
   const cles = Object.keys(EQUIP_VAL), k = cles[Math.floor((r * 997) % 1 * cles.length)];
   // armurerieAjoute() d'heros-etoiles.js a besoin d'aventure.js (EQUIP) : on écrit ici directement dans l'armurerie (même clé)
   try { const d = lireEtoiles(); d.armurerie[k] = (d.armurerie[k] || 0) + 1; ecrireEtoiles(d); } catch (e) { return null; }

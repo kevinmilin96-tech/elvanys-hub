@@ -93,7 +93,7 @@ function ficheHerosHTML(id) {
       <div><b>${H.niv}</b><span>Niveau</span></div><div><b>${pvTot}</b><span>❤ PV</span></div><div><b>${S.att}</b><span>⚔ Attaque</span></div><div><b>${S.def}</b><span>🛡 Défense</span></div>
       <div><b>${S.agi}</b><span>🥾 Agilité</span></div><div><b>${S.bouclier}</b><span>🛡 Bouclier</span></div><div><b>${S.pc}</b><span>◆ PC</span></div><div><b>${S.relance + S.des + S.main}</b><span>🎲 Bonus</span></div>
     </div>
-    <p class="doux" style="font-size:.82em;color:#c9c1ea;margin:6px 2px">Tout cela compte contre les monstres (Odyssée, Crypte, Descente, Fosse, Chroniques, Défense, épreuves). Le Duel de l’Arène reste équitable.</p>
+    <p class="doux" style="font-size:.82em;color:#c9c1ea;margin:6px 2px">Tout cela rend ton héros plus fort contre les monstres (Odyssée, Crypte, Descente, Fosse, Chroniques, Défense, épreuves). Dans la Crypte au hasard, la Descente, la Fosse et la Défense, les monstres ne grandissent plus avec lui : tu choisis un 🏔 palier, et ta ⚡ Puissance ouvre les plus durs (et les mieux payés). 🎲 Bonus de départ&nbsp;: un dé de plus dans la Crypte, la Descente et la Fosse. Le Duel de l’Arène et les flashs restent équitables (stats de base).</p>
     ${typeof pouvoirsDe === 'function' ? fhPouvoirs(id) : ''}
     ${I.av && typeof avForge === 'function' ? fhDe(I.av) : ''}
     ${fhRess()}

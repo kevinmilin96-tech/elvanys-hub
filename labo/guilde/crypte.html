@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-140256"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-144126"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -159,18 +159,18 @@
 <div class="flash" id="flash"></div>
 <div id="fen"></div>
 <script src="musique.js?v=770d391164"></script>
-<script src="rang.js?v=4410d7b6ab"></script>
+<script src="rang.js?v=54eefbea07"></script>
 <script src="heros-etoiles.js?v=a2d3ac97e9"></script>
-<script src="paliers.js?v=3cf5b2966e"></script>
-<script src="progression-modes.js?v=5920ac5b69"></script>
+<script src="paliers.js?v=49d2e271ab"></script>
+<script src="progression-modes.js?v=1fe4b5c14f"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script src="succes.js?v=95cd2d064d"></script>
 <script src="profil.js?v=f8f2df35d8"></script>
 <script>window.AMIS_SANS_BOUTON = true; /* 15/11 soir : la crypte du jour se compare entre amis */</script>
 <script src="amis.js?v=1b2089812c"></script>
 <script src="defis-jour.js?v=7524fb7576"></script>
-<script src="crypte-moteur.js?v=7cc81a38a6"></script>
-<script src="descente-moteur.js?v=78c53993f6"></script>
+<script src="crypte-moteur.js?v=95e3f59e97"></script>
+<script src="descente-moteur.js?v=ed260e71ba"></script>
 <script>
 // =============================================================================================== LA CRYPTE AUX SCEAUX (15/11, écran)
 // Le moteur (règles, hasard, monstres) est dans crypte-moteur.js ; ici seulement le dessin et les gestes.
@@ -399,7 +399,7 @@ function apresCoup(avant) {
       setTimeout(() => fenetre(`<div style="text-align:center"><img src="portraits/m-${g.m}.webp" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:16px;box-shadow:0 0 0 3px #ff6b5a,0 0 30px #ff6b5a99"><h2 style="color:#ff8a7a">♛ Phase ${g.phase}${g.phase === g.viesMax ? " · la dernière" : ""}</h2><p>${ligne.replace('♛ ', '')} !</p><p>Nouveaux sceaux, et une nouvelle arme :<br><b>${T.e} ${T.n}</b> : ${T.d}</p><button class="go" onclick="fenetre('')">À l’attaque !</button></div>`), 900); } }
   if (n > 0) {
     son('tombe'); if (S.chaine > 1) bulle(`Chaîne ×${S.chaine} !`); else bulle('💀 Il tombe !');
-    if (typeof guildeEvt === 'function' && S.flash !== 'libre') guildeEvt('salle', n, { heros:herosS(S).prog, voie:S.heros }); // 29/11 (lot 1) : un flash rejoué « pour le plaisir » ne paie plus
+    if (typeof guildeEvt === 'function' && S.flash !== 'libre') guildeEvt('salle', n, Object.assign({ heros:herosS(S).prog, voie:S.heros }, gainInfo(false))); // 29/11 (lot 3a) : × le palier // 29/11 (lot 1) : un flash rejoué « pour le plaisir » ne paie plus
     if (typeof guildeEvt === 'function' && !(typeof DR !== 'undefined' && DR)) guildeEvt('crypte_tombe', n); // 22/11 : quête du jour
     visibles().forEach(c => c.neuve = true);
   }
@@ -513,6 +513,9 @@ function regles() {
     <button class="go" onclick="fenetre('')">À l’attaque !</button>`);
 }
 
+// 29/11 (LOT 3a, la récolte) : ce que rapporte la partie (paliers.js) : la crypte au hasard (S.gain) ou la Descente (DR.gain) ; rien pour le jour et le flash
+const gainS = () => (typeof DR !== 'undefined' && DR && DR.gain) || (S && S.gain) || null;
+const gainInfo = fin => { const G = gainS(); return G && typeof Paliers !== 'undefined' ? Paliers.info(G, fin) : {}; };
 // ------------------------------------------------------------------ fin d'une partie
 function finPartie() {
   if (S && !S.journalEnvoye && typeof guildeJournal === 'function') { S.journalEnvoye = true; guildeJournal(typeof DR !== 'undefined' && DR ? 'descente-combat' : 'crypte', { heros:S.heros, resultat:S.fin, journal:[...(S.journal || [])].reverse(), resume:{ score:S.score, pv:S.pv, tour:S.tour, variante:S.variante, etage:S.etage } }); } // 15/11 soir : carnet des parties
@@ -531,8 +534,9 @@ function finPartie() {
   if (duJour && typeof amisAgir === 'function') try { amisAgir('signal'); } catch (e) {} // la carte de profil (avec le score du jour) part chez les amis
   let objet = null;
   // 29/11 (lot 1, défaut du relevé) : un flash rejoué « pour le plaisir » (S.flash = 'libre') ne redonne ni le boss, ni l'objet d'armurerie : seul le 1er essai du jour paie
-  if (gagne) { son('victoire'); if (S.flash !== 'libre') { if (typeof guildeEvt === 'function') guildeEvt('boss', 1, { heros:herosS(S).prog, voie:S.heros }); objet = butinArmurerie(et, S.score + S.tour); } try { GM.jingle('victoire'); } catch (e) {} }
-  else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function' && S.flash !== 'libre') gagneXP(10, 'Crypte explorée'); }
+  const GI = gagne ? gainInfo(true) : gainInfo(false), eclatsB = Math.max(1, Math.round(5 * (GI.mult || 1)));
+  if (gagne) { son('victoire'); if (S.flash !== 'libre') { if (typeof guildeEvt === 'function') guildeEvt('boss', 1, Object.assign({ heros:herosS(S).prog, voie:S.heros }, GI)); objet = butinArmurerie(et, S.score + S.tour, GI.butin); } try { GM.jingle('victoire'); } catch (e) {} }
+  else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function' && S.flash !== 'libre') gagneXP(Math.max(1, Math.round(10 * (GI.mult || 1))), 'Crypte explorée'); }
   try { localStorage.removeItem(CLE_PARTIE); } catch (e) {}
   dessine();
   fenetre(`<h2>${gagne ? '🏆 La crypte est à toi !' : '☠ La crypte t’a eu…'}</h2>
@@ -541,7 +545,8 @@ function finPartie() {
     ${S.defis ? `<div style="font-size:.92em">${C.defisEtat(S).map(d => `<p style="margin:4px 0">${d.ok ? '⭐' : '☆'} ${d.e} <b>${d.n}</b> : ${d.d}</p>`).join('')}</div>${gagne ? '' : '<p style="color:var(--doux);font-size:.9em;text-align:center">Les étoiles se gagnent seulement avec une victoire.</p>'}` : ''}
     ${duJour ? amisJourHTML() : ''}${flashTxt}
     ${gagne ? (S.defis ? '' : S.flash ? `<p style="color:var(--doux);font-size:.9em;text-align:center">${S.fdefis ? defisJourTexte(C.FLASH_DEFIS, S.fdefis, S) : ''}</p>` : `<p style="color:var(--doux);font-size:.9em;text-align:center">★★ : finir avec 12 PV ou plus · ★★★ : 25 PV ou plus.</p>`) : `<p style="color:var(--doux);text-align:center">${S.gardien ? 'Tu étais devant le Gardien !' : `Il restait ${S.cols.reduce((t, c) => t + c.length, 0)} monstres.`} Astuce : vide d’abord les monstres qui frappent fort, et garde le creuset pour les sceaux difficiles.</p>`}
-    ${gagne && S.flash !== 'libre' ? `<p style="text-align:center">✨ +5 éclats de ${herosS(S).nom}${objet ? ` · 🎒 <b>${objet}</b> rejoint ton armurerie` : ''}</p>` : ''}
+    ${S.gain && typeof Paliers !== 'undefined' ? Paliers.texteFin(S.gain) : ''}
+    ${gagne && S.flash !== 'libre' ? `<p style="text-align:center">✨ +${eclatsB} éclats de ${herosS(S).nom}${objet ? ` · 🎒 <b>${objet}</b> rejoint ton armurerie` : ''}</p>` : ''}
     <p style="text-align:center;color:var(--doux);font-size:.9em">Meilleur score : ${D.meilleur} · ${D.victoires} victoire${D.victoires > 1 ? 's' : ''} sur ${D.parties}</p>
     <button class="go" onclick="fenetre('');S=null;accueil()">Retour à l’entrée de la crypte</button>`);
 }
@@ -565,7 +570,7 @@ function defCrypte() {
   const mesB = Object.keys(E.breloques).filter(k => E.breloques[k] > 0);
   return { jeu:'crypte', herosId:() => choixH, paliers:m => m === 'hasard' || m === 'descente' ? 'recolte' : null, paliersMode:m => m === 'descente' ? 'descente' : 'crypte', equitable:m => m === 'flash', /* 29/11 lot 1 : jour et flash = équitables (famille 1) ; lot 2 : le flash joue aux stats de base */ titre:'🪦 La Crypte aux Sceaux', retour:'menu.html', regles:"CFG.mode==='descente'?descenteRegles():regles()",
     heros:() => choixHerosHTML('accueil'),
-    fiche:() => `${haInfo(choixH) ? `⚔ <b>${haEsc(haInfo(choixH).nom)}</b>, ${haEsc(haInfo(choixH).titre)} · la voie de ${HER[vJ()].n}.<br>` : ''}⚡ <b>${C.POUVOIRS[vJ()].n}</b> : ${C.POUVOIRS[vJ()].d}<br>${CFG.mode === 'flash' ? `❤ ${FLASH_PV} PV dans le flash.` : `❤ ${C.PV_HEROS} PV dans la crypte.<br>✨ ${texteBonus(pJ())}`}`,
+    fiche:() => `${haInfo(choixH) ? `⚔ <b>${haEsc(haInfo(choixH).nom)}</b>, ${haEsc(haInfo(choixH).titre)} · la voie de ${HER[vJ()].n}.<br>` : ''}⚡ <b>${C.POUVOIRS[vJ()].n}</b> : ${C.POUVOIRS[vJ()].d}<br>${CFG.mode === 'flash' ? `❤ ${FLASH_PV} PV dans le flash.` : `❤ ${C.PV_HEROS} PV dans la crypte.<br>✨ ${texteBonus(pJ(), CFG.mode === 'hasard' || CFG.mode === 'descente')}`}`,
     modes:[
       { k:'jour', e:'🗓️', n:'Crypte du jour', img:'menu-recu/mode-crypte.webp',
         desc:() => 'La même crypte pour tout le monde aujourd’hui : compare ton score avec tes amis.' + amisJourHTML(),
@@ -596,18 +601,20 @@ function defCrypte() {
       : [ { k:'breloque', titre:'🔮 Ta breloque', aide:mesB.length ? 'Gagnées sur les boss, elles restent.' : 'Pas encore de breloque : bats un boss d’étage pour en gagner une.',
             choix:[{ v:'aucune', n:'Aucune', d:'Descendre les mains vides.' }].concat(mesB.map(k => ({ v:k, n:`${D_.BRELOQUES[k].e} ${D_.BRELOQUES[k].n}`, d:D_.BRELOQUES[k].d }))), def:E.equipee && mesB.includes(E.equipee) ? E.equipee : 'aucune' },
           { k:'pacte', titre:'🩸 Un pacte ? (plus dur, plus de points)', choix:[{ v:'aucun', n:'Pas de pacte', d:'La descente normale.' }].concat(Object.entries(D_.PACTES).map(([k, p]) => ({ v:k, n:`${p.e} ${p.n.replace('Pacte ', '')} ×${String(p.score).replace('.', ',')}`, d:p.d }))) } ]
-          .concat((E.profMax || 0) > 0 ? [{ k:'prof', titre:'🕳 Profondeur (une descente gagnée ouvre la suivante)', choix:Array.from({ length:Math.min(10, E.profMax) + 1 }, (_, p) => ({ v:p, n:String(p), d:p ? `Score ×${(1 + .1 * p).toFixed(1)} : ${D_.PROFONDEURS.slice(1, p + 1).join(' · ')}` : 'La descente normale.' })) }] : [])
+          // 29/11 (lot 3a) : plus d'option « Profondeur » : elle suit le PALIER choisi (palier I = 0, II = 1… 10 au plus), ses règles restent
+          .concat([{ k:'profP', titre:'🕳 La profondeur suit le palier', aide:(p => p ? `Profondeur ${p} (score ×${(1 + .1 * p).toFixed(1).replace('.', ',')})&nbsp;: ${D_.PROFONDEURS.slice(1, p + 1).join(' · ')}` : 'Palier I&nbsp;: la descente normale, sans règle de profondeur.')(Math.min(10, (+((CFG.opts.descente || {}).palier) || (typeof Paliers !== 'undefined' ? Paliers.choisi('descente') : 1)) - 1)) }])
           .concat([{ k:'duJour', titre:'🗓️ La descente du jour ?', choix:[{ v:'non', n:'Non, au hasard', d:'3 étages · 5 combats, 3 haltes et un boss par étage.' }, { v:'oui', n:'🗓️ Celle du jour', d:`${rjD.e} Règle du jour : ${rjD.n} (${rjD.d}). La même pour tout le monde aujourd’hui (toute la réserve est ouverte). ${(E.jours || {})[jour()] ? `Ton record du jour : ${E.jours[jour()].score}` : 'Pas encore tentée.'}` }] }]),
     resume:(m, v) => { const h = haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HER[vJ()].n;
       if (m === 'jour') return `🗓️ Crypte du jour · <b>${h}</b> · ${vj.n} · ${rj.n}`;
       if (m === 'flash') return `⚡ Flash du jour · <b>${h}</b>${flashDuJour() ? ' · pour le plaisir' : ''}`;
-      if (m === 'hasard') return `🎲 Au hasard · <b>${h}</b> · ${v.plateau === 'hasard' ? 'plateau au hasard' : C.VARIANTES[v.plateau].n}${v.regle !== 'aucune' ? ' · ' + C.REGLES[v.regle].n : ''}`;
-      return `🗺️ Descente${v.duJour === 'oui' ? ' du jour' : ''} · <b>${h}</b>${v.breloque !== 'aucune' ? ' · ' + D_.BRELOQUES[v.breloque].e : ''} · ${v.pacte === 'aucun' ? 'sans pacte' : D_.PACTES[v.pacte].n}${v.prof ? ' · profondeur ' + v.prof : ''}`; },
+      const pal = k => typeof Paliers !== 'undefined' && v.palier ? ` · 🏔 ${Paliers.par(v.palier).n}${Paliers.resume(k)}` : '';
+      if (m === 'hasard') return `🎲 Au hasard · <b>${h}</b> · ${v.plateau === 'hasard' ? 'plateau au hasard' : C.VARIANTES[v.plateau].n}${v.regle !== 'aucune' ? ' · ' + C.REGLES[v.regle].n : ''}${pal('crypte')}`;
+      return `🗺️ Descente${v.duJour === 'oui' ? ' du jour' : ''} · <b>${h}</b>${v.breloque !== 'aucune' ? ' · ' + D_.BRELOQUES[v.breloque].e : ''} · ${v.pacte === 'aucun' ? 'sans pacte' : D_.PACTES[v.pacte].n}${v.palier && v.palier > 1 ? ' · profondeur ' + Math.min(10, v.palier - 1) : ''}${pal('descente')}`; },
     lancer:(m, v) => {
-      if (m === 'descente') { equipeSans(v.breloque === 'aucune' ? null : v.breloque); choixPacte = v.pacte === 'aucun' ? null : v.pacte; choixProf = +(v.prof || 0); try { localStorage.removeItem('guilde-descente-partie'); } catch (e) {} return lanceDescente(v.duJour === 'oui'); }
+      if (m === 'descente') { equipeSans(v.breloque === 'aucune' ? null : v.breloque); choixPacte = v.pacte === 'aucun' ? null : v.pacte; choixProf = Math.min(10, Math.max(0, (+v.palier || 1) - 1)); choixPalD = +v.palier || 1; try { localStorage.removeItem('guilde-descente-partie'); } catch (e) {} return lanceDescente(v.duJour === 'oui'); }
       try { localStorage.removeItem(CLE_PARTIE); } catch (e) {}
       if (m === 'flash') return lanceFlash();
-      lance(m === 'jour', m === 'hasard' ? { variante:v.plateau === 'hasard' ? null : v.plateau, regle:v.regle === 'aucune' ? null : v.regle } : null);
+      lance(m === 'jour', m === 'hasard' ? { variante:v.plateau === 'hasard' ? null : v.plateau, regle:v.regle === 'aucune' ? null : v.regle, palier:v.palier } : null);
     } };
 }
 const D_PAL = () => { const ren = lireRen(), i = D_.palierDe(ren); return D_.PALIERS[i].n; };
@@ -630,11 +637,14 @@ function lanceFlash() {
 function lance(j, o) {
   duJour = j; const D = lire(); D.heros = choixH; ecrire(D);
   const B = bonusMode(pJ());
+  // 29/11 (lot 3a) : la crypte AU HASARD suit le PALIER choisi (plus le héros) ; la crypte du jour ne change pas (lot 2b)
+  const pal = !j && typeof Paliers !== 'undefined' ? (o && o.palier) || Paliers.choisi('crypte') : null;
   // 15/11 soir : un plateau (variante), une carte spéciale et 3 défis à étoiles ; la crypte du jour tire tout de la date
   const vh = (o && o.variante) || Object.keys(C.VARIANTES)[Math.floor(Math.random() * Object.keys(C.VARIANTES).length)];
   S = C.nouvelle(vJ(), j ? 'crypte-' + jour() : 'crypte-' + Date.now() + Math.random(), B, Object.assign({ bonusF:(typeof avTrouve === 'function' && avTrouve(choixH) && avTrouve(choixH).bonus) || null,  variante:j ? C.varianteDuJour('c' + jour()) : vh, speciales:1, defis:true },
-    j ? { vies:3 /* 22/11 (l'utilisateur) : le Gardien de la crypte du jour a aussi ses 3 phases */, regle:C.regleDuJour('c' + jour()), maitre:C.regleDuJour('c' + jour()) === 'presse' ? 8 : 0 } : (o && o.regle ? { regle:o.regle, maitre:o.regle === 'presse' ? 8 : 0 } : {})));
+    pal ? { palierK:pal } : {}, j ? { vies:3 /* 22/11 (l'utilisateur) : le Gardien de la crypte du jour a aussi ses 3 phases */, regle:C.regleDuJour('c' + jour()), maitre:C.regleDuJour('c' + jour()) === 'presse' ? 8 : 0 } : (o && o.regle ? { regle:o.regle, maitre:o.regle === 'presse' ? 8 : 0 } : {})));
   S.av = haInfo(choixH) ? haInfo(choixH).id : null; // 15/11 soir : le héros d'aventure (gardé dans la sauvegarde)
+  if (pal) S.gain = Paliers.debut('crypte', pal); // 29/11 (lot 3a) : ce que rapportera la partie (gardé dans la sauvegarde)
   oublie();
   S.des.forEach(d => d.neuf = true); visibles().forEach(c => c.neuve = true); sel = null; mode = null;
   son('melange'); dessine();
@@ -644,7 +654,7 @@ if (typeof GM !== 'undefined') { try { GM.musique('carte') /* 16/11 soir : la pi
 // 22/11 : le premier accueil est lancé après descente-ecran.js (le configurateur montre aussi la Descente)
 </script>
 <script src="configurateur.js?v=4b2147521e"></script>
-<script src="descente-ecran.js?v=298cfda301"></script>
+<script src="descente-ecran.js?v=f773697faf"></script>
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="guides-modes.js?v=e111523360"></script>
 <script>
