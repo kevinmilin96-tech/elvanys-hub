@@ -176,12 +176,12 @@ function medHTML(u, ennemi) {
   if (!u) return '<div class="med vide"></div>';
   const art = artU(u), a = u.a + (u.bonusA || 0), v = u.v + (u.bonusV || 0);
   return `<div class="u med ${ennemi ? 'ennemi' : ''} ${u.key === 'capitaine' ? 'capitaine' : ''} ${u.boss ? 'boss' : ''}" data-id="${u.id}" onclick="ficheUnite('${u.id}', event)">
-    <div class="rond" style="${art ? `background-image:${bgU(u, art)}` : ''}">${art ? '' : '👹'}</div>${u.sbire ? `<span class="sbire" title="${{ soigne:'Soigneur', totem:'Totem', etendard:'Étendard', invoque:'Invocateur' }[u.sbire]}">${{ soigne:'✚', totem:'🗿', etendard:'🚩', invoque:'💀' }[u.sbire]}</span>` : ''}<div class="pvb" data-max="${v}"><i style="width:100%"></i></div><span class="nm">${u.n}${u.star ? ' ' + '★'.repeat(u.star) : ''}</span><div class="av"><span>⚔ ${a}</span><span>❤ ${v}</span></div></div>`;
+    <div class="rond" style="${art ? `background-image:${bgU(u, art)}` : ''}">${art ? '' : '👹'}</div>${u.sbire ? `<span class="sbire" title="${{ soigne:'Soigneur', totem:'Totem', etendard:'Étendard', invoque:'Invocateur' }[u.sbire]}">${{ soigne:'✚', totem:'🗿', etendard:'🚩', invoque:'💀' }[u.sbire]}</span>` : ''}<div class="pvb" data-max="${v}"><i style="width:100%"></i></div><span class="nm">${u.n}${u.star ? ' ' + '★'.repeat(u.star) : ''}</span><div class="av ${(String(a) + v).length >= 5 ? 'tl' : (String(a) + v).length >= 4 ? 'l' : ''}"><span>⚔${a}</span><span>❤${v}</span></div></div>`; // 29/11 soir : pastilles qui restent dans le médaillon, même à 3 chiffres
 }
 function ligneMed(P, r, ennemi, top, dx) { return `<div class="lignemed" style="top:${top}%;left:${dx}%">${[0, 1, 2].map(i => medHTML(P[r][i], ennemi)).join('')}</div>`; }
 const elU = id => document.querySelector(`[data-id="${id}"]`);
 function flotteU(id, txt, cls) { const el = elU(id); if (!el) return; const d = document.createElement('div'); d.className = cls || 'dg'; d.textContent = txt; el.appendChild(d); setTimeout(() => d.remove(), 900 / vitesse); }
-function vieU(id, v) { const el = elU(id); if (!el) return; const s = el.querySelector('.av span:last-child'); if (s) s.textContent = '❤ ' + Math.max(0, v);
+function vieU(id, v) { const el = elU(id); if (!el) return; const s = el.querySelector('.av span:last-child'); if (s) s.textContent = '❤' + Math.max(0, v);
   const b = el.querySelector('.pvb'); if (b) { const m = +b.dataset.max || 1, i = b.querySelector('i'); i.style.width = Math.max(0, Math.min(100, v / m * 100)) + '%'; i.style.background = v / m > .5 ? '#3fd06a' : v / m > .25 ? '#f0b429' : '#e5452e'; } }
 // 14/11 (l'utilisateur : « pas d'animation, pas de griffure, pas de perte de vie, des pions qui tremblent sans bruit ») : les effets du combat
 const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.width / 2]; };

@@ -137,6 +137,9 @@
   .med.capitaine .rond { border-color:#fff3c4; box-shadow:0 0 16px #f3c96b; }
   .med .nm { display:block; margin-top:-6px; font-weight:bold; text-shadow:0 1px 2px #000, 0 0 5px #000; line-height:1.05; position:relative; }
   .med .av { display:flex; justify-content:center; gap:3px; margin-top:2px; } .med .av span { border-radius:9px; padding:0 5px; font-weight:bold; font-size:1.1em; }
+  /* 29/11 soir (l'utilisateur : « ⚔15 ❤112 sous Fez se chevauchent avec la recrue voisine ») : les pastilles tiennent dans la largeur du médaillon */
+  .med .av { width:100%; flex-wrap:nowrap; gap:2px; font-size:12px !important; } .med .av span { white-space:nowrap; padding:0 3px !important; font-size:13px !important; line-height:1.35; color:#fff !important; text-shadow:0 1px 1px #0009; }
+  .med .av.l span { font-size:11.5px !important; padding:0 2px !important; } .med .av.tl span { font-size:10px !important; padding:0 2px !important; letter-spacing:-.4px; }
   .med .av span:first-child { background:linear-gradient(#f7a23a, #b8540f); } .med .av span:last-child { background:linear-gradient(#5fd07a, #1f7a3a); }
   .med.frappe { transform:translateY(-12px) scale(1.12); } .med.ennemi.frappe { transform:translateY(12px) scale(1.12); }
   .scene .journal { position:absolute; left:8px; right:8px; bottom:8px; max-height:none; background:#000a; z-index:3; font-size:.78em; transition:opacity .4s; }
