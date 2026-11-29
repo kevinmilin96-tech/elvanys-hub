@@ -45,7 +45,7 @@ function envieRendezVous() {
   L.push(['voyage', '⛵', 'Le voyage du jour', vf ? `Meilleur score ${vj.best}` : 'Une carte, un boss pour tous', !!vf, "envieVa('expedition-v4.html?jour=1')"]);
   const de = ENV_J('guilde-defense-etoiles', {})[envJourUTC()];
   const defi = typeof defiDuJourD === 'function' ? defiDuJourD().n : envDefiD();
-  L.push(['defense', '🏰', 'Le défi de la Défense', de ? '★'.repeat(de) + ' · ' + defi : 'Défi : ' + defi, !!de, "envieVa('defense.html')"]);
+  L.push(['defense', '🏰', 'Le défi de la Défense', de ? '★'.repeat(de) + ' · ' + defi : 'Défi : ' + defi, !!de, "envieVa('defense.html?jour=1')"]);
   // 23/11 (l'utilisateur : « le panneau Aujourd'hui ne peut pas avoir de truc hebdomadaire ») : le Duel de la semaine en sort ; à la place, le duel éclair du jour
   const ec = ENV_J('guilde-eclair', {})[envJourLocal()];
   L.push(['eclair', '⚡', 'Le duel éclair du jour', ec ? et(ec) : '≈ 3 minutes, le même pour tous' + prix, !!ec, "envieVa('duel.html?eclair=1')"]);

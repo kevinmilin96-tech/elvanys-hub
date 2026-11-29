@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-181008"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-183840"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -178,7 +178,7 @@ const herosAventureOdy = () => haListe().map(a => haInfo('av:' + a.id)).map(i =>
   ? `<button onclick="location.href='duel.html?tuto=1'" style="opacity:.55">${haImg(i, 'filter:grayscale(1)')}🔒 ${haEsc(i.nom)}<br><small style="color:var(--doux)">Fais le tutoriel</small></button>`
   : `<button onclick="commence('${i.cle}')">${haImg(i, `box-shadow:0 0 0 2px ${i.couleur}`)}${haEsc(i.nom)}<small class="ha-t">⚔ ${haEsc(i.titre)}</small><small style="color:var(--doux)">${Math.round(HEROS[i.voie].pv * (ODY_PV[i.voie] || 1.8))} PV en Odyssée</small></button>`).join('');
 
-const VERSION = '20261129-181008';
+const VERSION = '20261129-183840';
 function verifieVersion() {
   fetch('version.txt?t=' + Date.now(), { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim(); if (!v || v === VERSION || document.getElementById('majbar')) return;
@@ -197,15 +197,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) veri
 <script src="heros-etoiles.js?v=1ed984f661"></script>
 <script src="paliers.js?v=ca15dd1148"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
+<script src="succes.js?v=3d51d9abc3"></script>
+<script src="profil.js?v=f8f2df35d8"></script>
+<script>window.AMIS_SANS_BOUTON = true; /* 29/11 (lot 2b) : le défi du jour se compare entre amis */</script>
+<script src="amis.js?v=2d8175f686"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="guide.js?v=ec1d97f2b8"></script>
-<script src="odyssee.js?v=d709d661a9"></script>
+<script src="odyssee.js?v=bcdd0332fc"></script>
 <script src="bestiaire.js?v=202461b072"></script>
-<script src="aventure.js?v=78f58d0886"></script>
+<script src="aventure.js?v=13799816b0"></script>
 <script src="odyssee-sansfin.js?v=7b3807249c"></script>
 <script src="pantheon.js?v=1a6f59e92e"></script>
 <script src="configurateur.js?v=b3128cbf7c"></script>
-<script src="odyssee-config.js?v=e3a4c4c301"></script>
+<script src="odyssee-config.js?v=4c60a6d4a5"></script>
 <script src="chronique.js?v=ecf982cfcc"></script>
 <script>
 // le moteur du Duel n'est pas chargé ici : les cartes de l'Odyssée appellent degats/soin seulement en combat (dans duel.html)
@@ -936,7 +940,7 @@ function abandon() { fenetre(`<h2>⏏ Quitter</h2><p>Ton Odyssée est gardée da
 function finPartie(gagne, texte) {
   if (R && R.aventure && !R.aventure.fini && !(gagne && R.aventure.chapitre >= 3)) return gagne ? campAventure() : mortAventure(texte); // 14/11 nuit : la Grande aventure continue
   const nom = odyNom(R), C = CH(), f = finOdysseeRun(R, gagne); R = null;
-  chronique([gagne ? C.victoire(nom) : C.defaite(nom), f.premiereFin ? CHRON_FIN(nom) : null], () => fenetre(`<h2>${gagne ? '🏆 L’île est libre !' : '💀 Fin de l’Odyssée'}</h2><p>${texte}</p>${f.premiereFin ? '<p style="text-align:center;font-size:1.1em">🌟 Tu reçois le titre <b style="color:var(--or)">Héros de l’Odyssée</b> !</p>' : ''}${f.ascNouveau ? `<p style="text-align:center">⛰ <b>Ascension ${f.ascNouveau}</b> débloquée sur cette île : ${ASCENSION[f.ascNouveau].n}.</p>` : ''}${f.inscrit === 'nouveau' ? `<p style="text-align:center">🏛 <b>${nom}</b> est inscrit au <b>Panthéon des Légendes</b> : titre « Briseur de Néant » et +5 PV pour ses prochaines Odyssées. Le Roi sans visage t’attend maintenant dans l’Arène.</p>` : ''}${f.briseMiroir ? `<p style="text-align:center">🪞 <b>Défi Brise-Miroir réussi !</b> Choisis une récompense pour toujours :</p><div class="choixv">${recompensesRestantes().map(k => `<button onclick="choisirRecompense('${k}');this.parentNode.innerHTML='✅ ${RECOMPENSES[k].n} : ${RECOMPENSES[k].d.replace(/'/g, '’')}'">${RECOMPENSES[k].e} <b>${RECOMPENSES[k].n}</b><small>${RECOMPENSES[k].d}</small></button>`).join('')}</div>` : ''}<div class="score">${f.score} points</div>
+  chronique([gagne ? C.victoire(nom) : C.defaite(nom), f.premiereFin ? CHRON_FIN(nom) : null], () => fenetre(`<h2>${gagne ? '🏆 L’île est libre !' : '💀 Fin de l’Odyssée'}</h2><p>${texte}</p>${f.premiereFin ? '<p style="text-align:center;font-size:1.1em">🌟 Tu reçois le titre <b style="color:var(--or)">Héros de l’Odyssée</b> !</p>' : ''}${f.ascNouveau ? `<p style="text-align:center">⛰ <b>Ascension ${f.ascNouveau}</b> débloquée sur cette île : ${ASCENSION[f.ascNouveau].n}.</p>` : ''}${f.inscrit === 'nouveau' ? `<p style="text-align:center">🏛 <b>${nom}</b> est inscrit au <b>Panthéon des Légendes</b> : titre « Briseur de Néant » et +5 PV pour ses prochaines Odyssées. Le Roi sans visage t’attend maintenant dans l’Arène.</p>` : ''}${f.briseMiroir ? `<p style="text-align:center">🪞 <b>Défi Brise-Miroir réussi !</b> Choisis une récompense pour toujours :</p><div class="choixv">${recompensesRestantes().map(k => `<button onclick="choisirRecompense('${k}');this.parentNode.innerHTML='✅ ${RECOMPENSES[k].n} : ${RECOMPENSES[k].d.replace(/'/g, '’')}'">${RECOMPENSES[k].e} <b>${RECOMPENSES[k].n}</b><small>${RECOMPENSES[k].d}</small></button>`).join('')}</div>` : ''}<div class="score">${f.score} points</div>${String(f.graine || '').startsWith('jour-') && typeof amisJourListe === 'function' ? `${f.jourNouveau ? '<p style="text-align:center;color:var(--or)">🗓 Meilleur score de l’île du jour !</p>' : ''}${amisJourListe('ile', String(f.graine).slice(5, 15))}` : ''}
   <table>${f.sansfin ? `<tr><td>🪜 Étage atteint</td><td>${f.etage}</td></tr>` : ''}<tr><td>Cases explorées</td><td>${f.cases}</td></tr><tr><td>Combats gagnés</td><td>${f.victoires}${f.combats > f.victoires ? ` (sur ${f.combats} livrés)` : ''}</td></tr>${f.combatsIle ? `<tr><td>Combats de l’île faits</td><td>${f.combats} sur ${f.combatsIle}</td></tr>` : ''}<tr><td>Tours joués</td><td>${f.tours}</td></tr><tr><td>Défis réussis</td><td>${f.defis}</td></tr><tr><td>Or restant</td><td>${f.or}</td></tr>${f.butinH ? `<tr><td>Pour tes héros</td><td>🪙 +${f.butinH.or} · 🔹 +${f.butinH.pou}</td></tr>` : ''}<tr><td>Temps de jeu</td><td>${f.duree >= 60 ? `${Math.floor(f.duree / 60)} h ${String(f.duree % 60).padStart(2, '0')}` : `${f.duree} min`}</td></tr></table>
   <p>${f.ajoutees ? `📚 <b>${f.ajoutees}</b> carte${f.ajoutees > 1 ? 's' : ''} rejoi${f.ajoutees > 1 ? 'gnent' : 'nt'} ta collection : ${f.nouvelles.map(k => CARTES[k].n).join(', ')}.` : 'Aucune carte nouvelle pour la collection cette fois.'}</p>
   <div class="choixh"><button class="or" onclick="fermer();emplacements()">💾 Emplacements</button><button onclick="location.href='menu.html'">⌂ Menu</button></div>`));

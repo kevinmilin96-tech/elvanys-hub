@@ -10,6 +10,8 @@ const AMIS_API = '/api/hub/guilde/joueur';
   try { AMIS.carte = JSON.parse(localStorage.getItem('guilde-carte') || 'null'); } catch (e) {}
   try { AMIS.vu = JSON.parse(sessionStorage.getItem('guilde-invit-vues') || '{}'); } catch (e) {}
   const css = `
+  /* 29/11 (lot 2b) : le classement du jour entre amis, pour toutes les pages (la Crypte garde sa propre mise en forme) */
+  :where(.amisj) { margin-top:8px; border:1px solid #45457a; border-radius:12px; padding:6px 10px; background:#14122a; font-size:.85em; } :where(.amisj) b { color:#f3c96b; } :where(.amisj .l) { display:flex; justify-content:space-between; padding:2px 0; } :where(.amisj .moi) { color:#9ff0b5; }
   #amis-bouton { position:fixed; left:56px; top:calc(10px + env(safe-area-inset-top)); z-index:900; height:38px; min-width:38px; padding:0 10px; border-radius:19px; border:1px solid #7cd4ff88; background:#15132bcc; color:#7cd4ff; font:bold 15px Georgia, serif; cursor:pointer; }
   #amis-bouton .pt { display:inline-block; min-width:18px; height:18px; line-height:18px; border-radius:9px; background:#7dffb0; color:#0a2a14; font-size:11px; margin-left:4px; padding:0 4px; }
   #amis-bouton .pt.rouge { background:#ff5a5a; color:#fff; }
@@ -49,6 +51,33 @@ const amisEsc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<
 // 15/11 soir : la crypte du jour (score et étoiles), pour la comparer entre amis
 amisCrypteJour.aujourdhui = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function amisCrypteJour() { try { const d = new Date(), j = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, x = (JSON.parse(localStorage.getItem('guilde-crypte') || '{}').jours || {})[j]; return x ? { d:j, s:x.score | 0, e:x.etoiles | 0 } : null; } catch (e) { return null; } }
+// 29/11 (lot 2b « défis du jour ») : l'ÎLE DU JOUR (Odyssée), le VOYAGE DU JOUR (Expéditions) et le DÉFI DU JOUR (Défense) se comparent
+// aussi entre amis. Chaque mode garde son meilleur score du jour (clé guilde-jours-amis = { ile|voyage|defense : { d, s, e } }) ; la carte
+// de profil l'emporte chez les amis (seulement ceux du jour même : d = la date du mode, celle qui tire sa carte).
+const AMIS_JOURS_CLE = 'guilde-jours-amis', AMIS_JOURS = { ile:'l’île du jour', voyage:'le voyage du jour', defense:'le défi du jour' };
+function amisJoursLit() { try { return JSON.parse(localStorage.getItem(AMIS_JOURS_CLE) || '{}') || {}; } catch (e) { return {}; } }
+// garder un score du jour (le meilleur), puis prévenir les amis ; rend vrai si c'est un nouveau meilleur score
+function amisJourGarde(mode, d, s, e) {
+  if (!AMIS_JOURS[mode] || !d) return false;
+  const J = amisJoursLit(), a = J[mode]; s = Math.max(0, s | 0); e = Math.max(0, Math.min(3, e | 0));
+  if (a && a.d === d && (a.s > s || (a.s === s && (a.e | 0) >= e))) return false;
+  J[mode] = { d, s, e }; try { localStorage.setItem(AMIS_JOURS_CLE, JSON.stringify(J)); } catch (x) {}
+  if (typeof amisAgir === 'function' && AMIS.carte) try { amisAgir('signal'); } catch (x) {}
+  return true;
+}
+// le classement du jour entre amis d'un mode (même mise en forme que la crypte du jour) ; d = la date du mode aujourd'hui
+function amisJourListe(mode, d) {
+  const quoi = AMIS_JOURS[mode] || 'ce défi';
+  if (!AMIS.carte) return `<p style="color:var(--doux,#c9c1ea);font-size:.85em;text-align:center">👥 Crée ta carte de joueur (menu, bouton 👤) pour comparer ${quoi} avec tes amis.</p>`;
+  const l = [], m = amisJoursLit()[mode];
+  if (m && m.d === d) l.push({ n:'Toi', s:m.s, e:m.e, moi:true });
+  ((AMIS.etat && AMIS.etat.amis) || []).forEach(a => { const c = a.profil && a.profil.jours && a.profil.jours[mode]; if (c && c.d === d) l.push({ n:a.pseudo, s:c.s, e:c.e }); });
+  if (l.length < 2) return `<div class="amisj">👥 <b>Aujourd’hui entre amis</b><br><span style="color:var(--doux,#c9c1ea)">${!AMIS.etat ? 'Chargement de tes amis…' : l.length ? `Aucun de tes amis n’a encore tenté ${quoi}.` : `Personne n’a encore tenté ${quoi} : à toi d’ouvrir le classement !`}</span></div>`;
+  l.sort((a, b) => b.s - a.s);
+  return `<div class="amisj">👥 <b>Aujourd’hui entre amis</b>${l.map((x, i) => `<div class="l ${x.moi ? 'moi' : ''}"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${amisEsc(x.n)}</span><span>${x.s} ${'★'.repeat(x.e || 0)}</span></div>`).join('')}</div>`;
+}
+// ce que porte la carte : seulement les scores d'aujourd'hui (une date par mode)
+function amisJoursCarte() { const J = amisJoursLit(), o = {}; Object.keys(AMIS_JOURS).forEach(k => { const x = J[k]; if (x && x.d && Date.now() - Date.parse(x.d) < 2 * 864e5) o[k] = { d:x.d, s:x.s | 0, e:x.e | 0 }; }); return Object.keys(o).length ? o : null; }
 function amisMonProfil() {
   if (typeof lireProfil !== 'function') return null;
   try {
@@ -59,7 +88,7 @@ function amisMonProfil() {
     const em = typeof EMBLEMES !== 'undefined' ? (EMBLEMES.find(x => x[0] === p.embleme) || [])[1] : '';
     let puissance = 0; if (typeof puissanceHeros === 'function') ['maelle', 'aldric', 'pip', 'oria', 'gorm', 'zephine'].forEach(id => { puissance = Math.max(puissance, puissanceHeros(id)); });
     return { portrait, fond:p.fond, couleur:p.couleur, embleme:em && em !== '—' ? em : '', cadre:p.cadre !== 'aucun' ? m(titreDe(p.cadre)) : null, titre:p.titre ? m(titreDe(p.titre)) : null,
-      devise:p.devise || '', vitrine:(p.vitrine || []).map(k => m(titreDe(k))).filter(Boolean), rang:typeof rangGuilde === 'function' ? rangGuilde() : 0, puissance, crypte:amisCrypteJour() };
+      devise:p.devise || '', vitrine:(p.vitrine || []).map(k => m(titreDe(k))).filter(Boolean), rang:typeof rangGuilde === 'function' ? rangGuilde() : 0, puissance, crypte:amisCrypteJour(), jours:amisJoursCarte() };
   } catch (e) { return null; }
 }
 async function amisAgir(action, plus) {
@@ -71,7 +100,10 @@ async function amisAgir(action, plus) {
     if (statut === 401) { AMIS.carte = null; try { localStorage.removeItem('guilde-carte'); } catch (e) {} AMIS.etat = null; amisBouton(); return null; }
     if (statut !== 200) { amisMsg(d.message || 'Le serveur ne répond pas.'); return null; }
     if (envoiProfil) try { localStorage.setItem('guilde-profil-envoye', envoiProfil); } catch (e) {}
-    AMIS.etat = d; AMIS.erreur = false; amisBouton(); amisInvitations(); return d;
+    const premier = !AMIS.etat; AMIS.etat = d; AMIS.erreur = false; amisBouton(); amisInvitations();
+    // 29/11 (lot 2b) : le classement du jour entre amis s'affiche dès que la liste arrive (le configurateur montrait « Chargement… »)
+    if (premier && typeof window !== 'undefined' && window.CFG && CFG.def && CFG.etape === 1 && document.getElementById('cfg-bas')) try { CFG.dessine(); } catch (x) {}
+    return d;
   } catch (e) { AMIS.erreur = true; amisBouton(); return null; }
 }
 // 15/11 (l'utilisateur : « créer ma carte ne fonctionne pas ») : les messages s'affichaient DERRIÈRE la fenêtre des amis ; maintenant un bandeau au-dessus de tout

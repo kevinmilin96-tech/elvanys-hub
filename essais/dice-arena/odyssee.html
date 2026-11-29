@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-181008"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-183840"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -178,7 +178,7 @@ const herosAventureOdy = () => haListe().map(a => haInfo('av:' + a.id)).map(i =>
   ? `<button onclick="location.href='duel.html?tuto=1'" style="opacity:.55">${haImg(i, 'filter:grayscale(1)')}🔒 ${haEsc(i.nom)}<br><small style="color:var(--doux)">Fais le tutoriel</small></button>`
   : `<button onclick="commence('${i.cle}')">${haImg(i, `box-shadow:0 0 0 2px ${i.couleur}`)}${haEsc(i.nom)}<small class="ha-t">⚔ ${haEsc(i.titre)}</small><small style="color:var(--doux)">${Math.round(HEROS[i.voie].pv * (ODY_PV[i.voie] || 1.8))} PV en Odyssée</small></button>`).join('');
 
-const VERSION = '20261129-181008';
+const VERSION = '20261129-183840';
 function verifieVersion() {
   fetch('version.txt?t=' + Date.now(), { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
     v = (v || '').trim(); if (!v || v === VERSION || document.getElementById('majbar')) return;
@@ -200,16 +200,16 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) veri
 <script src="succes.js?v=3d51d9abc3"></script>
 <script src="profil.js?v=f8f2df35d8"></script>
 <script>window.AMIS_SANS_BOUTON = true; /* 29/11 (lot 2b) : le défi du jour se compare entre amis */</script>
-<script src="amis.js?v=1b2089812c"></script>
+<script src="amis.js?v=2d8175f686"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="guide.js?v=ec1d97f2b8"></script>
-<script src="odyssee.js?v=d709d661a9"></script>
+<script src="odyssee.js?v=bcdd0332fc"></script>
 <script src="bestiaire.js?v=202461b072"></script>
-<script src="aventure.js?v=78f58d0886"></script>
+<script src="aventure.js?v=13799816b0"></script>
 <script src="odyssee-sansfin.js?v=7b3807249c"></script>
 <script src="pantheon.js?v=1a6f59e92e"></script>
 <script src="configurateur.js?v=b3128cbf7c"></script>
-<script src="odyssee-config.js?v=e3a4c4c301"></script>
+<script src="odyssee-config.js?v=4c60a6d4a5"></script>
 <script src="chronique.js?v=ecf982cfcc"></script>
 <script>
 // le moteur du Duel n'est pas chargé ici : les cartes de l'Odyssée appellent degats/soin seulement en combat (dans duel.html)

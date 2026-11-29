@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-181008"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-183840"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -802,7 +802,7 @@
 // Si le téléphone a gardé une ancienne page en mémoire, elle se recharge toute seule sur la nouvelle.
 // 14/11 : l'Odyssée sans fin a ses propres emplacements (odyssee.js lit SANSFIN)
 const SANSFIN = new URLSearchParams(location.search).get('sansfin') === '1', ROUTE_TITAN = new URLSearchParams(location.search).get('route') === '1', EPREUVE_PAGE = new URLSearchParams(location.search).get('epreuve') === '1', ODY_PAGE = EPREUVE_PAGE ? 'epreuves.html' : 'odyssee.html' + (SANSFIN ? '?sansfin=1' : ROUTE_TITAN ? '?route=1' : '');
-const VERSION = '20261129-181008';
+const VERSION = '20261129-183840';
 fetch('version.txt?t=' + Date.now(), { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if (v && v !== VERSION && !sessionStorage.getItem('recharge-' + v)) { sessionStorage.setItem('recharge-' + v, '1'); { const q = new URLSearchParams(location.search); q.set('v', v); location.replace('duel.html?' + q); } }
@@ -830,9 +830,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) veri
 <script src="pouvoirs-heros.js?v=04c20f667f"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="pouvoirs-duel.js?v=8e626e3ab1"></script>
-<script src="odyssee.js?v=d709d661a9"></script>
+<script src="odyssee.js?v=bcdd0332fc"></script>
 <script src="bestiaire.js?v=202461b072"></script>
-<script src="aventure.js?v=78f58d0886"></script>
+<script src="aventure.js?v=13799816b0"></script>
 <script src="odyssee-sansfin.js?v=7b3807249c"></script>
 <script src="chronique.js?v=ecf982cfcc"></script>
 <script>
@@ -2932,7 +2932,7 @@ document.addEventListener('pointerdown', () => { if (fxOn && !(S && S.tuto)) fxV
 <script src="tuto.js?v=3c6eefd6ff"></script>
 <script src="deux.js?v=67ff9be3ee"></script>
 <script>window.AMIS_SANS_BOUTON = true;</script>
-<script src="amis.js?v=1b2089812c"></script>
+<script src="amis.js?v=2d8175f686"></script>
 <script src="duel-ligne.js?v=da0520a0b3"></script>
 <script src="invasion.js?v=f552808589"></script>
 <script src="enigme-table.js?v=80c517ec18"></script>

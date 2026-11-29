@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-181008"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-183840"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -215,6 +215,10 @@
 <script src="defense-moteur.js?v=643b8aaa8c"></script>
 <script src="configurateur.js?v=b3128cbf7c"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
+<script src="succes.js?v=3d51d9abc3"></script>
+<script src="profil.js?v=f8f2df35d8"></script>
+<script>window.AMIS_SANS_BOUTON = true; /* 29/11 (lot 2b) : le défi du jour se compare entre amis */</script>
+<script src="amis.js?v=2d8175f686"></script>
 <script>
 // =============================================================================================== LA DÉFENSE DE LA PORTE · l'ÉCRAN (13/11)
 // Règles : defense-proposition.html (validées le 13/11). Moteur : defense-moteur.js.
@@ -246,6 +250,14 @@ const REC = 'guilde-defense';
 const lesRecords = () => { try { return JSON.parse(localStorage.getItem(REC) || '[]'); } catch (e) { return []; } };
 function records() { const r = lesRecords(); if (!r.length) return ''; const g = r.filter(x => x.gagne); return `<p class="doux" style="text-align:center">🏆 ${g.length} victoire${g.length > 1 ? 's' : ''} sur ${r.length} partie${r.length > 1 ? 's' : ''}${g.length ? ` · meilleur score ${Math.max(...g.map(x => x.score))}` : ''}</p>`; }
 let modeSF = false;
+// 29/11 (lot 2b « défis du jour ») : LE DÉFI DU JOUR devient un mode à part, ÉQUITABLE : les mêmes dés, les mêmes vagues et les mêmes bonus
+// tirés pour tout le monde ce jour-là (graine de la date), en difficulté Normale, le héros avec ses stats de base (ni palier, ni suivi :
+// seule sa voie compte). Un score, 3 étoiles, et un classement entre amis (amis.js).
+let modeJour = false;
+const DIFF_JOUR_D = 'normal';
+// un tirage qui se garde dans la partie (H = { s } est sauvegardé avec elle : la reprise continue le même tirage)
+function rngJourD(H) { return () => { let t = (H.s = (H.s + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function graineJourD(j) { let h = 2166136261; for (const c of 'defense-' + j) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h | 0; }
 // 15/11 soir : les HÉROS D'AVENTURE (heros-aventure.js), après les 6 héros de base. Le moteur joue leur VOIE ;
 // la porte reçoit LEUR progression ; l'écran montre LEUR portrait.
 function herosAventureD() {
@@ -257,7 +269,11 @@ const imgD = () => { const i = D && D.av ? haInfo('av:' + D.av) : null; return i
 let diffJeu = (() => { try { return localStorage.getItem('guilde-defense-diff') || 'normal'; } catch (e) { return 'normal'; } })(); // 29/11 : la difficulté choisie
 // 29/11 (lot 3a) : le PALIER choisi (paliers.js) remplace la difficulté et le suivi du héros : I = Facile, II = Normal, III = Difficile, puis plus dur
 let palierJeu = (() => { try { return typeof Paliers !== 'undefined' ? Paliers.choisi('defense') : 0; } catch (e) { return 0; } })();
-function demarre(h) { const i = haInfo(h), avecP = typeof Paliers !== 'undefined' && palierJeu > 0;
+function demarreJour(h) { const i = haInfo(h), j = jourCle(), H = { s:graineJourD(j) };
+  modeSF = false; D = nouvelleDefense(haVoie(h), rngJourD(H), DIFF_JOUR_D, null); D.rgsH = H; D.jourD = j; D.av = i ? i.id : null; D.sansFin = false;
+  logD(D, `🗓️ Défi du jour (${defiDuJourD().n}) : les mêmes vagues et les mêmes dés pour tout le monde aujourd’hui ; ton héros joue avec ses stats de base.`);
+  sel = []; selTour = -1; attente = null; dis('Touche 🎲 Lancer, puis choisis un dé : bâtis une tour (touche une case verte) ou pose un piège sur un chemin.'); vagueAnnonce(); rendu(); }
+function demarre(h) { if (modeJour) return demarreJour(h); const i = haInfo(h), avecP = typeof Paliers !== 'undefined' && palierJeu > 0;
   D = nouvelleDefense(haVoie(h), null, diffJeu, avecP && typeof bonusHerosPvE === 'function' ? { k:palierJeu, B:bonusHerosPvE(haProg(h)) } : null); D.av = i ? i.id : null; D.sansFin = modeSF;
   if (avecP) { diffJeu = D.diff; D.gain = Paliers.debut('defense', palierJeu); }
   // 15/11 : le système des héros : la porte gagne les PV du héros (niveau, rang, équipement), et ses PC de départ
@@ -345,7 +361,8 @@ function proposeBonus() {
   fenetre(`<h2>🎁 Vague terminée : choisis un bonus</h2><div class="bonus3">${D.choix.map(k => { const b = BONUS_D[k]; return `<button onclick="prendBonus('${k}')"><span class="be">${b.e}</span><b>${b.n}</b><small>${b.d}</small></button>`; }).join('')}</div>`);
 }
 function prendBonus(k) { choisirBonusD(D, k); fermer(); GM.son('ok'); dis(`${BONUS_D[k].e} ${BONUS_D[k].n} !`); rendu(); }
-const ETO_CLE = 'guilde-defense-etoiles';
+const ETO_CLE = 'guilde-defense-etoiles', JOUR_CLE_D = 'guilde-defense-jour'; // 29/11 (lot 2b) : le meilleur score de chaque défi du jour
+const jourD = () => { try { return JSON.parse(localStorage.getItem(JOUR_CLE_D) || '{}')[jourCle()] || null; } catch (e) { return null; } };
 const lesEtoiles = () => { try { return JSON.parse(localStorage.getItem(ETO_CLE) || '{}'); } catch (e) { return {}; } };
 const jourCle = () => new Date().toISOString().slice(0, 10);
 // le grand coup de héros : traînée sur tout le chemin, l'écran tremble, gros chiffre
@@ -835,12 +852,16 @@ function fin() {
   if (!D.enregistre && D.sansFin) majPointsMax();
   // 29/11 (lot 3a) : la Défense donne enfin une récompense de FIN (le Titan, comme un boss) : × le palier, × 2 pour le coffre du jour, × 0,7 après la 15e partie
   if (!D.enregistre && g && D.gain && !D.sansFin && typeof guildeEvt === 'function' && typeof Paliers !== 'undefined') guildeEvt('boss', 1, Object.assign({ heros:D.av || D.heros, voie:D.heros }, Paliers.info(D.gain, true)));
+  // 29/11 (lot 2b) : le défi du jour : le meilleur score du jour (et ses étoiles) part chez les amis
+  let jourNouveau = false; if (!D.enregistre && D.jourD && typeof amisJourGarde === 'function') try { jourNouveau = amisJourGarde('defense', D.jourD, sc, etoilesD(D).filter(Boolean).length); } catch (e) {}
+  if (!D.enregistre && D.jourD) { try { const J = JSON.parse(localStorage.getItem(JOUR_CLE_D) || '{}'); const x = J[D.jourD] || { best:0, essais:0, e:0 }; x.essais++; if (sc > x.best) x.best = sc; x.e = Math.max(x.e || 0, etoilesD(D).filter(Boolean).length); J[D.jourD] = x; Object.keys(J).sort().slice(0, -14).forEach(k => delete J[k]); localStorage.setItem(JOUR_CLE_D, JSON.stringify(J)); } catch (e) {} }
   if (!D.enregistre) { D.enregistre = true; r.push({ heros:D.heros, av:D.av || null, gagne:g, porte:D.porte, score:g ? sc : 0, vague:D.vague, quand:new Date().toISOString() }); try { localStorage.setItem(REC, JSON.stringify(r.slice(-50))); } catch (e) {} }
   fenetre(`<h2>${g ? '🏆 La porte a tenu !' : '💥 La porte est tombée…'}</h2>
     <p>${g ? `Le Titan de feu est tombé. Porte : ${D.porte}/${D.porteMax} PV · vagues sans dégâts : ${D.sansDegats} · monstres abattus : ${D.kills}.<br><b>Score : ${sc}</b>` : (D.sansFin ? `♾ Tu as tenu ${D.vague} vague${D.vague > 1 ? 's' : ''} · monstres abattus : ${D.kills}.` : `Vague ${Math.min(D.vague + 1, VAGUES.length)} sur ${VAGUES.length} · monstres abattus : ${D.kills}.`)}</p>
     ${(() => { const e = etoilesD(D), df = defiDuJourD(); if (g) { const E = lesEtoiles(), n = e.filter(Boolean).length; if (!E[jourCle()] || E[jourCle()] < n) { E[jourCle()] = n; try { localStorage.setItem(ETO_CLE, JSON.stringify(E)); } catch (x) {} } }
       return `<div class="etoiles">${e.map(x => `<span class="${x ? 'on' : ''}">★</span>`).join('')}</div><p class="doux" style="text-align:center;font-size:.85em">★ la victoire · ★ la porte à 15 PV ou plus · ★ le défi du jour : ${df.n}</p>`; })()}
     ${D.gain && typeof Paliers !== 'undefined' && !D.sansFin ? Paliers.texteFin(D.gain) : ''}
+    ${D.jourD ? `<p style="text-align:center">🗓️ Défi du jour · <b>score ${sc}</b>${jourNouveau ? ' · meilleur score du jour !' : ''}</p>${typeof amisJourListe === 'function' ? amisJourListe('defense', D.jourD) : ''}` : ''}
     ${!g && D.sansFin && lesPoints()[cleD()] && lesPoints()[cleD()].length ? `<p><b>💾 Repartir d’un point de sauvegarde</b></p>${listePointsH(cleD())}` : ''}
     <div class="corbin">Moustache : « ${g ? 'Pas mal. La porte est encore là, mon coussin aussi. Tout le monde est content.' : 'Bon. On reconstruit la porte et on recommence ? Moi, je ne porte rien. Je suis un chat.'} »</div>
     <div class="choixh"><button class="or" onclick="fermer();demarre('${cleD()}')">↺ Rejouer</button><button onclick="fermer();accueil()">Changer de héros</button><button onclick="location.href='menu.html'">⌂ Menu</button></div>`);
@@ -907,12 +928,12 @@ function confirmePoint(k, id) { const x = trouvePoint(k, id); if (!x) return;
 function repartPoint(k, id) { const x = trouvePoint(k, id); if (!x) return;
   try { CFG.ferme(); } catch (e) {}
   D = JSON.parse(JSON.stringify(x.D)); D.rng = Math.random; D.fx = []; diffJeu = diffD(D); migreRunesD(D); D.fini = null; D.sansFin = true; D.pointSauv = 0; D.enregistre = false; D.journalEnvoye = false; D.xpDes = Math.max(x.maxV || 0, x.vague);
-  modeSF = true; sel = []; selTour = -1; attente = null; app.classList.add('jeu'); dis(`💾 Reparti de la vague ${x.repart || x.vague + 1}. À toi de jouer.`); rendu(); }
+  modeSF = true; modeJour = false; sel = []; selTour = -1; attente = null; app.classList.add('jeu'); dis(`💾 Reparti de la vague ${x.repart || x.vague + 1}. À toi de jouer.`); rendu(); }
 function supprimePoint(k, id) { const x = trouvePoint(k, id); if (!x) return;
   fenetre(`<h2>✕ Supprimer ce point ?</h2><p>${nomHerosCle(k)} · vague ${x.vague} · porte ${x.porte}/${x.porteMax}</p><p class="doux">Il ne pourra plus être repris.</p><div class="choixh"><button onclick="fermer()">Annuler</button><button class="or" onclick="(()=>{const P=lesPoints();P['${k}']=(P['${k}']||[]).filter(y=>y.id!=='${id}');gardePoints(P);})();fermer();if(D&&D.fini){fin()}else{try{CFG.dessine()}catch(e){}}">✕ Supprimer</button></div>`); }
 function gardeD() { try { if (D && !D.fini) { const c = Object.assign({}, D, { fx:[] }); delete c.rng; localStorage.setItem(CLE_EN_COURS, JSON.stringify({ quand:Date.now(), D:c, modeSF })); } else localStorage.removeItem(CLE_EN_COURS); } catch (e) {} }
 function enCoursD() { try { const g = JSON.parse(localStorage.getItem(CLE_EN_COURS) || 'null'); return g && g.D && !g.D.fini && g.D.v3 ? g : null; } catch (e) { return null; } } // 25/11 : une partie d'avant la v3 ne se reprend pas
-function reprendD() { const g = enCoursD(); if (!g) return; D = g.D; D.rng = Math.random; D.fx = []; diffJeu = diffD(D); /* 29/11 : une partie d'avant garde la difficulté d'avant (difficile) */ migreRunesD(D); /* 27/11 : les vieilles Runes deviennent des Tours-runes */ modeSF = !!g.modeSF; sel = []; selTour = -1; attente = null; dis('Partie reprise : à toi de jouer.'); app.classList.add('jeu'); rendu(); }
+function reprendD() { const g = enCoursD(); if (!g) return; D = g.D; D.rng = D.rgsH ? rngJourD(D.rgsH) : Math.random; /* 29/11 lot 2b : le défi du jour reprend son tirage */ modeJour = !!D.jourD; D.fx = []; diffJeu = diffD(D); /* 29/11 : une partie d'avant garde la difficulté d'avant (difficile) */ migreRunesD(D); /* 27/11 : les vieilles Runes deviennent des Tours-runes */ modeSF = !!g.modeSF; sel = []; selTour = -1; attente = null; dis('Partie reprise : à toi de jouer.'); app.classList.add('jeu'); rendu(); }
 { const _r = rendu; rendu = function () { const x = _r.apply(this, arguments); gardeD(); return x; }; }
 { const _a = accueil; accueil = function () { const x = _a.apply(this, arguments); const g = enCoursD();
     if (g) { const nom = g.D.av && typeof haInfo === 'function' && haInfo('av:' + g.D.av) ? haInfo('av:' + g.D.av).nom : (HEROS[g.D.heros] || {}).nom || '';
@@ -929,9 +950,9 @@ const optDiff = m => ({ k:'diff', titre:'⚖ La difficulté', def:diffJeu, aide:
 function defDefense() {
   const g = enCoursD(), z = localStorage.getItem('guilde-tuto') === 'fait', r = lesRecords(), gg = r.filter(x => x.gagne);
   const nomG = g ? (g.D.av && haInfo('av:' + g.D.av) ? haEsc(haInfo('av:' + g.D.av).nom) : (HEROS[g.D.heros] || {}).nom || '') : '';
-  const partie = sf => g && !!g.modeSF === sf ? { texte:`${nomG} · vague ${g.D.vague || 1} · porte ${g.D.porte}/${g.D.porteMax}`, reprendre:'reprendD()', abandonner:`localStorage.removeItem('${CLE_EN_COURS}')` } : null;
+  const partie = sf => g && (sf === 'jour' ? !!g.D.jourD : !g.D.jourD && !!g.modeSF === sf) ? { texte:`${nomG} · vague ${g.D.vague || 1} · porte ${g.D.porte}/${g.D.porteMax}`, reprendre:'reprendD()', abandonner:`localStorage.removeItem('${CLE_EN_COURS}')` } : null;
   const recSF = (() => { try { return JSON.parse(localStorage.getItem('guilde-defense-sansfin') || '{}').vague || 0; } catch (e) { return 0; } })();
-  return { jeu:'defense', herosId:() => choixD, paliers:'recolte', /* 29/11 lot 1 */ racine:'app', titre:'🏰 La Défense de la porte', retour:'menu.html', regles:'regles()',
+  return { jeu:'defense', herosId:() => choixD, paliers:m => m === 'jour' ? null : 'recolte', /* 29/11 lot 1 ; lot 2b : le défi du jour sans palier */ equitable:m => m === 'jour', racine:'app', titre:'🏰 La Défense de la porte', retour:'menu.html', regles:'regles()',
     heros:() => ['maelle', 'gorm', 'aldric', 'pip', 'oria', 'zephine'].map(h => h === 'zephine' && !z ? `<button disabled><img src="${IMG(h)}" alt="" style="filter:grayscale(1)">🔒 ${HEROS[h].nom}</button>`
         : `<button class="${choixD === h ? 'on' : ''}" onclick="choisitD('${h}')"><img src="${IMG(h)}" alt="">${HEROS[h].nom}<small>✨ ${DHEROS[h].rune.n}</small></button>`).join('')
       + haListe().map(a => haInfo('av:' + a.id)).filter(i => i && (i.voie !== 'zephine' || z)).map(i => `<button class="${choixD === i.cle ? 'on' : ''}" onclick="choisitD('${i.cle}')">${haImg(i, `box-shadow:0 0 0 2px ${i.couleur}`)}${haEsc(i.nom)}<small>✨ ${DHEROS[i.voie].rune.n}</small></button>`).join(''),
@@ -939,15 +960,19 @@ function defDefense() {
     modes:[
       { k:'vagues', e:'🌊', n:'6 vagues', img:'menu-recu/mode-defense.webp', desc:() => 'Les monstres descendent trois chemins vers la porte de la Guilde. Tes dés deviennent des tours qui fusionnent, gagnent des étoiles et des pouvoirs. Six vagues, puis le Titan.',
         pas:() => [`🎯 Défi du jour : ${defiDuJourD().n}${lesEtoiles()[jourCle()] ? ' · ' + '★'.repeat(lesEtoiles()[jourCle()]) : ''}`, `🏆 ${gg.length} victoire${gg.length > 1 ? 's' : ''} sur ${r.length}`], partie:() => partie(false) },
+      { k:'jour', e:'🗓️', n:'Défi du jour', img:'menu-recu/mode-defense.webp', desc:() => `Les mêmes vagues, les mêmes dés et les mêmes bonus pour tout le monde aujourd’hui, en difficulté Normale : ton héros joue avec ses stats de base. Un score, trois étoiles, et un classement avec tes amis.${typeof amisJourListe === 'function' ? amisJourListe('defense', jourCle()) : ''}`,
+        pas:() => [`🎯 ${defiDuJourD().n}`, jourD() ? `Ton meilleur score du jour : ${jourD().best} ${'★'.repeat(jourD().e || 0)}` : 'Pas encore tenté aujourd’hui'], partie:() => partie('jour') },
       { k:'sansfin', e:'♾', n:'Sans fin', img:'menu-recu/mode-defense.webp', desc:() => 'Les vagues ne s’arrêtent jamais, toujours plus fortes ; un boss différent toutes les 6 vagues (Titan, Colosse, Roi des Os, Roi de l’Hiver). Jusqu’où tiendras-tu ?',
         pas:() => [`Ton record : ${recSF} vague${recSF > 1 ? 's' : ''}`], partie:() => partie(true) } ],
-    options:m => [...(typeof Paliers === 'undefined' ? [optDiff(m)] : [{ k:'dp', titre:'⚖ La difficulté suit le palier', aide:'Palier I&nbsp;: 🌱 Facile · II&nbsp;: ⚔️ Normal · III&nbsp;: 🔥 Difficile · au-dessus&nbsp;: des monstres encore plus solides, qui frappent plus fort. Ton héros garde ses stats (porte +15 PV au plus, ses PC de départ) ; les monstres ne le suivent plus.' }]), ...(m === 'vagues' ? [{ k:'d', titre:`🎯 Le défi du jour : ${defiDuJourD().n}`, verrou:'le même pour tous', aide:'★ la victoire · ★ la porte à 15 PV ou plus · ★ le défi du jour.' }]
+    options:m => m === 'jour' ? [{ k:'dj', titre:'⚔️ Difficulté Normale', verrou:'la même pour tous', aide:'6 vagues puis le Titan. Ton héros garde seulement le pouvoir de sa voie (son Ultime et sa Tour-rune).' }, { k:'d', titre:`🎯 Le défi du jour : ${defiDuJourD().n}`, verrou:'le même pour tous', aide:'★ la victoire · ★ la porte à 15 PV ou plus · ★ le défi du jour.' }] : [...(typeof Paliers === 'undefined' ? [optDiff(m)] : [{ k:'dp', titre:'⚖ La difficulté suit le palier', aide:'Palier I&nbsp;: 🌱 Facile · II&nbsp;: ⚔️ Normal · III&nbsp;: 🔥 Difficile · au-dessus&nbsp;: des monstres encore plus solides, qui frappent plus fort. Ton héros garde ses stats (porte +15 PV au plus, ses PC de départ) ; les monstres ne le suivent plus.' }]), ...(m === 'vagues' ? [{ k:'d', titre:`🎯 Le défi du jour : ${defiDuJourD().n}`, verrou:'le même pour tous', aide:'★ la victoire · ★ la porte à 15 PV ou plus · ★ le défi du jour.' }]
       : [{ k:'r', titre:'♾ Les vagues sans fin', aide:`Ton record : ${recSF} vagues. Un boss différent toutes les 6 vagues.` }, { k:'p', titre:'💾 Tes points de sauvegarde', aide:listePointsH() }])],
-    resume:m => { const v = CFG.valeurs(), dk = typeof Paliers !== 'undefined' && v.palier ? palierDefenseK(v.palier)[0] : v.diff, dd = DIFFS_D[dk] || DIFFS_D.normal;
+    resume:m => { if (m === 'jour') return `🗓️ Défi du jour · ⚔️ Normal · <b>${haInfo(choixD) ? haEsc(haInfo(choixD).nom) : HEROS[haVoie(choixD)].nom}</b>`; const v = CFG.valeurs(), dk = typeof Paliers !== 'undefined' && v.palier ? palierDefenseK(v.palier)[0] : v.diff, dd = DIFFS_D[dk] || DIFFS_D.normal;
       return `${m === 'sansfin' ? '♾ Sans fin' : '🌊 6 vagues et le Titan'} · ${typeof Paliers !== 'undefined' && v.palier ? `🏔 ${Paliers.par(v.palier).n} (${dd.e} ${dd.n})${m === 'sansfin' ? '' : Paliers.resume('defense')}` : `${dd.e} ${dd.n}`} · <b>${haInfo(choixD) ? haEsc(haInfo(choixD).nom) : HEROS[haVoie(choixD)].nom}</b>`; },
-    lancer:m => { if (!okD(choixD)) return CFG.va(2); modeSF = m === 'sansfin'; diffJeu = DIFFS_D[CFG.valeurs().diff] ? CFG.valeurs().diff : 'normal'; palierJeu = typeof Paliers !== 'undefined' ? +(CFG.valeurs().palier || Paliers.choisi('defense')) : 0; try { localStorage.setItem('guilde-defense-diff', diffJeu); } catch (e) {} try { localStorage.removeItem(CLE_EN_COURS); } catch (e) {} demarre(choixD); } };
+    lancer:m => { if (!okD(choixD)) return CFG.va(2); modeSF = m === 'sansfin'; modeJour = m === 'jour'; diffJeu = DIFFS_D[CFG.valeurs().diff] ? CFG.valeurs().diff : 'normal'; palierJeu = typeof Paliers !== 'undefined' ? +(CFG.valeurs().palier || Paliers.choisi('defense')) : 0; try { localStorage.setItem('guilde-defense-diff', diffJeu); } catch (e) {} try { localStorage.removeItem(CLE_EN_COURS); } catch (e) {} demarre(choixD); } };
 }
-accueil = function () { D = null; app.classList.remove('jeu'); if (!okD(choixD)) choixD = 'maelle'; CFG.ouvre(defDefense()); try { GM.retour(null); } catch (e) {} };
+// 29/11 (lot 2b) : defense.html?jour=1 (le panneau « Aujourd’hui » du menu) ouvre le défi du jour
+let jourURL_D = new URLSearchParams(location.search).get('jour') === '1';
+accueil = function () { D = null; app.classList.remove('jeu'); if (!okD(choixD)) choixD = 'maelle'; CFG.ouvre(defDefense(), jourURL_D ? { mode:'jour' } : undefined); jourURL_D = false; try { GM.retour(null); } catch (e) {} };
 { const _rd = reprendD; reprendD = function () { CFG.ferme(); return _rd.apply(this, arguments); }; }
 { const _dm = demarre; demarre = function () { CFG.ferme(); return _dm.apply(this, arguments); }; }
 accueil();

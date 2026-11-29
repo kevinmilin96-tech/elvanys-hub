@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-181008"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
+<head><meta name="guilde-version" content="20261129-183840"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -173,7 +173,8 @@
   #bas .l2 { display:flex; align-items:center; gap:6px; margin-top:5px; }
   .des { display:flex; gap:5px; align-items:center; flex:1; }
   .de { width:44px; height:44px; border-radius:10px; background:#0005; border:2px dashed #4b4580; display:flex; align-items:center; justify-content:center; position:relative; padding:0; }
-  .de img { width:40px; height:40px; object-fit:contain; } .de img.fond { position:absolute; inset:2px; opacity:.22; } .de img.tdi { position:relative; width:38px; height:38px; filter:drop-shadow(0 1px 2px #000); }
+  .de img { width:40px; height:40px; object-fit:contain; } .de img.fond { position:absolute; left:-7px; top:-8px; width:20px; height:20px; opacity:1; border-radius:5px; box-shadow:0 1px 3px #000; z-index:2; pointer-events:none; }
+  .de.partenaire { animation:partenaire .8s ease-in-out infinite; } @keyframes partenaire { 50% { box-shadow:0 0 0 3px #e9d6ff, 0 0 18px #c084fc; transform:scale(1.08); } } .de img.tdi { position:relative; width:38px; height:38px; filter:drop-shadow(0 1px 2px #000); }
   .de.achat { border:2px dashed #c084fc; color:#e9d6ff; font-size:18px; } .de.achat.cher { opacity:.45; } .de small { font-size:13px !important; } .de small { position:absolute; bottom:-6px; right:-5px; font-size:12px; background:#000a; border-radius:6px; padding:0 2px; }
   .de.plein { border:2px solid #8a7ec4; background:#ffffff10; } .de.on { border-color:var(--or); box-shadow:0 0 10px var(--or); }
   .de.roule img { animation:roulD .7s ease-out; } @keyframes roulD { 0% { transform:rotate(0) translateY(-18px) scale(.6); } 60% { transform:rotate(540deg) translateY(2px) scale(1.15); } 100% { transform:rotate(720deg); } }
@@ -488,8 +489,9 @@ function dessineBas() {
     const on = sel && ((sel.t === 'de' && sel.k === k) || (sel.t === 'paire' && (sel.k1 === k || sel.k2 === k)));
     if (d.or) return `<button class="de plein or ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''}" onclick="choisitDe(${k})">🌟<small>or</small></button>`;
     const pr = S.L.runes && D.filter(x => !x.or && x.v === d.v).length > 1; // 29/11 soir : deux dés pareils = une paire possible, on la montre
-    return `<button class="de plein ${S.effets.or > 0 ? 'or' : ''} ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''} ${pr ? 'pairOk' : ''}" onclick="choisitDe(${k})"><img class="fond" src="${FACE(S.heros, d.v)}" alt=""><img class="tdi" src="tours/${TOUR_IMG[d.v]}.webp?v=2" alt="${P.SORTES[d.v].n}"><small>${P.SORTES[d.v].e}</small>${pr ? '<i class="prB">✨</i>' : ''}</button>`; }).join('');
-  if (S.L.runes && !S.runesBaties && !S.astPaire && D.some((d, k) => !d.or && D.findIndex(x => !x.or && x.v === d.v) !== k)) { S.astPaire = 1; banniere('✨ Une paire de dés : Tour-rune possible !', true); dis('✨ Tu as deux dés pareils (marqués ✨) : touche l’un, puis l’autre, puis une case libre du plateau pour bâtir une Tour-rune. Elle ne tire pas, elle renforce ses voisines.'); }
+    const part = pr && sel && sel.t === 'de' && sel.k !== k && S.des[sel.k] && S.des[sel.k].v === d.v; // le dé à toucher ensuite
+    return `<button class="de plein ${S.effets.or > 0 ? 'or' : ''} ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''} ${pr ? 'pairOk' : ''} ${part ? 'partenaire' : ''}" onclick="choisitDe(${k})"><img class="fond" src="${FACE(S.heros, d.v)}" alt=""><img class="tdi" src="tours/${TOUR_IMG[d.v]}.webp?v=2" alt="${P.SORTES[d.v].n}"><small>${P.SORTES[d.v].e}</small>${pr ? '<i class="prB">✨</i>' : ''}</button>`; }).join('');
+  if (S.L.runes && !S.runesBaties && !S.astPaire && D.some((d, k) => !d.or && D.findIndex(x => !x.or && x.v === d.v) !== k)) { S.astPaire = 1; banniere('✨ Une paire de dés : Tour-rune possible !', true); dis('✨ Deux cases de ta réserve, en bas, montrent la même tour (marquées ✨) : c’est une paire de dés. Touche l’une, puis l’autre, puis une case libre du plateau pour bâtir une Tour-rune. Elle ne tire pas, elle renforce ses voisines.'); }
   const sigD = JSON.stringify([sel, D.map(d => d.id), S.energie < P.PRIX_DE, S.effets.or > 0]), de = document.getElementById('des');
   if (de.dataset.sig !== sigD) { de.dataset.sig = sigD; de.innerHTML = so + '<div class="prochain" id="prochain"></div>'; }
   D.forEach(d => { d.neuf = false; });
@@ -516,7 +518,11 @@ function choisitDe(k) {
   if (sel && sel.t === 'de') { const ok = S.cases.some((t, i) => caseOk(i));
     dis(ok ? `🎲 Dé ${P.SORTES[d.v].e} : touche une ${P.SORTES[d.v].n.toLowerCase()} (elles brillent en vert) pour la faire monter d’un niveau.${S.L.runes && S.des.filter(x => x.v === d.v).length > 1 ? ' Ou touche l’autre dé pareil pour une Tour-rune.' : ''}`
       : `🎲 Dé de ${d.v} : bâtis d’abord une ${P.SORTES[d.v].n.toLowerCase()}, ou garde-le. (Toucher encore le dé : le lâcher.)`);
-    if (!ok) fenDe(k); }
+    // 29/11 (l'utilisateur : « j'ai appuyé sur un dé puis le deuxième et ça n'a pas fonctionné ») : la fenêtre « garde ou jette »
+    // couvrait l'écran et prenait le 2e toucher. Si un dé pareil attend, pas de fenêtre : on montre l'autre dé.
+    const paireDispo = S.L.runes && S.des.some((x, j) => j !== k && !x.or && x.v === d.v);
+    if (paireDispo) dis(`✨ Touche maintenant l’AUTRE dé ${P.SORTES[d.v].e} qui brille, puis une case libre : tu bâtis une Tour-rune.`);
+    else if (!ok) fenDe(k); }
   son('choisir'); rafraichit();
 }
 // un dé qui ne sert à rien pour l'instant : le garder, ou le jeter pour 1 ◆
@@ -645,7 +651,7 @@ function regles() {
   <li>Les monstres descendent <b>5 chemins</b> vers le rempart. Chaque tour tire tout droit vers le haut, sur son chemin.</li>
   <li><b>Bâtir</b> : touche une tour en bas (son prix en ◆), puis une case verte. L’énergie ◆ monte toute seule, +1 par monstre abattu, et le 🔮 puits de runes en produit.</li>
   <li><b>Les dés</b> : un dé toutes les 8 s, 3 gardés au plus. Un dé sur une tour de sa face = +1 niveau (4 au plus), puis des étoiles ★. <b>Dès le niveau 2</b>, une tour a un pouvoir ✦, qui brille sur toutes les tours prêtes de cette sorte : touche le ✦ de la tour du chemin où tu veux frapper (recharge 20 s, une seule pour toutes les tours de la même sorte).</li>
-  <li><b>Une paire</b> de dés pareils (dès le niveau 5) : une Tour-rune qui renforce ses voisines. Quand deux dés de ta réserve sont pareils, ils brillent en violet avec un ✨ : touche l’un, puis l’autre, puis une case libre. Pour en avoir une : garde un dé au lieu de le poser, ou achète un dé (🎲 en bas) ; au niveau 5, tant que tu n’as pas bâti de Tour-rune, le dé suivant ressemble souvent à celui que tu gardes.</li>
+  <li><b>Une paire</b> de dés pareils (dès le niveau 5) : une Tour-rune qui renforce ses voisines. Tes dés sont les cases de ta réserve, en bas à gauche : chacune montre la tour qu’elle fait monter, et le petit dé dans son coin. Quand deux cases montrent la même tour, elles brillent en violet avec un ✨ : c’est une paire. Touche l’une, puis l’autre (elle clignote), puis une case libre du plateau. Pour en avoir une : garde un dé au lieu de le poser, ou achète un dé (🎲 en bas) ; au niveau 5, tant que tu n’as pas bâti de Tour-rune, le dé suivant ressemble souvent à celui que tu gardes.</li>
   <li>🔗 <b>Combo de ligne</b> : 3 tours de la même sorte sur un chemin frappent 30 % plus fort (3 givres : le chemin ralentit ; 3 poisons : il empoisonne).</li>
   <li>🎳 <b>Le dé bowling</b> : un par niveau, il écrase tout un chemin.</li>
   <li>◆ <b>Les runes</b> : les puits et certains monstres abattus en font jaillir. Touche-les pour les prendre ; au bout de 6 s, elles filent seules vers ton énergie.</li>
@@ -813,7 +819,7 @@ function prendCarte(k, el) { if (!S || !S.choix) return; el.classList.add('prise
   const A = P.AMELIO[k]; banniere(`${A.e} ${A.n}`, true); dis(`🃏 ${A.n} : ${A.d}`); joueFx(); rafraichit(); }, 420); }
 function relanceCartes() { const e = P.relancerChoix(S); if (e) { dis(e, true); return; } fen.innerHTML = ''; montreChoix(); }
 function passeCartes() { P.passerChoix(S); fen.innerHTML = ''; son('vendre'); banniere('⏭ +8 ◆', true); rafraichit(); }
-function majPile(pl) { let b = document.getElementById('pileA'); if (!b) { b = document.createElement('button'); b.id = 'pileA'; b.onpointerdown = ev => { ev.preventDefault(); ev.stopPropagation(); marqueGeste(); mesAmelio(); }; pl.appendChild(b); }
+function majPile(pl) { let b = document.getElementById('pileA'); if (!b) { b = document.createElement('button'); b.id = 'pileA'; b.onpointerdown = ev => { ev.preventDefault(); ev.stopPropagation(); marqueGeste(); }; b.onclick = ev => { ev.stopPropagation(); mesAmelio(); }; /* 29/11 (l'utilisateur : « quand je clique elle disparaît ») : ouverte au pointerdown, la fenêtre était refermée par le « click » du doigt qui se lève ; on l'ouvre maintenant au click */ pl.appendChild(b); }
   const t = `🃏 ${S.amelio.length}`; if (b.textContent !== t) b.textContent = t; b.classList.toggle('vide', !S.amelio.length); }
 function mesAmelio(depuisChoix) { if (!S) return; const L = S.amelio.map(k => { const A = P.AMELIO[k], g = A.grandit ? ` <span class="doux">(a grandi ${S.grandit[k] || 0} fois)</span>` : '', ev = A.evo ? ` <span class="doux">${S.cases.some(t => t && t.evo && t.v === A.evo) ? `⭐ ${P.EVOS[A.evo].n} est là !` : `⭐ fait évoluer ta ${P.SORTES[A.evo].n.toLowerCase()} niveau 4`}</span>` : '';
     return `<div class="mesA">${illCarte(k)}<div><b>${A.n}</b> <small class="doux">${RAR_TXT(k)}</small><br><small>${A.d}</small>${g}${ev}</div></div>`; }).join('');

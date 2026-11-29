@@ -103,7 +103,7 @@ function equipeCombat(J, O, run, log) {
   const A = run.aventure || { bonus:[], ameliore:[] }, eq = k => porte(run, k), L = [];
   J.ameliorees = [...(A.ameliore || [])];
   // les étoiles du héros (heros-etoiles.js) : seulement contre les monstres
-  if (typeof bonusHerosPvE === 'function' && typeof localStorage !== 'undefined' && !run.simu) { const b = bonusHerosPvE(odyProg(run));
+  if (typeof bonusHerosPvE === 'function' && typeof localStorage !== 'undefined' && !run.simu && !run.egal /* 29/11 lot 2b : île du jour équitable */) { const b = bonusHerosPvE(odyProg(run));
     if (b.bouclier) { J.bouclier = (J.bouclier || 0) + b.bouclier; L.push(`⭐ Bouclier ${b.bouclier}`); } if (b.pc) { J.pc = Math.min(6, J.pc + b.pc); L.push(`⭐ +${b.pc} PC`); }
     if (b.relance) { J.relanceRang = (J.relanceRang || 0) + b.relance; L.push('⭐ +1 relance par tour'); } if (b.main && typeof pioche === 'function') { pioche(J, b.main); L.push('⭐ +1 carte'); } }
   if (eq('hache')) { J.pc = Math.min(6, J.pc + V('hache')); L.push(`🪓 Hache : +${V('hache')} PC`); }

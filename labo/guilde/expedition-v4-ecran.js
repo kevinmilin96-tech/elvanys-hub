@@ -412,7 +412,7 @@ depart = function (id) { GM.retour(null); /* 22/11 : le voyage commence */ const
   if (i) { X.av = i.id; const cap = X.plateau.av[1]; if (cap && cap.key === 'capitaine') { cap.n = i.nom; cap.av = i.id; } }
   // 27/11 soir (l'utilisateur : « les modes ne devaient-ils pas s'ajuster à mon personnage ? ») : le héros monté compte aussi en Expédition
   // 29/11 (lot 2 du plan des modes, famille 1) : le flash du jour est ÉQUITABLE : capitaine aux stats de base, monstres sans suivi
-  try { if (!X.flash && typeof bonusHerosPvE === 'function' && typeof forceSuiveuse === 'function') { const hid = X.av || X.heros; appliqueHerosExp(X, bonusHerosPvE(hid), forceSuiveuse(hid)); } } catch (e) { console.warn(e); }
+  try { if (!X.flash && !X.jour /* 29/11 lot 2b : le voyage du jour est équitable */ && typeof bonusHerosPvE === 'function' && typeof forceSuiveuse === 'function') { const hid = X.av || X.heros; appliqueHerosExp(X, bonusHerosPvE(hid), forceSuiveuse(hid)); } } catch (e) { console.warn(e); }
   sel = null; sauve(); introVoyage(); };
 function introVoyage() { const R = REGLES_V4[X.regle], B = BOSS_V4[X.boss];
   fenetre(`<h2>⛵ ${MERS[X.mer].e} ${MERS[X.mer].n}</h2><p class="doux">${MERS[X.mer].d}</p>
@@ -468,7 +468,7 @@ finExp = function () {
   if (gagne) typeof guildeEvt === 'function' && guildeEvt('titan', 1, Object.assign({ heros:progX(), voie:X.heros }, GI));
   const h = nomX(), B = BOSS_V4[X.boss], perduBoss = !!X.perduBoss; X = null;
   fenetre(`<h2>${parfait ? '🌟 Traversée parfaite !' : gagne ? `🏆 Victoire sur ${B.n} !` : '💀 Le navire rentre au port'}</h2><p>${gagne ? `L’équipage de ${h} a vaincu ${B.n}.` : perduBoss ? `${B.n} a eu raison de l’équipage de ${h} : une seule chance contre le boss, le voyage s’arrête là.` : `Plus de cœurs : l’équipage de ${h} rentre à la Guilde.`}</p>
-  ${GT}${apport.map(t => `<p class="ok">${t}</p>`).join('')}<p style="font-size:1.5em;color:var(--or);text-align:center">${score} points</p><div class="choixh"><button class="or" onclick="fermer();accueil()">⛵ Nouveau voyage</button><button onclick="location.href='menu.html'">⌂ Menu</button></div>`);
+  ${GT}${apport.map(t => `<p class="ok">${t}</p>`).join('')}<p style="font-size:1.5em;color:var(--or);text-align:center">${score} points</p>${X.jour && typeof amisJourListe === 'function' ? amisJourListe('voyage', String(X.graine || '').slice(5, 15)) : ''}<div class="choixh"><button class="or" onclick="fermer();accueil()">⛵ Nouveau voyage</button><button onclick="location.href='menu.html'">⌂ Menu</button></div>`);
 };
 records = function () { const l = lireRec(); fenetre(`<h2>🏆 Mes voyages (${l.length})</h2>${l.length ? `<table>${l.map(r => `<tr><td>${r.parfait ? '🌟' : r.gagne ? '🏆' : '💀'} ${new Date(r.quand).toLocaleDateString('fr-FR')} · ${r.nom ? haEsc(r.nom) : HEROS[r.heros].nom} · ${MERS[r.mer] ? MERS[r.mer].e : ''}${r.asc ? ' ⛰' + r.asc : ''}${r.jour ? ' 🗓️' : ''} · ${BOSS_V4[r.boss] ? BOSS_V4[r.boss].e : ''}</td><td>${r.score}</td></tr>`).join('')}</table>` : '<p>Aucun encore.</p>'}<div class="choixh"><button onclick="fermer()">Fermer</button></div>`); };
 // les monstres des nouvelles mers prennent un portrait déjà peint quand il y en a un proche (les autres gardent la pastille simple, en attendant les images)
