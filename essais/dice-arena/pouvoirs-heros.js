@@ -227,20 +227,33 @@ const coutRang = n => n <= 4 ? 1 : n <= 7 ? 2 : 3;
 const coutJusqua = r => { let t = 0; for (let n = 1; n <= r; n++) t += coutRang(n); return t; };
 const rangsTotal = id => Object.values(pwBrut(id).rangs || {}).reduce((t, v) => t + coutJusqua(v || 0), 0); // points déjà dépensés
 // 29/11 : le Parangon prend les points en trop (heros-etoiles.js : PAR_LIGNES, parangonBonus) ; les Échanges du Forgeron en ajoutent (parPlus) ou en retirent (parMoins)
-const parDepense = id => Object.values(pwBrut(id).par || {}).reduce((t, v) => t + (v | 0), 0);
-const pointsPouvoirs = id => { const P0 = pwBrut(id); return Math.max(0, nivDe(id) - 1 + (P0.parPlus | 0) - (P0.parMoins | 0) - rangsTotal(id) - parDepense(id)); };
+// 29/11 soir (décision de l'utilisateur, comme Diablo 3) : LE PARANGON EST COMMUN AU COMPTE. Les points en trop de TOUS les héros (4 emplacements à 10/10)
+// remplissent un seul Parangon (guilde-etoiles → par), dont les crans renforcent tous les héros. Un héros remis à zéro ne touche pas aux crans posés,
+// mais ses points en trop ne comptent plus tant qu'il n'est pas remonté : s'il manque des points, on ne pose plus de nouveau cran (« en attente »).
 const toutAuMax = id => { const R = pwBrut(id).rangs || {}; return PW_EMP.every(E => (R[E.k] || 0) >= PW_RANG_MAX); };
-// placer n points dans une ligne du Parangon (seulement quand tout est au rang 10)
+const pointsBruts = id => { const P0 = pwBrut(id); return nivDe(id) - 1 + (P0.parPlus | 0) - (P0.parMoins | 0) - rangsTotal(id); };
+// les points de rangs encore à placer sur CE héros (une fois tout au rang 10, ils partent au Parangon commun)
+const pointsPouvoirs = id => toutAuMax(id) ? 0 : Math.max(0, pointsBruts(id));
+// les points en trop de CE héros, versés au Parangon commun
+const parEnTrop = id => toutAuMax(id) ? Math.max(0, pointsBruts(id)) : 0;
+const herosDuCompte = () => { if (!aLs()) return []; return Object.keys(lireEtoiles().heros || {}).filter(id => classeDe(id)); };
+const parGagnes = () => herosDuCompte().reduce((t, id) => t + parEnTrop(id), 0);
+const parDepense = () => typeof parTotal === 'function' ? parTotal() : 0; // les crans posés, pour tout le compte
+const parLibres = () => Math.max(0, parGagnes() - parDepense());
+const parAttente = () => Math.max(0, parDepense() - parGagnes()); // crans posés qui attendent qu'un héros remonte
+const parOuvert = () => herosDuCompte().some(toutAuMax) || parDepense() > 0;
+const parDetail = () => herosDuCompte().map(id => ({ id, n:parEnTrop(id) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+// placer n points dans une ligne du Parangon commun (le 1er argument, un héros, est gardé pour les anciens appels)
 function placerParangon(id, k, n = 1) {
-  if (!classeDe(id)) return 'Héros inconnu.'; if (!toutAuMax(id)) return 'Le Parangon s’ouvre quand les 4 emplacements sont au rang 10.';
   if (typeof PAR_LIGNES === 'undefined' || !PAR_LIGNES.some(L => L.k === k)) return 'Ligne inconnue.';
-  n = Math.min(n | 0, pointsPouvoirs(id)); if (n <= 0) return 'Plus de point à placer : monte le niveau du héros.';
-  pwEcrit(id, P => { P.par = P.par || {}; P.par[k] = (P.par[k] || 0) + n; }); return 'ok';
+  if (!parOuvert()) return 'Le Parangon s’ouvre quand un héros a ses 4 emplacements au rang 10.';
+  n = Math.min(n | 0, parLibres()); if (n <= 0) return parAttente() ? 'Des crans posés attendent qu’un héros remis à zéro remonte : pas de nouveau point pour l’instant.' : 'Plus de point à placer : monte le niveau d’un héros qui a tout au rang 10.';
+  parEcrit(C => { C[k] = (C[k] || 0) + n; }); return 'ok';
 }
 // remise à zéro des crans : gratuite, quand on veut hors partie ; les points reviennent
-function parangonZero(id) { if (!parDepense(id)) return 'Aucun cran placé.'; pwEcrit(id, P => { delete P.par; }); return 'ok'; }
-// les Échanges : donner un point en trop / recevoir un point
-function parDonnePoint(id) { if (!toutAuMax(id)) return 'Seuls les points en trop (tout au rang 10) se donnent.'; if (pointsPouvoirs(id) < 1) return 'Aucun point libre.'; pwEcrit(id, P => { P.parMoins = (P.parMoins | 0) + 1; }); return 'ok'; }
+function parangonZero() { if (!parDepense()) return 'Aucun cran placé.'; parEcrit(C => { Object.keys(C).forEach(k => delete C[k]); }); return 'ok'; }
+// les Échanges : donner un point en trop (pris sur ce héros ET libre dans le Parangon commun) / recevoir un point
+function parDonnePoint(id) { if (!toutAuMax(id)) return 'Seuls les points en trop (tout au rang 10) se donnent.'; if (parEnTrop(id) < 1 || parLibres() < 1) return 'Aucun point libre.'; pwEcrit(id, P => { P.parMoins = (P.parMoins | 0) + 1; }); return 'ok'; }
 function parRecoitPoint(id) { if (!classeDe(id)) return 'Héros inconnu.'; pwEcrit(id, P => { P.parPlus = (P.parPlus | 0) + 1; }); return 'ok'; }
 function pwEcrit(id, f) { const d = lireEtoiles(), h = etatHerosE(d, id); h.pw = h.pw || {}; ['groupe', 'solo'].forEach(k => h.pw[k] = h.pw[k] || {}); h.pw.rangs = h.pw.rangs || {}; f(h.pw); ecrireEtoiles(d); }
 // choisir une version (gratuit, hors partie) ; renvoie 'ok' ou une phrase qui dit pourquoi
@@ -267,6 +280,6 @@ function nomBuild(id, pre) {
 const PW_VER = { 'oria-ultime-a':2 }; // image refaite = nouvelle adresse
 const pwIcone = (c, emp, d, px) => `<img src="decor/pw-${c}-${emp}-${d.v.toLowerCase()}.webp?v=${PW_VER[c + '-' + emp + '-' + d.v.toLowerCase()] || 1}" alt="" style="width:${px || 34}px;height:${px || 34}px;object-fit:contain;vertical-align:middle;border-radius:8px" onerror="this.replaceWith(document.createTextNode('${d.e}'))">`;
 
-const API = { toutAuMax, placerParangon, parangonZero, parDonnePoint, parRecoitPoint, parDepense, PW_TALENTS, versionsDe, versionOuverte, estAventurier, repriseTalents, PW_EMP, PW_RANG_MAX, PW_ROLES, PW_CLASSES, PW_COMBOS, POUVOIRS_H, classeDe, pouvoirsDe, pwPourMoteur, pointsPouvoirs, choisirPouvoir, monterRang, coutRang, coutJusqua, prereglagePour, nomBuild, pwIcone, pwOuvert, pwEssai };
+const API = { toutAuMax, placerParangon, parangonZero, parDonnePoint, parRecoitPoint, parDepense, parEnTrop, parGagnes, parLibres, parAttente, parOuvert, parDetail, herosDuCompte, PW_TALENTS, versionsDe, versionOuverte, estAventurier, repriseTalents, PW_EMP, PW_RANG_MAX, PW_ROLES, PW_CLASSES, PW_COMBOS, POUVOIRS_H, classeDe, pouvoirsDe, pwPourMoteur, pointsPouvoirs, choisirPouvoir, monterRang, coutRang, coutJusqua, prereglagePour, nomBuild, pwIcone, pwOuvert, pwEssai };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else Object.assign(racine, API);
 })(typeof window !== 'undefined' ? window : globalThis);
