@@ -154,7 +154,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp
     let h = null; try { h = D.herosId(); } catch (e) {} const L = (Array.isArray(h) ? h : [h]).filter(Boolean); if (!L.length) return '';
     const id = k => typeof k === 'string' && k.startsWith('av:') ? k.slice(3) : k, nom = k => { try { return typeof nomHeros === 'function' ? nomHeros(id(k)) : id(k); } catch (e) { return id(k); } };
     const pu = k => { try { return puissanceHeros(id(k)); } catch (e) { return 0; } };
-    return `<div class="cfg-puiss">${L.length === 1 ? `${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} Puissance <b>${pu(L[0])}</b>` : L.map(k => `${esc(nom(k))} ${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} <b>${pu(k)}</b>`).join(' · ')}</div>`;
+    return `<div class="cfg-puiss">${L.length === 1 ? `${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} Puissance <b>${puissTxt(pu(L[0]))}</b>` : L.map(k => `${esc(nom(k))} ${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} <b>${puissTxt(pu(k))}</b>`).join(' · ')}</div>`;
   }
   function fige() {
     const cfg = document.querySelector('.cfg'), b = document.getElementById('cfg-bas'), H = document.documentElement;

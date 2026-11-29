@@ -367,7 +367,7 @@ function descenteFin() {
   // 29/11 (lot 3a) : la récompense de fin × le palier (× 2 pour le coffre du jour, × 0,7 après la 15e partie) ; donnée UNE seule fois (l'écran peut se redessiner)
   const GI = DR.gain && typeof Paliers !== 'undefined' ? Paliers.info(DR.gain, gagne) : { mult:1 }, xpF = Math.max(1, Math.round((gagne ? 150 : 20 * DR.etage) * (GI.mult || 1)));
   if (!DR.paye) { DR.paye = true;
-    if (gagne) { try { GM.jingle('victoire'); } catch (e) {} if (typeof gagneXP === 'function') gagneXP(xpF, 'Descente réussie'); DR.objet = butinArmurerie(et, DR.score, GI.butin); }
+    if (gagne) { try { GM.jingle('victoire'); } catch (e) {} if (typeof gagneXP === 'function') gagneXP(xpF, 'Descente réussie'); DR.objet = butinArmurerie(et, DR.score, GI.butin, GI.palier); }
     else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function') gagneXP(xpF, 'Descente'); } }
   const objet = DR.objet || null;
   try { localStorage.removeItem(CLE_DP); } catch (e) {}
@@ -378,7 +378,7 @@ function descenteFin() {
     ${sacHTML()}
     ${renTxt}
     ${DR.gain && typeof Paliers !== 'undefined' ? Paliers.texteFin(DR.gain) : ''}
-    ${gagne ? `<p style="text-align:center">✨ +${xpF} XP de Guilde${objet ? ` · 🎒 <b>${objet}</b> rejoint ton armurerie` : ''}</p>` : '<p style="text-align:center;color:var(--doux)">Astuce : ta vie ne remonte pas toute seule. Les feux de camp et le marchand sont tes amis avant le boss.</p>'}
+    ${gagne ? `<p style="text-align:center">✨ +${xpF} XP de Guilde${objet ? ` · ${butinPhrase(objet)}` : ''}</p>` : '<p style="text-align:center;color:var(--doux)">Astuce : ta vie ne remonte pas toute seule. Les feux de camp et le marchand sont tes amis avant le boss.</p>'}
     <button class="grosbtn" onclick="DR=null;descenteAccueil()">Recommencer une descente</button>
     <button class="grosbtn b2" onclick="DR=null;S=null;accueil()">Retour à la Crypte</button></div>`;
 }

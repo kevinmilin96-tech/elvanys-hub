@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-183840"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-190240"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -60,11 +60,11 @@
 <div id="app"></div>
 <div id="fen"></div>
 <script src="musique.js?v=770d391164"></script>
-<script src="rang.js?v=2612d7ea17"></script>
-<script src="heros-etoiles.js?v=1ed984f661"></script>
-<script src="paliers.js?v=ca15dd1148"></script>
-<script src="progression-modes.js?v=1fe4b5c14f"></script>
-<script src="configurateur.js?v=b3128cbf7c"></script>
+<script src="rang.js?v=e29177c3e4"></script>
+<script src="heros-etoiles.js?v=8b5083d742"></script>
+<script src="paliers.js?v=2ada46ad41"></script>
+<script src="progression-modes.js?v=3ef4a777ea"></script>
+<script src="configurateur.js?v=2a631c7b4a"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script>
 // =============================================================================================== LA FOSSE AUX RUNES v3 (15/11) : SURVIE NERVEUSE façon Vampire Survivors
@@ -504,14 +504,14 @@ function fin(gagne) {
   const D = lire(); D.parties++; if (gagne) D.victoires++; D.meilleur = Math.max(D.meilleur, J.score); D.meilleurTemps = Math.max(D.meilleurTemps, Math.floor(J.t)); ecrire(D);
   let objet = null;
   const GI = J.gain && typeof Paliers !== 'undefined' ? Paliers.info(J.gain, gagne) : { mult:1 }; // 29/11 (lot 3a) : × le palier, coffre du jour, rendements doux
-  if (gagne) { son('victoire', true); try { GM.jingle('victoire'); } catch (e) {} if (typeof guildeEvt === 'function') guildeEvt('boss', 1, Object.assign({ heros:J.av || J.heros, voie:J.heros }, GI)); if (typeof butinArmurerie === 'function') objet = butinArmurerie(et, J.score, GI.butin); }
+  if (gagne) { son('victoire', true); try { GM.jingle('victoire'); } catch (e) {} if (typeof guildeEvt === 'function') guildeEvt('boss', 1, Object.assign({ heros:J.av || J.heros, voie:J.heros }, GI)); if (typeof butinArmurerie === 'function') objet = butinArmurerie(et, J.score, GI.butin, GI.palier); }
   else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function' && J.t > 60) gagneXP(Math.max(1, Math.round(10 * (GI.mult || 1))), 'Fosse défendue'); }
   fenetre(`<h2>${gagne ? '🏆 La Fosse est refermée !' : '☠ Le rempart est tombé…'}</h2>
     <p style="text-align:center;font-size:2em;margin:6px 0">${gagne ? '★'.repeat(et) + '☆'.repeat(3 - et) : ''}</p>
     <p style="text-align:center">${J.av ? `⚔ ${nomJ()} · ` : ''}Tenu <b>${Math.floor(J.t / 60)}:${String(Math.floor(J.t % 60)).padStart(2, '0')}</b> · score <b style="color:var(--or)">${J.score}</b> · ${J.tues} monstres · niveau ${J.niv}</p>
     <p style="text-align:center">${Object.entries(J.lv).filter(([, n]) => n).map(([k, n]) => `${AMELIO[k].e}${n}`).join(' ')}</p>
     ${J.gain && typeof Paliers !== 'undefined' ? Paliers.texteFin(J.gain) : ''}
-    ${gagne && objet ? `<p style="text-align:center">🎒 <b>${objet}</b> rejoint ton armurerie</p>` : ''}
+    ${gagne && objet ? `<p style="text-align:center">${butinPhrase(objet)}</p>` : ''}
     <p style="text-align:center;color:var(--doux);font-size:.9em">Meilleur score : ${D.meilleur} · plus longue survie : ${Math.floor(D.meilleurTemps / 60)}:${String(D.meilleurTemps % 60).padStart(2, '0')}</p>
     <button class="go" onclick="fenetre('');cancelAnimationFrame(boucle);J=null;accueil()">Retour au bord de la Fosse</button>`, false);
 }
