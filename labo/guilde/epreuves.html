@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-144126"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-181008"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -37,13 +37,13 @@
 </main>
 <script src="cartes.js?v=68497176d5"></script>
 <script src="musique.js?v=770d391164"></script>
-<script src="rang.js?v=54eefbea07"></script>
-<script src="heros-etoiles.js?v=a2d3ac97e9"></script>
-<script src="paliers.js?v=49d2e271ab"></script>
-<script src="configurateur.js?v=4b2147521e"></script>
+<script src="rang.js?v=2612d7ea17"></script>
+<script src="heros-etoiles.js?v=1ed984f661"></script>
+<script src="paliers.js?v=ca15dd1148"></script>
+<script src="configurateur.js?v=b3128cbf7c"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script src="donnees.js?v=911da28260"></script>
-<script src="odyssee.js?v=8c1693762b"></script>
+<script src="odyssee.js?v=d709d661a9"></script>
 <script src="bestiaire.js?v=202461b072"></script>
 <script src="aventure.js?v=78f58d0886"></script>
 <script>
@@ -117,10 +117,13 @@ function dessine() {
 }
 // lancer un combat : une « Odyssée » d'un seul combat (le moteur du Duel la joue, les étoiles et l'équipement du héros s'appliquent)
 function lance(e, epreuve) {
+  // 29/11 (lot 3b) : le PALIER choisi (Tour et Chasse : chacun le sien) ; il voyage avec le combat jusqu'au retour (récompenses × palier, coffre du jour)
+  if (typeof Paliers !== 'undefined') { const md = epreuve.type === 'tour' ? 'tour' : 'chasse', k = +(PAL_EPR || Paliers.choisi(md)); epreuve.palierK = k; epreuve.gain = Paliers.debut(md, k); }
   const run = nouvelleOdyssee(HEROS_CHOISI, 'epreuve-' + Date.now(), e.acte, 0); if (!run) return;
   run.epreuve = epreuve; const c = { x:-1, y:-1, t:e.t, ennemi:e.ennemi, niv:e.niv }; lanceCombat(run, c); ecrireOdyssee(run);
   sessionStorage.setItem('guilde-dans-mode', '1'); location.href = 'duel.html?odyssee=1&epreuve=1';
 }
+let PAL_EPR = 0; // 29/11 (lot 3b) : le palier choisi dans le configurateur
 function combatTour() { const T = lireTour(), e = etageTour(T.etage); lance(e, { type:'tour', etage:T.etage, force:e.force }); }
 function combatChasse(mort) { const C = lireChasse(); if (essaisRestants(C) <= 0) return; C.essais[rgJourCle()] = (C.essais[rgJourCle()] || 0) + 1; localStorage.setItem(CHASSE_CLE, JSON.stringify(C));
   const b = bossSemaine(); lance({ acte:HEROS[b].ile || 'brulees', t:'boss', ennemi:b, niv:1 }, { type:'chasse', chasse:mort ? 0 : 8 }); }
@@ -132,17 +135,18 @@ function retour() {
     const T = lireTour();
     if (res.gagne && E.etage === T.etage) {
       T.etage++; T.records[cle] = Math.max(T.records[cle] || 0, E.etage); localStorage.setItem(TOUR_CLE, JSON.stringify(T));
-      guildeEvt('tour_etage', 1, { heros:odyProg(run), voie:run.heros }); let plus = '';
-      if (E.etage % 5 === 0) { const k = brasse(Math.random, equipDispo())[0]; if (k) { armurerieAjoute(k); plus = ` Le boss laisse tomber ${eqImg(k, 26)} <b>${EQUIP[k][2]}</b> (armurerie).`; } donneLibres(5); }
-      RESULTAT = `<div class="res">🏆 <b>Étage ${E.etage} passé</b> avec ${h} ! +15 XP, +2 éclats.${plus}</div>`;
+      const GI = E.gain && typeof Paliers !== 'undefined' ? Paliers.info(E.gain, true) : {}; // 29/11 (lot 3b) : × le palier, coffre du jour
+      guildeEvt('tour_etage', 1, Object.assign({ heros:odyProg(run), voie:run.heros }, GI)); let plus = '';
+      if (E.etage % 5 === 0) { const k = brasse(Math.random, equipDispo())[0]; if (k) { armurerieAjoute(k); plus = ` Le boss laisse tomber ${eqImg(k, 26)} <b>${EQUIP[k][2]}</b> (armurerie).`; } donneLibres(Math.max(1, Math.round(5 * (GI.mult || 1)))); }
+      RESULTAT = `<div class="res">🏆 <b>Étage ${E.etage} passé</b> avec ${h} ! +${Math.max(1, Math.round(15 * (GI.mult || 1)))} XP, +${Math.max(1, Math.round(2 * (GI.mult || 1)))} éclats.${plus}${E.gain ? Paliers.texteFin(E.gain) : ''}</div>`;
     } else RESULTAT = `<div class="res perdu">💀 ${h} est tombé à l’étage ${E.etage}. Rien n’est perdu : réessaie, ou change de héros.</div>`;
   } else {
     const C = lireChasse(), d = res.degats || 0, mort = !E.chasse; let gains = [];
     if (mort) { C.mortMax = Math.max(C.mortMax, d); if (d >= 999 && !C.tue) { C.tue = true; C.aRec.push('tue'); gains.push('le boss est tombé'); } }
-    else { C.meilleur = Math.max(C.meilleur, d); PALIERS.forEach(([s], i) => { if (C.meilleur >= s && !C.paliers.includes(i)) { C.paliers.push(i); C.aRec.push(i); gains.push(`${s} dégâts`); } }); }
-    localStorage.setItem(CHASSE_CLE, JSON.stringify(C)); guildeEvt('chasse', d, { heros:odyProgId, voie:run.heros }); // 29/11 : + 2 éclats du héros
+    else { C.meilleur = Math.max(C.meilleur, d); PALIERS.forEach(([s], i) => { if (C.meilleur >= s && !C.paliers.includes(i)) { C.paliers.push(i); C.aRec.push(i); C.aRecM = C.aRecM || {}; C.aRecM[i] = E.gain ? Paliers.enCours(E.gain) : 1; gains.push(`${s} dégâts`); } }); }
+    localStorage.setItem(CHASSE_CLE, JSON.stringify(C)); const GI = E.gain && typeof Paliers !== 'undefined' ? Paliers.info(E.gain, !!res.gagne) : {}; guildeEvt('chasse', d, Object.assign({ heros:odyProgId, voie:run.heros }, GI)); // 29/11 (lot 3b) : éclats × le palier // 29/11 : + 2 éclats du héros
     if (res.defiOk && typeof donneRessources === 'function') donneRessources(30, 0); // l'or du défi du combat (il était annoncé mais perdu)
-    RESULTAT = `<div class="res">🎯 <b>${d} dégâts</b> avec ${h}${mort ? ' (jusqu’à la mort)' : ''}.${gains.length ? ` ${gains.join(', ')} ! <b>🎁 À récupérer dans le carnet</b> (cette semaine).` : ''}</div>`;
+    RESULTAT = `<div class="res">🎯 <b>${d} dégâts</b> avec ${h}${mort ? ' (jusqu’à la mort)' : ''}.${gains.length ? ` ${gains.join(', ')} ! <b>🎁 À récupérer dans le carnet</b> (cette semaine).` : ''}${E.gain ? Paliers.texteFin(E.gain) : ''}</div>`;
   }
 }
 // 22/11 (configurateur validé : « déploie-le aux autres modes ») : l'entrée des épreuves = le configurateur commun (configurateur.js) :
@@ -166,8 +170,8 @@ dessine = function () {
         { k:'p', titre:'👀 Plus haut', aide:`<div class="liste">${[1, 2, 3, 4, 5].map(k => ligneEnnemi(etageTour(T.etage + k))).join('')}</div>` }]
       : [{ k:'b', titre:'🎯 Le boss de la semaine', aide:ligneEnnemi({ n:'—', acte:HEROS[b].ile || 'brulees', t:'boss', ennemi:b, niv:1, force:1 }, true).replace('Étage — · ', 'Cette semaine · ').replace(' · ennemis ×1 de vie', '') },
         { k:'p', titre:'🏅 Les paliers de la semaine', aide:`<div class="paliers">${PALIERS.map(([d, x, xp], i) => `<div class="${C.paliers.includes(i) ? 'ok' : ''}">${C.paliers.includes(i) ? '✅' : '🎯'} ${d} dégâts<br><small>💠 ${x} · ${xp} XP</small></div>`).join('')}</div>` }],
-    resume:m => `${m === 'tour' ? `🏯 Étage ${T.etage}` : m === 'mort' ? '💀 Chasse jusqu’à la mort' : '🎯 Chasse au boss'} · <b>${nomChoisi()}</b>`,
-    lancer:m => { RESULTAT = ''; if (m === 'tour') combatTour(); else combatChasse(m === 'mort'); } }, CFG.def && CFG.def.jeu === 'epreuves' ? null : { mode:ONG });
+    resume:(m, v) => `${m === 'tour' ? `🏯 Étage ${T.etage}` : m === 'mort' ? '💀 Chasse jusqu’à la mort' : '🎯 Chasse au boss'} · <b>${nomChoisi()}</b>${typeof Paliers !== 'undefined' && v && v.palier ? ` · 🏔 ${Paliers.par(v.palier).n}${Paliers.resume(m === 'tour' ? 'tour' : 'chasse')}` : ''}`,
+    lancer:(m, v) => { RESULTAT = ''; PAL_EPR = v && v.palier ? +v.palier : 0; if (m === 'tour') combatTour(); else combatChasse(m === 'mort'); } }, CFG.def && CFG.def.jeu === 'epreuves' ? null : { mode:ONG });
 };
 retour(); dessine();
 if (typeof GM !== 'undefined') { GM.musique('menu'); GM.bouton(); }

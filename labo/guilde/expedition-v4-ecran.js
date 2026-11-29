@@ -176,12 +176,12 @@ function medHTML(u, ennemi) {
   if (!u) return '<div class="med vide"></div>';
   const art = artU(u), a = u.a + (u.bonusA || 0), v = u.v + (u.bonusV || 0);
   return `<div class="u med ${ennemi ? 'ennemi' : ''} ${u.key === 'capitaine' ? 'capitaine' : ''} ${u.boss ? 'boss' : ''}" data-id="${u.id}" onclick="ficheUnite('${u.id}', event)">
-    <div class="rond" style="${art ? `background-image:${bgU(u, art)}` : ''}">${art ? '' : '👹'}</div>${u.sbire ? `<span class="sbire" title="${{ soigne:'Soigneur', totem:'Totem', etendard:'Étendard', invoque:'Invocateur' }[u.sbire]}">${{ soigne:'✚', totem:'🗿', etendard:'🚩', invoque:'💀' }[u.sbire]}</span>` : ''}<div class="pvb" data-max="${v}"><i style="width:100%"></i></div><span class="nm">${u.n}${u.star ? ' ' + '★'.repeat(u.star) : ''}</span><div class="av"><span>⚔ ${a}</span><span>❤ ${v}</span></div></div>`;
+    <div class="rond" style="${art ? `background-image:${bgU(u, art)}` : ''}">${art ? '' : '👹'}</div>${u.sbire ? `<span class="sbire" title="${{ soigne:'Soigneur', totem:'Totem', etendard:'Étendard', invoque:'Invocateur' }[u.sbire]}">${{ soigne:'✚', totem:'🗿', etendard:'🚩', invoque:'💀' }[u.sbire]}</span>` : ''}<div class="pvb" data-max="${v}"><i style="width:100%"></i></div><span class="nm">${u.n}${u.star ? ' ' + '★'.repeat(u.star) : ''}</span><div class="av ${(String(a) + v).length >= 5 ? 'tl' : (String(a) + v).length >= 4 ? 'l' : ''}"><span>⚔${a}</span><span>❤${v}</span></div></div>`; // 29/11 soir : pastilles qui restent dans le médaillon, même à 3 chiffres
 }
 function ligneMed(P, r, ennemi, top, dx) { return `<div class="lignemed" style="top:${top}%;left:${dx}%">${[0, 1, 2].map(i => medHTML(P[r][i], ennemi)).join('')}</div>`; }
 const elU = id => document.querySelector(`[data-id="${id}"]`);
 function flotteU(id, txt, cls) { const el = elU(id); if (!el) return; const d = document.createElement('div'); d.className = cls || 'dg'; d.textContent = txt; el.appendChild(d); setTimeout(() => d.remove(), 900 / vitesse); }
-function vieU(id, v) { const el = elU(id); if (!el) return; const s = el.querySelector('.av span:last-child'); if (s) s.textContent = '❤ ' + Math.max(0, v);
+function vieU(id, v) { const el = elU(id); if (!el) return; const s = el.querySelector('.av span:last-child'); if (s) s.textContent = '❤' + Math.max(0, v);
   const b = el.querySelector('.pvb'); if (b) { const m = +b.dataset.max || 1, i = b.querySelector('i'); i.style.width = Math.max(0, Math.min(100, v / m * 100)) + '%'; i.style.background = v / m > .5 ? '#3fd06a' : v / m > .25 ? '#f0b429' : '#e5452e'; } }
 // 14/11 (l'utilisateur : « pas d'animation, pas de griffure, pas de perte de vie, des pions qui tremblent sans bruit ») : les effets du combat
 const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.width / 2]; };
@@ -320,7 +320,7 @@ async function partir() {
     if (e.t === 'avance') { jl(`${noms[e.id]} avance au premier rang.`); continue; }
   }
   enCours = false;
-  const g = res.gagne; if (g) typeof guildeEvt === 'function' && guildeEvt('escale', 1, { heros:progX(), voie:X.heros });
+  const g = res.gagne; if (g) typeof guildeEvt === 'function' && guildeEvt('escale', 1, Object.assign({ heros:progX(), voie:X.heros }, X.gain && typeof Paliers !== 'undefined' ? Paliers.info(X.gain, false) : {})); // 29/11 (lot 3b) : × le palier
   const lignes = [g ? '🏆 <b>Victoire !</b>' : '💔 <b>Défaite</b> : un cœur de moins.', res.forge ? `⚒ Forge : ${res.forge}.` : '', res.maelle ? `⚒ La forge du bord : ${res.maelle}.` : '', res.louve ? '🐺 La Louve rejoint l’équipage !' : '', res.elite ? `💀 ${res.elite}` : '', !X.fini && res.gain ? `💰 +${res.gain} pièces${res.interet ? ` (dont ${res.interet} d’intérêts)` : ''}.` : ''].filter(Boolean).map(t => `<p>${t}</p>`).join('');
   if (X.fini) { setTimeout(() => finExp(), 600 / vitesse); return; }
   fenetre(`<h2>${g ? '🏆' : '💔'} ${esc.n}</h2>${lignes}<p class="doux">Les recrues tombées se relèvent au port : chaque combat commence à pleine vie.</p><div class="choixh"><button class="or" onclick="fermer();${X.capChoix ? 'capitaineMonte()' : 'voyage()'}">${X.capChoix ? '🎖 Le capitaine progresse ▶' : '⛵ Lever l’ancre'}</button></div>`);
@@ -390,7 +390,7 @@ const lireRec = () => { try { return JSON.parse(localStorage.getItem(CLE + '-rec
 function records() { const l = lireRec(); fenetre(`<h2>🏆 Mes expéditions (${l.length})</h2>${l.length ? `<table>${l.map(r => `<tr><td>${r.parfait ? '🌟' : r.gagne ? '🏆' : '💀'} ${new Date(r.quand).toLocaleDateString('fr-FR')} · ${r.nom ? haEsc(r.nom) : HEROS[r.heros].nom}${r.diff && r.diff !== 'normal' ? ' · ' + DIFF_EXP[r.diff].e + ' ' + DIFF_EXP[r.diff].n : ''} · ${r.escales} victoire${r.escales > 1 ? 's' : ''}</td><td>${r.score}</td></tr>`).join('')}</table>` : '<p>Aucune encore.</p>'}<div class="choixh"><button onclick="fermer()">Fermer</button></div>`); }
 
 // =============================================================================================== v4 : l'accueil (mers, ascension, voyage du jour)
-let merChoisie = localStorage.getItem('guilde-exp4-mer') || 'nuages', ascChoisi = 0, jourChoisi = false;
+let merChoisie = localStorage.getItem('guilde-exp4-mer') || 'nuages', ascChoisi = 0, jourChoisi = false, palChoisi = 0; // 29/11 (lot 3b) : palChoisi = le palier du voyage
 const _choixCap = choixCapitaine;
 accueil = function () {
   const e = lire(); if (e && !e.fini) { X = e; reprendre(); return; }
@@ -408,7 +408,7 @@ accueil = function () {
     : `<button onclick="choixCapitaine('${id}')"><img src="${IMG(id)}" alt="">${HEROS[id].nom}<br><small style="color:var(--or)">${CAPITAINES[id].n}</small><br><small class="prise ${PRISE_EXP[id]}">${PRISE_TXT[PRISE_EXP[id]]}</small></button>`).join('')}${capitainesAventure()}</div>
   <div class="choixh"><button onclick="location.href='expeditions-v4-proposition.html'">📖 Comment ça marche</button><button onclick="records()">🏆 Mes voyages</button></div>`; // 22/11 : « ⛵ Les Expéditions » et « ⌂ Menu » du bas retirés (retour en haut à gauche)
 };
-depart = function (id) { GM.retour(null); /* 22/11 : le voyage commence */ const i = haInfo(id); X = nouveauVoyage(haVoie(id), typeof flashChoisi !== 'undefined' && flashChoisi ? { mer:'nuages', asc:0, flash:true } : jourChoisi ? { mer:'nuages', asc:0, jour:true } : { mer:merChoisie, asc:ascChoisi }); if (X.flash) { const fm = lireMeta4().flash || {}; X.flashLibre = !!fm[new Date().toISOString().slice(0, 10)]; } // le voyage du jour : le même pour tous (Mer des nuages, sans ascension) X.diff = diffChoisie;
+depart = function (id) { GM.retour(null); /* 22/11 : le voyage commence */ const i = haInfo(id); X = nouveauVoyage(haVoie(id), typeof flashChoisi !== 'undefined' && flashChoisi ? { mer:'nuages', asc:0, flash:true } : jourChoisi ? { mer:'nuages', asc:0, jour:true } : { mer:merChoisie, asc:ascChoisi, palierK:typeof palChoisi !== 'undefined' ? palChoisi : 0 }); if (X.palK && typeof Paliers !== 'undefined') X.gain = Paliers.debut('expeditions', X.palK); /* 29/11 (lot 3b) */ if (X.flash) { const fm = lireMeta4().flash || {}; X.flashLibre = !!fm[new Date().toISOString().slice(0, 10)]; } // le voyage du jour : le même pour tous (Mer des nuages, sans ascension) X.diff = diffChoisie;
   if (i) { X.av = i.id; const cap = X.plateau.av[1]; if (cap && cap.key === 'capitaine') { cap.n = i.nom; cap.av = i.id; } }
   // 27/11 soir (l'utilisateur : « les modes ne devaient-ils pas s'ajuster à mon personnage ? ») : le héros monté compte aussi en Expédition
   // 29/11 (lot 2 du plan des modes, famille 1) : le flash du jour est ÉQUITABLE : capitaine aux stats de base, monstres sans suivi
@@ -464,10 +464,11 @@ finExp = function () {
   if (!X.journalEnvoye && typeof guildeJournal === 'function') { X.journalEnvoye = true; guildeJournal('expedition', { heros:X.heros + ' (v4)', resultat:X.fini, journal:X.journal || [], resume:{ mer:X.mer, regle:X.regle, boss:X.boss, asc:X.asc, jour:X.jour, escales:X.victoires, coeurs:X.coeurs } }); }
   const gagne = X.fini === 'gagne', parfait = gagne && X.coeurs === X.coeursMax, score = scoreV4(X), apport = finVoyageMeta(X);
   const l = lireRec(); l.unshift({ quand:new Date().toISOString(), heros:X.heros, nom:avX() ? avX().nom : null, mer:X.mer, asc:X.asc, boss:X.boss, regle:X.regle, jour:X.jour, gagne, parfait, score, escales:X.victoires });
-  localStorage.setItem(CLE + '-records', JSON.stringify(l.slice(0, 50))); localStorage.removeItem(CLE); if (gagne) typeof guildeEvt === 'function' && guildeEvt('titan', 1, { heros:progX(), voie:X.heros });
+  localStorage.setItem(CLE + '-records', JSON.stringify(l.slice(0, 50))); localStorage.removeItem(CLE); const GI = X.gain && typeof Paliers !== 'undefined' ? Paliers.info(X.gain, gagne) : {}, GT = X.gain && typeof Paliers !== 'undefined' ? Paliers.texteFin(X.gain) : ''; // 29/11 (lot 3b) : × le palier, coffre du jour
+  if (gagne) typeof guildeEvt === 'function' && guildeEvt('titan', 1, Object.assign({ heros:progX(), voie:X.heros }, GI));
   const h = nomX(), B = BOSS_V4[X.boss], perduBoss = !!X.perduBoss; X = null;
   fenetre(`<h2>${parfait ? '🌟 Traversée parfaite !' : gagne ? `🏆 Victoire sur ${B.n} !` : '💀 Le navire rentre au port'}</h2><p>${gagne ? `L’équipage de ${h} a vaincu ${B.n}.` : perduBoss ? `${B.n} a eu raison de l’équipage de ${h} : une seule chance contre le boss, le voyage s’arrête là.` : `Plus de cœurs : l’équipage de ${h} rentre à la Guilde.`}</p>
-  ${apport.map(t => `<p class="ok">${t}</p>`).join('')}<p style="font-size:1.5em;color:var(--or);text-align:center">${score} points</p><div class="choixh"><button class="or" onclick="fermer();accueil()">⛵ Nouveau voyage</button><button onclick="location.href='menu.html'">⌂ Menu</button></div>`);
+  ${GT}${apport.map(t => `<p class="ok">${t}</p>`).join('')}<p style="font-size:1.5em;color:var(--or);text-align:center">${score} points</p><div class="choixh"><button class="or" onclick="fermer();accueil()">⛵ Nouveau voyage</button><button onclick="location.href='menu.html'">⌂ Menu</button></div>`);
 };
 records = function () { const l = lireRec(); fenetre(`<h2>🏆 Mes voyages (${l.length})</h2>${l.length ? `<table>${l.map(r => `<tr><td>${r.parfait ? '🌟' : r.gagne ? '🏆' : '💀'} ${new Date(r.quand).toLocaleDateString('fr-FR')} · ${r.nom ? haEsc(r.nom) : HEROS[r.heros].nom} · ${MERS[r.mer] ? MERS[r.mer].e : ''}${r.asc ? ' ⛰' + r.asc : ''}${r.jour ? ' 🗓️' : ''} · ${BOSS_V4[r.boss] ? BOSS_V4[r.boss].e : ''}</td><td>${r.score}</td></tr>`).join('')}</table>` : '<p>Aucun encore.</p>'}<div class="choixh"><button onclick="fermer()">Fermer</button></div>`); };
 // les monstres des nouvelles mers prennent un portrait déjà peint quand il y en a un proche (les autres gardent la pastille simple, en attendant les images)

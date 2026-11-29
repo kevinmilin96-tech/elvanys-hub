@@ -42,6 +42,9 @@
     TABLE, atelier, puissance, par,
     liste:() => TABLE.slice(),
     nom:x => { const p = par(x); return p.noire ? p.nom : `${p.n} · ${p.nom}`; },
+    // 29/11 soir : les images peintes des paliers (ui/paliers) : I à V une par palier, Runes noires une image pour deux crans (I-II, III-IV…)
+    img:x => { const p = par(x); return p.noire ? `ui/paliers/rune-noire-${Math.ceil(p.noire / 2)}.webp?v=1` : `ui/paliers/palier-${p.k}.webp?v=1`; },
+    ico:(x, t = 1.6) => `<img src="${P.img(x)}" alt="" style="width:${t}em;height:${t}em;object-fit:contain;vertical-align:middle;margin-right:.2em" onerror="this.remove()">`,
     // RÉCOLTE : les paliers que la Puissance ouvre
     ouvertsPuissance:h => { const pu = puissance(h); return TABLE.filter(p => pu >= p.req); },
     maxPuissance:h => P.ouvertsPuissance(h).length || 1,
@@ -67,7 +70,7 @@
     ligne:h => { if (!atelier()) return ''; const o = P.ouvertsPuissance(h), m = o[o.length - 1]; return `🛠 paliers de récolte ouverts : ${o.length > 1 ? 'I à ' + m.n : 'I'}`; },
     // l'explication de la Puissance (toucher le chiffre sur la fiche)
     explique:h => { const pu = puissance(h), o = P.ouvertsPuissance(h), s = TABLE[o.length];
-      const txt = `<h3 style="margin:0 0 8px;color:#f3c96b">⚡ La Puissance : ${pu}</h3><p style="margin:0 0 8px;line-height:1.4">Un seul nombre pour dire la force de ton héros : son niveau, son rang, son équipement, son dé forgé et le Parangon. Monte-le et ta Puissance grimpe.</p>`
+      const txt = `<h3 style="margin:0 0 8px;color:#f3c96b">${typeof icoPuiss === 'function' ? icoPuiss(1.6) : '⚡'} La Puissance : ${pu}</h3><p style="margin:0 0 8px;line-height:1.4">Un seul nombre pour dire la force de ton héros : son niveau, son rang, son équipement, son dé forgé et la Constellation. Monte-le et ta Puissance grimpe.</p>`
         + (atelier() ? `<p style="margin:0;line-height:1.4;color:#c9c1ea">🛠 Atelier : paliers ouverts par la Puissance : ${o.map(p => p.n).join(', ')}${s ? ` · prochain : ${s.n} à ${s.req}` : ''}.</p>` : '');
       if (typeof fhFen === 'function') fhFen(txt); else alert(txt.replace(/<[^>]+>/g, ' ')); },
     // ---------------------------------------------------------------- l'option « 🏔 Palier » du configurateur commun (configurateur.js)
@@ -82,14 +85,14 @@
       // on montre les paliers ouverts, puis le premier fermé (et le reste replié : 15 pastilles, c'est trop)
       const ok = P.ouverts(h, fam, mode), vus = TABLE.slice(0, Math.min(TABLE.length, Math.max(5, ok.length + 1)));
       return { k:'palier', titre:branche ? '🏔 Palier' : '🏔 Palier <i>(🛠 atelier : les modes ne le lisent pas encore)</i>', def:c.k,
-        aide:`⚡ Puissance ${pu}${fam === 'aventure' ? ` · ${(g => g ? `prochain Gardien à battre : palier ${g.palier.n}` : 'tous les Gardiens battus')(P.gardien(mode))}` : ''}`,
+        aide:`${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} Puissance ${pu}${fam === 'aventure' ? ` · ${(g => g ? `prochain Gardien à battre : palier ${g.palier.n}` : 'tous les Gardiens battus')(P.gardien(mode))}` : ''}`,
         choix:vus.map(p => { const r = P.raison(p, h, fam, mode);
-          return { v:p.k, dis:!!r, n:`${p.n}${p.k === c.k ? ' ★ Conseillé' : ''}${r ? ` · ${r}` : ''}`,
+          return { v:p.k, dis:!!r, n:`${P.ico(p)}${p.n}${p.k === c.k ? ' ★ Conseillé' : ''}${r ? ` · ${r}` : ''}`,
             d:`<b>${P.nom(p)}</b> · monstres plus solides · récompenses ×${String(p.recompense).replace('.', ',')}${p.butin ? ` · butin +${Math.round(p.butin * 100)}&nbsp;%` : ''}${branche ? '' : ` · objets jusqu’au niveau ${p.nivObjet} (lot 4)`}${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${p.meca}` : ''}` }; }) };
     },
     // ---------------------------------------------------------------- LOT 3a (29/11) : la RÉCOLTE branchée (Crypte au hasard, Descente, Fosse, Défense)
     // Les modes dont le palier change vraiment la partie : le choix du palier y est visible pour tous. (Lot 3b : rempart, expedition, tour, chasse.)
-    RECOLTE_OUVERTE:['crypte', 'descente', 'fosse', 'defense'],
+    RECOLTE_OUVERTE:['crypte', 'descente', 'fosse', 'defense', 'rempart', 'expeditions', 'tour', 'chasse'],
     // Rendements doux : à partir de la 15e partie de récolte du JOUR (tous les modes de récolte comptés ENSEMBLE : choix le plus simple, à valider),
     // les récompenses passent à 70 %. Coffre du jour : la 1re partie GAGNÉE du jour, dans CHAQUE mode, double la récompense de fin.
     DOUX_APRES:15, DOUX:0.7,
@@ -104,10 +107,10 @@
         if (gagne) { const j = jourK(); let o = lit(K_JOUR); if (o.j !== j) o = { j, n:1, g:{} }; o.g = o.g || {}; if (!o.g[G.mode]) { o.g[G.mode] = 1; G.coffre = true; ecrit(K_JOUR, o); } } }
       return { mult:Math.round(G.m * G.doux * (G.coffre ? 2 : 1) * 100) / 100, butin:G.butin || 0, coffre:G.coffre }; },
     // les infos à passer à guildeEvt (rang.js) : la récompense × palier, la chance de butin en plus
-    info:(G, fin) => G ? { mult:fin ? P.fin(G, true).mult : P.enCours(G), butin:G.butin || 0 } : {},
+    info:(G, fin) => G ? { mult:fin ? P.fin(G, true).mult : P.enCours(G), butin:G.butin || 0, palier:G.k, fin:!!fin } : {}, // 29/11 soir : palier et fin pour la quête « palier II ou plus »
     // le petit texte de l'écran de fin
     texteFin:G => { if (!G) return ''; const v = x => String(x).replace('.', ',');
-      return `<p style="text-align:center;font-size:.92em;margin:6px 0;color:#f3c96b">🏔 Palier ${P.nom(G.k)} · récompenses ×${v(G.m)}${G.coffre ? '<br>🎁 <b>Coffre du jour ×2</b>&nbsp;: ta première victoire d’aujourd’hui dans ce mode !' : ''}${G.doux < 1 ? `<br><span style="color:#c9c1ea">Récompenses à ${Math.round(G.doux * 100)}&nbsp;% aujourd’hui (${G.n}e partie de récolte). Reviens demain !</span>` : ''}</p>`; },
+      return `<p style="text-align:center;font-size:.92em;margin:6px 0;color:#f3c96b">${P.ico(G.k, 2)}Palier ${P.nom(G.k)} · récompenses ×${v(G.m)}${G.coffre ? '<br>🎁 <b>Coffre du jour ×2</b>&nbsp;: ta première victoire d’aujourd’hui dans ce mode !' : ''}${G.doux < 1 ? `<br><span style="color:#c9c1ea">Récompenses à ${Math.round(G.doux * 100)}&nbsp;% aujourd’hui (${G.n}e partie de récolte). Reviens demain !</span>` : ''}</p>`; },
     // la ligne du récapitulatif du configurateur
     resume:mode => { const j = jourK(), o = lit(K_JOUR), n = o.j === j ? o.n : 0, g = o.j === j && o.g && o.g[mode];
       return `${g ? '' : ' · 🎁 coffre du jour ×2 à ta 1re victoire'}${n + 1 >= P.DOUX_APRES ? ` · récompenses à ${Math.round(P.DOUX * 100)}&nbsp;% (${n + 1}e partie aujourd’hui)` : ''}`; },

@@ -310,13 +310,22 @@ let MID = 0;
 const nomTour = t => t.puits ? PUITS.n : t.rune ? `Tour-rune ${EFFET_PAIRE[t.paire].e} niv. ${t.rv}` : `${SORTES[t.v].n} niv. ${t.niv}${t.spe ? ' · ' + SPE[t.v][t.spe].n : ''}${t.et ? ' ' + '★'.repeat(t.et) : ''}`;
 
 // une partie : heros (maelle…), niveau (1-5), o = { graine, force (forceSuiveuse du héros, 1 = débutant) }
+// 29/11 (lot 3b) : la vie des monstres (boss et Kraken compris) selon le palier ; PAL_REMPART.k[palier − 1], puis la pente après le dernier cran.
+// Réglé au simulateur palier par palier (section 15 de Architecture-des-modes-29-11.md).
+const HERO_NIV = { 10:1.2 }, HERO_BOSS = { 10:1.1 }; // réglé au simulateur : bon joueur au palier conseillé ≈ 33-46 %
+const PAL_REMPART = { k:[1, 3.2, 5.1, 6.6, 8.8], pente:.9 };
+function palierRempart(k) { const T = PAL_REMPART.k; k = Math.max(1, k | 0); return Math.round((T[Math.min(k, T.length) - 1] + PAL_REMPART.pente * Math.max(0, k - T.length)) * 100) / 100; }
 function nouvelle(heros, niveau, o) {
   o = o || {}; let L = NIVEAUX[niveau - 1]; const rng = graine(o.graine || (Date.now() & 0xffffff));
   // 28/11 : le MODE HÉROÏQUE (un niveau déjà gagné, rejoué plus dur) : monstres +80 %, une grosse vague de plus avant la dernière, la difficulté ne baisse jamais
   if (o.heroique) { const v = L.vagues, gs = v.map((w, k) => w[2] ? k : -1).filter(k => k >= 0), der = v[v.length - 1], mod = v[gs.length > 1 ? gs[1] : gs[0]];
     L = Object.assign({}, L, { vagues:[...v.slice(0, -1), [der[0], mod[1].slice(), true], [der[0] + 45, der[1], true]] }); }
-  const fs = 1 + R.suivi * Math.max(0, (o.force || 1) - 1), f = L.f * R.pv * (o.pv || 1) * fs * (o.heroique ? 1.8 : 1); // la maison : les monstres suivent la force du héros (27/11 soir : R.suivi = 90 % du gain au Rempart, 40 % avant : un héros très monté écrasait tout)
-  const S = { heros, niveau, L, rng, f, puiss:Math.max(1, o.force || 1), fBoss:fs * (o.pvBoss || 1) * (o.heroique ? R.heroBoss : 1) /* 29/11 (lot 1) : les boss prennent aussi l'Héroïque */, t:0, energie:R.energieDepart, eAcc:0, rempart:R.rempart, rempartMax:R.rempart,
+  // 29/11 (LOT 3b, la récolte) : avec un PALIER (o.palierK), les monstres suivent le palier et plus le héros (le suivi à 90 % disparaît) ;
+  // le héros garde sa force (S.puiss : ses tours frappent plus fort). Sans palier (anciens simulateurs) : l'ancien suivi.
+  // 29/11 (lot 3b) : la force de l'Héroïque PAR NIVEAU (×1,8 partout, sauf l'antre du Kraken : 6 % de victoires pour un bon joueur, intenable)
+  const hf = o.heroique ? (HERO_NIV[niveau] || 1.8) : 1;
+  const fs = o.palierK ? palierRempart(o.palierK) : 1 + R.suivi * Math.max(0, (o.force || 1) - 1), f = L.f * R.pv * (o.pv || 1) * fs * hf; // la maison : les monstres suivent la force du héros (27/11 soir : R.suivi = 90 % du gain au Rempart, 40 % avant : un héros très monté écrasait tout)
+  const S = { heros, niveau, L, rng, f, puiss:Math.max(1, o.force || 1), fBoss:fs * (o.pvBoss || 1) * (o.heroique ? (HERO_BOSS[niveau] || R.heroBoss) : 1) /* 29/11 (lot 1) : les boss prennent aussi l'Héroïque */, t:0, energie:R.energieDepart, eAcc:0, rempart:R.rempart, rempartMax:R.rempart,
     cases:Array(NC * NR).fill(null), monstres:[], file:[], des:[], deT:R.deDelai, jauge:0, ultimes:0, bowling:L.bowling ? 1 : 0,
     kills:0, fini:null, fx:[], log:[], effets:{}, vus:{}, puitsGratuit:heros === 'pip', gelPartout:0,
     cristaux:[], ramasses:0, perdus:0, sortT:R.sortDepart, sorts:0, evtT:30, cadeau:null, orage:0, defi:null, murs:[], pieges:[], detours:[], appats:[], besace:[], deObjet:0, appels:0, bati:0, bowlings:0, perteMax:0,
@@ -334,7 +343,7 @@ function nouvelle(heros, niveau, o) {
   S.vStat.forEach((V, iv) => { V.n = S.file.filter(x => x.vague === iv).length; });
   // 28/11 (l'utilisateur : « les premières 30 secondes souples, avec des gobelins, pour s'installer ») : les 2 premières vagues de chaque niveau
   // (et du mode Héroïque) ne sont QUE des gobelins de base, sans le bonus héroïque ni la difficulté qui s'adapte
-  S.file.forEach(x => { if (x.vague < 2) { x.m = L.monde === 2 ? 'matelot' : 'gobelin'; x.doux = true; } }); S.fDoux = f / (o.heroique ? 1.8 : 1);
+  S.file.forEach(x => { if (x.vague < 2) { x.m = L.monde === 2 ? 'matelot' : 'gobelin'; x.doux = true; } }); S.fDoux = f / hf;
   S.grosses = L.vagues.map((v, k) => v[2] || k === L.vagues.length - 1 ? k : -1).filter(k => k >= 0); S.annoncees = [];
   S.file.sort((a, b) => a.t - b.t); S.nbVagues = L.vagues.length; S.fin = S.file[S.file.length - 1].t;
   S.vT = L.vagues.map((v, iv) => Math.min(...S.file.filter(x => x.vague === iv).map(x => x.t))); // le début de chaque vague (pour les drapeaux)
@@ -621,6 +630,9 @@ const finiVague = (S, m) => { const V = S.vStat[m.vague]; if (!V) return; V.fini
 // Un dé sur deux sert ce qui est bâti : tiré parmi les sortes des tours qui peuvent encore monter (pondéré par leur nombre) ;
 // l'autre vient d'un SAC (chaque sorte du niveau deux fois, mélangé, rempli à nouveau quand il est vide) : pas de longues séries.
 function tireDe(S) {
+  // 29/11 soir (l'utilisateur : « la médaille de la paire est impossible ») : tant qu'aucune Tour-rune n'est bâtie dans un niveau à runes,
+  // un dé gardé seul a 60 % de chances d'être suivi d'un dé pareil (une paire devient faisable en gardant un dé)
+  if (S.L.runes && !S.runesBaties && S.des.length >= 1 && !S.des.some((d, k) => S.des.findIndex(x => x.v === d.v) !== k)) { const g = S.des.filter(d => !d.or); if (g.length && S.rng() < .6) return g[Math.floor(S.rng() * g.length)].v; }
   const montables = S.cases.filter(t => t && t.v && !(t.niv >= R.nivMax && t.et >= R.etoileMax) && S.L.sortes.includes(t.v));
   if (montables.length && S.rng() < (S.am && S.am.pipes ? .8 : .5)) return montables[Math.floor(S.rng() * montables.length)].v;
   if (!S.sac || !S.sac.length) { S.sac = S.L.sortes.flatMap(v => [v, v]); for (let k = S.sac.length - 1; k > 0; k--) { const j = Math.floor(S.rng() * (k + 1)); [S.sac[k], S.sac[j]] = [S.sac[j], S.sac[k]]; } }
@@ -854,6 +866,6 @@ const CONSEILS = {
 const API = { DECOR, piegeDecor, toucherMonstre, AMELIO, FAMILLES, RARETES, EVOS, tireChoix, choisirAmelio, relancerChoix, passerChoix, evoDe, famillesDe, reforger, prixReforge, EVTS, toucherCadeau, pouvoirPret, OBJETS, lancerObjet, poserObjet, voisinFort, PAS, NC, NR, HAUT, R, SORTES, PUITS, EFFET_PAIRE, POUVOIRS, MONSTRES, ELITE, HEROS_R, NIVEAUX, SORTS_R, SPE, DEFIS,
   nouvelle, batir, deplacer, echanger, demolir, rendDemolir, poserDe, poserPaire, jeterDe, bowling, ultime, pouvoir, etape, avance,
   ramasser, monterEnergie, acheterDe, prixMonter, PRIX_DE, appelInfo, appelVague, sort, specialiser, medailles, sousTerre, revele, posVague,
-  annonces, defendu, etoiles, avancement, prixDe, nomTour, voisins, comboChemin, runesAutour, degat, cadence, ix, bonusHeros, CONSEILS };
+  annonces, defendu, etoiles, avancement, prixDe, nomTour, voisins, comboChemin, runesAutour, degat, cadence, ix, bonusHeros, CONSEILS, PAL_REMPART, palierRempart, HERO_NIV, HERO_BOSS };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else racine.REMPART = API;
 })(typeof window !== 'undefined' ? window : globalThis);

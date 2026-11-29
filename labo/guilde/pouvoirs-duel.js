@@ -147,8 +147,9 @@ const PW_DUEL = {
       C:{ n:'Œil du cyclone', d:'À chaque tour de l’adversaire, chaque coup reçu après le premier fait 1 dégât de moins.' },
     },
     ultime:{
-      B:{ n:'Le grand orage', txt:'3 dés de 5 ou plus', d:'Pendant 2 tours : l’adversaire lance un dé de moins, et tous tes coups font +1 dégât.', cond:vs => vs.length === 3 && vs.every(v => v >= 5),
-        f:J => { J.orage = 2; altere(adv(J), 'handicap'); log('🌩 Le grand orage gronde : 2 tours.'); } },
+      // 29/11 soir (l'utilisateur : « bien plus faible que la Pierre philosophale ») : 6 dégâts tout de suite, +2 à tes coups (au lieu de +1), condition 4 ou plus (au lieu de 5)
+      B:{ n:'Le grand orage', txt:'3 dés de 4 ou plus', d:'La foudre frappe le héros adverse : 6 dégâts. Puis pendant 2 tours : l’adversaire lance un dé de moins, et tous tes coups font +2 dégâts.', cond:vs => vs.length === 3 && vs.every(v => v >= 4),
+        f:J => { const D = adv(J); degats({ J:D }, 6); J.orage = 2; altere(D, 'handicap'); log('🌩 Le grand orage gronde : 2 tours.'); } },
     },
   },
 };
@@ -194,7 +195,7 @@ function pwDegats(k, n) {
   if (A && A !== T && A.pwv) {
     if (A.bonusAction) n += A.bonusAction;
     if (A.bonusAtk) { n += A.bonusAtk; log(`🔥 +${A.bonusAtk} dégâts (${A.bonusSrc || 'bonus'}).`); A.bonusSrc = ''; A.bonusAtk = 0; }
-    if (A.orage > 0) n += 1;
+    if (A.orage > 0) n += 2; // 29/11 soir : +2 (avant +1)
     if (k.u && pa(A) === 'B' && A.id === 'aldric') n += 2;
   }
   if (T.pwv) {

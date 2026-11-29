@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-144126"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-181008"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -774,7 +774,17 @@
   html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   /* 23/11 (l'utilisateur : « les cases sont trop petites une fois un dé choisi ») : pendant un choix, ❓ et 📜 s'effacent pour laisser
      « ✕ Annuler » et « 🎲 Relancer » en entier ; ils reviennent dès que le choix est fini */
-  .bas:has(.annulB.dansBas) .b0:not(:first-child) { display:none; } .bas:has(.annulB.dansBas) .annulB.dansBas { flex:0 0 auto !important; text-overflow:clip !important; }
+  /* 29/11 soir (décision de l'utilisateur) : ⚙️ ❓ 📜 (et 👥) sont rangés dans ☰ ; 🎒 et 🩸 restent toujours visibles, même pendant un choix */
+  .bas:has(.annulB.dansBas) .annulB.dansBas { flex:0 0 auto !important; text-overflow:clip !important; }
+  .bas .b0 { flex:0 0 42px; width:42px !important; } .bas .b1 { min-width:0; } .bas .b1 .nb { font-size:.85em !important; }
+  .bas:has(.b0:nth-of-type(2)) .b1 .mot, .bas:has(.annulB.dansBas) .b1 .mot { display:none; }
+  .bas:has(.b0:nth-of-type(2)):has(.annulB.dansBas) { gap:4px; padding-left:5px; padding-right:5px; }
+  .bas:has(.b0:nth-of-type(2)):has(.annulB.dansBas) .b0 { flex:0 0 34px !important; min-width:34px !important; width:34px !important; }
+  .bas:has(.b0:nth-of-type(2)):has(.annulB.dansBas) .b1 { flex:0 0 auto !important; min-width:52px !important; padding-left:6px; padding-right:6px; text-overflow:clip; }
+  .bas:has(.b0:nth-of-type(2)):has(.annulB.dansBas) .annulB.dansBas { padding-left:8px !important; padding-right:8px !important; font-size:14px !important; }
+  .bas:has(.b0:nth-of-type(2)):has(.annulB.dansBas) .b2 { flex:1 1 auto !important; font-size:15px !important; padding-left:8px !important; padding-right:8px !important; }
+  #menuBas { position:fixed; left:8px; bottom:66px; z-index:30; background:#1d1838f5; border:2px solid #f3c96b88; border-radius:14px; padding:6px; display:flex; flex-direction:column; gap:4px; box-shadow:0 6px 22px #000a; }
+  #menuBas button { border:0; border-radius:10px; padding:10px 14px; background:#2a2650; color:#f1ecff; font:bold 15px Georgia, serif; text-align:left; white-space:nowrap; }
   .bas:has(.annulB.dansBas) .b1 .mot { display:none; }
   .pastilles .pq-c { display:none; } .pastilles:has(> :nth-child(6)) .pq-l { display:none; } .pastilles:has(> :nth-child(6)) .pq-c { display:inline; } /* 25/11 : beaucoup de lignes (Peau, Meute…) = « 🂠 5 en main · 📚 15 » sur une ligne */
   .bas { overflow:hidden; } .bas > * { min-width:0; } .bas .b0 { flex:0 1 46px !important; min-width:32px !important; font-size:clamp(14px, 4.3vw, 18px); } .bas .b1 { min-width:40px !important; } /* 25/11 : avec 🎒 et 🩸 de l'Odyssée, les petits boutons rétrécissent au lieu de sortir de l'écran */ .bas .b2 { flex:0 0 auto !important; padding-left:14px; padding-right:14px; } .bas .annulB.dansBas { flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; }
@@ -792,7 +802,7 @@
 // Si le téléphone a gardé une ancienne page en mémoire, elle se recharge toute seule sur la nouvelle.
 // 14/11 : l'Odyssée sans fin a ses propres emplacements (odyssee.js lit SANSFIN)
 const SANSFIN = new URLSearchParams(location.search).get('sansfin') === '1', ROUTE_TITAN = new URLSearchParams(location.search).get('route') === '1', EPREUVE_PAGE = new URLSearchParams(location.search).get('epreuve') === '1', ODY_PAGE = EPREUVE_PAGE ? 'epreuves.html' : 'odyssee.html' + (SANSFIN ? '?sansfin=1' : ROUTE_TITAN ? '?route=1' : '');
-const VERSION = '20261129-144126';
+const VERSION = '20261129-181008';
 fetch('version.txt?t=' + Date.now(), { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if (v && v !== VERSION && !sessionStorage.getItem('recharge-' + v)) { sessionStorage.setItem('recharge-' + v, '1'); { const q = new URLSearchParams(location.search); q.set('v', v); location.replace('duel.html?' + q); } }
@@ -813,14 +823,14 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) veri
 </script>
 <script src="cartes.js?v=68497176d5"></script>
 <script src="musique.js?v=770d391164"></script>
-<script src="rang.js?v=54eefbea07"></script>
-<script src="heros-etoiles.js?v=a2d3ac97e9"></script>
-<script src="paliers.js?v=49d2e271ab"></script>
+<script src="rang.js?v=2612d7ea17"></script>
+<script src="heros-etoiles.js?v=1ed984f661"></script>
+<script src="paliers.js?v=ca15dd1148"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
-<script src="pouvoirs-heros.js?v=3e71b87378"></script>
+<script src="pouvoirs-heros.js?v=04c20f667f"></script>
 <script src="donnees.js?v=911da28260"></script>
-<script src="pouvoirs-duel.js?v=84906c8572"></script>
-<script src="odyssee.js?v=8c1693762b"></script>
+<script src="pouvoirs-duel.js?v=8e626e3ab1"></script>
+<script src="odyssee.js?v=d709d661a9"></script>
 <script src="bestiaire.js?v=202461b072"></script>
 <script src="aventure.js?v=78f58d0886"></script>
 <script src="odyssee-sansfin.js?v=7b3807249c"></script>
@@ -1493,6 +1503,10 @@ function prepareCombatOdyssee(run, cb, auto) {
     // 14/11 nuit : sans fin, chaque tour complet des trois îles donne +25 % de vie aux ennemis ; le coffre piège est un monstre fort
     if (run.sansfin) { const f = Math.floor(((run.sansfin.etage || 1) - 1) / 3); if (f) { O.pvMax = Math.round(O.pvMax * (1 + .25 * f)); log(`🪜 Étage ${run.sansfin.etage} : ennemis +${25 * f} % de vie.`); } }
     if (run.epreuve && run.epreuve.force) { O.pvMax = Math.round(O.pvMax * run.epreuve.force); }
+    // 29/11 (lot 3b) : Tour et Chasse avec un palier : les ennemis suivent le palier, plus le héros (qui garde ses stats)
+    const PK = run.epreuve && run.epreuve.palierK && typeof palierTour === 'function' ? run.epreuve.palierK : 0;
+    if (PK) { const pt = run.epreuve.type === 'chasse' ? [1, palierChasse(PK)] : palierTour(PK); run.fs = 1; run.fd = 1; if (pt[0] > 1) O.pvMax = Math.round(O.pvMax * pt[0]); if (pt[1] > 1) S.ody.fd = pt[1];
+      log(`🏔 Palier ${typeof Paliers !== 'undefined' ? Paliers.nom(PK) : PK} : ${pt[0] > 1 ? `ennemi ×${String(pt[0]).replace('.', ',')} de vie, ` : ''}coups ×${String(pt[1]).replace('.', ',')}.`); }
     if (run.fs > 1.05 && !(run.epreuve && run.epreuve.chasse)) { O.pvMax = Math.round(O.pvMax * run.fs); log(`👹 L’ennemi suit ta force : vie ×${String(run.fs).replace('.', ',')}.`); } // 15/11 soir
     if (run.fd > 1.05 && !(run.epreuve && run.epreuve.type === 'chasse')) { S.ody.fd = run.fd; log(`👹 Ses coups suivent ta vie : dégâts sur toi ×${String(run.fd).replace('.', ',')}.`); } // 27/11 soir
     if (run.epreuve && run.epreuve.type === 'chasse') { O.pvMax = 999; S.chasse = run.epreuve.chasse || 0; S.enChasse = true; log(S.chasse ? `🎯 Chasse : fais le plus de dégâts possible en ${S.chasse} tours.` : '🎯 Chasse jusqu’à la mort : pas de limite de tours, fais tomber ses 999 PV si tu peux.'); } // 25/11 : chasse:0 = sans limite (demande de l'utilisateur)
@@ -1910,6 +1924,12 @@ function annuler() { sel = []; ciblage = null; attaquant = null; rendu(); }
 // 20/11 : le bouton « Annuler » se pose juste sous le bandeau, quelle que soit l'île (chaque plateau place son bandeau ailleurs)
 // 22/11 (l'utilisateur : « le bouton Annuler passe au-dessus des créatures et gêne quand je dois en choisir une ») : sur le plateau, il va dans
 // la barre du bas, juste avant « Fin du tour » ; il ne recouvre plus jamais les créatures (les miennes sous le bandeau, celles d'en face au-dessus)
+// 29/11 soir : le petit menu ☰ de la barre du bas (paramètres, règles, journal, équipe)
+function menuBas(ev) { if (ev) ev.stopPropagation(); let m = document.getElementById('menuBas'); if (m) { m.remove(); return; }
+  m = document.createElement('div'); m.id = 'menuBas';
+  m.innerHTML = `<button onclick="menuBasFerme();GM.parametres()">⚙️ Paramètres</button><button onclick="menuBasFerme();regles()">❓ Les règles</button><button onclick="menuBasFerme();voirJournal()">📜 Le journal</button>${S && S.coop ? '<button onclick="menuBasFerme();voirEquipe()">👥 L’équipe</button>' : ''}`;
+  document.body.appendChild(m); setTimeout(() => document.addEventListener('click', menuBasFerme, { once:true }), 0); }
+function menuBasFerme() { const m = document.getElementById('menuBas'); if (m) m.remove(); }
 function placeAnnul() { const a = document.querySelector('.annulB'), bas = document.querySelector('.bas'), f = bas && bas.querySelector('.b2');
   if (a && f && document.querySelector('.plateau.unique')) { a.classList.add('dansBas'); bas.insertBefore(a, f); return; }
   const b = document.querySelector('.bandeau'); if (!a || !b || !a.offsetParent || getComputedStyle(a).position !== 'absolute') return;
@@ -2095,7 +2115,7 @@ function dessine() {
   else bandeau = 'Tous tes dés sont posés : touche « Fin du tour ».';
   document.getElementById('app').classList.toggle('compagnon', !!(S.coop && J.ordi));
   document.getElementById('app').innerHTML = `
-  <div class="salle"><span class="st">${S.coop ? `<b>⚔️ L’Invasion</b> · ${J.ordi ? `${J.nom} (compagnon) joue…` : J.qui === 'toi' ? 'à toi' : `au tour de ${J.nom}`} · ${S.salle.n}` : S.ody ? `<b>${S.ody.titre}</b> · ${S.salle.n} : ${S.salle.d}${J.reliques.length ? ' <span class="rel">' + J.reliques.map(r => `<i title="${RELIQUES[r].n}" onclick="aideRelique('${r}')">${RELIQUES[r].e}</i>`).join('') + '</span>' : ''}` : `<b>${S.salle.n}</b> · ${S.salle.d}`}</span></div>
+  <div class="salle"><span class="st">${S.coop ? `<b>⚔️ L’Invasion</b> · ${J.ordi ? `${J.nom} (compagnon) joue…` : J.qui === 'toi' ? 'à toi' : `au tour de ${J.nom}`} · ${S.salle.n}` : S.ody ? `<b>${S.ody.titre}</b> · ${S.salle.n} : ${S.salle.d}${J.reliques.length ? ' <span class="rel">' + J.reliques.map(r => `<i title="${RELIQUES[r].n}" onclick="aideRelique('${r}')">${RELIQUES[r].e}</i>`).join('') + '</span>' : ''}` : `<b>${S.salle.n}</b> · ${S.salle.d}${S.edDefis && typeof edLigne === 'function' ? edLigne() : ''}`}</span></div>
   <div class="plateau tapis unique ${S.lieu ? 'avecLieu' : ''} ${plateauIle() ? 'ile-' + plateauIle() : ''}">${effetsHTML()}${plateauIle() ? animIle(plateauIle()) : S.lieu ? `<div class="champLieu lieu-${S.lieu}"></div>` : ''}${barre(O, true)}${front(O, true)}${front(J, false)}${barre(J, false)}
     ${colonneActions(J, h)}
     <div class="des${J.des.length > 5 ? ' six' : ''}" ontouchstart="glisseDebut(event)" ontouchend="glisseFin(event)">${J.des.map((d, i) => `<div class="d ${sel.includes(d) ? 'sel' : ''} ${d.pose ? 'pose' : ''} ${d.mod ? 'mod' : ''} ${d.gele ? 'gele' : ''} ${J.aLancer && !d.gele ? 'cache' : ''} ${i === J.neuf && (J.aLancer || Date.now() < (J.neufJusque || 0)) ? 'neuf' : ''}" onclick="choisirDe(${i})"><img src="${FACE(J.id, d.v || 1)}" alt="${d.v || '?'}">${d.sp && !J.aLancer && typeof FACES_FORGE !== 'undefined' ? `<span class="spf">${FACES_FORGE[d.sp].e}</span>` : ''}<div class="sac">${i === J.neuf && (J.aLancer || Date.now() < (J.neufJusque || 0)) ? '✨ neuf' : sacPastilles(J, d)}</div></div>`).join('')}${[...Array(Math.max(0, 5 - J.des.length)).keys()].map(k => { const i = J.des.length + k, t = i - 1;
@@ -2104,10 +2124,7 @@ function dessine() {
     <div class="main" style="left:${zoneMain().x1}%;width:${zoneMain().x2 - zoneMain().x1}%;top:${zoneMain().y1}%;height:${zoneMain().y2 - zoneMain().y1}%" onclick="if(event.target===this){carteVue=null;rendu();}">${mainEnEventail(J)}</div>
   </div>
   <div class="bas">
-    <button class="b0" onclick="GM.parametres()" aria-label="Paramètres" title="Paramètres">⚙️</button>
-    <button class="b0" onclick="regles()" aria-label="Règles">❓</button>
-    <button class="b0" onclick="voirJournal()" aria-label="Journal">📜</button>
-    ${S.coop ? '<button class="b0" onclick="voirEquipe()" aria-label="Équipe">👥</button>' : ''}
+    <button class="b0 menuB" onclick="menuBas(event)" aria-label="Menu : paramètres, règles, journal" title="Menu">☰</button>
     ${S.ody && J.sacoche.length ? `<button class="b0" onclick="voirSacoche()" aria-label="Sacoche">🎒<sup>${J.sacoche.length}</sup></button>` : ''}
     ${S.ody && !J.sacrifie && J.pv > 10 && J.pc < 6 ? '<button class="b0" onclick="sacrifice()" aria-label="Sacrifice" title="Sacrifice : −10 PV, +2 PC">🩸</button>' : ''}
     <button class="b1" onclick="relancer()" ${sel.length && (J.relance || J.pc >= sel.length) ? '' : 'disabled style="opacity:.4"'}>🎲<span class="mot"> Relancer</span> <small class="nb">${J.relance ? `(${J.relance})` : '· 1 PC/dé'}</small></button>
@@ -2909,7 +2926,7 @@ async function joueFX() {
 // toucher l'écran pendant les animations les accélère
 document.addEventListener('pointerdown', () => { if (fxOn && !(S && S.tuto)) fxVite = .5; }, true); // 14/11 : plus d'accélération dans le tutoriel
 </script>
-<script src="succes.js?v=95cd2d064d"></script>
+<script src="succes.js?v=3d51d9abc3"></script>
 <script src="profil.js?v=f8f2df35d8"></script>
 <script src="pantheon.js?v=1a6f59e92e"></script>
 <script src="tuto.js?v=3c6eefd6ff"></script>
@@ -2922,8 +2939,8 @@ document.addEventListener('pointerdown', () => { if (fxOn && !(S && S.tuto)) fxV
 <script src="forge.js?v=beb857648f"></script>
 <script src="semaine.js?v=17bb6dac69"></script>
 <script src="enigme.js?v=79f3bdd306"></script>
-<script src="configurateur.js?v=4b2147521e"></script>
+<script src="configurateur.js?v=b3128cbf7c"></script>
 <script src="defis-jour.js?v=7524fb7576"></script>
-<script src="duel-config.js?v=4d3131e46e"></script>
+<script src="duel-config.js?v=16220b18af"></script>
 </body>
 </html>

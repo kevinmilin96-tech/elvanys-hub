@@ -73,6 +73,12 @@ const ECLAIR_DEFIS = {
   gardes:    { e:'🛡', n:'Faire 2 Gardes', ok:S => ((S.ed || {}).gardes || 0) >= 2 },
   rapide:    { e:'⏱', n:'Gagner en 6 tours ou moins', ok:S => S.J.tours <= 6 },
 };
+// 29/11 soir (l'utilisateur : « je veux voir les étoiles à gagner AVANT et PENDANT la partie ») : une ligne sous le bandeau du duel éclair
+// ★ gagner · puis chaque défi : ☆ à faire, ✅ réussi ; les défis « à tenir » (sans Ultime, en 6 tours) : ☆ tant qu'ils tiennent, ✗ s'ils sont ratés
+const ED_TENIR = ['sansUltime', 'rapide'];
+function edLigne() { if (!S || !S.edDefis) return ''; const L = S.edDefis.map(k => { const d = ECLAIR_DEFIS[k], ok = !!d.ok(S), m = ED_TENIR.includes(k) ? (ok ? '☆' : '✗') : ok ? '✅' : '☆'; return `${m} ${d.e} ${d.n}`; });
+  return `<span class="edDef" onclick="event.stopPropagation();edAide()" style="display:block;margin-top:2px;font-size:.92em;color:#ffe9a8;cursor:pointer">${S.fini === 'gagne' ? '★' : '☆'} gagner · ${L.join(' · ')}</span>`; }
+function edAide() { fenetre(`<h2>⚡ Les étoiles du duel éclair</h2><p>★ <b>Gagner</b> le duel = 1 étoile.</p><p>Puis +★ par défi du jour réussi (les mêmes pour tous aujourd’hui) :</p>${S.edDefis.map(k => { const d = ECLAIR_DEFIS[k], ok = !!d.ok(S); return `<p>${ED_TENIR.includes(k) ? (ok ? '☆ (tient pour l’instant)' : '✗ raté') : ok ? '✅ réussi' : '☆ à faire'} · ${d.e} ${d.n}</p>`; }).join('')}<p class="doux">Les étoiles comptent à la fin, seulement si tu gagnes.</p><div class="choixh"><button onclick="fermer()">Compris</button></div>`); }
 { const _poseE = pose;
   pose = function (J, quoi, ds, k, im) {
     if (S && S.eclairJour && J === S.J) { const e = S.ed || (S.ed = {}), vs = (ds || []).map(d => d && d.v);

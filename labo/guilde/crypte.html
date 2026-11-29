@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-144126"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-181008"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -159,17 +159,17 @@
 <div class="flash" id="flash"></div>
 <div id="fen"></div>
 <script src="musique.js?v=770d391164"></script>
-<script src="rang.js?v=54eefbea07"></script>
-<script src="heros-etoiles.js?v=a2d3ac97e9"></script>
-<script src="paliers.js?v=49d2e271ab"></script>
+<script src="rang.js?v=2612d7ea17"></script>
+<script src="heros-etoiles.js?v=1ed984f661"></script>
+<script src="paliers.js?v=ca15dd1148"></script>
 <script src="progression-modes.js?v=1fe4b5c14f"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
-<script src="succes.js?v=95cd2d064d"></script>
+<script src="succes.js?v=3d51d9abc3"></script>
 <script src="profil.js?v=f8f2df35d8"></script>
 <script>window.AMIS_SANS_BOUTON = true; /* 15/11 soir : la crypte du jour se compare entre amis */</script>
 <script src="amis.js?v=1b2089812c"></script>
 <script src="defis-jour.js?v=7524fb7576"></script>
-<script src="crypte-moteur.js?v=95e3f59e97"></script>
+<script src="crypte-moteur.js?v=3de560d69b"></script>
 <script src="descente-moteur.js?v=ed260e71ba"></script>
 <script>
 // =============================================================================================== LA CRYPTE AUX SCEAUX (15/11, écran)
@@ -210,7 +210,7 @@ function sceauHTML(s, S_, ici, etat) {
     case 'imp': t = '<small>impair</small>'; break;
     case 'tot': t = `Σ ${s.reste}`; break;
     case 'any': t = '✶'; break;
-    case 'dbl': { const j = S_.find(x => x !== s && x.t === 'dbl' && x.g === s.g && x.ok); t = j && j.val ? `= ${j.val}` : j ? '✶' : '<small>jumeau</small>'; break; } // 27/11 soir : jumeau brisé sans dé → ce sceau prend n'importe quel dé (✶)
+    case 'dbl': { const j = S_.find(x => x !== s && x.t === 'dbl' && x.g === s.g && x.ok); t = j && j.val ? `= ${j.val}` : j || !S_.some(x => x !== s && x.t === 'dbl' && x.g === s.g) ? '✶' : '<small>jumeau</small>'; break; } // 27/11 soir : jumeau brisé sans dé → ce sceau prend n'importe quel dé (✶)
   }
   return `<div class="sc ${s.ok ? 'ok' : ''} ${etat || ''}" ${ici ? `onclick="${ici}"` : ''}>${t}</div>`;
 }
@@ -653,7 +653,7 @@ function lance(j, o) {
 if (typeof GM !== 'undefined') { try { GM.musique('carte') /* 16/11 soir : la piste « exploration » n'existe pas (page sans musique) */; GM.bouton(); } catch (e) {} }
 // 22/11 : le premier accueil est lancé après descente-ecran.js (le configurateur montre aussi la Descente)
 </script>
-<script src="configurateur.js?v=4b2147521e"></script>
+<script src="configurateur.js?v=b3128cbf7c"></script>
 <script src="descente-ecran.js?v=f773697faf"></script>
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="guides-modes.js?v=e111523360"></script>

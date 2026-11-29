@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-144126"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
+<head><meta name="guilde-version" content="20261129-181008"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -53,7 +53,8 @@
   .case .tour.tire img.canon { transform:scale(1.08) translateY(-3%); }
   .piege.appat { animation:appat .7s ease-in-out infinite alternate; filter:drop-shadow(0 0 8px #ff9f43); }
   @keyframes appat { from { transform:translate(-50%,-50%) scale(1); } to { transform:translate(-50%,-50%) scale(1.25); } }
-  .case .hb { position:absolute; right:-5px; top:-5px; width:20px; height:20px; border-radius:50%; border:2px solid #f3c96b; object-fit:cover; z-index:3; box-shadow:0 0 6px #f3c96b99; pointer-events:none; }
+  .de.pairOk { box-shadow:0 0 0 2px #c084fc, 0 0 10px #c084fc; } .de .prB { position:absolute; right:-4px; top:-6px; font-style:normal; font-size:14px; pointer-events:none; }
+  .case .hb { position:absolute; right:-5px; top:-5px; width:20px; height:20px; border-radius:50%; border:2px solid #f3c96b; object-fit:cover; z-index:3; box-shadow:0 0 6px #f3c96b99; pointer-events:auto; cursor:pointer; }
   .case .so { position:absolute; left:-6px; top:-6px; background:#000c; border:2px solid #888; border-radius:10px; padding:0 4px; font-size:12px; line-height:20px; z-index:2; white-space:nowrap; }
   .case .so b { font-size:17px; color:#fff; } .case .so .ets { font-style:normal; color:#ffd76b; font-weight:bold; font-size:14px; margin-left:2px; text-shadow:0 0 4px #000; } .case .so.n2 { border-color:#4ade80; } .case .so.n3 { border-color:#60a5fa; } .case .so.n4 { border-color:#ffd76b; background:#3a2a00e6; }
   .case .so small { color:var(--or); font-weight:bold; font-size:.78em; }
@@ -260,12 +261,12 @@
 <script src="attente.js?v=4d257f32f6"></script>
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="musique.js?v=770d391164"></script>
-<script src="rang.js?v=54eefbea07"></script>
-<script src="heros-etoiles.js?v=a2d3ac97e9"></script>
-<script src="paliers.js?v=49d2e271ab"></script>
+<script src="rang.js?v=2612d7ea17"></script>
+<script src="heros-etoiles.js?v=1ed984f661"></script>
+<script src="paliers.js?v=ca15dd1148"></script>
 <script src="donnees.js?v=911da28260"></script>
-<script src="rempart-moteur.js?v=7b337b7a56"></script>
-<script src="configurateur.js?v=4b2147521e"></script>
+<script src="rempart-moteur.js?v=99521e3c6e"></script>
+<script src="configurateur.js?v=b3128cbf7c"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script>
 // =============================================================================================== LE REMPART DES RUNES · l'ÉCRAN (27/11)
@@ -331,10 +332,12 @@ const COLX = [.125, .31, .5, .685, .865];
 const xPx = c => (P.NC === 5 ? COLX[c] : (c + .5) / P.NC) * G.W;
 const caseXY = i => ({ x:xPx(i % P.NC), y:G.FH + (P.NR - 1 - Math.floor(i / P.NC) + .5) * G.ch });
 // ---------------------------------------------------------------- l'écran de jeu
-function demarre(niveau, k, heroique) {
+function demarre(niveau, k, heroique, pal) {
   CFG.ferme(); cleH = k; const v = haVoie(k), info = haInfo(k);
   let f = 1; try { f = typeof forceSuiveuse === 'function' ? forceSuiveuse(info ? info.id : v) : 1; } catch (e) {}
-  S = P.nouvelle(v, niveau, { force:f, heroique:!!heroique }); S.av = info ? info.id : null; sel = null; pause = false; finMontree = false; msgT = '';
+  // 29/11 (lot 3b) : le PALIER choisi règle les monstres ; ton héros garde sa force (tes tours frappent plus fort), les monstres ne le suivent plus
+  const avecP = typeof Paliers !== 'undefined'; pal = avecP ? +(pal || Paliers.choisi('rempart')) : 0;
+  S = P.nouvelle(v, niveau, { force:f, heroique:!!heroique, palierK:pal || undefined }); S.av = info ? info.id : null; S.palK = pal; if (avecP) S.gain = Paliers.debut('rempart', pal); sel = null; pause = false; finMontree = false; msgT = '';
   app.classList.add('jeu');
   const M2 = S.L.monde === 2;
   app.innerHTML = `<div id="haut"><button onclick="quitter()">‹</button><div class="t"><b>${heroique ? "👑 " : ""}${niveau}. ${S.L.n}</b><div class="prog" id="progB"><i id="prog" style="width:0"></i></div></div>
@@ -401,11 +404,17 @@ function pouvoirDirect(i) { marqueGeste(); if (!S || S.fini || pause || fen.inne
 // 28/11 (l'utilisateur : « je ne sais pas quelle tour a quel niveau ») : le niveau en grand, en haut à gauche, de couleur ; le ✦ seulement sur UNE tour
 // par sorte (la plus haute), puisque la recharge est partagée
 const porteur = t => { let b = null; for (const x of S.cases) if (x && !x.puits && !x.rune && x.v === t.v && (!b || x.niv + (x.et || 0) / 10 > b.niv + (b.et || 0) / 10)) b = x; return b === t; };
+// 29/11 soir (retour de l'utilisateur) : le petit portrait du bonus = l'apparence RÉELLE du héros (héros d'aventure compris), et il s'explique au toucher
+const nomH = () => haInfo(cleH) ? haInfo(cleH).nom : HEROS[haVoie(cleH)].nom;
+const hbImg = i => `<img class="hb" src="${imgHeros(cleH)}" onerror="this.src='portraits/${S.heros}.webp'" alt="" onpointerdown="event.stopPropagation();event.preventDefault();bulleBonus(${i})">`;
+function bulleBonus(i) { const t = S && S.cases[i], b = t && P.bonusHeros(S, t); if (!b) return; const c = b.split(',')[0].split(' :')[0]; banniere(`🛡 Bonus de ${nomH()} : ${c.startsWith('+') ? 'frappe ' + c : c}`, true); dis(`🛡 Le petit portrait de ${nomH()} sur cette tour = son bonus : ${b}.`); }
+function astuceBonus() { if (!S || localStorage.getItem('guilde-rempart-astuce-bonus')) return; if (!S.cases.some(t => t && P.bonusHeros(S, t) && (S.heros !== 'aldric'))) return;
+  try { localStorage.setItem('guilde-rempart-astuce-bonus', '1'); } catch (e) {} const i = S.cases.findIndex(t => t && P.bonusHeros(S, t)); setTimeout(() => bulleBonus(i), 400); }
 function htmlCase(t, i) {
   if (!t) return '';
-  if (t.puits) return `<div class="tour">${S.heros === 'pip' ? `<img class="hb" src="portraits/pip.webp" alt="">` : ''}<img class="pu" src="decor/obj-puits-runes.webp?v=1" alt=""></div>`; // 27/11 : image reçue
+  if (t.puits) return `<div class="tour">${S.heros === 'pip' ? hbImg(i) : ''}<img class="pu" src="decor/obj-puits-runes.webp?v=1" alt=""></div>`; // 27/11 : image reçue
   if (t.rune) return `<div class="tour"><div class="runeT"><img src="${FACE(S.heros, t.paire)}" alt=""></div><span class="so">${P.EFFET_PAIRE[t.paire].e}<small>${t.rv}</small></span></div>`;
-  const n = Math.min(3, t.niv), hb = P.bonusHeros(S, t) && S.heros !== 'aldric' ? `<img class="hb" src="portraits/${S.heros}.webp" alt="">` : '';
+  const n = Math.min(3, t.niv), hb = P.bonusHeros(S, t) && S.heros !== 'aldric' ? hbImg(i) : '';
   const TI = TOUR_IMG[t.v], TE = t.evo && imgPrete(`tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=1`, () => S && rafraichit()); return `<div class="tour">${hb}${TI ? `<img class="tr" src="${TE ? `tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=1` : `tours/${TI}.webp?v=2`}" alt="">` : `<img class="canon" src="tours/canon-${S.heros}-${n}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${n}.webp?v=2'" alt="">`}${t.evo ? '<span class="evoB">⭐</span>' : ''}${t.noye > 0 ? '<span class="noyeI">🌊</span>' : ''}${t.assomme > 0 ? '<span class="assI">🦑</span>' : ''}${t.reforge > 0 ? `<span class="rfg">⚒ ${Math.ceil(t.reforge)}</span>` : ''}<span class="so n${Math.min(4, t.niv)}">${P.SORTES[t.v].e} <b>${t.niv}</b>${t.et ? `<i class="ets">★${t.et}</i>` : ''}</span>${deMonte(t) >= 0 ? `<button class="plus1" onpointerdown="event.stopPropagation();event.preventDefault();monteParDe(${i})">⬆+1</button>` : ''}${P.pouvoirPret(t) ? `<button class="pw" onpointerdown="event.stopPropagation();event.preventDefault();pouvoirDirect(${i})">✦</button>` : t.niv >= P.R.nivMax ? (t.spe ? `<span class="spe ok">${t.spe.toUpperCase()}</span>` : '<span class="spe">!</span>') : ''}</div>`;
 }
 function caseOk(i) {
@@ -478,7 +487,9 @@ function dessineBas() {
   const D = S.des, so = Array.from({ length:Math.max(3, D.length) }, (_, k) => k).map(k => { const d = D[k]; if (!d) return k === D.length ? `<button class="de achat ${S.energie < P.PRIX_DE ? 'cher' : ''}" onclick="achatDe()">🎲<small>${P.PRIX_DE} ◆</small></button>` : `<div class="de"></div>`;
     const on = sel && ((sel.t === 'de' && sel.k === k) || (sel.t === 'paire' && (sel.k1 === k || sel.k2 === k)));
     if (d.or) return `<button class="de plein or ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''}" onclick="choisitDe(${k})">🌟<small>or</small></button>`;
-    return `<button class="de plein ${S.effets.or > 0 ? 'or' : ''} ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''}" onclick="choisitDe(${k})"><img class="fond" src="${FACE(S.heros, d.v)}" alt=""><img class="tdi" src="tours/${TOUR_IMG[d.v]}.webp?v=2" alt="${P.SORTES[d.v].n}"><small>${P.SORTES[d.v].e}</small></button>`; }).join('');
+    const pr = S.L.runes && D.filter(x => !x.or && x.v === d.v).length > 1; // 29/11 soir : deux dés pareils = une paire possible, on la montre
+    return `<button class="de plein ${S.effets.or > 0 ? 'or' : ''} ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''} ${pr ? 'pairOk' : ''}" onclick="choisitDe(${k})"><img class="fond" src="${FACE(S.heros, d.v)}" alt=""><img class="tdi" src="tours/${TOUR_IMG[d.v]}.webp?v=2" alt="${P.SORTES[d.v].n}"><small>${P.SORTES[d.v].e}</small>${pr ? '<i class="prB">✨</i>' : ''}</button>`; }).join('');
+  if (S.L.runes && !S.runesBaties && !S.astPaire && D.some((d, k) => !d.or && D.findIndex(x => !x.or && x.v === d.v) !== k)) { S.astPaire = 1; banniere('✨ Une paire de dés : Tour-rune possible !', true); dis('✨ Tu as deux dés pareils (marqués ✨) : touche l’un, puis l’autre, puis une case libre du plateau pour bâtir une Tour-rune. Elle ne tire pas, elle renforce ses voisines.'); }
   const sigD = JSON.stringify([sel, D.map(d => d.id), S.energie < P.PRIX_DE, S.effets.or > 0]), de = document.getElementById('des');
   if (de.dataset.sig !== sigD) { de.dataset.sig = sigD; de.innerHTML = so + '<div class="prochain" id="prochain"></div>'; }
   D.forEach(d => { d.neuf = false; });
@@ -605,7 +616,7 @@ function ficheTour(i) {
       : `<div class="speC"><b>✦ Choisis sa spécialisation</b> <span class="doux">(une fois pour toutes)</span>${['a', 'b'].map(k => `<button onclick="specialise(${i}, '${k}')"><b>${P.SPE[t.v][k].n}</b><br><span class="doux">${P.SPE[t.v][k].d}</span></button>`).join('')}</div>`) : ''); }
   if (t.evo) corps += `<p>⭐ <b>Évolution : ${P.EVOS[t.v].n}</b> · ${nbsp(P.EVOS[t.v].d)}.</p>`;
   else if (!t.puits && !t.rune) { const k = Object.keys(P.AMELIO).find(k => P.AMELIO[k].evo === t.v); if (k) corps += `<p class="doux">⭐ Avec la carte « ${P.AMELIO[k].n} », cette tour évoluera au niveau 4 : ${P.EVOS[t.v].n}.</p>`; }
-  { const b = P.bonusHeros(S, t); if (b) corps += `<p>🛡 <b>Bonus de ${HEROS[S.heros].nom}</b> : ${nbsp(b)}${t.puits ? '' : ' (déjà compté dans les chiffres ci-dessus)'}.</p>`; }
+  { const b = P.bonusHeros(S, t); if (b) corps += `<p>🛡 <b>Bonus de ${haEsc(nomH())}</b> : ${nbsp(b)}${t.puits ? '' : ' (déjà compté dans les chiffres ci-dessus)'}.</p>`; }
   const pw = !t.puits && !t.rune && t.niv >= P.R.pouvoirNiv;
   fenetre(`<h2>${t.puits ? '🔮' : t.rune ? '✨' : P.SORTES[t.v].e} ${P.nomTour(t)}</h2>${corps}
     <div class="bts">${!t.puits && !t.rune ? (pw ? `<button class="go" ${t.pw > 0 ? 'disabled' : ''} onclick="lancePouvoir(${i})">✦ ${P.POUVOIRS[t.v].n}${t.pw > 0 ? ` (${Math.ceil(t.pw)} s)` : ''}</button>` : `<button disabled>✦ Pouvoir au niveau ${P.R.pouvoirNiv}</button>`) : ''}
@@ -634,7 +645,7 @@ function regles() {
   <li>Les monstres descendent <b>5 chemins</b> vers le rempart. Chaque tour tire tout droit vers le haut, sur son chemin.</li>
   <li><b>Bâtir</b> : touche une tour en bas (son prix en ◆), puis une case verte. L’énergie ◆ monte toute seule, +1 par monstre abattu, et le 🔮 puits de runes en produit.</li>
   <li><b>Les dés</b> : un dé toutes les 8 s, 3 gardés au plus. Un dé sur une tour de sa face = +1 niveau (4 au plus), puis des étoiles ★. <b>Dès le niveau 2</b>, une tour a un pouvoir ✦, qui brille sur toutes les tours prêtes de cette sorte : touche le ✦ de la tour du chemin où tu veux frapper (recharge 20 s, une seule pour toutes les tours de la même sorte).</li>
-  <li><b>Une paire</b> de dés pareils (dès le niveau 5) : une Tour-rune qui renforce ses voisines.</li>
+  <li><b>Une paire</b> de dés pareils (dès le niveau 5) : une Tour-rune qui renforce ses voisines. Quand deux dés de ta réserve sont pareils, ils brillent en violet avec un ✨ : touche l’un, puis l’autre, puis une case libre. Pour en avoir une : garde un dé au lieu de le poser, ou achète un dé (🎲 en bas) ; au niveau 5, tant que tu n’as pas bâti de Tour-rune, le dé suivant ressemble souvent à celui que tu gardes.</li>
   <li>🔗 <b>Combo de ligne</b> : 3 tours de la même sorte sur un chemin frappent 30 % plus fort (3 givres : le chemin ralentit ; 3 poisons : il empoisonne).</li>
   <li>🎳 <b>Le dé bowling</b> : un par niveau, il écrase tout un chemin.</li>
   <li>◆ <b>Les runes</b> : les puits et certains monstres abattus en font jaillir. Touche-les pour les prendre ; au bout de 6 s, elles filent seules vers ton énergie.</li>
@@ -647,13 +658,13 @@ function regles() {
   <li>🏴‍☠️ <b>La côte des pirates</b> (niveaux 6 à 10) : des <b>monstres qui dérangent</b>, annoncés en clignotant (touche le singe voleur pour qu’il lâche ton puits ; touche 3 fois un tentacule qui clignote), un <b>piège du décor</b> à droite du plateau (avec sa recharge), le sable, les pontons 🌊 sans tour, la marée et la brume.</li>
   <li>🃏 <b>Les améliorations</b> : après chaque grosse vague, choisis une carte parmi trois (une relance par partie, ou « Passer » pour 8 ◆). Leur couleur dit leur rareté ; les duos ✦ sortent quand tu as une carte de leurs deux familles ; les cartes à double tranchant donnent un gros plus et un petit moins. Ta pile 🃏 est en bas à droite.</li>
   <li>⭐ <b>Les évolutions</b> : certaines cartes font évoluer une sorte de tour ; avec la carte, la tour prend sa forme évoluée au niveau 4. 📖 <b>Mes cartes du Rempart</b> (à l’accueil) garde toutes les cartes découvertes.</li>
-  <li>🛡 <b>Ton héros</b> : son petit portrait sur une tour = il la renforce (la fiche dit de combien). Au début de chaque niveau, le conseil de Moustache dit quels héros y sont le mieux placés.</li>
+  <li>🛡 <b>Ton héros</b> : son petit portrait (avec l’apparence que tu lui as choisie) posé dans le coin d’une tour = <b>son bonus</b> : cette tour frappe plus fort ou plus vite grâce à lui. Touche le petit portrait pour voir de combien (la fiche de la tour le dit aussi). Au début de chaque niveau, le conseil de Moustache dit quels héros y sont le mieux placés.</li>
   <li>⚖ <b>La difficulté s’adapte</b> (dès le niveau 3) : si tu écrases tout de loin, les vagues suivantes sont un peu plus solides ; si le rempart souffre, elles s’adoucissent.</li>
   <li>↔ <b>Glisser une tour</b> : appuie longtemps sur une tour (ou fais-la glisser) ; lâchée sur une case libre (bleue), elle y va ; sur une autre tour (violette), les deux échangent leur place. 1 ◆ à chaque fois ; l’échange se confirme.</li>
   <li>Toucher une tour : sa fiche (déplacer 1 ◆, démolir). Toucher un monstre : ce qui le contre.</li></ul>
   <h2>Les tours</h2><ul class="liste">${Object.values(P.SORTES).map(x => `<li>${x.e} <b>${x.n}</b> (${x.prix} ◆) : ${x.d}</li>`).join('')}<li>🔮 <b>${P.PUITS.n}</b> (${P.PUITS.prix} ◆) : ${P.PUITS.d}</li></ul>`);
 }
-const rafraichit = () => { majPlateau(); dessineBas(); };
+const rafraichit = () => { majPlateau(); dessineBas(); astuceBonus(); };
 // ---------------------------------------------------------------- les animations (événements du moteur)
 function projectile(i, id, v) {
   const pl = document.getElementById('plateau'), el = document.getElementById('m' + id); if (!pl || !el) return;
@@ -847,12 +858,14 @@ function fin() {
   if (g) { if (n < P.NIVEAUX.length && d.max < n + 1) d.max = n + 1;
     const h = ORDRE_HEROS[n]; if (h && !d.heros.includes(h)) { d.heros.push(h); nouvHeros.push(h); } }
   ecrire(d);
+  // 29/11 (lot 3b) : × le palier, coffre du jour (1re victoire du jour) et rendements doux, comme les autres modes de récolte
+  const GI = S.gain && typeof Paliers !== 'undefined' ? Paliers.info(S.gain, g) : { mult:1 }; if (GI.mult && GI.mult !== 1) { xp = Math.max(1, Math.round(xp * GI.mult)); or = Math.round(or * GI.mult); }
   try { if (typeof gagneXP === 'function') gagneXP(xp, g ? `Rempart des runes · niveau ${n}` : 'Rempart des runes'); } catch (x) {}
   try { if (or && typeof donneRessources === 'function') donneRessources(or, 0); } catch (x) {}
-  try { if (g && typeof guildeEvt === 'function') guildeEvt('rempart', 1, { heros:S.av || S.heros, voie:S.heros }); } catch (x) {}
+  try { if (g && typeof guildeEvt === 'function') guildeEvt('rempart', 1, Object.assign({ heros:S.av || S.heros, voie:S.heros }, GI)); } catch (x) {}
   try { if (typeof guildeJournal === 'function') guildeJournal('rempart', { heros:S.av || S.heros, resultat:S.fini, journal:[...S.log].reverse(), resume:{ niveau:n, heroique:!!S.heroique, etoiles:e, medailles:medsIci, rempart:Math.ceil(S.rempart), rempartMax:S.rempartMax, abattus:S.kills, duree:Math.round(S.t), runes:S.ramasses + '/' + (S.ramasses + S.perdus), ameliorations:S.amelio.map(k => P.AMELIO[k].n), sorts:S.sorts, appels:S.appels, adapt:S.adapt } }); } catch (x) {}
   try { GM.jingle(g ? 'victoire' : 'defaite'); } catch (x) {}
-  const suiv = g && n < P.NIVEAUX.length && !(S.heroique && n >= 5);
+  const suiv = g && n < P.NIVEAUX.length && !(S.heroique && n === 5); // 29/11 (lot 3b) : l'Héroïque va aussi jusqu'au niveau 10
   fen.innerHTML = '';
   fenetre(`<h2>${g ? '🏆 Le rempart a tenu !' : '💥 Le rempart est tombé…'}</h2>
     ${g ? `<div class="etoiles">${[1, 2, 3].map(k => `<span class="${k <= e ? 'on' : ''}">★</span>`).join('')}</div>
@@ -862,6 +875,7 @@ function fin() {
     ${S.amelio.length ? `<p class="doux">🃏 Tes améliorations : ${S.amelio.map(k => P.AMELIO[k].e + ' ' + P.AMELIO[k].n).join(' · ')}</p>` : ''}${toutes ? '<p>📖 <b>Médaille : toutes les cartes du Rempart découvertes !</b> +80 XP et +60 or.</p>' : ''}
     ${cour ? '<p>👑 <b>Couronne héroïque gagnée !</b> Le niveau est vaincu en mode Héroïque.</p>' : g && S.heroique ? '<p>👑 Encore une victoire héroïque !</p>' : ''}
     <p>${S.heroique ? '👑 Héroïque · ' : ''}Niveau ${n} · ${S.L.n} · rempart ${Math.ceil(S.rempart)}/${S.rempartMax} PV · monstres abattus : ${S.kills}.</p>
+    ${S.gain && typeof Paliers !== 'undefined' ? Paliers.texteFin(S.gain) : ''}
     <p>✨ +${xp} XP de la Guilde${or ? ` · 🪙 +${or} d’or` : ''}${g && !avant ? ' (première victoire !)' : ''}</p>
     ${g ? '<p class="doux">★ la victoire · ★★ le rempart à 45 % ou plus · ★★★ à 75 % ou plus.</p>' : '<p class="doux">Astuce : touche un monstre pour savoir ce qui le contre.</p>'}
     ${nouvHeros.map(h => `<p>🎉 <b>${HEROS[h].nom}</b> te rejoint au Rempart${h === 'zephine' && !zOk() ? ' (après le tutoriel du Duel)' : ''} !</p>`).join('')}
@@ -869,8 +883,8 @@ function fin() {
     <div class="bts"><button onclick="rejouer()">↺ Rejouer</button>${suiv ? `<button class="go" onclick="suivant()">Niveau ${n + 1} ›</button>` : ''}<button onclick="fen.innerHTML='';accueil()">Retour</button></div>`);
   finHTML = fen.querySelector('.fenetre > div').innerHTML.replace(/^<button class="x"[^>]*>✕<\/button>/, '');
 }
-function rejouer() { const n = S.niveau, h = S.heroique; fen.innerHTML = ''; demarre(n, cleH, h); }
-function suivant() { const n = S.niveau + 1, h = S.heroique && !!lire().et[n]; fen.innerHTML = ''; demarre(n, herosOk(cleH) ? cleH : 'maelle', h); }
+function rejouer() { const n = S.niveau, h = S.heroique; fen.innerHTML = ''; demarre(n, cleH, h, S.palK); }
+function suivant() { const n = S.niveau + 1, h = S.heroique && !!lire().et[n]; fen.innerHTML = ''; demarre(n, herosOk(cleH) ? cleH : 'maelle', h, S.palK); }
 // ---------------------------------------------------------------- l'accueil : le configurateur
 let choixH = localStorage.getItem('guilde-config-rempart-heros') || 'maelle';
 function choisitH(k) { if (!herosOk(k)) return; choixH = k; try { localStorage.setItem('guilde-config-rempart-heros', k); } catch (e) {} CFG.dessine(); }
@@ -887,17 +901,17 @@ function defRempart() {
       { k:'monde2', e:'🏴‍☠️', n:'La côte des pirates', img:'menu-recu/rempart-monde2.webp?v=1', desc:() => nbsp('Le deuxième monde : des pirates débarquent, et quelque chose de bien plus grand les suit sous l’eau. Des monstres qui dérangent (crabes sauteurs, singes voleurs, fantômes…), des pièges du décor, la marée, et le Kraken au bout.'),
         verrou:() => d.et[5] ? null : 'Gagne d’abord le niveau 5', pas:() => { const L = [6, 7, 8, 9, 10], e2 = L.reduce((a, n) => a + (d.et[n] || 0), 0), m2 = L.reduce((a, n) => a + (d.med[n] || []).length, 0); return [`🏴‍☠️ Niveau ${Math.max(6, Math.min(d.max, 10))} sur 10`, `★ ${e2} sur 15`, `🏅 ${m2} sur 15`]; } },
       { k:'heroique', e:'👑', n:'Héroïque', img:'menu-recu/rempart-heroique.webp?v=1', desc:() => nbsp('Les niveaux déjà gagnés, rejoués pour les meilleurs : monstres 80 % plus solides, une grosse vague de plus, et la difficulté ne baisse jamais. Une couronne 👑 par niveau vaincu.'),
-        verrou:() => Object.keys(d.et).length ? null : 'Gagne d’abord le niveau 1', pas:() => [`👑 ${Object.keys(d.cour).length} couronne${Object.keys(d.cour).length > 1 ? 's' : ''} sur 5`] },
+        verrou:() => Object.keys(d.et).length ? null : 'Gagne d’abord le niveau 1', pas:() => [`👑 ${Object.keys(d.cour).length} couronne${Object.keys(d.cour).length > 1 ? 's' : ''} sur 10`] },
       { k:'sansfin', e:'♾', n:'Sans fin', img:'menu-recu/rempart-sansfin.webp', desc:() => 'Les vagues ne s’arrêtent jamais. Bientôt !', verrou:() => 'Bientôt' } ],
     options:m => m === 'heroique' ? [{ k:'niveau', titre:'👑 Le niveau héroïque', aide:'Seulement les niveaux déjà gagnés.',
-      choix:P.NIVEAUX.slice(0, 5).map((L, i) => { const n = i + 1; return { v:n, n:`${n}<br><small>${d.cour[n] ? '👑' : '○'}</small>`, dis:!d.et[n], d:nbsp(`<b>${L.n}</b> en Héroïque · ${d.cour[n] ? '👑 couronne déjà gagnée (+20 XP et +15 or par victoire).' : 'première victoire : 👑 couronne, +100 XP et +80 or.'}`) }; }),
+      choix:P.NIVEAUX.map((L, i) => { const n = i + 1; return { v:n, n:`${n}<br><small>${d.cour[n] ? '👑' : '○'}</small>`, dis:!d.et[n], d:nbsp(`<b>${L.n}</b> en Héroïque · ${d.cour[n] ? '👑 couronne déjà gagnée (+20 XP et +15 or par victoire).' : 'première victoire : 👑 couronne, +100 XP et +80 or.'}`) }; }),
       def:Math.max(1, ...Object.keys(d.et).map(Number).filter(n => !d.cour[n]).slice(0, 1), 1) }] : [{ k:'niveau', titre:'🏰 Le niveau', aide:'Chaque niveau gagné ouvre le suivant et débloque quelque chose.',
       choix:P.NIVEAUX.map((L, i) => ({ L, n:i + 1 })).filter(x => m === 'monde2' ? x.n > 5 : x.n <= 5).map(({ L, n }) => { const et = d.et[n] || 0;
         return { v:n, n:`${n}<br><small style="color:#f3c96b">${'★'.repeat(et)}<span style="opacity:.35">${'★'.repeat(3 - et)}</span></small><br><small>${medsTexte(d, n)}</small>`, dis:n > d.max,
           d:nbsp(`<b>${L.n}</b> · ${L.debloque}<div class="detN" style="margin-top:6px">${ETOILES_D.map((t, k) => `<span class="${k < et ? 'on' : 'off'}">${k < et ? '★' : '☆'} ${t}</span>`).join('<br>')}<br>`
             + P.DEFIS[n].map(D => `${(d.med[n] || []).includes(D.k) ? '✅' : '○'} <b>${D.n}</b> : ${D.d}`).join('<br>') + `<br><b>Niveau complété à ${pctNiveau(d, n)} %</b></div>`) }; }), def:m === 'monde2' ? Math.max(6, Math.min(d.max, 10)) : Math.min(d.max, 5) }],
-    resume:(m, o) => `${m === 'heroique' ? '👑 Héroïque · ' : m === 'monde2' ? '🏴‍☠️ ' : '🏰 '}Niveau ${o.niveau} · ${P.NIVEAUX[o.niveau - 1].n} · <b>${haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HEROS[haVoie(choixH)].nom}</b>${P.CONSEILS[o.niveau] ? `<br><small>🐱 ${P.CONSEILS[o.niveau].h.includes(haVoie(choixH)) ? 'Bon choix pour ce niveau.' : 'Mieux placés ici : ' + P.CONSEILS[o.niveau].h.map(h => HEROS[h].nom).join(', ') + '.'}</small>` : ''}`,
-    lancer:(m, o) => { if (!herosOk(choixH)) { choixH = 'maelle'; } let n = o.niveau || 1; if (m === 'monde2' && n < 6) n = 6; if (m !== 'monde2' && n > 5) n = 5; demarre(n, choixH, m === 'heroique'); } };
+    resume:(m, o) => `${m === 'heroique' ? '👑 Héroïque · ' : m === 'monde2' ? '🏴‍☠️ ' : '🏰 '}Niveau ${o.niveau} · ${P.NIVEAUX[o.niveau - 1].n} · <b>${haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HEROS[haVoie(choixH)].nom}</b>${typeof Paliers !== 'undefined' && o.palier ? ` · 🏔 ${Paliers.par(o.palier).n}${Paliers.resume('rempart')}` : ''}${P.CONSEILS[o.niveau] ? `<br><small>🐱 ${P.CONSEILS[o.niveau].h.includes(haVoie(choixH)) ? 'Bon choix pour ce niveau.' : 'Mieux placés ici : ' + P.CONSEILS[o.niveau].h.map(h => HEROS[h].nom).join(', ') + '.'}</small>` : ''}`,
+    lancer:(m, o) => { if (!herosOk(choixH)) { choixH = 'maelle'; } let n = o.niveau || 1; if (m === 'monde2' && n < 6) n = 6; if (m === 'monde' && n > 5) n = 5; demarre(n, choixH, m === 'heroique', o.palier); } };
 }
 function accueil() { cancelAnimationFrame(boucle); S = null; sel = null; app.classList.remove('jeu'); if (!herosOk(choixH)) choixH = 'maelle'; CFG.ouvre(defRempart()); try { GM.musique('menu'); GM.retour && GM.retour(null); } catch (e) {} }
 accueil();

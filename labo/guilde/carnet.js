@@ -44,8 +44,17 @@
     return L.map((qq, i) => { const def = defQuete(qq, jour) || ['', '', '', 1], va = !qq.fait && typeof QUETE_VA !== 'undefined' && QUETE_VA[def[2]], aRec = qq.fait && qq.recup === false;
       return `<div class="qt ${qq.fait && !aRec ? 'fait' : ''}"${va ? ` onclick="envieVa('${va}')" style="cursor:pointer"` : ''}><span class="e">${qq.fait ? '✅' : jour === 'z' ? '❄' : '📜'}</span><span class="t"><b>${texteQuete(qq, jour).replace(/^❄ /, '')}</b>
         <small>${qq.prog || 0} / ${def[3]} · ${qq.fait && !aRec ? '<b style="color:#7ff0a8">récompense déjà récupérée</b>' : `+${g.xp || 0} XP${g.or ? ` · 🪙 ${g.or}` : ''}`}</small><span class="barre"><i style="width:${Math.min(100, Math.round((qq.prog || 0) / def[3] * 100))}%"></i></span></span>
-        ${aRec ? `<button class="rec" onclick="event.stopPropagation();carnetRecup(${jour === 'z' ? "'z'" : jour}, ${i})">🎁 Récupérer</button>` : qq.fait ? '<span class="ok">✓</span>' : '<span class="ok" style="color:#f3c96b">›</span>'}</div>`; }).join('');
+        ${aRec ? `<button class="rec" onclick="event.stopPropagation();carnetRecup(${jour === 'z' ? "'z'" : jour}, ${i})">🎁 Récupérer</button>` : qq.fait ? '<span class="ok">✓</span>' : jour === false && Q.changeS !== Q.semaine && typeof changeQueteSemaine === 'function' ? `<button class="chg" onclick="event.stopPropagation();carnetChange(${i})" style="flex:none;background:none;border:1px solid #6b5fb0;color:#c9c1ea;border-radius:10px;padding:5px 7px;font:inherit;font-size:.78em;cursor:pointer">🔄</button>` : '<span class="ok" style="color:#f3c96b">›</span>'}</div>`; }).join('')
+      + (jour === false ? `<p style="margin:4px 2px 8px;font-size:.8em;color:#a9a3cc">${Q.changeS === Q.semaine ? '🔄 Tu as déjà changé une quête cette semaine (une fois par semaine).' : '🔄 Une fois par semaine, tu peux changer une quête qui ne te plaît pas (touche 🔄 sur sa ligne), gratuitement.'}</p>` : '');
   };
+  // 29/11 soir : changer une quête de la semaine (avec confirmation, la règle du jeu : on dit ce qui va se passer avant)
+  window.carnetChange = i => { confirmeChange(i); };
+  const confirmeChange = i => { const Q = lireQuetes(), q = Q.s[i], p = document.getElementById('env-auj'), b = p && p.querySelector('.boite'); if (!b) return false;
+    const d = document.createElement('div'); d.className = 'chg-conf'; d.style.cssText = 'position:sticky;bottom:0;background:#1d1838;border:2px solid #f3c96b;border-radius:14px;padding:10px;margin-top:8px;text-align:center';
+    d.innerHTML = `<p style="margin:0 0 8px">🔄 Changer « ${texteQuete(q, false)} » ? Elle est remplacée par une autre quête de la semaine (même récompense). Gratuit, <b>une fois par semaine</b>.</p><button onclick="this.parentNode.remove()" style="background:#3a335f;color:#fff;border:0;border-radius:10px;padding:7px 14px;font:inherit;cursor:pointer">Annuler</button> <button onclick="carnetChangeOk(${i})" style="background:#f3c96b;color:#1c1030;border:0;border-radius:10px;padding:7px 14px;font:inherit;font-weight:bold;cursor:pointer">🔄 Changer</button>`;
+    b.querySelectorAll('.chg-conf').forEach(x => x.remove()); b.appendChild(d); d.scrollIntoView({ block:'nearest' }); return true; };
+  window.carnetChangeOk = i => { const ok = changeQueteSemaine(i); if (typeof GM !== 'undefined') try { GM.son(ok ? 'choisir' : 'erreur'); } catch (e) {}
+    if (ok && typeof annonceRang === 'function') annonceRang('🔄 Nouvelle quête de la semaine', true); carnetOuvre('semaine'); envieBandeau(); };
   window.carnetRecup = (jour, i) => { const g = typeof recupQuete === 'function' && recupQuete(jour === 'z' ? 'z' : !!jour, i);
     if (g && typeof annonceRang === 'function') annonceRang(`🎁 Quête récupérée : +${g.xp} XP${g.or ? ` · 🪙 +${g.or}` : ''}`, true);
     if (typeof GM !== 'undefined') try { GM.son('pieces'); } catch (e) {} carnetOuvre(jour === true ? 'jour' : 'semaine'); envieBandeau(); };
@@ -92,7 +101,7 @@
   const CH_PAL = [[40, 4, 30], [80, 8, 60], [130, 15, 100]], CH_TUE = [10, 200];
   const chasseLit = () => { const c = ENV_J('guilde-chasse', {}) || {}; return c.semaine === (typeof semaineCle === 'function' ? semaineCle() : '') ? c : null; };
   window.carnetChasse = () => { const c = chasseLit(); if (!c || !(c.aRec || []).length) return; let xp = 0, ecl = 0;
-    c.aRec.forEach(i => { const g = i === 'tue' ? CH_TUE : [CH_PAL[i][1], CH_PAL[i][2]]; ecl += g[0]; xp += g[1]; }); c.aRec = [];
+    c.aRec.forEach(i => { const g = i === 'tue' ? CH_TUE : [CH_PAL[i][1], CH_PAL[i][2]], m = (c.aRecM || {})[i] || 1; /* 29/11 (lot 3b) : × le palier de la Chasse */ ecl += Math.round(g[0] * m); xp += Math.round(g[1] * m); }); c.aRec = []; c.aRecM = {};
     try { localStorage.setItem('guilde-chasse', JSON.stringify(c)); } catch (e) { return; }
     if (typeof gagneXP === 'function') try { gagneXP(xp, 'Chasse au boss'); } catch (e) {} if (typeof donneLibres === 'function') try { donneLibres(ecl); } catch (e) {}
     if (typeof GM !== 'undefined') GM.son('choisir');
@@ -120,7 +129,10 @@
   const compte = () => { const L = envieRendezVous().filter(x => x[0] !== 'quetes'), Q = typeof lireQuetes === 'function' ? lireQuetes() : { j:[], s:[] };
     const sem = typeof regleDeLaSemaine === 'function' ? regleDeLaSemaine() : null, sc = sem && ENV_J('guilde-sceaux', {})[sem.semaine];
     const jf = L.filter(x => x[4]).length + Q.j.filter(x => x.fait).length, jn = L.length + Q.j.length, ch = chasseLit(), sf = Q.s.filter(x => x.fait).length + (Q.z || []).filter(x => x.fait).length + (sc ? 1 : 0) + (ch && ((ch.meilleur || 0) > 0 || (ch.mortMax || 0) > 0) ? 1 : 0), sn = Q.s.length + (Q.z || []).length + 2;
-    return { jf, jn, sf, sn, rec:[...Q.j, ...Q.s, ...(Q.z || [])].filter(x => x.fait && x.recup === false).length + (ch && (ch.aRec || []).length ? 1 : 0), sem, sc }; };
+    // 29/11 soir (retour de l'utilisateur : « les cadeaux ne marchent plus sur le bandeau de l'accueil ») : les flashs, l'énigme et « Si tu as le temps » à récupérer
+    // n'étaient pas comptés (seulement les quêtes) : le bandeau ne montrait pas le 🎁 alors que le carnet avait un « Récupérer »
+    const rd = L.filter(x => flashRec(x[0]) || tempsRec(x[0], x[4])).length;
+    return { jf, jn, sf, sn, rec:rd + [...Q.j, ...Q.s, ...(Q.z || [])].filter(x => x.fait && x.recup === false).length + (ch && (ch.aRec || []).length ? 1 : 0), sem, sc }; };
 
   let onglet = 'jour';
   window.carnetOuvre = function (o) {
@@ -151,6 +163,6 @@
   const _band = envieBandeau;
   window.envieBandeau = envieBandeau = function () {
     _band(); const b = document.getElementById('env-bandeau'); if (!b) return; const C = compte();
-    b.innerHTML = `<span class="sol" style="font-size:28px"><img src="ui/barre/ui-carnet.webp?v=1" alt="" draggable="false" style="width:40px;height:40px;object-fit:contain;display:block" onerror="this.outerHTML='📜'"></span><span class="t"><b>Le carnet de la Guilde</b><small>Aujourd’hui <b style="color:#ffd27a">${C.jf}/${C.jn}</b> · Semaine <b style="color:#ffd27a">${C.sf}/${C.sn}</b>${C.rec ? ` · <b style="color:#7dff8a">🎁 ${C.rec} à récupérer</b>` : ''}</small></span><span class="n">${C.jf}/${C.jn}</span>`;
+    b.innerHTML = `<span class="sol" style="font-size:28px"><img src="ui/barre/ui-carnet.webp?v=1" alt="" draggable="false" style="width:40px;height:40px;object-fit:contain;display:block" onerror="this.outerHTML='📜'"></span><span class="t"><b>Le carnet de la Guilde</b><small>Aujourd’hui <b style="color:#ffd27a">${C.jf}/${C.jn}</b> · Semaine <b style="color:#ffd27a">${C.sf}/${C.sn}</b>${C.rec ? ` · <b style="color:#7dff8a">🎁 ${C.rec} à récupérer</b>` : ''}</small></span><span class="n"${C.rec ? ' style="background:linear-gradient(#7dff8a,#2fbf47);color:#0b3a12"' : ''}>${C.rec ? '🎁 ' + C.rec : C.jf + '/' + C.jn}</span>`;
   };
 })();

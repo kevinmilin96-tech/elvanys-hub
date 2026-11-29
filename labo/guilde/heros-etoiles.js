@@ -202,9 +202,19 @@ function fusionnePiece(slot, r) {
 //   rang Commun à Rare + → commune, rare, rare (ou épique) ; Élite / Élite + → rare, épique, épique (ou légendaire) ; Légendaire → épique… ; Mythique et plus → légendaire…
 //   niveau de la pièce = niveau du héros ÷ 5 (au plus le maximum de sa rareté) : un héros niveau 50 trouve des pièces niveau 10.
 const FORGE_PRIX = [25, 60, 110, 200, 350];
+// 29/11 soir (décision de l'utilisateur) : RENOUVELER LA BOUTIQUE contre 150 🪙, une fois par semaine, en plus du renouvellement de chaque jour
+// (clé guilde-forgeron-renouv = { sem, jour } : la semaine du dernier renouvellement, et le jour où la boutique renouvelée vaut)
+const FORGE_RENOUV_PRIX = 150, FORGE_RENOUV_CLE = 'guilde-forgeron-renouv';
+const forgeSemaine = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), j = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - j); const a = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + '-S' + Math.ceil(((t - a) / 864e5 + 1) / 7); };
+const forgeRenouvLit = () => { try { return JSON.parse(localStorage.getItem(FORGE_RENOUV_CLE) || '{}') || {}; } catch (e) { return {}; } };
+const forgeRenouvPossible = () => forgeRenouvLit().sem !== forgeSemaine();
+function forgeronRenouvelle() {
+  if (!forgeRenouvPossible()) return 'Déjà renouvelée cette semaine : la prochaine fois, lundi.'; const s = avSac(); if (s.or < FORGE_RENOUV_PRIX) return `Il faut ${FORGE_RENOUV_PRIX} pièces d’or.`;
+  s.or -= FORGE_RENOUV_PRIX; avSacEcrire(s); try { localStorage.setItem(FORGE_RENOUV_CLE, JSON.stringify({ sem:forgeSemaine(), jour:new Date().toISOString().slice(0, 10) })); } catch (e) {} return 'ok';
+}
 function forgeronStock(hid) {
   const H = hid ? etatH(hid) : { rang:0, niv:1 }, base = H.rang >= 7 ? 3 : H.rang >= 5 ? 2 : H.rang >= 3 ? 1 : 0;
-  const j = new Date().toISOString().slice(0, 10); let h = 0; for (const ch of j + (hid || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const j0 = new Date().toISOString().slice(0, 10), j = forgeRenouvLit().jour === j0 ? j0 + 'R' : j0; let h = 0; for (const ch of j + (hid || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const R = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return h / 4294967296; };
   const cases = EQ_CASES.map(c => [R(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]); // 23/11 (testeurs : « deux fois la même bague ») : 3 cases différentes
   return [0, 1, 2].map(i => { const C = cases[i % cases.length], r = Math.min(EQ_RARE.length - 1, i === 2 ? base + (R() < .35 ? 2 : 1) : base + i); // 1re : sa rareté, 2e : celle au-dessus, 3e : au-dessus ou deux au-dessus
@@ -235,10 +245,10 @@ function statsHeros(id) {
 // Chaque ligne donne un vrai bonus entier (ce que les combats savent lire), au fil des paliers ; la barre de la ligne montre l'avance vers le prochain.
 // Stockage (29/11 soir : commun au compte) : guilde-etoiles → par = { vie, force, garde, elan } ; heros[id].pw.parPlus (points reçus aux Échanges), pw.parMoins (points donnés).
 const PAR_LIGNES = [
-  { k:'vie', e:'❤', n:'Vie', pas:1, d:'+1 % de tes PV de départ par cran' },
-  { k:'force', e:'⚔', n:'Force', pas:8, d:'+1 aux dégâts tous les 8 crans' },
-  { k:'garde', e:'🛡', n:'Garde', pas:5, d:'+1 de bouclier au début de chaque combat tous les 5 crans' },
-  { k:'elan', e:'✨', n:'Élan', pas:12, d:'tous les 12 crans : +1 relance, puis +1 PC au début du combat, à tour de rôle' },
+  { k:'vie', e:'❤', n:'Vie', pas:1, d:'+1 % de tes PV de départ par étoile (au moins +1 PV dès la 1re)' },
+  { k:'force', e:'⚔', n:'Force', pas:8, d:'+1 aux dégâts toutes les 8 étoiles' },
+  { k:'garde', e:'🛡', n:'Garde', pas:5, d:'+1 de bouclier au début de chaque combat toutes les 5 étoiles' },
+  { k:'elan', e:'✨', n:'Élan', pas:12, d:'toutes les 12 étoiles : +1 relance, puis +1 PC au début du combat, à tour de rôle' },
 ];
 const parEffectif = c => Math.min(c, 20) + Math.min(Math.max(c - 20, 0), 40) / 2 + Math.max(c - 60, 0) / 4;
 // 29/11 soir : LE PARANGON EST COMMUN AU COMPTE (guilde-etoiles → par = { vie, force, garde, elan }). Les crans posés avant sur un héros
@@ -255,7 +265,8 @@ const pvBaseDe = id => { if (PV_BASE[id]) return PV_BASE[id]; try { const a = ty
 // le bonus d'une ligne pour un nombre de crans : { pv, att, bouclier, relance, pc } + l'avance vers le prochain palier (0 à 1)
 function parLigneBonus(k, c, id) {
   const E = parEffectif(c | 0), L = PAR_LIGNES.find(x => x.k === k), B = {};
-  if (k === 'vie') { B.pv = Math.floor(pvBaseDe(id) * E / 100); return { B, avance:(pvBaseDe(id) * E / 100) % 1 }; }
+  // 29/11 soir (retour de l'utilisateur : « 1 étoile de Vie = pas encore de bonus ») : 1 % de 44 PV = 0,44 → arrondi à 0 ; la 1re étoile donne maintenant au moins +1 PV
+  if (k === 'vie') { B.pv = E > 0 ? Math.max(1, Math.round(pvBaseDe(id) * E / 100)) : 0; return { B, avance:(pvBaseDe(id) * E / 100) % 1 }; }
   const n = Math.floor(E / L.pas), avance = (E % L.pas) / L.pas;
   if (k === 'force') B.att = n; else if (k === 'garde') B.bouclier = n; else if (k === 'elan') { B.relance = Math.ceil(n / 2); B.pc = Math.floor(n / 2); }
   return { B, avance };
@@ -265,7 +276,16 @@ function parangonBonus(id) {
   PAR_LIGNES.forEach(L => { if (!C[L.k]) return; const { B } = parLigneBonus(L.k, C[L.k], id); Object.keys(B).forEach(x => { if (B[x]) T[x] = (T[x] || 0) + B[x]; }); });
   return T;
 }
+// 29/11 soir : LA CONSTELLATION (ex-Parangon) dessinée en SEGMENTS : une case par étoile entre le dernier bonus et le prochain
+// { faits, total } = les étoiles déjà posées dans ce tronçon / les étoiles du tronçon (rendements doux compris)
+function parSegments(k, c, id) {
+  const val = n => JSON.stringify(parLigneBonus(k, n, id).B); let a = c, b = c + 1;
+  while (a > 0 && val(a - 1) === val(c)) a--; while (b < c + 400 && val(b) === val(c)) b++;
+  return { faits:c - a, total:b - a, prochain:parLigneBonus(k, b, id).B };
+}
 const parTexteBonus = B => [B.pv && `❤ +${B.pv} PV`, B.att && `⚔ +${B.att} dégât${B.att > 1 ? 's' : ''}`, B.bouclier && `🛡 +${B.bouclier} bouclier`, B.relance && `🎲 +${B.relance} relance${B.relance > 1 ? 's' : ''}`, B.pc && `◆ +${B.pc} PC`].filter(Boolean).join(' · ');
+// 29/11 soir : l'icône peinte de la Puissance (ui/paliers/puissance.webp), à la place de ⚡ ; taille en em (suit le texte)
+const icoPuiss = (t = 1.25) => `<img src="ui/paliers/puissance.webp?v=1" alt="⚡" style="width:${t}em;height:${t}em;object-fit:contain;vertical-align:-.28em" onerror="this.outerHTML='⚡'">`;
 const PV_BASE = { maelle:44, aldric:47, pip:35, oria:44, gorm:47, zephine:44 };
 // 29/11 (lot 1 du plan des modes, Architecture-des-modes-29-11.md) : LA PUISSANCE = UN seul nombre lisible, commun à tous les modes.
 // Calculée avec ce que gainHeros mesure déjà (niveau, rang, équipement, faces forgées, Parangon), SANS diviser par les PV de base du héros :
