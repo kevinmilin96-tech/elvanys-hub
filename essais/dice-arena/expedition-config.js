@@ -18,7 +18,7 @@ function defExpeditions() {
   const fj = (m.flash || {})[j];
   const partieX = jour => enCours && (jour === 'flash' ? !!enCours.flash : !enCours.flash && !!enCours.jour === jour) ? { texte:`${expCfgNom(enCours)} · escale ${(enCours.escale || 0) + 1} · ${'❤'.repeat(Math.max(0, enCours.coeurs || 0))}`, reprendre:'expCfgReprend()', abandonner:`localStorage.removeItem('${CLE}')` } : null;
   const z = localStorage.getItem('guilde-tuto') === 'fait';
-  return { jeu:'expeditions', herosId:() => choixExp, paliers:m => m === 'voyage' ? 'recolte' : null, /* 29/11 lot 1 : voyage du jour et flash = équitables, Duel d'équipages sans héros */ racine:'app', titre:'⛵ Les Expéditions', retour:'menu.html', regles:"location.href='expeditions-v4-proposition.html'",
+  return { jeu:'expeditions', herosId:() => choixExp, paliers:m => m === 'voyage' ? 'recolte' : null, equitable:m => m === 'flash', /* 29/11 lot 1 : voyage du jour et flash = équitables, Duel d'équipages sans héros */ racine:'app', titre:'⛵ Les Expéditions', retour:'menu.html', regles:"location.href='expeditions-v4-proposition.html'",
     heros:() => ORDRE.map(id => id === 'zephine' && !z ? `<button disabled><img src="${IMG(id)}" alt="" style="filter:grayscale(1)">🔒 ${HEROS[id].nom}</button>`
         : `<button class="${choixExp === id ? 'on' : ''}" onclick="expCfgChoisit('${id}')"><img src="${IMG(id)}" alt="">${HEROS[id].nom}<small>${CAPITAINES[id].n}</small></button>`).join('')
       + haListe().map(a => haInfo('av:' + a.id)).filter(i => i && (i.voie !== 'zephine' || z)).map(i => `<button class="${choixExp === i.cle ? 'on' : ''}" onclick="expCfgChoisit('${i.cle}')">${haImg(i, `box-shadow:0 0 0 2px ${i.couleur}`)}${haEsc(i.nom)}<small>${CAPITAINES[i.voie].n}</small></button>`).join(''),

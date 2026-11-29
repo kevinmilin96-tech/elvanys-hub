@@ -211,7 +211,7 @@ function nouveauVoyage(heros, opts) {
   const graine = opts.graine || (opts.flash ? 'flash-' + new Date().toISOString().slice(0, 10) : opts.jour ? 'jour-' + new Date().toISOString().slice(0, 10) : uid());
   const X = nouvelleExpedition(heros, graine);
   const R = rngDe(graine + '/v4');
-  X.v = 4; X.mer = opts.mer || 'nuages'; X.asc = opts.asc || 0; X.jour = !!opts.jour; X.debloques = opts.debloques != null ? opts.debloques : meta.gagnes;
+  X.v = 4; X.mer = opts.mer || 'nuages'; X.asc = opts.asc || 0; X.jour = !!opts.jour; X.debloques = opts.debloques != null ? opts.debloques : opts.flash ? 0 : meta.gagnes; // 29/11 (lot 2, équitable) : le flash = les recrues de base pour tous, jamais celles débloquées par ses voyages
   // 25/11 (choix de l'utilisateur : « trop de choix de monstres dans mon magasin ») : le recruteur ne propose que 6 SORTES de recrues par voyage
   // (3 de base, 2 moyennes, 1 forte), tirées au départ : on retrouve plus souvent les mêmes, donc plus de fusions
   if (!globalThis.SANS_SORTES) { const R2 = rngDe(graine + '/sortes'), d = recruesDispo(X); X.sortes = [];
