@@ -1,5 +1,9 @@
 [
 {
+"v": "20261129-090303",
+"m": "Le Forgeron a sa quête chaque semaine, et parfois une quête du jour."
+},
+{
 "v": "20261129-090052",
 "m": "Le Forgeron a un point rouge quand son magasin du jour est nouveau ou qu'une forge est possible."
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261128-193040",
 "m": "La Descente : 15 reliques majeures à gagner sur les élites et les boss, et une descente qui reste un vrai défi même très équipé"
-},
-{
-"v": "20261128-190656",
-"m": "La Descente : les combos de dés ! Une paire, un brelan ou une suite posés dans le même tour donnent un bonus, avec une animation"
 }
 ]
