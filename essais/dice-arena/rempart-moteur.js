@@ -630,6 +630,9 @@ const finiVague = (S, m) => { const V = S.vStat[m.vague]; if (!V) return; V.fini
 // Un dé sur deux sert ce qui est bâti : tiré parmi les sortes des tours qui peuvent encore monter (pondéré par leur nombre) ;
 // l'autre vient d'un SAC (chaque sorte du niveau deux fois, mélangé, rempli à nouveau quand il est vide) : pas de longues séries.
 function tireDe(S) {
+  // 29/11 soir (l'utilisateur : « la médaille de la paire est impossible ») : tant qu'aucune Tour-rune n'est bâtie dans un niveau à runes,
+  // un dé gardé seul a 60 % de chances d'être suivi d'un dé pareil (une paire devient faisable en gardant un dé)
+  if (S.L.runes && !S.runesBaties && S.des.length >= 1 && !S.des.some((d, k) => S.des.findIndex(x => x.v === d.v) !== k)) { const g = S.des.filter(d => !d.or); if (g.length && S.rng() < .6) return g[Math.floor(S.rng() * g.length)].v; }
   const montables = S.cases.filter(t => t && t.v && !(t.niv >= R.nivMax && t.et >= R.etoileMax) && S.L.sortes.includes(t.v));
   if (montables.length && S.rng() < (S.am && S.am.pipes ? .8 : .5)) return montables[Math.floor(S.rng() * montables.length)].v;
   if (!S.sac || !S.sac.length) { S.sac = S.L.sortes.flatMap(v => [v, v]); for (let k = S.sac.length - 1; k > 0; k--) { const j = Math.floor(S.rng() * (k + 1)); [S.sac[k], S.sac[j]] = [S.sac[j], S.sac[k]]; } }
