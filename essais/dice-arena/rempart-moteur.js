@@ -364,6 +364,13 @@ function deplacer(S, a, b) {
   if (!t) return 'Pas de tour ici.'; if (S.cases[b]) return 'Choisis une case libre.'; if ((S.L.pontons || []).includes(b)) return 'C’est un ponton sur l’eau : pas de tour ici.'; if (S.energie < 1) return 'Déplacer coûte 1 ◆.';
   S.energie -= 1; S.cases[b] = t; S.cases[a] = null; fx(S, { t:'batit', i:b }); log(S, `↔ ${nomTour(t)} déplacée.`);
 }
+// 29/11 (demande de l'utilisateur) : ÉCHANGER deux tours (glisser-déposer d'une tour sur une autre), même prix qu'un déplacement : 1 ◆
+function echanger(S, a, b) {
+  if (S.fini) return 'Le niveau est fini.'; const ta = S.cases[a], tb = S.cases[b];
+  if (!ta || !tb || a === b) return 'Il faut deux tours pour les échanger.'; if (S.energie < 1) return 'Échanger coûte 1 ◆.';
+  S.energie -= 1; S.cases[a] = tb; S.cases[b] = ta; S.monstres.forEach(m => { if (m.tient === a) m.tient = b; else if (m.tient === b) m.tient = a; });
+  fx(S, { t:'batit', i:a }); fx(S, { t:'batit', i:b }); log(S, `⇄ ${nomTour(ta)} et ${nomTour(tb)} échangent leur place.`); return null;
+}
 function demolir(S, i) {
   const t = S.cases[i]; if (!t) return 'Pas de tour ici.';
   const r = Math.floor((t.paye || 0) / 2); S.energie += r; S.cases[i] = null; S.monstres.forEach(m => { if (m.tient === i) m.tient = null; }); fx(S, { t:'demolit', i }); log(S, `🔨 ${nomTour(t)} démolie (+${r} ◆).`);
@@ -845,7 +852,7 @@ const CONSEILS = {
   9:{ h:['gorm', 'oria'], t:'Des fantômes invisibles et des anguilles qui changent de chemin : des tours de foudre ⚡ un peu partout (Gorm les renforce), et les archers 🏹 d’Oria sur deux chemins voisins.' },
   10:{ h:['aldric', 'maelle'], t:'Le Kraken : Aldric frappe fort le boss et soigne le rempart, Maëlle fait des canons et des grandes tours redoutables.' } };
 const API = { DECOR, piegeDecor, toucherMonstre, AMELIO, FAMILLES, RARETES, EVOS, tireChoix, choisirAmelio, relancerChoix, passerChoix, evoDe, famillesDe, reforger, prixReforge, EVTS, toucherCadeau, pouvoirPret, OBJETS, lancerObjet, poserObjet, voisinFort, PAS, NC, NR, HAUT, R, SORTES, PUITS, EFFET_PAIRE, POUVOIRS, MONSTRES, ELITE, HEROS_R, NIVEAUX, SORTS_R, SPE, DEFIS,
-  nouvelle, batir, deplacer, demolir, rendDemolir, poserDe, poserPaire, jeterDe, bowling, ultime, pouvoir, etape, avance,
+  nouvelle, batir, deplacer, echanger, demolir, rendDemolir, poserDe, poserPaire, jeterDe, bowling, ultime, pouvoir, etape, avance,
   ramasser, monterEnergie, acheterDe, prixMonter, PRIX_DE, appelInfo, appelVague, sort, specialiser, medailles, sousTerre, revele, posVague,
   annonces, defendu, etoiles, avancement, prixDe, nomTour, voisins, comboChemin, runesAutour, degat, cadence, ix, bonusHeros, CONSEILS };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else racine.REMPART = API;

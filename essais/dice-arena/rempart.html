@@ -359,6 +359,7 @@ const GUIDE = [
   ['#boutique', 'Bienvenue au <b>Rempart des runes</b> ! Touche une tour ici (son prix en ◆ est dessous), puis une case verte d’un chemin : elle est bâtie.'],
   ['#energie', 'Ton <b>énergie ◆</b> : elle monte toute seule, et +1 à chaque monstre abattu.'],
   ['#des', 'Toutes les 8 secondes, un <b>dé</b> roule. Les tours qu’il peut monter montrent un <b>⬆+1</b> vert : touche-le, la tour monte d’un niveau. Tu gardes 3 dés au plus.'],
+  ['#plateau', 'Une tour mal placée ? <b>Appuie longtemps</b> dessus et fais-la <b>glisser</b> : sur une case libre, elle y va ; sur une autre tour, elles échangent (1 ◆).'],
   ['#hu', 'Ton héros : chaque monstre abattu remplit sa jauge. Pleine, touche son portrait pour l’<b>Ultime</b>.'],
   ['#rempart', 'Le <b>rempart</b> : chaque monstre qui le touche lui fait perdre des PV. S’il tombe, c’est perdu. Miaou, courage !'],
 ];
@@ -609,6 +610,7 @@ function ficheTour(i) {
     <div class="bts">${!t.puits && !t.rune ? (pw ? `<button class="go" ${t.pw > 0 ? 'disabled' : ''} onclick="lancePouvoir(${i})">✦ ${P.POUVOIRS[t.v].n}${t.pw > 0 ? ` (${Math.ceil(t.pw)} s)` : ''}</button>` : `<button disabled>✦ Pouvoir au niveau ${P.R.pouvoirNiv}</button>`) : ''}
     ${P.prixMonter(t, S) ? `<button class="go" ${S.energie < P.prixMonter(t, S) ? 'disabled' : ''} onclick="monteE(${i})">⬆ ${t.niv < P.R.nivMax ? `Monter au niveau ${t.niv + 1}` : 'Une étoile ★ de plus'} : ${P.prixMonter(t, S)} ◆</button>` : ''}
     <button ${S.energie < 1 ? 'disabled' : ''} onclick="deplace(${i})">↔ Déplacer (1 ◆)</button><button onclick="demolirQ(${i})">🔨 Démolir (+${P.rendDemolir(t)} ◆)</button></div>
+    <p class="doux" style="font-size:.85em">↔ Astuce : appuie longtemps sur une tour et fais-la glisser : sur une case libre pour la déplacer, sur une autre tour pour les échanger (1 ◆).</p>
     ${!t.puits && !t.rune && S.L.sortes.length > 1 ? `<div class="speC"><b>⚒ Reforger en une autre tour</b> <span class="doux">(elle ${t.et ? 'perd une étoile ★' : t.niv > 1 ? 'perd un niveau' : 'reste au niveau 1'}${t.spe ? ', sa spécialisation est à refaire' : ''}, et elle ne tire plus pendant ${P.R.reforge} s)</span>
       <div class="reforge">${S.L.sortes.filter(v => v !== t.v).map(v => `<button ${S.energie < P.prixReforge(t, v) ? 'disabled' : ''} onclick="reforge(${i}, ${v})">${P.SORTES[v].e} ${P.SORTES[v].n.replace('Tour de ', '').replace('Tour d’', '')}<br><small>${P.prixReforge(t, v)} ◆</small></button>`).join('')}</div></div>` : ''}`);
 }
@@ -630,7 +632,7 @@ function regles() {
   fenetre(`<h2>🏰 Le Rempart des runes</h2><ul class="liste">
   <li>Les monstres descendent <b>5 chemins</b> vers le rempart. Chaque tour tire tout droit vers le haut, sur son chemin.</li>
   <li><b>Bâtir</b> : touche une tour en bas (son prix en ◆), puis une case verte. L’énergie ◆ monte toute seule, +1 par monstre abattu, et le 🔮 puits de runes en produit.</li>
-  <li><b>Les dés</b> : un dé toutes les 8 s, 3 gardés au plus. Un dé sur une tour de sa face = +1 niveau (4 au plus), puis des étoiles ★. <b>Dès le niveau 2</b>, une tour a un pouvoir ✦ : touche le ✦ (recharge 20 s, une seule pour toutes les tours de la même sorte).</li>
+  <li><b>Les dés</b> : un dé toutes les 8 s, 3 gardés au plus. Un dé sur une tour de sa face = +1 niveau (4 au plus), puis des étoiles ★. <b>Dès le niveau 2</b>, une tour a un pouvoir ✦, qui brille sur toutes les tours prêtes de cette sorte : touche le ✦ de la tour du chemin où tu veux frapper (recharge 20 s, une seule pour toutes les tours de la même sorte).</li>
   <li><b>Une paire</b> de dés pareils (dès le niveau 5) : une Tour-rune qui renforce ses voisines.</li>
   <li>🔗 <b>Combo de ligne</b> : 3 tours de la même sorte sur un chemin frappent 30 % plus fort (3 givres : le chemin ralentit ; 3 poisons : il empoisonne).</li>
   <li>🎳 <b>Le dé bowling</b> : un par niveau, il écrase tout un chemin.</li>
@@ -642,7 +644,11 @@ function regles() {
   <li>✨ <b>Les surprises</b> : environ une par minute (jamais pendant une grosse vague) : 🐈 Moustache et 🦅 l’aigle à toucher au vol, ⭐ l’étoile filante (Ultime plein), 🎲 le dé du destin (un pari !), 🪙 le gobelin doré à abattre, 🌩 l’orage, 🐗 la charge, 🎯 le défi du marchand.</li>
   <li>🎒 <b>La besace</b> : après chaque grosse vague et toutes les 2 petites vagues, un dé 🎲 apparaît en bas à gauche. Lance-le : sa face donne un objet (1 🧊 piège de givre, 2 🌵 piège d’épines, 3 🧱 barricade, 4 💨 souffle, 5 ↪️ détour, 6 🃏 joker au choix). 2 places ; touche l’objet puis le plateau.</li>
   <li>🏴‍☠️ <b>La côte des pirates</b> (niveaux 6 à 10) : des <b>monstres qui dérangent</b>, annoncés en clignotant (touche le singe voleur pour qu’il lâche ton puits ; touche 3 fois un tentacule qui clignote), un <b>piège du décor</b> à droite du plateau (avec sa recharge), le sable, les pontons 🌊 sans tour, la marée et la brume.</li>
-  <li>🃏 <b>Les améliorations</b> : après chaque grosse vague, choisis une carte parmi trois (une relance par partie, ou « Passer » pour 8 ◆). Ta pile est en bas à droite.</li>
+  <li>🃏 <b>Les améliorations</b> : après chaque grosse vague, choisis une carte parmi trois (une relance par partie, ou « Passer » pour 8 ◆). Leur couleur dit leur rareté ; les duos ✦ sortent quand tu as une carte de leurs deux familles ; les cartes à double tranchant donnent un gros plus et un petit moins. Ta pile 🃏 est en bas à droite.</li>
+  <li>⭐ <b>Les évolutions</b> : certaines cartes font évoluer une sorte de tour ; avec la carte, la tour prend sa forme évoluée au niveau 4. 📖 <b>Mes cartes du Rempart</b> (à l’accueil) garde toutes les cartes découvertes.</li>
+  <li>🛡 <b>Ton héros</b> : son petit portrait sur une tour = il la renforce (la fiche dit de combien). Au début de chaque niveau, le conseil de Moustache dit quels héros y sont le mieux placés.</li>
+  <li>⚖ <b>La difficulté s’adapte</b> (dès le niveau 3) : si tu écrases tout de loin, les vagues suivantes sont un peu plus solides ; si le rempart souffre, elles s’adoucissent.</li>
+  <li>↔ <b>Glisser une tour</b> : appuie longtemps sur une tour (ou fais-la glisser) ; lâchée sur une case libre (bleue), elle y va ; sur une autre tour (violette), les deux échangent leur place. 1 ◆ à chaque fois ; l’échange se confirme.</li>
   <li>Toucher une tour : sa fiche (déplacer 1 ◆, démolir). Toucher un monstre : ce qui le contre.</li></ul>
   <h2>Les tours</h2><ul class="liste">${Object.values(P.SORTES).map(x => `<li>${x.e} <b>${x.n}</b> (${x.prix} ◆) : ${x.d}</li>`).join('')}<li>🔮 <b>${P.PUITS.n}</b> (${P.PUITS.prix} ◆) : ${P.PUITS.d}</li></ul>`);
 }
@@ -895,5 +901,6 @@ function defRempart() {
 function accueil() { cancelAnimationFrame(boucle); S = null; sel = null; app.classList.remove('jeu'); if (!herosOk(choixH)) choixH = 'maelle'; CFG.ouvre(defRempart()); try { GM.musique('menu'); GM.retour && GM.retour(null); } catch (e) {} }
 accueil();
 </script>
+<script src="rempart-tuto.js?v=1"></script>
 </body>
 </html>
