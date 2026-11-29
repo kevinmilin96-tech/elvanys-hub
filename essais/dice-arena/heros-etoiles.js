@@ -202,9 +202,19 @@ function fusionnePiece(slot, r) {
 //   rang Commun à Rare + → commune, rare, rare (ou épique) ; Élite / Élite + → rare, épique, épique (ou légendaire) ; Légendaire → épique… ; Mythique et plus → légendaire…
 //   niveau de la pièce = niveau du héros ÷ 5 (au plus le maximum de sa rareté) : un héros niveau 50 trouve des pièces niveau 10.
 const FORGE_PRIX = [25, 60, 110, 200, 350];
+// 29/11 soir (décision de l'utilisateur) : RENOUVELER LA BOUTIQUE contre 150 🪙, une fois par semaine, en plus du renouvellement de chaque jour
+// (clé guilde-forgeron-renouv = { sem, jour } : la semaine du dernier renouvellement, et le jour où la boutique renouvelée vaut)
+const FORGE_RENOUV_PRIX = 150, FORGE_RENOUV_CLE = 'guilde-forgeron-renouv';
+const forgeSemaine = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), j = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - j); const a = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + '-S' + Math.ceil(((t - a) / 864e5 + 1) / 7); };
+const forgeRenouvLit = () => { try { return JSON.parse(localStorage.getItem(FORGE_RENOUV_CLE) || '{}') || {}; } catch (e) { return {}; } };
+const forgeRenouvPossible = () => forgeRenouvLit().sem !== forgeSemaine();
+function forgeronRenouvelle() {
+  if (!forgeRenouvPossible()) return 'Déjà renouvelée cette semaine : la prochaine fois, lundi.'; const s = avSac(); if (s.or < FORGE_RENOUV_PRIX) return `Il faut ${FORGE_RENOUV_PRIX} pièces d’or.`;
+  s.or -= FORGE_RENOUV_PRIX; avSacEcrire(s); try { localStorage.setItem(FORGE_RENOUV_CLE, JSON.stringify({ sem:forgeSemaine(), jour:new Date().toISOString().slice(0, 10) })); } catch (e) {} return 'ok';
+}
 function forgeronStock(hid) {
   const H = hid ? etatH(hid) : { rang:0, niv:1 }, base = H.rang >= 7 ? 3 : H.rang >= 5 ? 2 : H.rang >= 3 ? 1 : 0;
-  const j = new Date().toISOString().slice(0, 10); let h = 0; for (const ch of j + (hid || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const j0 = new Date().toISOString().slice(0, 10), j = forgeRenouvLit().jour === j0 ? j0 + 'R' : j0; let h = 0; for (const ch of j + (hid || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const R = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return h / 4294967296; };
   const cases = EQ_CASES.map(c => [R(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]); // 23/11 (testeurs : « deux fois la même bague ») : 3 cases différentes
   return [0, 1, 2].map(i => { const C = cases[i % cases.length], r = Math.min(EQ_RARE.length - 1, i === 2 ? base + (R() < .35 ? 2 : 1) : base + i); // 1re : sa rareté, 2e : celle au-dessus, 3e : au-dessus ou deux au-dessus

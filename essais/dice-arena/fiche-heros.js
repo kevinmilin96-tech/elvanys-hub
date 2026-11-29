@@ -233,8 +233,15 @@ function fhForgeron(id) {
   fhFen(`<h2>⚒ Le forgeron</h2><div style="text-align:center"><img src="ui/heros/pnj-forgeron.webp?v=1" alt="" style="width:30%;max-width:130px;border-radius:50%;border:2px solid #f3c96b;box-shadow:0 0 12px #f3a04a88" onerror="this.remove()"></div><p class="doux" style="text-align:center">« Trois pièces aujourd’hui, pas une de plus. Demain, autre chose. » · 🪙 ${s.or}</p>
     ${(() => { try { localStorage.setItem('guilde-forgeron-vu', new Date().toISOString().slice(0, 10)); } catch (e) {} return ''; })()}${forgeronStock(id).map((x, i) => deja[x.id] ? fhPiece(x, '<small>vendu</small>') : `<div onclick="fhCompare('${id}',${i})" style="cursor:pointer">${fhPiece(x, `<button>${x.prix} 🪙</button>`)}${fhStockTxt(x)}</div>`).join('')}
     <p class="doux" style="text-align:center;margin:6px 0 0">Touche une pièce pour la comparer à celle que porte ${fhInfo(id).nom}.</p>
+    ${typeof forgeronRenouvelle === 'function' ? (forgeRenouvPossible() ? `<button class="fh-bt" style="width:100%;margin-top:10px" onclick="fhRenouvDemande('${id}')">🔄 Renouveler la boutique · ${FORGE_RENOUV_PRIX} 🪙 <small>(une fois par semaine)</small></button>` : '<p class="doux" style="text-align:center;margin:8px 0 0">🔄 Boutique déjà renouvelée cette semaine : de nouveau possible lundi.</p>') : ''}
     <button class="fh-bt or" style="width:100%;margin-top:10px" onclick="fhFen('')">Fermer</button>`);
 }
+// 29/11 soir : renouveler la boutique, avec confirmation (toute action qui coûte dit ce qu'elle fait avant)
+function fhRenouvDemande(id) { const s = avSac(), ok = s.or >= FORGE_RENOUV_PRIX;
+  fhFen(`<h2>🔄 Renouveler la boutique</h2><p>Le forgeron sort <b>3 nouvelles pièces</b> pour aujourd’hui, à la place de celles-ci (même celles déjà achetées). Demain, il revient à sa boutique du jour habituelle.</p>
+    <p>Prix : <b>${FORGE_RENOUV_PRIX} 🪙</b> (tu as 🪙 ${s.or}). Une seule fois par semaine.</p>
+    <div class="fh-bts"><button class="fh-bt" onclick="fhForgeron('${id}')">Annuler</button><button class="fh-bt or" ${ok ? '' : 'disabled'} onclick="fhRenouvOk('${id}')">🔄 Renouveler (${FORGE_RENOUV_PRIX} 🪙)</button></div>${ok ? '' : `<p class="doux" style="text-align:center">Il te manque ${FORGE_RENOUV_PRIX - s.or} 🪙.</p>`}`); }
+function fhRenouvOk(id) { const r = forgeronRenouvelle(); if (r === 'ok') { fhSon('pieces'); fhBulle('🔄 Nouvelles pièces chez le forgeron !'); FH.apres(); } else fhBulle(r); fhForgeron(id); }
 // 22/11 (l'utilisateur : « quand je touche un équipement, j'aimerais un comparatif avec celui que j'ai déjà, pour savoir si ça vaut la peine ») :
 // la pièce du forgeron face à celle que porte le héros sur la même case, ce qu'on gagne et ce qu'on perd, puis « Acheter » (rien n'est payé avant)
 // 22/11 (l'utilisateur : « savoir combien j'ai de pièces bleues, violettes ou légendaires dans mon coffre, pour savoir s'il faut en acheter une pour fusionner ») :
