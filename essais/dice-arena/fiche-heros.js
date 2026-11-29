@@ -125,8 +125,10 @@ function fhPouvoirs(id) {
   if (!classeDe(id)) return ''; const pts = pointsPouvoirs(id), g = pouvoirsDe(id, 'groupe'), s = pouvoirsDe(id, 'solo');
   const ligne = (o, t) => `<p style="margin:4px 0;font-size:.88em">${t} ${PW_EMP.map(E => `${o[E.k].def.e} ${o[E.k].def.n}${o[E.k].rang ? ` <b style="color:#f3c96b">★${o[E.k].rang}</b>` : ''}`).join(' · ')}</p>`;
   const ici = location.pathname.split('/').pop() + location.search;
-  return `<div class="fh-bloc"><h4>🃏 Ses pouvoirs ${pts ? `<span style="float:right;color:#7dffb0">⬆ ${pts} point${pts > 1 ? 's' : ''} à placer</span>` : ''}</h4>
+  return `<div class="fh-bloc"><h4>🃏 Ses pouvoirs ${pts ? `<span style="float:right;color:#7dffb0">⬆ ${pts} point${pts > 1 ? 's' : ''} ${typeof toutAuMax === 'function' && toutAuMax(id) ? 'de Parangon' : 'à placer'}</span>` : ''}</h4>
     ${ligne(g, '👥 Groupe :')}${ligne(s, '🗡 Solo :')}
+    ${typeof toutAuMax === 'function' && typeof parangonBonus === 'function' && (toutAuMax(id) || parDepense(id)) ? (() => { const B = parangonBonus(id), t = parDepense(id), C = parCrans(id); // 29/11 : le Parangon
+      return `<p style="margin:6px 0 0;font-size:.88em;color:#e2ccff">${fhIco('par-parangon', '✦')} <b>Parangon</b> · ${t} cran${t > 1 ? 's' : ''}${t ? ' (' + PAR_LIGNES.filter(L => C[L.k]).map(L => `${L.e} ${C[L.k]}`).join(' · ') + ')' : ''}${parTexteBonus(B) ? ` : <b style="color:#f3c96b">${parTexteBonus(B)}</b>` : ''}${pts ? ` · <span style="color:#7dffb0">${pts} à placer</span>` : ''}</p>`; })() : ''}
     <a href="pouvoirs.html?h=${id}&retour=${encodeURIComponent(ici)}" style="display:block;margin-top:8px;padding:14px;border-radius:14px;background:#f3c96b;color:#2b1d0a;text-align:center;font-weight:bold;text-decoration:none;font-size:1.05em">🃏 Choisir ses pouvoirs (Garde, Pouvoir, Passif, Ultime)</a></div>`;
 }
 // ------------------------------------------------------------------------------------------------ les actions

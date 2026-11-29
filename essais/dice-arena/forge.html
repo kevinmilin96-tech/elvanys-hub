@@ -23,6 +23,17 @@
   #zone { background:#1c1838; border:2px solid #4b4580; border-radius:18px; padding:14px; }
   #zone h2 { display:none; } #zone .doux { color:var(--doux); font-size:.9em; }
   #zone button[onclick*="fhFen('')"] { display:none; }
+  .ech h3 { margin:10px 0 4px; color:var(--or); font-size:1em; }
+  .ech-l { display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; }
+  .ech-p { display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 2px; border-radius:12px; border:2px solid #4b4580; background:#14122a; color:var(--doux); font:inherit; cursor:pointer; min-height:74px; }
+  .ech-p small { font-size:.66em; line-height:1.1; text-align:center; } .ech-p small i { font-style:normal; color:#8a84b0; } .ech-p b { color:var(--texte); font-size:.85em; }
+  .ech-p.on { border-color:#ff9a3c; background:#2a1d2a; color:var(--texte); box-shadow:0 0 10px #ff9a3c55; } .ech-p.off { opacity:.3; pointer-events:none; }
+  .ech-o { margin-top:12px; background:#14122a; border:2px solid #ff9a3c; border-radius:16px; padding:10px; }
+  .ech-f { display:flex; align-items:center; justify-content:center; gap:14px; } .ech-f span { display:flex; flex-direction:column; align-items:center; } .ech-f b { font-size:1.3em; color:var(--or); } .ech-f .fl { font-size:1.8em; color:#ff9a3c; }
+  .ech-n { display:flex; align-items:center; justify-content:center; gap:14px; margin:6px 0; } .ech-n button { width:44px; height:44px; border-radius:50%; border:2px solid #ff9a3c; background:#2a1d2a; color:var(--texte); font-size:1.3em; cursor:pointer; }
+  .ech-why { color:#ffb36a; font-size:.86em; text-align:center; margin:6px 0; }
+  .ech-go { display:block; width:100%; margin-top:8px; padding:13px; border:0; border-radius:14px; background:linear-gradient(#ffb35c, #e0782a); color:#2b1408; font:bold 1.05em Georgia, serif; cursor:pointer; } .ech-go[disabled] { opacity:.4; filter:grayscale(.6); }
+  .ech-d { margin-top:10px; color:var(--doux); font-size:.84em; } .ech-d summary { cursor:pointer; color:var(--or); }
   .sous { color:var(--doux); text-align:center; font-size:.85em; margin:6px 0; }
 </style>
 </head>
@@ -46,10 +57,10 @@ const P = new URLSearchParams(location.search), retour = P.get('retour') || 'men
 const ZOK = () => localStorage.getItem('guilde-tuto') === 'fait';
 const herosDispo = () => ['maelle', 'aldric', 'pip', 'oria', 'gorm', 'zephine'].filter(id => id !== 'zephine' || ZOK()).concat(typeof avLire === 'function' ? avLire().map(a => a.id) : []).filter(id => fhInfo(id));
 let qui = localStorage.getItem('guilde-forge-heros'); if (!herosDispo().includes(qui)) qui = herosDispo().sort((a, b) => fhPuissance(b) - fhPuissance(a))[0];
-let onglet = P.get('o') === 'fabrication' || location.hash === '#fabrication' ? 'fab' : 'vendeur';
+let onglet = P.get('o') === 'fabrication' || location.hash === '#fabrication' ? 'fab' : P.get('o') === 'echanges' || location.hash === '#echanges' ? 'ech' : 'vendeur';
 let enPage = false;
 const _fen = fhFen;
-fhFen = function (h) { if (!enPage) return _fen(h); if (!h) { dessine(); return; } const z = $('zone'); if (z) z.innerHTML = h; };
+fhFen = function (h) { if (!enPage) return _fen(h); if (!h) { _fen(''); dessine(); return; } const z = $('zone'); if (z) z.innerHTML = h; };
 FH.apres = () => { const r = document.querySelector('.fh-ress'); if (r) r.outerHTML = fhRess(); };
 function dessine() {
   const nf = groupesFusion().length;
@@ -57,11 +68,39 @@ function dessine() {
     ${fhRess()}
     <p class="sous">Pour qui ? <small>(le forgeron propose des pièces à la mesure de ce héros)</small></p>
     <div class="qui">${herosDispo().map(id => { const I = fhInfo(id); return `<button class="${id === qui ? 'sel' : ''}" onclick="choisit('${id}')">${fhImg(I)}${I.nom}</button>`; }).join('')}</div>
-    <div class="onglets"><button class="${onglet === 'vendeur' ? 'sel' : ''}" onclick="change('vendeur')">🛒 Le forgeron</button><button class="${onglet === 'fab' ? 'sel' : ''}" onclick="change('fab')">🔥 Fabrication${nf ? `<span class="pt">${nf}</span>` : ''}</button></div>
+    <div class="onglets"><button class="${onglet === 'vendeur' ? 'sel' : ''}" onclick="change('vendeur')">🛒 Le forgeron</button><button class="${onglet === 'fab' ? 'sel' : ''}" onclick="change('fab')">🔥 Fabrication${nf ? `<span class="pt">${nf}</span>` : ''}</button><button class="${onglet === 'ech' ? 'sel' : ''}" onclick="change('ech')">${fhIco('ech-onglet', '🔄')} Échanges</button></div>
     <div id="zone"></div>
     <p class="sous">Équiper une pièce se fait dans la fiche du héros : <a href="mes-heros.html?h=${qui}&retour=forge.html" style="color:var(--or)">🏰 ${fhInfo(qui).nom} ›</a></p>`;
-  enPage = true; onglet === 'vendeur' ? fhForgeron(qui) : fhForge(qui);
+  enPage = true; onglet === 'vendeur' ? fhForgeron(qui) : onglet === 'ech' ? echanges() : fhForge(qui);
 }
+// 29/11 (demande de l'utilisateur : « dans beaucoup de jeux, chaque ressource contre une autre ») : LES ÉCHANGES (heros-etoiles.js : ECH_RESS, echOffre, echFaire)
+let echDe = 'or', echVers = 'pou', echFois = 1;
+const echIco = (R, t) => fhIco(R.ico, R.e, t || '1.3em');
+function echanges() {
+  if (echDe === echVers) echVers = ECH_RESS.find(r => r.k !== echDe).k;
+  const I = fhInfo(qui), O = echOffre(echDe, echVers, qui), puce = (R, de) => { const on = (de ? echDe : echVers) === R.k, st = echStock(R.k, qui);
+    return `<button class="ech-p ${on ? 'on' : ''} ${!de && R.k === echDe ? 'off' : ''}" onclick="${de ? `echDe='${R.k}'` : `echVers='${R.k}'`};echFois=1;fhSon('choisir');dessine()">${echIco(R, '1.6em')}<small>${R.n}${R.heros ? ` <i>(${I.nom})</i>` : ''}</small>${de ? `<b>${st}</b>` : ''}</button>`; };
+  if (O) echFois = Math.max(1, Math.min(echFois, O.possible || 1));
+  const why = !O ? '' : O.reste <= 0 ? 'Limite du jour atteinte pour cet échange : reviens demain.' : O.possible <= 0 ? (echDe === 'point' && !toutAuMax(qui) ? `Les points se donnent seulement quand les 4 pouvoirs de ${I.nom} sont au rang 10 (les points en trop du Parangon).` : `Pas assez : il faut ${O.donne} ${O.A.n.toLowerCase()} (tu en as ${O.stock}).`) : '';
+  $('zone').innerHTML = `<div class="ech">
+    <p class="doux" style="margin:0 0 8px">Change une ressource contre une autre. Tu reçois <b>70 %</b> de la valeur donnée, et chaque échange a une <b>limite par jour</b> (remise à zéro à minuit). Les éclats du héros et les points de compétence sont ceux de <b>${I.nom}</b> (change de héros en haut).</p>
+    <h3>Tu donnes</h3><div class="ech-l">${ECH_RESS.map(R => puce(R, true)).join('')}</div>
+    <h3>Tu reçois</h3><div class="ech-l">${ECH_RESS.map(R => puce(R, false)).join('')}</div>
+    ${O ? `<div class="ech-o"><div class="ech-f"><span>${echIco(O.A, '2em')}<b>${O.donne * echFois}</b></span><span class="fl">➜</span><span>${echIco(O.B, '2em')}<b>${O.recoit * echFois}</b></span></div>
+      <p class="doux" style="text-align:center;margin:4px 0">Un échange : ${O.donne} ${O.A.e} → ${O.recoit} ${O.B.e} · aujourd’hui ${O.faits} / ${O.max}</p>
+      ${O.possible > 1 ? `<div class="ech-n"><button onclick="echFois=Math.max(1,echFois-1);dessine()">－</button><b>× ${echFois}</b><button onclick="echFois=Math.min(${O.possible},echFois+1);dessine()">＋</button></div>` : ''}
+      ${why ? `<p class="ech-why">${why}</p>` : ''}
+      <button class="ech-go" ${O.possible > 0 ? '' : 'disabled'} onclick="echDemande()">🔄 Échanger</button></div>` : '<p class="ech-why">Choisis deux ressources différentes.</p>'}
+    <details class="ech-d"><summary>Comment sont calculés les taux ?</summary><p>Tout est compté en pièces d’or : 🪙 1 · 🔹 poussière 2 (un niveau en demande deux fois moins que d’or) · ✨ éclat du héros 5 · 💠 éclat de Guilde 8 (il va sur le héros de ton choix) · ⬆ point de compétence en trop 140. Recevoir un point coûte le prix du prochain niveau du héros (or + deux fois la poussière), divisé par 0,7. Limites : 5 échanges par jour pour chaque paire, 3 points donnés et 1 point reçu par jour.</p></details></div>`;
+}
+function echDemande() {
+  const O = echOffre(echDe, echVers, qui); if (!O || O.possible <= 0) return; const n = Math.min(echFois, O.possible), I = fhInfo(qui);
+  _fen(`<h2>🔄 Échanger</h2><div class="ech-f" style="margin:8px 0"><span>${echIco(O.A, '2em')}<b>${O.donne * n}</b></span><span class="fl">➜</span><span>${echIco(O.B, '2em')}<b>${O.recoit * n}</b></span></div>
+    <p>Tu donnes <b>${O.donne * n} ${O.A.n.toLowerCase()}</b>${O.A.heros ? ` de ${I.nom}` : ''} et tu reçois <b>${O.recoit * n} ${O.B.n.toLowerCase()}</b>${O.B.heros ? ` pour ${I.nom}` : ''}.</p>
+    <p class="doux">Il te restera ${O.stock - O.donne * n} ${O.A.e}. Échanges de ce genre aujourd’hui : ${O.faits + n} / ${O.max}. On ne peut pas annuler.</p>
+    <div class="fh-bts"><button class="fh-bt" onclick="_fen('')">Annuler</button><button class="fh-bt or" onclick="echOk(${n})">🔄 Valider</button></div>`);
+}
+function echOk(n) { const r = echFaire(echDe, echVers, qui, n); _fen(''); if (r === 'ok') { fhSon('tour-fusion'); fhBulle('🔄 Échange fait !'); } else fhBulle(r); echFois = 1; dessine(); }
 function choisit(id) { qui = id; localStorage.setItem('guilde-forge-heros', id); dessine(); }
 function change(o) { onglet = o; FORGE.sel = null; dessine(); }
 if (typeof GM !== 'undefined') { try { GM.musique('menu'); GM.bouton(); } catch (e) {} }
