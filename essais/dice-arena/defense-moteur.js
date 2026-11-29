@@ -258,6 +258,12 @@ function previsionD(D) {
   const apres = {}; E.monstres.forEach(m => { apres[m.id] = m; });
   D.monstres.forEach(m => { const r = res[m.col], x = apres[m.id], reste = x ? Math.max(0, x.pv) : 0; r.dg += Math.max(0, m.pv - reste); if (!x) { r.tombent++; if (m.id === r.teteId) r.tete = true; } });
   D.rempart.forEach((t, c) => { if (t && !t.rune) res[colD(c)].force += puissanceTour(D, c, t) * (t.v === 3 ? ((t.et || 0) >= ETOILES_MAX ? 3 : 2) : 1) * (D.double ? 2 : 1); });
+  // 29/11 (l'utilisateur : « ⚔59 / ❤59 alors que mes tours font plus de 200 ») : la FORCE ENTIÈRE du prochain tir sur un chemin avec des monstres :
+  // les mêmes tirs, sur une copie où les monstres ne tombent jamais (rien n'est plafonné par leur vie, tous les tirs comptent)
+  try { const F = JSON.parse(JSON.stringify(D)); F.rng = () => .5; F.fx = []; F.log = []; F.fini = null; const col = {};
+    F.monstres.forEach(m => { col[m.id] = m.col; m.pv = m.pvMax = 1e9; });
+    tirsD(F); const f = [0, 0, 0]; F.fx.forEach(x => { if (x.t === 'touche' && col[x.id] != null) f[col[x.id]] += x.n || 0; });
+    res.forEach((r, k) => { if (r.n) r.force = Math.max(f[k], r.dg); }); } catch (e) {}
   return res;
 }
 const armureM = m => (MONSTRES[m.t].armure || 0) + (m.pouv === 'armure' ? 3 : 0);

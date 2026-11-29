@@ -24,6 +24,8 @@
     nettoie();
     while (n < etapes.length && etapes[n][0] && !document.querySelector(etapes[n][0])) n++;
     if (n >= etapes.length) { localStorage.setItem('guilde-guide-' + cle, '1'); if (fini) fini(); return; }
+    // 29/11 (l'utilisateur : « il a répété son tuto ») : vu dès qu'il s'affiche, pas seulement à la fin (une page quittée en route le faisait revenir)
+    try { localStorage.setItem('guilde-guide-' + cle, '1'); } catch (er) {}
     const [sel, txt, avant] = etapes[n]; if (avant) avant();
     const el = sel && document.querySelector(sel);
     if (el) { el.classList.add('guide-on'); el.scrollIntoView({ block:'center' }); }
