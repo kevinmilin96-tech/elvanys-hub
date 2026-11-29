@@ -9,9 +9,10 @@
 // 4 canon, 5 foudre, 6 grande tour) ; la force vient du NIVEAU (fusion de deux tours pareilles, ou un dé de sa face posé dessus) ;
 // (27/11 : la Rune fusionnée est remplacée par la TOUR-RUNE bâtie avec une paire de dés, voir batirRuneD) ;
 // PLUS DE CARTES ; 1 PC tous les 3 monstres abattus ; les relances restent (2 par tour).
+let SF_PAS = .5; let SF_PENTE = .6, SF_DOUX = 1.03; /* 29/11 (l'utilisateur : « je fais 1 200 sur des monstres à 180 000 PV ») : en sans fin, après la vague 6, la vie des monstres monte presque en ligne droite (+60 % de la vie de la vague 6 par vague, puis ×1,03) au lieu de ×1,3 par vague ; simulateur : vague 26 à 28 en médiane (avant 20 à 23) */
 const DEF = {
   porte:20, pcDepart:2, pcMax:6, relances:2, jaugeMax:8, pouvoirRecharge:3, chemin:4, nivMax:4, killsPC:3, runeSoutien:0.25, coutRune:2, /* 27/11 : la TOUR-RUNE (paire de dés) : +25 % par niveau à ses voisines, 2 PC */ // le chemin a 4 cases (rangées 0 à 3)
-  hpVague:1.7, hpBase:16, /* 27/11 : 3,9 → 3,6 avec les 8 nouveaux monstres, puis 6,5 avec les pouvoirs des tours et l'Ultime qui se recharge, puis 16 avec les Tours-runes (« tout en étoiles » gagnait 98-100 %) (simulateur) */ coutBatir:1, coutDeplace:1, sortieMineur:2, sfPas:.5, /* vagues sans fin : la force monte de 1,7^sfPas par vague après la 6e */ repit:0, runeGorm:15, runeMaelle:0.75, // v2 : bonus de la Rune de Gorm aux voisins (× niveau au-dessus de 6) ; part des dégâts de la Rune de Maëlle sur chaque monstre du chemin // PV des monstres × hpBase × hpVague^(vague) ; bâtir (poser un dé en tour, ou dans une tour) coûte 1 PC
+  hpVague:1.7, hpBase:16, /* 27/11 : 3,9 → 3,6 avec les 8 nouveaux monstres, puis 6,5 avec les pouvoirs des tours et l'Ultime qui se recharge, puis 16 avec les Tours-runes (« tout en étoiles » gagnait 98-100 %) (simulateur) */ coutBatir:1, coutDeplace:1, sortieMineur:2, sfPas:SF_PAS, /* vagues sans fin : la force monte de 1,7^sfPas par vague après la 6e */ repit:0, runeGorm:15, runeMaelle:0.75, // v2 : bonus de la Rune de Gorm aux voisins (× niveau au-dessus de 6) ; part des dégâts de la Rune de Maëlle sur chaque monstre du chemin // PV des monstres × hpBase × hpVague^(vague) ; bâtir (poser un dé en tour, ou dans une tour) coûte 1 PC
 };
 // 29/11 (demande de l'utilisateur, après sa partie et celle de sa copine) : LA DIFFICULTÉ choisie avant de lancer, retenue pour la partie.
 // La vie des monstres (hors boss) des vagues 1 à 6 est multipliée par la rampe ; en sans fin, elle remonte doucement vers ×1 (vague 12).
@@ -619,7 +620,7 @@ const scoreD = D => D.porte * 10 + D.sansDegats * 25 + D.kills;
 
 // =============================================================================================== VERSION 2 (14/11, defense-v2-proposition.html, validée par l'utilisateur)
 // L'échelle suit les PV des monstres : un coup de héros ou un piège garde la même force relative à chaque vague.
-const echelleD = D => Math.pow(DEF.hpVague, D.sansFin && D.vague >= VAGUES.length ? VAGUES.length - 1 + (D.vague - VAGUES.length + 1) * DEF.sfPas : Math.min(D.vague, VAGUES.length - 1));
+const echelleD = D => D.sansFin && D.vague >= VAGUES.length ? Math.pow(DEF.hpVague, VAGUES.length - 1) * (1 + SF_PENTE * (D.vague - VAGUES.length + 1)) * Math.pow(SF_DOUX, D.vague - VAGUES.length + 1) /* 29/11 : en sans fin, la vie monte presque en ligne droite (comme la force des tours), plus en flèche */ : Math.pow(DEF.hpVague, Math.min(D.vague, VAGUES.length - 1));
 // 27/11 : les coups de héros (Frappe, Technique) sont RETIRÉS de la Défense (décision de l'utilisateur).
 // ---- 2. Les pièges : un dé posé sur une case de chemin vide (1 PC). 1 = boue (arrête un tour, 2 passages), 2-5 = ronces (valeur × 3), 6 = barricade (fait changer de chemin, 2 coups)
 const PIEGES = {
