@@ -1,10 +1,10 @@
 // =============================================================================================== LES GARDIENS DU PALIER ET LES POUVOIRS DES PANOPLIES (29/11, lot 4 partie 2)
 // Cahier des charges : panoplies-proposition.html, section 4 (combats à dés : Odyssée, Grande aventure ; Invasion et Chroniques : plus tard).
 // Le Gardien d'un palier = le boss de fin du mode d'aventure joué à ce palier. Une mécanique de plus par palier :
-//   II  se protège : sous la moitié de sa vie, il se couvre UNE fois d'un bouclier de 15 % de sa vie maximum, qui se recharge de 2 à chaque tour
-//   III enragé : dès son 4e tour, ses coups font +30 %, puis encore +10 % tous les 2 tours
+//   II  se protège : sous la moitié de sa vie, il se couvre UNE fois d'un bouclier de 10 % de sa vie maximum, qui se recharge de 1 à chaque tour
+//   III enragé : dès son 4e tour, ses coups font +20 %, puis encore +5 % tous les 2 tours
 //   IV  renforts : à 75 % et à 40 % de sa vie, il appelle 2 serviteurs
-//   V   second souffle : la 1re fois qu'il tombe, il se relève avec 40 % de sa vie et perd ses malus
+//   V   second souffle : la 1re fois qu'il tombe, il se relève avec 30 % de sa vie et perd ses malus
 //   Runes noires : toutes à la fois (la rune de la saison viendra au lot 5)
 // Les panoplies (heros-etoiles.js) : bonus à 4 pièces de combat (Bran +25 % contre un bouclier, Sève soins +20 %, Lanternes relance au 1er tour) partout
 // où l'on se bat avec ce moteur contre des monstres ; le pouvoir à 6 pièces SEULEMENT en aventure (S.panAv). Règle du dé brut : paires, brelans et
@@ -12,19 +12,20 @@
 // Chargé par duel.html AVANT le script principal : rien ne s'exécute ici, tout est lu au moment du combat (S, log, fx, degats, invoque…).
 const GARD_MECA = { 2:'prot', 3:'rage', 4:'renfort', 5:'souffle' };
 const GARD_TXT = {
-  prot:['🛡', 'Se protège', 'Sous la moitié de sa vie, il se couvre une fois d’un bouclier (15 % de sa vie), qui se recharge de 2 à chaque tour.'],
-  rage:['💢', 'Enragé', 'Dès son 4e tour, ses coups font +30 %, puis encore +10 % tous les 2 tours.'],
+  prot:['🛡', 'Se protège', 'Sous la moitié de sa vie, il se couvre une fois d’un bouclier (10 % de sa vie), qui se recharge de 1 à chaque tour.'],
+  rage:['💢', 'Enragé', 'Dès son 4e tour, ses coups font +20 %, puis encore +5 % tous les 2 tours.'],
   renfort:['📯', 'Renforts', 'À 75 % et à 40 % de sa vie, il appelle 2 serviteurs.'],
-  souffle:['💫', 'Second souffle', 'La première fois qu’il tombe, il se relève avec 40 % de sa vie et perd ses malus.'],
+  souffle:['💫', 'Second souffle', 'La première fois qu’il tombe, il se relève avec 30 % de sa vie et perd ses malus.'],
 };
-// réglages (mesurés au simulateur : outils/simuler-gardiens.mjs, section 22 du plan des modes)
-const GARD_REG = { prot:0.15, protRecharge:2, rage0:1.3, ragePas:0.1, rageTour:4, renfortSeuils:[0.75, 0.40], renfortV:0.08, renfortA:2, souffle:0.4, souffleRouages:0.25, feuCamp:0.1, ecorce:0.1, renfortBouclier:3 };
+// réglages : la page disait 15 % / 2, +30 % / +10 %, 40 %, Rouages 25 % ; adoucis au simulateur le 29/11 (choix fait seul, à valider)
+// (mesurés au simulateur : outils/simuler-gardiens.mjs, section 22 du plan des modes)
+const GARD_REG = { prot:0.1, protRecharge:1, rage0:1.2, ragePas:0.05, rageTour:4, renfortSeuils:[0.75, 0.40], renfortV:0.05, renfortA:1, souffle:0.3, souffleRouages:0.2, feuCamp:0.1, ecorce:0.04, renfortBouclier:3 };
 const GARD_PAST = {
   gardien:['👑 Gardien du palier', 'Le boss de fin de ce palier. Le battre une fois ouvre le palier suivant dans ce mode. Chaque palier lui ajoute une mécanique.'],
   g_prot:['🛡 Se protège', GARD_TXT.prot[2] + ' La panoplie « Forge de Bran » complète casse ce bouclier avec une paire.'],
   g_rage:['💢 Enragé', GARD_TXT.rage[2] + ' La panoplie « Sève » complète donne un bouclier d’écorce chaque tour, et un brelan le calme un tour.'],
   g_renfort:['📯 Renforts', GARD_TXT.renfort[2] + ' La panoplie « Granit » complète : 3 de bouclier par renfort, et une suite de 3 dés frappe aussi les renforts.'],
-  g_souffle:['💫 Second souffle', GARD_TXT.souffle[2] + ' La panoplie « Rouages » complète : il ne revient qu’avec 25 %, et tu rejoues ton tour aussitôt.'],
+  g_souffle:['💫 Second souffle', GARD_TXT.souffle[2] + ' La panoplie « Rouages » complète : il ne revient qu’avec 20 %, et tu rejoues ton tour aussitôt.'],
 };
 const gVals = vs => (vs || []).filter(v => v >= 1 && v <= 6);
 const gPaire = vs => { const c = {}; return gVals(vs).some(v => (c[v] = (c[v] || 0) + 1) >= 2); };
@@ -60,7 +61,7 @@ function gardienDegats(k, n) {
   if (contreO) {
     if (pan6('bran') && gPaire(S.derVs) && S.brTour !== J.tours && (O.bouclier || O.gardeB)) { S.brTour = J.tours; const b = (O.bouclier || 0) + (O.gardeB || 0); O.bouclier = 0; O.gardeB = 0;
       log(`🔨 Brise-garde (Forge de Bran) : la paire casse tout le bouclier de ${O.nom} (${b}).`); if (!S.auto) fx({ t:'annonce', txt:'🔨 Brise-garde !' }); }
-    if (J.briseB && (O.bouclier || O.gardeB)) n = Math.round(n * (1 + J.briseB / 100));
+    if (J.briseB && O.bouclier) n = Math.round(n * (1 + J.briseB / 100));
     if (pan6('granit') && gSuite3(S.derVs) && !S.gSuite) { const R = O.front.filter(u => u.renfortG); if (R.length) { S.gSuite = true; const m = Math.floor(n / 2);
       log(`🪨 Rempart vivant (Granit) : la suite frappe aussi les renforts (${m}).`); R.forEach(u => degats({ J:O, u }, m)); S.gSuite = false; } }
   }
@@ -81,7 +82,7 @@ function gardienApres(Jc) {
 function gardienDebut(J) {
   if (!S || !S.gardien) return;
   if (J === S.O && gA('prot') && S.gProt) J.bouclier = (J.bouclier || 0) + GARD_REG.protRecharge;
-  if (J === S.O && gA('rage') && J.tours === GARD_REG.rageTour && S.gCalme !== J.tours) { log(`💢 ${J.nom} entre en rage : ses coups font +30 %.`); if (!S.auto) fx({ t:'annonce', txt:`💢 ${J.nom} entre en rage !` }); }
+  if (J === S.O && gA('rage') && J.tours === GARD_REG.rageTour && S.gCalme !== J.tours) { log(`💢 ${J.nom} entre en rage : ses coups font +20 %.`); if (!S.auto) fx({ t:'annonce', txt:`💢 ${J.nom} entre en rage !` }); }
   if (J === S.J && pan6('seve') && gardienEnRage()) { const b = Math.max(1, Math.round(J.pvMax * GARD_REG.ecorce)); J.bouclier = (J.bouclier || 0) + b; log(`🌳 Racines patientes : bouclier d’écorce ${b}.`); }
 }
 // après chaque action posée (S.derVs) : un brelan calme le Gardien enragé pour son prochain tour (Sève à 6 pièces)
@@ -95,7 +96,7 @@ function gardienSouffle() {
   const rou = pan6('rouages'), p = rou ? GARD_REG.souffleRouages : GARD_REG.souffle; O.pv = Math.max(1, Math.round(O.pvMax * p));
   O.poison = 0; O.saigne = 0; O.handicap = 0; O.souillure = 0; O.gel = 0;
   if (typeof HEROS !== 'undefined' && HEROS[O.id] && HEROS[O.id].phases && typeof phaseBoss === 'function') phaseBoss(O);
-  log(`💫 ${O.nom} se relève (second souffle) avec ${O.pv} PV et perd ses malus !${rou ? ' ⏳ Le temps rattrapé (Rouages) : il ne revient qu’avec 25 %, et tu rejoues ton tour.' : ''}`);
+  log(`💫 ${O.nom} se relève (second souffle) avec ${O.pv} PV et perd ses malus !${rou ? ' ⏳ Le temps rattrapé (Rouages) : il ne revient qu’avec 20 %, et tu rejoues ton tour.' : ''}`);
   if (!S.auto) fx({ t:'annonce', txt:`💫 ${O.nom} se relève !${rou ? '<br><small>⏳ Le temps rattrapé : tu rejoues ton tour</small>' : ''}`, html:true });
   if (rou) S.gRejoue = true; return true;
 }

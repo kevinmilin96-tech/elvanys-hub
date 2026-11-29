@@ -683,6 +683,10 @@ function suiviOdyssee(run, id, pvDepart) {
 const PAL_TOUR = { k:[[1, 1], [2.2, 1.75], [2.9, 2.1], [3.6, 2.4], [4.2, 2.7]], pente:[.4, .15] };
 const PAL_CHASSE = { k:[1, 1.3, 1.6, 1.9, 2.2], pente:.15 };
 function palierTour(k) { const T = PAL_TOUR.k; k = Math.max(1, k | 0); const d = T[Math.min(k, T.length) - 1], e = Math.max(0, k - T.length); return [d[0] + PAL_TOUR.pente[0] * e, d[1] + PAL_TOUR.pente[1] * e].map(x => Math.round(x * 100) / 100); }
+// 29/11 (lot 4 partie 2) : l'AVENTURE (Odyssée, Grande aventure) à un palier : [vie des ennemis ×, coups ×] plus doux que la Tour (le héros enchaîne
+// toute une île avant le boss) ; réglé au simulateur outils/simuler-gardiens.mjs (section 22 du plan des modes)
+const PAL_AV = { k:[[1, 1], [1.5, 1.3], [1.8, 1.45], [2.1, 1.6], [2.4, 1.75]], pente:[.3, .1] };
+function palierAventure(k) { const T = PAL_AV.k; k = Math.max(1, k | 0); const d = T[Math.min(k, T.length) - 1], e = Math.max(0, k - T.length); return [d[0] + PAL_AV.pente[0] * e, d[1] + PAL_AV.pente[1] * e].map(x => Math.round(x * 100) / 100); }
 function palierChasse(k) { const T = PAL_CHASSE.k; k = Math.max(1, k | 0); return Math.round((T[Math.min(k, T.length) - 1] + PAL_CHASSE.pente * Math.max(0, k - T.length)) * 100) / 100; }
 // la vie, bornée ; le deck effectif en combat = run.deck (les malédictions y sont déjà)
 const pvMaxEffectif = r => r.pvMax;

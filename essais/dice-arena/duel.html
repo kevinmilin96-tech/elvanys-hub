@@ -1513,7 +1513,7 @@ function prepareCombatOdyssee(run, cb, auto) {
     // 29/11 (lot 4 partie 2) : l'Odyssée et la Grande aventure jouées à un palier II ou plus : les ennemis suivent le palier, comme la Tour (le boss de fin est le Gardien, plus bas)
     const PA = !run.epreuve && !run.egal && typeof odyPalier === 'function' ? odyPalier(run) : 0;
     const PK = typeof palierTour !== 'function' ? 0 : run.epreuve && run.epreuve.palierK ? run.epreuve.palierK : PA >= 2 ? PA : 0;
-    if (PK) { const pt = run.epreuve && run.epreuve.type === 'chasse' ? [1, palierChasse(PK)] : palierTour(PK); run.fs = 1; run.fd = 1; if (pt[0] > 1) O.pvMax = Math.round(O.pvMax * pt[0]); if (pt[1] > 1) S.ody.fd = pt[1];
+    if (PK) { const pt = run.epreuve && run.epreuve.type === 'chasse' ? [1, palierChasse(PK)] : !run.epreuve && typeof palierAventure === 'function' ? palierAventure(PK) : palierTour(PK); run.fs = 1; run.fd = 1; if (pt[0] > 1) O.pvMax = Math.round(O.pvMax * pt[0]); if (pt[1] > 1) S.ody.fd = pt[1];
       log(`🏔 Palier ${typeof Paliers !== 'undefined' ? Paliers.nom(PK) : PK} : ${pt[0] > 1 ? `ennemi ×${String(pt[0]).replace('.', ',')} de vie, ` : ''}coups ×${String(pt[1]).replace('.', ',')}.`); }
     if (run.fs > 1.05 && !(run.epreuve && run.epreuve.chasse)) { O.pvMax = Math.round(O.pvMax * run.fs); log(`👹 L’ennemi suit ta force : vie ×${String(run.fs).replace('.', ',')}.`); } // 15/11 soir
     if (run.fd > 1.05 && !(run.epreuve && run.epreuve.type === 'chasse')) { S.ody.fd = run.fd; log(`👹 Ses coups suivent ta vie : dégâts sur toi ×${String(run.fd).replace('.', ',')}.`); } // 27/11 soir
