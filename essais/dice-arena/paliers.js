@@ -104,7 +104,7 @@
         if (gagne) { const j = jourK(); let o = lit(K_JOUR); if (o.j !== j) o = { j, n:1, g:{} }; o.g = o.g || {}; if (!o.g[G.mode]) { o.g[G.mode] = 1; G.coffre = true; ecrit(K_JOUR, o); } } }
       return { mult:Math.round(G.m * G.doux * (G.coffre ? 2 : 1) * 100) / 100, butin:G.butin || 0, coffre:G.coffre }; },
     // les infos à passer à guildeEvt (rang.js) : la récompense × palier, la chance de butin en plus
-    info:(G, fin) => G ? { mult:fin ? P.fin(G, true).mult : P.enCours(G), butin:G.butin || 0 } : {},
+    info:(G, fin) => G ? { mult:fin ? P.fin(G, true).mult : P.enCours(G), butin:G.butin || 0, palier:G.k, fin:!!fin } : {}, // 29/11 soir : palier et fin pour la quête « palier II ou plus »
     // le petit texte de l'écran de fin
     texteFin:G => { if (!G) return ''; const v = x => String(x).replace('.', ',');
       return `<p style="text-align:center;font-size:.92em;margin:6px 0;color:#f3c96b">🏔 Palier ${P.nom(G.k)} · récompenses ×${v(G.m)}${G.coffre ? '<br>🎁 <b>Coffre du jour ×2</b>&nbsp;: ta première victoire d’aujourd’hui dans ce mode !' : ''}${G.doux < 1 ? `<br><span style="color:#c9c1ea">Récompenses à ${Math.round(G.doux * 100)}&nbsp;% aujourd’hui (${G.n}e partie de récolte). Reviens demain !</span>` : ''}</p>`; },

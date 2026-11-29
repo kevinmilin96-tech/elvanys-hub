@@ -107,7 +107,7 @@ const QUETES_JOUR = [
 ];
 const QUETE_VA = { flash:'crypte.html#flash', butin:'menu.html', coeur:'menu.html?amis=1', enigme:'duel.html?enigme=1', duel_gagne:'duel.html?ordi=1', carte:'duel.html?ordi=1', escale:'expedition-v4.html',
   crypte_tombe:'crypte.html', salle:'menu.html#odyssee', elite:'menu.html#odyssee', boss:'menu.html#odyssee', defense_vague:'defense.html', tour_etage:'epreuves.html', titan:'expedition-v4.html',
-  invasion_acte:'menu.html#invasion', etage_atteint:'menu.html#odyssee', chasse:'epreuves.html#chasse', chapitre_saison:'chroniques.html', tuile:'menu.html#odyssee', or:'menu.html#odyssee', forge_achat:'forge.html', forge_fusion:'forge.html#fabrication' };
+  invasion_acte:'menu.html#invasion', etage_atteint:'menu.html#odyssee', chasse:'epreuves.html#chasse', chapitre_saison:'chroniques.html', tuile:'menu.html#odyssee', or:'menu.html#odyssee', forge_achat:'forge.html', forge_fusion:'forge.html#fabrication', rempart:'rempart.html', palier_gagne:'crypte.html' };
 const QUETES_SEMAINE = [
   ['el3', 'Bats 3 élites', 'elite', 3],
   ['bo2', 'Bats 2 boss de l’Odyssée', 'boss', 2],
@@ -122,6 +122,15 @@ const QUETES_SEMAINE = [
   ['to5', 'Passe 5 étages de la Tour des épreuves', 'tour_etage', 5],
   ['fa3', 'Achète 3 pièces d’équipement au forgeron', 'forge_achat', 3], // 27/11 (idée de l'utilisateur) : les quêtes du forgeron
   ['ff1', 'Forge une pièce d’équipement (3 pareilles → 1 au-dessus)', 'forge_fusion', 1],
+  // 29/11 soir (l'utilisateur : « plus de quêtes de la semaine différentes ») : 8 de plus, liées aux modes d'aujourd'hui
+  ['re3', 'Gagne 3 niveaux du Rempart des runes', 'rempart', 3],
+  ['cr15', 'Fais tomber 15 monstres dans la Crypte aux Sceaux', 'crypte_tombe', 15],
+  ['es6', 'Gagne 6 escales d’Expédition', 'escale', 6],
+  ['fl4', 'Fais 4 flashs du jour (Crypte, Expédition ou duel éclair)', 'flash', 4],
+  ['co5', 'Envoie 5 cœurs à tes amis', 'coeur', 5],
+  ['pa3', 'Gagne 3 parties au palier II ou plus (Crypte, Descente, Fosse, Défense, Rempart, Expédition, Tour, Chasse)', 'palier_gagne', 3],
+  ['bu5', 'Ramasse le butin de la Guilde 5 fois', 'butin', 5],
+  ['ca40', 'Joue 40 cartes, tous modes confondus', 'carte', 40],
 ];
 // 26/11 : LES QUÊTES DE SAISON (Almanach) : pendant une saison, 2 quêtes de plus chaque semaine (Q.z) : toujours le chapitre de la saison,
 // plus une tirée au hasard ; elles rapportent plus d'XP (donc l'Almanach avance vite). Le paramètre « jour » vaut 'z' pour elles.
@@ -178,6 +187,14 @@ function lireQuetes() {
 function forgeAchatsDates() { try { return Object.keys(JSON.parse(localStorage.getItem('guilde-forgeron-achats') || '{}')).map(k => (k.match(/^f(\d{4}-\d\d-\d\d)/) || [])[1]).filter(Boolean); } catch (e) { return []; } }
 const defQuete = (q, jour) => (jour === 'z' ? QUETES_SAISON : jour ? QUETES_JOUR : QUETES_SEMAINE).find(x => x[0] === q.id);
 function texteQuete(q, jour) { const d = defQuete(q, jour); return d ? d[1].replace('%H', q.heros && typeof HEROS !== 'undefined' ? HEROS[q.heros].nom : 'ton héros') : '?'; }
+// 29/11 soir (décision de l'utilisateur) : changer UNE quête de la semaine, une fois par semaine, gratuit ; elle est remplacée par une autre de la même sorte
+// (la quête du Forgeron par l'autre quête du Forgeron, les autres par une quête de la semaine pas déjà là)
+function changeQueteSemaine(i) {
+  const Q = lireQuetes(), q = (Q.s || [])[i]; if (!q || q.fait || Q.changeS === Q.semaine) return false;
+  const FQ = ['fa3', 'ff1'], ici = Q.s.map(x => x.id);
+  const n = FQ.includes(q.id) ? { id:FQ.find(x => x !== q.id), prog:0, fait:false, heros:null } : tireQuetes(QUETES_SEMAINE.filter(x => !FQ.includes(x[0])), 1, 'cs' + Q.semaine + Date.now(), ici)[0];
+  if (!n) return false; Q.s[i] = n; Q.changeS = Q.semaine; localStorage.setItem(QUETES_CLE, JSON.stringify(Q)); lireQuetes(); return true;
+}
 // changer UNE quête du jour par jour
 function changeQuete(i) {
   const Q = lireQuetes(); if (Q.change || !Q.j[i] || Q.j[i].fait || Q.j[i].id === 'cx') return false;
@@ -231,6 +248,7 @@ function succesCompte(cle, n = 1) { if (typeof localStorage === 'undefined' || !
 function guildeEvt(type, n = 1, info = {}) {
   if (typeof localStorage === 'undefined') return;
   succesCompte(type, n);
+  if (info.fin && (info.palier | 0) >= 2 && type !== 'palier_gagne') guildeEvt('palier_gagne', 1); // 29/11 soir : une partie gagnée au palier II ou plus (quête de la semaine)
   try {
     // 29/11 (lot 3a, la récolte) : info.mult = la récompense × le palier (× 2 pour le coffre du jour, × 0,7 après la 15e partie) ; info.butin = chance de pièce en plus
     const mu = info.mult > 0 ? info.mult : 1, arr = x => Math.max(x > 0 ? 1 : 0, Math.round(x * mu));
