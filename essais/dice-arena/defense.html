@@ -50,7 +50,7 @@
   /* v2 (14/11) */
   .bandeV { background:#1e1838; border:1px solid #3e3370; border-radius:10px; padding:3px 8px; margin:4px 0 0; font-size:.78em; display:flex; align-items:center; gap:3px; flex-wrap:wrap; cursor:pointer; min-height:26px; }
   .bandeV img { width:20px; height:20px; border-radius:50%; object-fit:cover; vertical-align:middle; } .icv img { width:34px; height:34px; border-radius:50%; vertical-align:middle; }
-  .cc.ok { box-shadow:inset 0 0 0 2px #7dffb0aa; background:#7dffb022 !important; }
+  .cc.ok { box-shadow:inset 0 0 0 2px #ffb347cc; background:#ffb34726 !important; } /* 29/11 : orange = piège possible sur le chemin (le vert reste pour bâtir une tour sur le rempart) */
   .piege { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); font-size:1.4em; opacity:.9; pointer-events:none; filter:drop-shadow(0 1px 2px #000); }
   .piege small { position:absolute; right:-9px; bottom:-4px; font:bold 10px Georgia; color:#fff; background:#000a; border-radius:6px; padding:0 3px; }
   .rc img.runeimg.niv8 { filter:drop-shadow(0 0 6px #ffd76b) saturate(1.3); } .rc img.runeimg.niv9 { filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 6px #ffd76b) saturate(1.6); }
@@ -351,7 +351,7 @@ function toucheChemin(ev, r, col) {
   if (ev.target.closest('.mo')) return;
   if (attente && attente.cible === 'case') { finit({ r, col }); return; }
   const p = D.pieges[cleP(r, col)];
-  if (sel.length !== 1 || attente) { if (p) dis(`${PIEGES[p.k].e} ${PIEGES[p.k].n} : ${PIEGES[p.k].d}`); else dis('Choisis un dé, puis touche une case de chemin pour y poser un piège (1 = boue, 2 à 5 = ronces, 6 = barricade).'); rendu(); return; }
+  if (sel.length !== 1 || attente) { if (p) dis(`${PIEGES[p.k].e} ${PIEGES[p.k].n} : ${PIEGES[p.k].d}`); else dis('Choisis un dé, puis touche une case de chemin pour y poser un piège (1 = boue, 2 à 5 = épines, 6 = barricade).'); rendu(); return; }
   const k = sortePiege(sel[0].v), e = poserPiegeD(D, sel[0], r, col);
   if (e) dis(e, true); else { sel = []; GM.son('tour-batir'); dis(`${PIEGES[k].e} ${PIEGES[k].n} posée.`); }
   rendu();
@@ -594,7 +594,7 @@ function joueFx() {
       if (cible) { const s = document.createElement('span'); s.className = 'dg piegeFx'; s.style.color = ({ boue:'#d9a066', barricade:'#d6d6d6', ronces:'#7dff8a', piegeCasse:'#ff9a5a' })[f.t];
         s.textContent = ({ boue:'🟫 englué !', barricade:'🪨 dévié !', ronces:'🌿 épines !', piegeCasse:'💥 écrasé' })[f.t]; cible.appendChild(s); cible.style.animation = 'tremble .35s'; }
       const k = f.t === 'piegeCasse' ? null : f.t; try { if (k && !localStorage.getItem('guilde-def-piege-vu-' + k)) { localStorage.setItem('guilde-def-piege-vu-' + k, '1');
-        dis(({ boue:'🟫 Ta boue a englué un monstre : il reste coincé un tour (les tours tirent sur lui plus longtemps). Elle sert 2 fois.', barricade:'🪨 Ta barricade a dévié un monstre sur le chemin voisin le moins chargé. Elle tient 2 coups.', ronces:'🌿 Tes épines ont griffé le premier monstre qui est passé : valeur du dé × 3, puis elles disparaissent.' })[k]); } } catch (x) {} }
+        dis(({ boue:'🟫 Ta boue a englué un monstre : il reste coincé un tour (les tours tirent sur lui plus longtemps). Elle sert 2 fois.', barricade:'🪨 Ta barricade a dévié un monstre sur le chemin voisin le moins chargé. Elle tient 2 coups.', ronces:'🌿 Tes épines ont griffé le premier monstre qui est passé : valeur du dé × 4 % de sa vie (un 5 = 20 %), puis elles disparaissent.' })[k]); } } catch (x) {} }
     if (f.t === 'porte') { const e = document.getElementById('porte'); if (e) { e.classList.add('touche'); e.textContent = `🚪 La porte encaisse −${f.n} !`; } }
   });
 }
@@ -888,7 +888,7 @@ function regles() {
   <li><b>Étoiles de maîtrise</b> : au niveau ${NIV_MAX}, chaque dé de la même face posé sur la tour lui ajoute une étoile ★ (+${Math.round(ETOILE * 100)}&nbsp;% de dégâts, ${ETOILES_MAX} au plus, sans limite en vagues sans fin) ; à ${ETOILES_MAX}&nbsp;★ son effet est renforcé. </li>
   <li><b>Monter de niveau</b> (1 à ${NIV_MAX}) : un dé de sa face posé sur la tour (${DEF.coutBatir} PC), ou deux tours pareilles du même niveau côte à côte (gratuit). La force grandit à chaque niveau : ${BASE_NIV.slice(1).join(', ')}.</li>
   <li><b>✨ Les Tours-runes</b> (${DEF.coutRune} PC) : choisis une <b>paire</b> (deux dés identiques), puis une case libre. Elle <b>ne tire pas</b> : ses tours voisines (halo violet) tirent <b>+${Math.round(DEF.runeSoutien * 100)}&nbsp;% par niveau</b> et gagnent l’effet de sa paire : ${Object.entries(EFFET_PAIRE).map(([v, P]) => `${P.e} ${v}-${v} : ${P.d}`).join(' ; ')}. Une <b>autre paire de la même valeur</b> posée dessus la monte d’un niveau (${RUNE_MAX} au plus ; au niveau ${RUNE_MAX}, les voisines en diagonale aussi). Jamais de dé seul ni d’étoiles sur une Tour-rune. Elle a le <b>pouvoir de ton héros</b> (pastille), à lancer quand tu veux, puis il se recharge ${DEF.pouvoirRecharge} tours : <b>${POUVOIRS_RUNE[D ? D.heros : haVoie(choixD)].n}</b>, ${(t => t.charAt(0).toLowerCase() + t.slice(1, -1))(POUVOIRS_RUNE[D ? D.heros : haVoie(choixD)].d(1))} (plus fort aux niveaux 2 et 3). On la déplace et on la démolit comme une tour. Deux tours au niveau ${NIV_MAX} ne fusionnent pas : elles gagnent des étoiles.</li>
-  <li><b>Piège</b> (${DEF.coutBatir} PC) : un dé, puis une case de chemin : 🟫 1 = boue (arrête un monstre un tour), 🌿 2 à 5 = ronces (valeur × 3), 🪨 6 = barricade (le monstre change de chemin). Les chauves-souris volent au-dessus de la boue et des ronces ; le Titan écrase tout.</li>
+  <li><b>Piège</b> (${DEF.coutBatir} PC) : un dé, puis une case de chemin : 🟫 1 = boue (arrête un monstre un tour), 🌿 2 à 5 = épines (le monstre perd dé × 4 % de sa vie), 🪨 6 = barricade (le monstre change de chemin). Les chauves-souris volent au-dessus de la boue et des ronces ; le Titan écrase tout.</li>
   <li><b>Déplacer</b> une tour : touche-la, puis une case libre. Le 1er déplacement du tour vers une case <b>voisine</b> est gratuit ; <b>n’importe où</b> ailleurs sur le rempart (ou un 2e déplacement) : ${DEF.coutDeplace}&nbsp;PC.</li>
   <li><b>⭐ Une tour au maximum</b> (niv.&nbsp;${NIV_MAX}, ${ETOILES_MAX}&nbsp;★) : un dé de sa face posé dessus (${DEF.coutBatir} PC) ouvre un choix : ⚡ <b>Surcharge</b> (elle tire 3 fois ce tour-ci), ⭐ <b>Évolution</b> (2 dés de sa face, une par tour au plus : sa forme ultime, +${Math.round((EVO_D.mul - 1) * 100)}&nbsp;% et un tir spécial), 🔄 <b>Recharge</b> (son pouvoir, un tour plus tôt) ou 💫 <b>Élan</b> (+1 cran d’Ultime).</li>
   <li><b>Pouvoirs des tours</b> : une tour à ${ETOILES_MAX}&nbsp;★ gagne un pouvoir propre à sa sorte (pastille dorée sur la tour) :<br>${Object.values(POUVOIRS_T).map(P => `${P.e} <b>${P.n}</b> : ${P.d}`).join('<br>')}<br>Tu le lances quand tu veux pendant ton tour (touche la pastille, ou la tour puis « Lancer »), puis il se <b>recharge pendant ${DEF.pouvoirRecharge} tours</b>. En vagues sans fin, 7&nbsp;★ = 2 tours de recharge, 9&nbsp;★ = 1 tour.</li>
