@@ -535,7 +535,7 @@ function finPartie() {
   let objet = null;
   // 29/11 (lot 1, défaut du relevé) : un flash rejoué « pour le plaisir » (S.flash = 'libre') ne redonne ni le boss, ni l'objet d'armurerie : seul le 1er essai du jour paie
   const GI = gagne ? gainInfo(true) : gainInfo(false), eclatsB = Math.max(1, Math.round(5 * (GI.mult || 1)));
-  if (gagne) { son('victoire'); if (S.flash !== 'libre') { if (typeof guildeEvt === 'function') guildeEvt('boss', 1, Object.assign({ heros:herosS(S).prog, voie:S.heros }, GI)); objet = butinArmurerie(et, S.score + S.tour, GI.butin, GI.palier); } try { GM.jingle('victoire'); } catch (e) {} }
+  if (gagne) { son('victoire'); if (S.flash !== 'libre') { const egal = !!(S.flash || window.cryptEgal); if (typeof guildeEvt === 'function') guildeEvt('boss', 1, Object.assign({ heros:herosS(S).prog, voie:S.heros, egal }, GI)); objet = egal ? null : butinArmurerie(et, S.score + S.tour, GI.butin, GI.palier); } try { GM.jingle('victoire'); } catch (e) {} }
   else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function' && S.flash !== 'libre') gagneXP(Math.max(1, Math.round(10 * (GI.mult || 1))), 'Crypte explorée'); }
   try { localStorage.removeItem(CLE_PARTIE); } catch (e) {}
   dessine();
@@ -634,7 +634,7 @@ function lanceFlash() {
   S.flash = flashDuJour() ? 'libre' : 'compte'; S.fdefis = defisJourTire('crypte', C.FLASH_DEFIS); S.av = haInfo(choixH) ? haInfo(choixH).id : null;
   oublie(); S.des.forEach(d => d.neuf = true); visibles().forEach(c => c.neuve = true); sel = null; mode = null; son('melange'); dessine();
 }
-function lance(j, o) {
+function lance(j, o) { window.cryptEgal = !!j; // 29/11 soir : crypte du jour = chances égales, pas de butin d'équipement
   duJour = j; const D = lire(); D.heros = choixH; ecrire(D);
   // 29/11 (lot 2b « défis du jour ») : la crypte du jour devient ÉQUITABLE, comme le flash : aucun bonus du héros (niveau, rang, équipement,
   // Constellation, faces forgées), donc ni force suivie ni sceaux en plus ; la voie du héros garde son pouvoir de crypte. Règles du jour inchangées.
