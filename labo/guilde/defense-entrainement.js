@@ -59,7 +59,7 @@ function entrainementDefense() {
     { c:'<b>Vert</b> : le gobelin tombera à la fin du tour. Toucher une pastille l’explique.', g:'Niveau 2. Ça tape déjà mieux.', cible:ePrev(1), montre:tourL },
     { c:'Le <b>5</b> ne nous sert pas : touche-le, puis ◆ <b>Vendre</b> (+1 PC).', cible:() => eDe(5), ok:() => selV(5) || D.des[2].pose, montre:tourL },
     { c:'◆ <b>Vendre</b>.', cible:eAct('Vendre'), ok:() => D.des[2].pose, montre:tourL },
-    { c:'Le 1 et le 6 non plus. Touche-les tous les deux : tu as <b>2 relances</b> par tour pour chercher d’autres faces.', cible:() => [eDe(1), eDe(6)].filter(Boolean), ok:() => (selV(1) && selV(6)) || D.relance < DEF.relances, montre:tourL, avant:() => { ENTR_REL = [2, 2]; } },
+    { c:'Le 1 et le 6 non plus ici. (Bon à savoir : un dé seul posé sur une case du <b>chemin</b> devient un <b>piège</b> pour 1 PC : 🟫 <b>1 = boue</b>, le monstre reste coincé un tour · 🌿 <b>2 à 5 = épines</b>, elles griffent le premier qui passe · 🪨 <b>6 = barricade</b>, il change de chemin.) Touche-les tous les deux : tu as <b>2 relances</b> par tour pour chercher d’autres faces.', cible:() => [eDe(1), eDe(6)].filter(Boolean), ok:() => (selV(1) && selV(6)) || D.relance < DEF.relances, montre:tourL, avant:() => { ENTR_REL = [2, 2]; } },
     { c:'🎲 <b>Relancer</b>.', cible:eAct('Relancer'), ok:() => D.relance < DEF.relances, montre:tourL },
     { c:'Deux <b>2</b> : une <b>PAIRE</b> ! Une paire bâtit une <b>Tour-rune</b> (2 PC). Touche les deux 2.', cible:() => eDes(2), ok:() => sel.filter(d => d.v === 2).length === 2 || aTour(4), montre:tourL },
     { c:'Touche la case juste <b>derrière</b> tes archers.', cible:() => eCase(4), ok:() => fenB('Bâtir') || aTour(4), montre:tourL },
