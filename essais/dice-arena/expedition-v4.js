@@ -205,13 +205,19 @@ function synchroRoute(X) {
 const ESCALE_COMBAT = t => ['monstres', 'elite', 'fantome', 'boss'].includes(t);
 
 // ----------------------------------------------------------------------------------------------- un nouveau voyage
-// opts : { mer, asc, jour (true = voyage du jour), graine }
+// 29/11 (LOT 3b, la récolte) : l'Ascension devient le PALIER. Avec un palier (opts.palierK, voyage normal seulement) : les crans de l'Ascension
+// suivent le palier (I = de base, II = cran 2, III = 4, IV = 6, V = 8, Runes noires = 10) et la vie des monstres est × PAL_EXP.k[palier − 1]
+// (puis + la pente). Les monstres NE SUIVENT PLUS le héros (X.fsE) ; le capitaine garde son expérience de héros (attaque et vie, inchangées).
+const PAL_EXP = { k:[1, 1.15, 1.3, 1.4, 1.5], pente:.1 }; // le héros compte peu ici (son capitaine seulement) : la courbe reste plate, voir la section 15
+const palierExp = k => { const T = PAL_EXP.k; k = Math.max(1, k | 0); return Math.round((T[Math.min(k, T.length) - 1] + PAL_EXP.pente * Math.max(0, k - T.length)) * 100) / 100; };
+const ascPalier = k => Math.min(10, 2 * (Math.max(1, k | 0) - 1));
+// opts : { mer, asc, jour (true = voyage du jour), graine, palierK (29/11 : le palier, voyage normal) }
 function nouveauVoyage(heros, opts) {
   opts = opts || {}; const meta = typeof localStorage !== 'undefined' ? lireMeta4() : { gagnes:99 };
   const graine = opts.graine || (opts.flash ? 'flash-' + new Date().toISOString().slice(0, 10) : opts.jour ? 'jour-' + new Date().toISOString().slice(0, 10) : uid());
   const X = nouvelleExpedition(heros, graine);
   const R = rngDe(graine + '/v4');
-  X.v = 4; X.mer = opts.mer || 'nuages'; X.asc = opts.asc || 0; X.jour = !!opts.jour; X.debloques = opts.debloques != null ? opts.debloques : opts.flash ? 0 : meta.gagnes; // 29/11 (lot 2, équitable) : le flash = les recrues de base pour tous, jamais celles débloquées par ses voyages
+  X.v = 4; X.mer = opts.mer || 'nuages'; X.palK = !opts.jour && !opts.flash && opts.palierK ? opts.palierK | 0 : 0; X.asc = X.palK ? ascPalier(X.palK) : opts.asc || 0; X.jour = !!opts.jour; X.debloques = opts.debloques != null ? opts.debloques : opts.flash ? 0 : meta.gagnes; // 29/11 (lot 2, équitable) : le flash = les recrues de base pour tous, jamais celles débloquées par ses voyages
   // 25/11 (choix de l'utilisateur : « trop de choix de monstres dans mon magasin ») : le recruteur ne propose que 6 SORTES de recrues par voyage
   // (3 de base, 2 moyennes, 1 forte), tirées au départ : on retrouve plus souvent les mêmes, donc plus de fusions
   if (!globalThis.SANS_SORTES) { const R2 = rngDe(graine + '/sortes'), d = recruesDispo(X); X.sortes = [];
@@ -251,7 +257,7 @@ nouvelleOffre = function (X) {
 const DUR_FAM = 1.35; // simulateur 25/11 : 1,3 → ≈ 83 %, 1,45 → ≈ 75 %
 function plateauV4(X, def, mul) {
   if (X.familles && !X.flash) mul *= (globalThis.DURF || DUR_FAM);
-  mul *= X.fsE || 1; // 27/11 soir : le héros monté
+  mul *= X.palK ? palierExp(X.palK) : X.fsE || 1; // 27/11 soir : le héros monté ; 29/11 (lot 3b) : avec un palier, c'est le palier qui compte
   const P = { av:[null, null, null], ar:[null, null, null] }, M = MERS[X.mer];
   const asc = 1 + (X.asc >= 1 ? .04 : 0) + (X.asc >= 6 ? .05 : 0), atq = (X.regle === 'enrages' ? 1 : 0) + (X.asc >= 7 ? 1 : 0);
   const fait = ([n, a, v, tag]) => ({ id:uid(), key:'m', n, a:a + atq, v:Math.round(v * mul * M.pv * asc), star:0, bonusA:0, bonusV:0, ...tagsMonstre(tag) });
@@ -261,7 +267,7 @@ function plateauV4(X, def, mul) {
 adversaire = function (X) {
   if (X.v !== 4) return _adv3(X);
   const esc = X.route[X.escale] || ESCALES2[X.escale], M = MERS[X.mer];
-  if (esc.type === 'fantome') { const f = fantome(X, X.carte4b ? Math.round(X.escale * 6 / X.carte.length) : X.escale); const k = M.pv * (1 + (X.asc >= 1 ? .04 : 0) + (X.asc >= 6 ? .05 : 0)); [...f.plateau.av, ...f.plateau.ar].forEach(u => { if (u) u.v = Math.round(u.v * k); });
+  if (esc.type === 'fantome') { const f = fantome(X, X.carte4b ? Math.round(X.escale * 6 / X.carte.length) : X.escale); const k = M.pv * (1 + (X.asc >= 1 ? .04 : 0) + (X.asc >= 6 ? .05 : 0)) * (X.palK ? palierExp(X.palK) : 1); [...f.plateau.av, ...f.plateau.ar].forEach(u => { if (u) u.v = Math.round(u.v * k); });
     return { nom:`Le navire de ${HEROS[f.heros].nom}`, camp:{ heros:f.heros, plateau:f.plateau, X:f.X }, fantome:f.heros }; }
   if (esc.type === 'elite') { const g = M.elites[esc.el || 0], P = plateauV4(X, g, esc.dur || DUR_V4[X.escale]); if (X.asc >= 2) [...P.av, ...P.ar].forEach(u => { if (u) u.a++; });
     return { nom:g.n, camp:{ heros:null, plateau:P, X:null, meca:g.meca }, meca:g.meca, mecaTxt:g.d }; }
@@ -368,7 +374,7 @@ function finVoyageMeta(X) {
   }
   if (X.fini === 'gagne') {
     if (!m.mers[X.mer]) { m.mers[X.mer] = 1; const s = ORDRE_MERS[ORDRE_MERS.indexOf(X.mer) + 1]; if (s) apport.push(`🗺 Nouvelle mer ouverte : ${MERS[s].e} ${MERS[s].n} !`); } else m.mers[X.mer]++;
-    if (X.asc >= ascMax4(m, X.mer) && X.asc < 10) { m.asc[X.mer] = X.asc + 1; apport.push(`⛰ Ascension ${X.asc + 1} ouverte sur ${MERS[X.mer].n}.`); }
+    if (!X.palK && X.asc >= ascMax4(m, X.mer) && X.asc < 10) { m.asc[X.mer] = X.asc + 1; apport.push(`⛰ Ascension ${X.asc + 1} ouverte sur ${MERS[X.mer].n}.`); }
     m.bossVus = Array.from(new Set((m.bossVus || []).concat(X.boss && (X.boss.n || X.boss.id || X.boss) || []))); // 22/11 : succès « Chasseur de boss »
     m.gagnes = (m.gagnes || 0) + 1; const nv = Object.entries(RECRUES_V4).find(([, r]) => r.verrou === m.gagnes); if (nv) apport.push(`🎖 Nouvelle recrue au recruteur : ${nv[1].n} !`);
   }
@@ -398,7 +404,7 @@ const piloteCap = X => { const l = X.capChoix || []; const pref = ['atq', 'vie',
 // le héros monté (statsHeros / forceSuiveuse de heros-etoiles.js) : b = bonusHerosPvE(id), f = forceSuiveuse(id)
 function appliqueHerosExp(X, b, f) { const c = capitaineDe(X); if (!c || !b) return;
   const v = Math.round(EXP_SUIVI.cap * (b.pv || 0) + 2 * (b.bouclier || 0) / 3), a = (b.att || 0) + ((b.main || 0) > 0 ? 1 : 0);
-  c.bonusV += v; c.bonusA += a; X.fsE = f > 1.05 ? Math.round((1 + EXP_SUIVI.vie * (f - 1)) * 100) / 100 : 1; X.capHeros = { v, a };
+  c.bonusV += v; c.bonusA += a; X.fsE = X.palK ? 1 : f > 1.05 ? Math.round((1 + EXP_SUIVI.vie * (f - 1)) * 100) / 100 : 1; X.capHeros = { v, a };
   if (v || a) X.journal.push(`🎖 Le capitaine part avec son expérience de héros : +${a} attaque, +${v} vie.${X.fsE > 1 ? ` Les monstres de ce voyage sont plus solides (×${X.fsE}).` : ''}`); }
 
 // ----------------------------------------------------------------------------------------------- le pilote du simulateur (choix de route et d'événements)

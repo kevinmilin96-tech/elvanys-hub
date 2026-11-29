@@ -37,16 +37,18 @@ function defExpeditions() {
       if (mode === 'jour') return [{ k:'i', titre:'☁️ La Mer des nuages', verrou:'imposée aujourd’hui', aide:'La règle du voyage et le boss sont tirés par la date : les mêmes pour tous.' }];
       if (mode === 'duel') return [{ k:'niv', titre:'🤖 Le niveau de l’ordinateur', choix:Object.entries(NIV_DUEL_CFG).map(([k, n]) => ({ v:k, n:`${n.e} ${n.n}`, d:n.d })), def:localStorage.getItem('guilde-duel-eq-niveau') || 'normal' }];
       const o = CFG.opts.voyage || {}, mer = ORDRE_MERS.includes(o.mer) && merOuverte(m, o.mer) ? o.mer : (merOuverte(m, merChoisie) ? merChoisie : 'nuages'), am = ascMax4(m, mer);
+      // 29/11 (lot 3b) : l'Ascension devient le PALIER (choisi juste au-dessus) : ses crans suivent le palier
+      const avecP = typeof Paliers !== 'undefined' && typeof ascPalier === 'function';
       return [{ k:'mer', titre:'🌊 La mer', def:mer, choix:ORDRE_MERS.map(k => ({ v:k, n:`${MERS[k].e} ${MERS[k].n.replace('La Mer ', 'Mer ').replace('La mer ', 'Mer ')}`, dis:!merOuverte(m, k), d:merOuverte(m, k) ? MERS[k].d : `Gagne ${MERS[MERS[k].ouvre].n} pour l’ouvrir.` })) }]
-        .concat(am ? [{ k:'asc', titre:'⛰ L’Ascension', choix:Array.from({ length:am + 1 }, (_, n) => ({ v:n, n:n ? String(n) : 'De base', d:n ? `Cran ${n} : ${ASC_V4.slice(1, n + 1).join(' · ')}.` : 'De base. Gagne pour ouvrir le cran suivant.' })) }] : [{ k:'a', titre:'⛰ L’Ascension', aide:'Gagne un voyage sur cette mer pour ouvrir le premier cran.' }]);
+        .concat(avecP ? [{ k:'ap', titre:'⛰ L’Ascension suit le palier', aide:'Palier I&nbsp;: de base · II&nbsp;: cran 2 · III&nbsp;: cran 4 · IV&nbsp;: cran 6 · V&nbsp;: cran 8 · Runes noires&nbsp;: cran 10. Les monstres sont aussi plus solides à chaque palier&nbsp;; ton capitaine garde son expérience de héros.' }] : am ? [{ k:'asc', titre:'⛰ L’Ascension', choix:Array.from({ length:am + 1 }, (_, n) => ({ v:n, n:n ? String(n) : 'De base', d:n ? `Cran ${n} : ${ASC_V4.slice(1, n + 1).join(' · ')}.` : 'De base. Gagne pour ouvrir le cran suivant.' })) }] : [{ k:'a', titre:'⛰ L’Ascension', aide:'Gagne un voyage sur cette mer pour ouvrir le premier cran.' }]);
     },
     resume:(mode, v) => { const n = haInfo(choixExp) ? haEsc(haInfo(choixExp).nom) : HEROS[haVoie(choixExp)].nom;
       if (mode === 'flash') return `⚡ Flash du jour · <b>${n}</b>${fj ? ' · pour le plaisir' : ''}`;
-      return mode === 'duel' ? `⚔ Duel d’équipages · <b>${n}</b> · ${NIV_DUEL_CFG[v.niv].n}` : mode === 'jour' ? `🗓️ Voyage du jour · <b>${n}</b>` : `⛵ ${MERS[v.mer].n} · <b>${n}</b>${v.asc ? ' · ⛰ ' + v.asc : ''}`; },
+      return mode === 'duel' ? `⚔ Duel d’équipages · <b>${n}</b> · ${NIV_DUEL_CFG[v.niv].n}` : mode === 'jour' ? `🗓️ Voyage du jour · <b>${n}</b>` : `⛵ ${MERS[v.mer].n} · <b>${n}</b>${typeof Paliers !== 'undefined' && v.palier ? ` · 🏔 ${Paliers.par(v.palier).n}${Paliers.resume('expeditions')}` : v.asc ? ' · ⛰ ' + v.asc : ''}`; },
     lancer:(mode, v) => {
       if (!expCfgOk(choixExp)) { alert('Choisis ton capitaine.'); return CFG.va(2); }
       if (mode === 'duel') { try { localStorage.setItem('guilde-duel-eq-niveau', v.niv); localStorage.removeItem('guilde-duel-equipages'); } catch (e) {} location.href = `expedition-duel.html?go=${encodeURIComponent(choixExp)}&niv=${v.niv}`; return; }
-      flashChoisi = mode === 'flash'; jourChoisi = mode === 'jour'; if (!jourChoisi && !flashChoisi) { merChoisie = v.mer; try { localStorage.setItem('guilde-exp4-mer', v.mer); } catch (e) {} ascChoisi = v.asc || 0; }
+      flashChoisi = mode === 'flash'; jourChoisi = mode === 'jour'; if (!jourChoisi && !flashChoisi) { merChoisie = v.mer; try { localStorage.setItem('guilde-exp4-mer', v.mer); } catch (e) {} ascChoisi = v.asc || 0; palChoisi = typeof Paliers !== 'undefined' ? +(v.palier || Paliers.choisi('expeditions')) : 0; }
       try { localStorage.removeItem(CLE); } catch (e) {} depart(choixExp);
     } };
 }
