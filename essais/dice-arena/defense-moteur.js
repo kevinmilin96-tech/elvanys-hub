@@ -225,6 +225,27 @@ function deplacerD(D, a, b) {
   const cout = coutDeplaceD(D, a, b); if (D.pc < cout) return `Ce déplacement coûte ${cout} PC (le seul gratuit : le 1er du tour, vers une case voisine).`;
   D.pc -= cout; D.rempart[b] = D.rempart[a]; D.rempart[a] = null; if (!cout) D.deplace = true; logD(D, `Une tour change de place${cout ? ` (−${cout} PC)` : ''}.`);
 }
+// 29/11 (demande de l'utilisateur) : ÉCHANGER deux tours par glisser-déposer, même coût qu'un déplacement (le 1er du tour vers une case voisine est gratuit)
+function echangerD(D, a, b) {
+  if (D.fini) return 'Partie finie.';
+  if (!D.rempart[a] || !D.rempart[b] || a === b) return 'Il faut deux tours pour les échanger.';
+  const cout = coutDeplaceD(D, a, b); if (D.pc < cout) return `Cet échange coûte ${cout} PC (le seul gratuit : le 1er du tour, entre deux cases voisines).`;
+  D.pc -= cout; [D.rempart[a], D.rempart[b]] = [D.rempart[b], D.rempart[a]]; if (!cout) D.deplace = true; logD(D, `Deux tours échangent leur place${cout ? ` (−${cout} PC)` : ''}.`);
+}
+// 29/11 (demande de l'utilisateur) : LES DÉGÂTS PRÉVUS sur chaque chemin au prochain tir de fin de tour. On joue les tirs (et le poison, et les soins)
+// sur une COPIE de la partie : tous les bonus (niveaux, étoiles, Tours-runes, héros, Salve, Fanfare, armure, vue) comptent comme pour de vrai.
+// Renvoie, par chemin : dg (vie retirée aux monstres de ce chemin), pv (leur vie totale), n (nombre), tete (le premier tombe ?), tombent, force (somme des tirs, sans monstre).
+function previsionD(D) {
+  const E = JSON.parse(JSON.stringify(D)); E.rng = () => .5; E.fx = []; E.log = []; E.fini = null;
+  const avant = {}; D.monstres.forEach(m => { avant[m.id] = m; });
+  const res = [0, 1, 2].map(col => { const ms = D.monstres.filter(m => m.col === col); const t = teteD(D, col) || ms.sort((x, y) => y.row - x.row)[0];
+    return { dg:0, pv:ms.reduce((s, m) => s + m.pv, 0), n:ms.length, teteId:t ? t.id : null, tete:false, tombent:0, force:0 }; });
+  try { tirsD(E); } catch (e) { return res; }
+  const apres = {}; E.monstres.forEach(m => { apres[m.id] = m; });
+  D.monstres.forEach(m => { const r = res[m.col], x = apres[m.id], reste = x ? Math.max(0, x.pv) : 0; r.dg += Math.max(0, m.pv - reste); if (!x) { r.tombent++; if (m.id === r.teteId) r.tete = true; } });
+  D.rempart.forEach((t, c) => { if (t && !t.rune) res[colD(c)].force += puissanceTour(D, c, t) * (t.v === 3 ? ((t.et || 0) >= ETOILES_MAX ? 3 : 2) : 1) * (D.double ? 2 : 1); });
+  return res;
+}
 const armureM = m => (MONSTRES[m.t].armure || 0) + (m.pouv === 'armure' ? 3 : 0);
 // 27/11 soir : D.fd = les coups des monstres suivent le héros monté (sa porte plus solide), voir suiviDefense
 // 27/11 soir (l'utilisateur : « mon personnage a +200 PV, certains modes sont faciles ») : LE SUIVI DU HÉROS MONTÉ dans la Défense.
