@@ -1,5 +1,9 @@
 [
 {
+"v": "20261129-090052",
+"m": "Le Forgeron a un point rouge quand son magasin du jour est nouveau ou qu'une forge est possible."
+},
+{
 "v": "20261129-085732",
 "m": "La Défense de la porte a son entraînement avec Moustache ; dans le Rempart, Moustache explique chaque nouveauté au bon moment, et tu peux glisser une tour pour la déplacer ou l'échanger."
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261128-190656",
 "m": "La Descente : les combos de dés ! Une paire, un brelan ou une suite posés dans le même tour donnent un bonus, avec une animation"
-},
-{
-"v": "20261128-185807",
-"m": "La Descente : journal complet, objets rangés sur une ligne, réserve de compagnons, et un défi qui reste réel quand tu es très équipé"
 }
 ]

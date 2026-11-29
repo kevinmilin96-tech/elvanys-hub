@@ -227,7 +227,7 @@ function fhEquipeForge(h, pid, id) { const r = equipePiece(h, pid); if (r === 'o
 function fhForgeron(id) {
   const s = avSac(); let deja = {}; try { deja = JSON.parse(localStorage.getItem('guilde-forgeron-achats') || '{}'); } catch (e) {}
   fhFen(`<h2>⚒ Le forgeron</h2><div style="text-align:center"><img src="ui/heros/pnj-forgeron.webp?v=1" alt="" style="width:30%;max-width:130px;border-radius:50%;border:2px solid #f3c96b;box-shadow:0 0 12px #f3a04a88" onerror="this.remove()"></div><p class="doux" style="text-align:center">« Trois pièces aujourd’hui, pas une de plus. Demain, autre chose. » · 🪙 ${s.or}</p>
-    ${forgeronStock(id).map((x, i) => deja[x.id] ? fhPiece(x, '<small>vendu</small>') : `<div onclick="fhCompare('${id}',${i})" style="cursor:pointer">${fhPiece(x, `<button>${x.prix} 🪙</button>`)}${fhStockTxt(x)}</div>`).join('')}
+    ${(() => { try { localStorage.setItem('guilde-forgeron-vu', new Date().toISOString().slice(0, 10)); } catch (e) {} return ''; })()}${forgeronStock(id).map((x, i) => deja[x.id] ? fhPiece(x, '<small>vendu</small>') : `<div onclick="fhCompare('${id}',${i})" style="cursor:pointer">${fhPiece(x, `<button>${x.prix} 🪙</button>`)}${fhStockTxt(x)}</div>`).join('')}
     <p class="doux" style="text-align:center;margin:6px 0 0">Touche une pièce pour la comparer à celle que porte ${fhInfo(id).nom}.</p>
     <button class="fh-bt or" style="width:100%;margin-top:10px" onclick="fhFen('')">Fermer</button>`);
 }
