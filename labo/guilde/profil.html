@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-100354"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-114012"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -83,7 +83,7 @@
 <script src="cartes.js?v=68497176d5"></script>
 <script src="musique.js?v=770d391164"></script>
 <script src="rang.js?v=4410d7b6ab"></script>
-<script src="heros-etoiles.js?v=d765d7c872"></script>
+<script src="heros-etoiles.js?v=76b0ade11d"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="aventuriers.js?v=f8271b58a0"></script>
 <script src="odyssee.js?v=593c8c5b57"></script>
@@ -120,6 +120,8 @@ function parcoursHTML() {
   if (location.hash === '#parcours') setTimeout(() => { const h = document.getElementById('parcours'); if (h) h.scrollIntoView({ behavior:'smooth' }); }, 200);
   return `<h2 id="parcours">📊 Mon parcours</h2>
     ${(j => j ? `<p class="aide" style="text-align:center">🗓️ Jours joués : <b>${j}</b>${+localStorage.getItem('guilde-jours-prochain') ? ` · prochain cadeau de fidélité à <b>${localStorage.getItem('guilde-jours-prochain')}</b> jours` : ''}</p>` : '')(+localStorage.getItem('guilde-jours-joues') || 0)}
+    ${(() => { if (typeof parTotal !== 'function' || typeof PAR_LIGNES === 'undefined') return ''; const t = parTotal(), C = parCrans(); if (!t) return ''; // 29/11 soir : le Parangon commun au compte
+      return `<p class="aide" style="text-align:center">✦ <b>Parangon du compte</b> : ${t} cran${t > 1 ? 's' : ''} (${PAR_LIGNES.filter(L => C[L.k]).map(L => `${L.e} ${L.n} ${C[L.k]}`).join(' · ')}), pour tous tes héros · <a href="pouvoirs.html?retour=profil.html" style="color:#f3c96b">voir</a></p>`; })()}
     <div class="parc-total"><div><b>${L.length}</b><small>parties</small></div><div><b>${v}</b><small>victoires</small></div><div><b>${p}</b><small>défaites</small></div><div><b>${v + p ? Math.round(100 * v / (v + p)) : 0} %</b><small>réussite</small></div></div>
     ${lignes || '<p class="aide">Pas encore de partie finie : elles arrivent ici, mode par mode.</p>'}
     <p class="aide">Touche un mode pour relire le journal de chaque partie (et le copier pour Claude). Le carnet garde les 60 dernières parties.</p>`;

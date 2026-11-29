@@ -230,7 +230,7 @@ function statsHeros(id) {
 // Quand les 4 emplacements de pouvoirs sont au rang 10 (pouvoirs-heros.js), les points de niveau en trop vont dans le Parangon, sans fin.
 // 4 lignes ; 1 point = 1 cran. Rendements doux : les 20 premiers crans d'une ligne comptent en entier, du 21e au 60e à moitié, au-delà au quart.
 // Chaque ligne donne un vrai bonus entier (ce que les combats savent lire), au fil des paliers ; la barre de la ligne montre l'avance vers le prochain.
-// Stockage : guilde-etoiles → heros[id].pw.par = { vie, force, garde, elan } ; pw.parPlus (points reçus aux Échanges), pw.parMoins (points donnés).
+// Stockage (29/11 soir : commun au compte) : guilde-etoiles → par = { vie, force, garde, elan } ; heros[id].pw.parPlus (points reçus aux Échanges), pw.parMoins (points donnés).
 const PAR_LIGNES = [
   { k:'vie', e:'❤', n:'Vie', pas:1, d:'+1 % de tes PV de départ par cran' },
   { k:'force', e:'⚔', n:'Force', pas:8, d:'+1 aux dégâts tous les 8 crans' },
@@ -238,8 +238,16 @@ const PAR_LIGNES = [
   { k:'elan', e:'✨', n:'Élan', pas:12, d:'tous les 12 crans : +1 relance, puis +1 PC au début du combat, à tour de rôle' },
 ];
 const parEffectif = c => Math.min(c, 20) + Math.min(Math.max(c - 20, 0), 40) / 2 + Math.max(c - 60, 0) / 4;
-const parCrans = id => { if (typeof localStorage === 'undefined') return {}; try { const h = lireEtoiles().heros[id]; return (h && h.pw && h.pw.par) || {}; } catch (e) { return {}; } };
-const parTotal = id => Object.values(parCrans(id)).reduce((t, v) => t + (v | 0), 0);
+// 29/11 soir : LE PARANGON EST COMMUN AU COMPTE (guilde-etoiles → par = { vie, force, garde, elan }). Les crans posés avant sur un héros
+// (heros[id].pw.par) y passent tout seuls, une fois (parMigre). Les points qui le remplissent : pouvoirs-heros.js (parGagnes, parLibres).
+function parMigre(d) {
+  let bouge = false; d.par = d.par || {};
+  Object.values(d.heros || {}).forEach(h => { if (h && h.pw && h.pw.par) { Object.entries(h.pw.par).forEach(([k, v]) => { if (v | 0) d.par[k] = (d.par[k] || 0) + (v | 0); }); delete h.pw.par; bouge = true; } });
+  return bouge;
+}
+const parCrans = () => { if (typeof localStorage === 'undefined') return {}; try { const d = lireEtoiles(); if (parMigre(d)) ecrireEtoiles(d); return d.par || {}; } catch (e) { return {}; } };
+const parTotal = () => Object.values(parCrans()).reduce((t, v) => t + (v | 0), 0);
+function parEcrit(f) { const d = lireEtoiles(); parMigre(d); f(d.par); ecrireEtoiles(d); }
 const pvBaseDe = id => { if (PV_BASE[id]) return PV_BASE[id]; try { const a = typeof avTrouve === 'function' ? avTrouve(id) : null; if (a && PV_BASE[a.voie]) return PV_BASE[a.voie]; } catch (e) {} return 44; };
 // le bonus d'une ligne pour un nombre de crans : { pv, att, bouclier, relance, pc } + l'avance vers le prochain palier (0 à 1)
 function parLigneBonus(k, c, id) {
@@ -250,7 +258,7 @@ function parLigneBonus(k, c, id) {
   return { B, avance };
 }
 function parangonBonus(id) {
-  const C = parCrans(id), T = {};
+  const C = parCrans(), T = {}; // les crans du compte, avec les PV de départ de CE héros pour la Vie
   PAR_LIGNES.forEach(L => { if (!C[L.k]) return; const { B } = parLigneBonus(L.k, C[L.k], id); Object.keys(B).forEach(x => { if (B[x]) T[x] = (T[x] || 0) + B[x]; }); });
   return T;
 }
@@ -319,7 +327,7 @@ function remetAZero(id) {
   EQ_CASES.forEach(c => { const pid = h.gear[c.k]; const p = pid && s.pieces.find(x => x.id === pid); if (p) { p.niv = Math.min(eqNivMax(p), Math.max(p.niv, (h.lv || {})[c.k] || 0)); if (h.lv) delete h.lv[c.k]; } h.gear[c.k] = null; });
   s.or += B.or; d.poussiere = (d.poussiere || 0) + B.pou; d.libres = (d.libres || 0) + B.ec;
   h.niv = 1; h.rang = 0; h.n = 0;
-  if (h.pw) { h.pw.rangs = {}; delete h.pw.par; if (typeof avTrouve === 'function' && avTrouve(id)) { ['groupe', 'solo'].forEach(k => { if (h.pw[k]) delete h.pw[k].passif; }); h.pw.repriseT = 1; } }
+  if (h.pw) { h.pw.rangs = {}; if (typeof avTrouve === 'function' && avTrouve(id)) { ['groupe', 'solo'].forEach(k => { if (h.pw[k]) delete h.pw[k].passif; }); h.pw.repriseT = 1; } }
   avSacEcrire(s); ecrireEtoiles(d);
   if (typeof avMaj === 'function' && typeof avTrouve === 'function' && avTrouve(id)) avMaj(id, a => { a.bonus = [0, 0, 0, 0, 0, 0]; a.talents = {}; });
   try { localStorage.setItem(ZERO_CLE, jourZero()); } catch (e) {}
@@ -348,7 +356,7 @@ function echStock(k, hid) {
   if (k === 'or') return avSac().or; const d = lireEtoiles();
   if (k === 'pou') return d.poussiere || 0; if (k === 'guilde') return d.libres || 0;
   if (k === 'eclat') return hid ? etatH(hid).e || 0 : 0;
-  if (k === 'point') return hid && typeof toutAuMax === 'function' && toutAuMax(hid) ? pointsPouvoirs(hid) : 0;
+  if (k === 'point') return hid && typeof toutAuMax === 'function' && toutAuMax(hid) ? Math.min(parEnTrop(hid), parLibres()) : 0; // 29/11 soir : pris sur ce héros et libre dans le Parangon commun
   return 0;
 }
 // l'offre : combien on donne pour un échange, combien on reçoit
