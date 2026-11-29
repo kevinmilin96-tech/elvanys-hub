@@ -201,6 +201,7 @@
 <script src="musique.js?v=770d391164"></script>
 <script src="rang.js?v=4410d7b6ab"></script>
 <script src="heros-etoiles.js?v=76b0ade11d"></script>
+<script src="paliers.js"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="odyssee.js?v=593c8c5b57"></script>
@@ -211,7 +212,7 @@
 <script src="expedition-duel.js?v=0af8e1516a"></script>
 <script>// 22/11 (configurateur) : « ▶ Jouer » des Expéditions arrive ici avec le capitaine et le niveau choisis ; sans partie en cours, on retourne au configurateur
 { const _a = accueil; accueil = function () { const e = lire(); if (!e || e.fini) { location.replace('expedition-v4.html?mode=duel'); return; } return _a.apply(this, arguments); }; }
-{ const q = new URLSearchParams(location.search), go = q.get('go'); if (go) { history.replaceState(null, '', location.pathname); if (NIVEAUX_DUEL[q.get('niv')]) niveauDuel = q.get('niv'); fermer(); depart(go); } else if (!lire()) accueil(); }
+{ const q = new URLSearchParams(location.search), go = q.get('go'); if (go) { history.replaceState(null, '', location.pathname); if (NIVEAUX_DUEL[q.get('niv')]) niveauDuel = q.get('niv'); fermer(); depart(go); } else if (!lire() && !q.has('sim')) accueil(); } // 29/11 : ?sim=1 = le simulateur (outils/simuler-duel-equipages.mjs) reste sur la page
 </script>
 <script>// 13/11 soir : musique
 GM.musique('expeditions'); GM.bouton();

@@ -41,7 +41,7 @@ function defChron() {
   const ADV = typeof AVENTURES !== 'undefined' ? AVENTURES : {};
   const scenChoix = () => Object.entries(SCX_TXT).filter(([k]) => typeof scenVisible !== 'function' || scenVisible(k)).map(([k, s]) => ({ v:k, n:s.titre, d:`<i>${s.duree}</i>${k === 'horloger' && D.horloger ? ` · ✓ réussi ${D.horloger} fois` : ''}<br>${s.but}` }))
     .concat((typeof MES_CARTES !== 'undefined' ? MES_CARTES : []).map(c => ({ v:'carte:' + c.id, n:'🗺 ' + chEsc(c.titre), d:`<i>Ma carte de l’atelier</i><br>${chEsc((CARTES.REGLES[c.regles] || {}).n || '')}` }))); // 28/11 : mes cartes de l'atelier
-  return { jeu:'chroniques', titre:'📜 Les Chroniques', retour:'menu.html', regles:'regles()', racine:'app',
+  return { jeu:'chroniques', herosId:() => choisis.slice(), paliers:'aventure', /* 29/11 lot 1 */ titre:'📜 Les Chroniques', retour:'menu.html', regles:'regles()', racine:'app',
     heros:() => {
       const b = (k, img, sec, nom, sous, dis, coul) => `<button class="${choisis.includes(k) ? 'on' : ''}" ${dis ? 'disabled' : ''} onclick="chBascule('${k}')">${choisis.includes(k) ? `<span class="ch-n">${choisis.indexOf(k) + 1}</span>` : ''}<img src="${img}" onerror="this.onerror=null;this.src='${sec}'" alt=""${coul ? ` style="box-shadow:0 0 0 3px ${coul}"` : ''}>${nom}<small>${sous}</small></button>`;
       return avLire().map(a => b('av:' + a.id, avPortrait(a), avPortraitSecours(a), chEsc(a.nom), `${chEsc(avTitre(a))} · niv. ${avStats(a).niveau}`, false, a.couleur)).join('')

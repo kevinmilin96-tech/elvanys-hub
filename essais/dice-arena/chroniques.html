@@ -254,6 +254,7 @@
 <script>window.AMIS_SANS_BOUTON = true;</script>
 <script src="amis.js?v=448087716c"></script>
 <script src="heros-etoiles.js?v=76b0ade11d"></script>
+<script src="paliers.js"></script>
 <script src="progression-modes.js?v=5beed3e8fc"></script>
 <script src="aventuriers.js?v=f8271b58a0"></script>
 <script src="pouvoirs-heros.js?v=3e71b87378"></script>
@@ -1423,6 +1424,7 @@ function finPartie() {
   sauve(); const gagne = S.fin === 'gagne'; let objet = null, niv = [];
   // 17/11 : chacun reçoit ses récompenses sur son téléphone, une seule fois (avant : le 1er téléphone notait « fait » dans la partie partagée)
   const cleFin = 'guilde-chron-fini-' + (S.graine || '') + '-' + S.tours; let dejaFait = false; try { dejaFait = !!localStorage.getItem(cleFin); localStorage.setItem(cleFin, '1'); } catch (e) {}
+  if (S.essai || S.scen === 'atelier') dejaFait = true; // 29/11 (lot 1, défaut du relevé) : l'essai d'une carte de l'Atelier des cartes ne donne AUCUNE récompense (c'est un essai)
   if (!dejaFait && L && typeof succesCompte === 'function') { succesCompte('en_ligne'); if (gagne) succesCompte('chron_amis'); } // 22/11 : les succès
   if (!dejaFait) S.heros.forEach(z => { if (z.av && avTrouve(z.av)) { const g = avGagneXP(z.av, gagne ? 120 : 40, gagne); if (g) niv.push(nomH(z)); } });
   if (niv.length) setTimeout(() => bulle(`⬆ Niveau gagné : ${niv.join(', ')} ! (à forger dans la Forge des héros)`), 900);

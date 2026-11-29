@@ -642,8 +642,8 @@ function nouvelleOdyssee(heros, graine, acte, niveau, avent) {
   if (asc(run, 10)) { run.pvMax = Math.round(run.pvMax * .9); run.pv = run.pvMax; }
   if (typeof pantheonDepart === 'function') pantheonDepart(run);
   // 14/11 nuit : les étoiles et l'équipement du héros (heros-etoiles.js) ; la Grande aventure gère son équipement elle-même
-  // 15/11 soir : les ennemis suivent la force du héros, à 30 % (mesuré : débutant 72 %, héros niveau 50 ≈ 83 %, niveau 250 ≈ 86 % ;
-  // suivi entier = 8-58 %, beaucoup trop dur). Pas encore dans la Grande aventure (elle ne donne pas les PV du héros : à mesurer à part).
+  // Les ennemis suivent la force du héros : vie à 10 % (ODY_SUIVI.vie) et coups selon les PV gagnés (ODY_SUIVI.deg), voir suiviOdyssee plus bas.
+  // La Grande aventure (avent) fait son propre suivi dans aventure.js (même suiviOdyssee). [commentaire remis d'accord avec le code le 29/11]
   if (!avent && typeof bonusHerosPvE === 'function' && typeof localStorage !== 'undefined') { const b = bonusHerosPvE(run.av || heros); if (b.pv) { run.pvMax += b.pv; run.pv += b.pv; }
     run.equipH = equipHeros(run.av || heros); if (run.equipH.armure === 'heaume') { run.pvMax += valEquip('heaume'); run.pv += valEquip('heaume'); }
     if (run.equipH.armure === 'cape') run.vivres += valEquip('cape');

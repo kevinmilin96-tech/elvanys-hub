@@ -80,4 +80,4 @@ function avBonusEquip(a) { const S = statsHeros(a.id); return { pv:S.pv, att:S.a
 // avStats d'origine (expérience d'aventure : PV, dé, talents) + le système des héros (niveau, rang, équipement)
 const avStatsBase = avStats;
 avStats = function (a) { const s = avStatsBase(a), b = avBonusEquip(a); return Object.assign(s, { pv:s.pv + b.pv, att:b.att, def:b.def, agi:b.agi, desPlus:s.desPlus + b.des }); };
-function avPuissance(a) { return puissanceHeros(a.id, avStatsBase(a).pv) + 25 * (a.bonus || []).reduce((t, v) => t + v, 0); }
+function avPuissance(a) { return puissanceHeros(a.id); } // 29/11 : la Puissance compte déjà les faces forgées (heros-etoiles.js)

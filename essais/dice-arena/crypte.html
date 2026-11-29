@@ -161,6 +161,7 @@
 <script src="musique.js?v=770d391164"></script>
 <script src="rang.js?v=4410d7b6ab"></script>
 <script src="heros-etoiles.js?v=76b0ade11d"></script>
+<script src="paliers.js"></script>
 <script src="progression-modes.js?v=5beed3e8fc"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script src="succes.js?v=95cd2d064d"></script>
@@ -398,7 +399,7 @@ function apresCoup(avant) {
       setTimeout(() => fenetre(`<div style="text-align:center"><img src="portraits/m-${g.m}.webp" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:16px;box-shadow:0 0 0 3px #ff6b5a,0 0 30px #ff6b5a99"><h2 style="color:#ff8a7a">♛ Phase ${g.phase}${g.phase === g.viesMax ? " · la dernière" : ""}</h2><p>${ligne.replace('♛ ', '')} !</p><p>Nouveaux sceaux, et une nouvelle arme :<br><b>${T.e} ${T.n}</b> : ${T.d}</p><button class="go" onclick="fenetre('')">À l’attaque !</button></div>`), 900); } }
   if (n > 0) {
     son('tombe'); if (S.chaine > 1) bulle(`Chaîne ×${S.chaine} !`); else bulle('💀 Il tombe !');
-    if (typeof guildeEvt === 'function') guildeEvt('salle', n, { heros:herosS(S).prog, voie:S.heros });
+    if (typeof guildeEvt === 'function' && S.flash !== 'libre') guildeEvt('salle', n, { heros:herosS(S).prog, voie:S.heros }); // 29/11 (lot 1) : un flash rejoué « pour le plaisir » ne paie plus
     if (typeof guildeEvt === 'function' && !(typeof DR !== 'undefined' && DR)) guildeEvt('crypte_tombe', n); // 22/11 : quête du jour
     visibles().forEach(c => c.neuve = true);
   }
@@ -529,8 +530,9 @@ function finPartie() {
   ecrire(D);
   if (duJour && typeof amisAgir === 'function') try { amisAgir('signal'); } catch (e) {} // la carte de profil (avec le score du jour) part chez les amis
   let objet = null;
-  if (gagne) { son('victoire'); if (typeof guildeEvt === 'function') guildeEvt('boss', 1, { heros:herosS(S).prog, voie:S.heros }); try { GM.jingle('victoire'); } catch (e) {} objet = butinArmurerie(et, S.score + S.tour); }
-  else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function') gagneXP(10, 'Crypte explorée'); }
+  // 29/11 (lot 1, défaut du relevé) : un flash rejoué « pour le plaisir » (S.flash = 'libre') ne redonne ni le boss, ni l'objet d'armurerie : seul le 1er essai du jour paie
+  if (gagne) { son('victoire'); if (S.flash !== 'libre') { if (typeof guildeEvt === 'function') guildeEvt('boss', 1, { heros:herosS(S).prog, voie:S.heros }); objet = butinArmurerie(et, S.score + S.tour); } try { GM.jingle('victoire'); } catch (e) {} }
+  else { try { GM.jingle('defaite'); } catch (e) {} if (typeof gagneXP === 'function' && S.flash !== 'libre') gagneXP(10, 'Crypte explorée'); }
   try { localStorage.removeItem(CLE_PARTIE); } catch (e) {}
   dessine();
   fenetre(`<h2>${gagne ? '🏆 La crypte est à toi !' : '☠ La crypte t’a eu…'}</h2>
@@ -539,7 +541,7 @@ function finPartie() {
     ${S.defis ? `<div style="font-size:.92em">${C.defisEtat(S).map(d => `<p style="margin:4px 0">${d.ok ? '⭐' : '☆'} ${d.e} <b>${d.n}</b> : ${d.d}</p>`).join('')}</div>${gagne ? '' : '<p style="color:var(--doux);font-size:.9em;text-align:center">Les étoiles se gagnent seulement avec une victoire.</p>'}` : ''}
     ${duJour ? amisJourHTML() : ''}${flashTxt}
     ${gagne ? (S.defis ? '' : S.flash ? `<p style="color:var(--doux);font-size:.9em;text-align:center">${S.fdefis ? defisJourTexte(C.FLASH_DEFIS, S.fdefis, S) : ''}</p>` : `<p style="color:var(--doux);font-size:.9em;text-align:center">★★ : finir avec 12 PV ou plus · ★★★ : 25 PV ou plus.</p>`) : `<p style="color:var(--doux);text-align:center">${S.gardien ? 'Tu étais devant le Gardien !' : `Il restait ${S.cols.reduce((t, c) => t + c.length, 0)} monstres.`} Astuce : vide d’abord les monstres qui frappent fort, et garde le creuset pour les sceaux difficiles.</p>`}
-    ${gagne ? `<p style="text-align:center">✨ +5 éclats de ${herosS(S).nom}${objet ? ` · 🎒 <b>${objet}</b> rejoint ton armurerie` : ''}</p>` : ''}
+    ${gagne && S.flash !== 'libre' ? `<p style="text-align:center">✨ +5 éclats de ${herosS(S).nom}${objet ? ` · 🎒 <b>${objet}</b> rejoint ton armurerie` : ''}</p>` : ''}
     <p style="text-align:center;color:var(--doux);font-size:.9em">Meilleur score : ${D.meilleur} · ${D.victoires} victoire${D.victoires > 1 ? 's' : ''} sur ${D.parties}</p>
     <button class="go" onclick="fenetre('');S=null;accueil()">Retour à l’entrée de la crypte</button>`);
 }
@@ -561,7 +563,7 @@ function defCrypte() {
   const D = lire(), j = D.jours[jour()], vj = C.VARIANTES[C.varianteDuJour('c' + jour())], rj = C.REGLES[C.regleDuJour('c' + jour())];
   const E = lireD(), pg = partieGardee(), dg = descenteGardee(), rjD = C.REGLES[C.regleDuJour('descente-' + jour())];
   const mesB = Object.keys(E.breloques).filter(k => E.breloques[k] > 0);
-  return { jeu:'crypte', titre:'🪦 La Crypte aux Sceaux', retour:'menu.html', regles:"CFG.mode==='descente'?descenteRegles():regles()",
+  return { jeu:'crypte', herosId:() => choixH, paliers:m => m === 'hasard' || m === 'descente' ? 'recolte' : null, paliersMode:m => m === 'descente' ? 'descente' : 'crypte', /* 29/11 lot 1 : jour et flash = équitables (famille 1) */ titre:'🪦 La Crypte aux Sceaux', retour:'menu.html', regles:"CFG.mode==='descente'?descenteRegles():regles()",
     heros:() => choixHerosHTML('accueil'),
     fiche:() => `${haInfo(choixH) ? `⚔ <b>${haEsc(haInfo(choixH).nom)}</b>, ${haEsc(haInfo(choixH).titre)} · la voie de ${HER[vJ()].n}.<br>` : ''}⚡ <b>${C.POUVOIRS[vJ()].n}</b> : ${C.POUVOIRS[vJ()].d}<br>❤ ${C.PV_HEROS} PV dans la crypte.<br>✨ ${texteBonus(pJ())}`,
     modes:[

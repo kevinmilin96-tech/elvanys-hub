@@ -271,14 +271,14 @@ let SUIVI_COUPS = 0.7, FD_MAX = 2; // simulateur 27/11 soir (héros façon Fez :
 let SUIVI_FORCE = 0.75, SUIVI_SCEAU = 3; // simulateur : héros montés 87-89 % (débutant 82 %)
 function nouvelle(heros, graine, bonus = {}, opts = {}) {
   const R = rng(graine); let n = 0;
-  // 15/11 soir : les monstres suivent la force du héros (bonus.fs, voir heros-etoiles.js) : +1 de force par tranche de 0,5
+  // 15/11 soir : les monstres suivent la force du héros (bonus.fs, voir heros-etoiles.js) : +round((fs − 1) × SUIVI_FORCE) de force (0,75 : ≈ +1 par 1,33 de force suivie) [commentaire remis d'accord le 29/11]
   const fsPlus = Math.max(0, Math.round(((bonus.fs || 1) - 1) * SUIVI_FORCE));
   const etage = opts.etage || 0, plus = Math.max(0, etage - 1) + fsPlus;
   const cols = [];
   if (opts.gardien !== 'seul') {
     const plan = opts.cols || (opts.variante && VARIANTES[opts.variante] ? VARIANTES[opts.variante].plan : Array.from({ length:NB_COL }, () => [4, 3, 2, 1]));
     const fv = opts.variante && VARIANTES[opts.variante] ? VARIANTES[opts.variante].force || 0 : 0;
-    // 15/11 soir : les monstres suivent aussi par leurs SCEAUX (un héros très monté a plus de dés) : +1 sceau par tranche de 1,5 de force, 3 au plus
+    // 15/11 soir : les monstres suivent aussi par leurs SCEAUX (un héros très monté a plus de dés) : +1 sceau « ≥ » par tranche de SUIVI_SCEAU = 3 de force au-dessus de 1 (le 1er à fs 4), 3 au plus [29/11]
     const fsSceaux = Math.min(3, Math.floor(((bonus.fs || 1) - 1) / SUIVI_SCEAU));
     for (const p of plan) { const col = p.map(niv => { const c = carte(R, niv, n++, plus + (niv >= 3 ? fv : 0)); for (let k = 0; k < fsSceaux; k++) c.sceaux.push(sceau('min', 3 + Math.min(2, niv >> 1))); return c; }); if (col.length) col[col.length - 1].vue = true; cols.push(col); }
     // 15/11 soir : des cartes spéciales cachées dans les colonnes (jamais au fond ni sur le dessus)

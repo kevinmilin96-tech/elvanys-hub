@@ -39,6 +39,7 @@
 <script src="musique.js?v=770d391164"></script>
 <script src="rang.js?v=4410d7b6ab"></script>
 <script src="heros-etoiles.js?v=76b0ade11d"></script>
+<script src="paliers.js"></script>
 <script src="configurateur.js?v=4c1cf7d25b"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script src="donnees.js?v=911da28260"></script>
@@ -126,7 +127,7 @@ function combatChasse(mort) { const C = lireChasse(); if (essaisRestants(C) <= 0
 // au retour du combat : le résultat
 function retour() {
   const run = lireOdyssee(); if (!run || !run.combat || !run.combat.resultat || !run.epreuve) return;
-  const res = run.combat.resultat, E = run.epreuve, h = haEsc(odyNom(run)), cle = odyChoix(run); ecrireOdyssee(null); // 15/11 soir : héros d'aventure compris
+  const res = run.combat.resultat, E = run.epreuve, h = haEsc(odyNom(run)), cle = odyChoix(run), odyProgId = odyProg(run); ecrireOdyssee(null); // 15/11 soir : héros d'aventure compris
   if (E.type === 'tour') {
     const T = lireTour();
     if (res.gagne && E.etage === T.etage) {
@@ -139,7 +140,7 @@ function retour() {
     const C = lireChasse(), d = res.degats || 0, mort = !E.chasse; let gains = [];
     if (mort) { C.mortMax = Math.max(C.mortMax, d); if (d >= 999 && !C.tue) { C.tue = true; C.aRec.push('tue'); gains.push('le boss est tombé'); } }
     else { C.meilleur = Math.max(C.meilleur, d); PALIERS.forEach(([s], i) => { if (C.meilleur >= s && !C.paliers.includes(i)) { C.paliers.push(i); C.aRec.push(i); gains.push(`${s} dégâts`); } }); }
-    localStorage.setItem(CHASSE_CLE, JSON.stringify(C)); guildeEvt('chasse', d);
+    localStorage.setItem(CHASSE_CLE, JSON.stringify(C)); guildeEvt('chasse', d, { heros:odyProgId, voie:run.heros }); // 29/11 : + 2 éclats du héros
     if (res.defiOk && typeof donneRessources === 'function') donneRessources(30, 0); // l'or du défi du combat (il était annoncé mais perdu)
     RESULTAT = `<div class="res">🎯 <b>${d} dégâts</b> avec ${h}${mort ? ' (jusqu’à la mort)' : ''}.${gains.length ? ` ${gains.join(', ')} ! <b>🎁 À récupérer dans le carnet</b> (cette semaine).` : ''}</div>`;
   }
@@ -150,7 +151,7 @@ dessine = function () {
   document.querySelector('.onglets').style.display = 'none'; document.querySelectorAll('.haut > a, .haut > h1').forEach(e => e.style.display = 'none'); document.querySelector('.haut').style.justifyContent = 'flex-end';
   const T = lireTour(), e = etageTour(T.etage), C = lireChasse(), b = bossSemaine(), r = essaisRestants(C), res = RESULTAT;
   const mode = CFG.def && CFG.def.jeu === 'epreuves' ? CFG.mode : ONG;
-  CFG.ouvre({ jeu:'epreuves', racine:'app', titre:'🏯 Les épreuves', retour:'menu.html', regles:"guideMode('epreuves', true)",
+  CFG.ouvre({ jeu:'epreuves', herosId:() => HEROS_CHOISI, paliers:'recolte', paliersMode:m => m === 'tour' ? 'tour' : 'chasse', /* 29/11 lot 1 */ racine:'app', titre:'🏯 Les épreuves', retour:'menu.html', regles:"guideMode('epreuves', true)",
     heros:() => herosHTML().replace(/^<div class="heros">/, '').replace(/<\/div>$/, ''),
     fiche:() => `⚔ <b>${nomChoisi()}</b> · record à la Tour : étage ${T.records[HEROS_CHOISI] || '—'}<br>Tes étoiles et ton équipement comptent ici. Perdre ne coûte rien.`,
     modes:[

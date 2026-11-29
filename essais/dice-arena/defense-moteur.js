@@ -589,7 +589,7 @@ function apparitionsD(D) {
     if (elite) { m.elite = true; m.dg = Math.round(M.dg * ELITE.dg); const ps = Object.keys(POUVOIRS_ELITE).filter(k => !(k === 'regen' && M.regen) && !(k === 'meneur' && M.etendard)); m.pouv = ps[Math.floor(D.rng() * ps.length)]; }
     D.monstres.push(m); });
   D.pas++;
-  if (D.pas >= V.length) { if (!D.degatsVague) D.sansDegats++; D.vague++; if (D.heros === 'aldric') D.porte = Math.min(D.porteMax, D.porte + REG.aldric.porteVague); if (typeof guildeEvt === 'function' && D.vague > (D.xpDes || 0)) { guildeEvt('defense_vague', 1); if (DIFFS_D[diffD(D)].xp && typeof gagneXP === 'function' && typeof XP_EVT !== 'undefined') gagneXP(Math.round(XP_EVT.defense_vague * DIFFS_D[diffD(D)].xp), 'Vague tenue en Difficile'); } /* 27/11 : reparti d'un point de sauvegarde, les vagues déjà récompensées ne redonnent rien */ D.pas = 0; D.repit = DEF.repit; if (D.vague < VAGUES.length || D.sansFin) D.choix = tirageBonus(D); }
+  if (D.pas >= V.length) { if (!D.degatsVague) D.sansDegats++; D.vague++; if (D.heros === 'aldric') D.porte = Math.min(D.porteMax, D.porte + REG.aldric.porteVague); if (typeof guildeEvt === 'function' && D.vague > (D.xpDes || 0)) { guildeEvt('defense_vague', 1, { heros:D.av || D.heros, voie:D.heros }); /* 29/11 : + 1 éclat du héros (heros-etoiles.js) */ if (DIFFS_D[diffD(D)].xp && typeof gagneXP === 'function' && typeof XP_EVT !== 'undefined') gagneXP(Math.round(XP_EVT.defense_vague * DIFFS_D[diffD(D)].xp), 'Vague tenue en Difficile'); } /* 27/11 : reparti d'un point de sauvegarde, les vagues déjà récompensées ne redonnent rien */ D.pas = 0; D.repit = DEF.repit; if (D.vague < VAGUES.length || D.sansFin) D.choix = tirageBonus(D); }
 }
 function finTourD(D) {
   if (D.fini) return;

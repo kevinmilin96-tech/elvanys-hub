@@ -67,7 +67,7 @@ function fhInfo(id) {
   const a = typeof avTrouve === 'function' ? avTrouve(id) : null; if (!a) return null;
   return { nom:a.nom, titre:avTitre(a), c:a.couleur, img:avPortrait(a), secours:avPortraitSecours(a), pvBase:avStatsBase(a).pv, av:a };
 }
-const fhPuissance = id => { const I = fhInfo(id); return I ? (I.av ? avPuissance(I.av) : puissanceHeros(id, I.pvBase)) : 0; };
+const fhPuissance = id => fhInfo(id) ? puissanceHeros(id) : 0; // 29/11 : la même Puissance pour tous les héros (paliers.js)
 const fhImg = (I, px) => `<img src="${I.img}" onerror="this.onerror=null;this.src='${I.secours}'" alt="" ${px ? `style="width:${px}px;height:${px}px;border-radius:50%;object-fit:cover"` : ''}>`;
 // 15/11 soir : les icônes peintes (ui/heros/<nom>.webp) ; si une image manque, l'émoji reste
 const fhIco = (nom, e, t) => `<img src="ui/heros/${nom}.webp?v=1" alt="" style="width:${t || '1.3em'};height:${t || '1.3em'};object-fit:contain;vertical-align:middle;filter:drop-shadow(0 1px 2px #000a)" onerror="this.replaceWith(document.createTextNode('${e}'))">`;
@@ -88,7 +88,7 @@ function ficheHerosHTML(id) {
       <div class="fh-centre" id="fh-portrait">${fhImg(I)}<b>${I.nom}</b><small>${I.titre}</small>${typeof PW_CLASSES !== 'undefined' && typeof classeDe === 'function' && PW_CLASSES[classeDe(id)] ? `<br><small style="color:#f3c96b">${PW_CLASSES[classeDe(id)].e} ${PW_CLASSES[classeDe(id)].n} · ${PW_CLASSES[classeDe(id)].d}</small>` : ''}<br><span class="fh-rang">${R.n}</span>${typeof avTrouve === 'function' && avTrouve(id) && typeof avMaj === 'function' ? `<br><button style="margin-top:8px;font-size:.85em;padding:6px 12px;background:#2a2550;color:#f1ecff;border:1px solid #6a5fb0;border-radius:10px;font-family:inherit" onclick="fhApparence('${id}')">🎭 Changer d’apparence</button>` : ''}</div>
       <div class="fh-col">${['torse', 'pieds', 'talisman'].map(k => slot(EQ_CASES.find(c => c.k === k))).join('')}</div>
     </div>
-    <div class="fh-puiss">✊ ${fhPuissance(id)}</div>
+    <div class="fh-puiss" onclick="typeof Paliers!=='undefined'&&Paliers.explique('${id}')" style="cursor:pointer">⚡ Puissance ${fhPuissance(id)}${typeof Paliers !== 'undefined' ? `<small style="display:block;font-size:.55em;color:#c9c1ea;font-weight:normal">${Paliers.ligne(id)}</small>` : ''}</div>
     <div class="fh-stats">
       <div><b>${H.niv}</b><span>Niveau</span></div><div><b>${pvTot}</b><span>❤ PV</span></div><div><b>${S.att}</b><span>⚔ Attaque</span></div><div><b>${S.def}</b><span>🛡 Défense</span></div>
       <div><b>${S.agi}</b><span>🥾 Agilité</span></div><div><b>${S.bouclier}</b><span>🛡 Bouclier</span></div><div><b>${S.pc}</b><span>◆ PC</span></div><div><b>${S.relance + S.des + S.main}</b><span>🎲 Bonus</span></div>

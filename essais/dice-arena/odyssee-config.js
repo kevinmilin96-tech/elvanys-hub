@@ -40,7 +40,7 @@ function odyCfgAsc(acte) { const M = ascMax(acte); return M ? [{ k:'asc', titre:
 function defOdyssee() {
   const A = actesFaits(), ij = odyCfgIleJour();
   const mesO = (() => { try { return JSON.parse(localStorage.getItem(RECORDS_CLE) || '[]'); } catch (e) { return []; } })();
-  return { jeu:'odyssee', racine:'app', titre:'⛵ L’Odyssée', retour:'menu.html', regles:"location.href='odyssee-regles.html'", plusieurs:true,
+  return { jeu:'odyssee', herosId:() => choixOdy, paliers:m => m === 'jour' ? null : 'aventure', paliersMode:m => m === 'saison' ? 'odyssee' : 'odyssee-' + m, /* 29/11 lot 1 : l'île du jour = la même pour tous */ racine:'app', titre:'⛵ L’Odyssée', retour:'menu.html', regles:"location.href='odyssee-regles.html'", plusieurs:true,
     heros:() => ORDRE.map(id => id === 'zephine' && !ZOK() ? `<button disabled><img src="${IMG(id)}" alt="" style="filter:grayscale(1)">🔒 ${HEROS[id].nom}<br><small>Fais le tutoriel</small></button>`
         : `<button class="${choixOdy === id ? 'on' : ''}" onclick="odyCfgChoisit('${id}')"><img src="${IMG(id)}" alt="">${HEROS[id].nom}</button>`).join('')
       + (typeof haListe === 'function' ? haListe().map(a => haInfo('av:' + a.id)).filter(Boolean).map(i => i.voie === 'zephine' && !ZOK() ? ''
