@@ -122,7 +122,7 @@ const eqPlafond = () => (typeof Paliers !== 'undefined' && Paliers.plafondNiv) ?
 const eqNivMaxC = p => Math.min(eqNivMax(p), Math.max(p.niv || 1, eqPlafond())); // ce qu'on peut atteindre AUJOURD'HUI (jamais moins que le +N déjà là)
 const eqPlafondBloque = p => eqPlafond() < eqNivMax(p) && (p.niv || 1) >= eqPlafond(); // bloquée par le palier (et pas par sa rareté)
 function eqPlafondTexte() { if (typeof Paliers === 'undefined') return ''; const k = Paliers.plafondK(), s = Paliers.TABLE[k];
-  return `Plafond de ton palier le plus haut (${Paliers.nom(k)}) : +${eqPlafond()}.${s ? ` Ouvre le palier ${s.n} (Puissance ${s.req}, ou bats son Gardien) pour monter jusqu’à +${Paliers.nivMax(s)}.` : ''}`; }
+  return `Plafond de ton palier le plus haut (${Paliers.nom(k)}) : +${eqPlafond()}.${s ? ` Ouvre le palier ${s.n} (Puissance ${s.req}) pour monter jusqu’à +${Paliers.nivMax(s)}.` : ''}`; }
 function eqValeur(st, r, niv) {
   if (st === 'pv') return 2 + 2 * niv + 3 * r;
   if (st === 'def') return 1 + Math.floor((niv - 1) / 4) + (r >= 2 ? 1 : 0) + (r >= 4 ? 1 : 0);
@@ -178,7 +178,7 @@ function amelioPiece(pid) {
   const s = avSac(), p = s.pieces.find(x => x.id === pid); if (!p) return 'Pièce introuvable.';
   const qui = porteurDe(pid), n = qui ? nivPorte(qui, p) : p.niv; // portée : c'est la CASE du héros qui monte
   if (n >= eqNivMax(p)) return 'Niveau maximum pour cette rareté : fusionne-la pour monter plus haut.';
-  if (n >= eqPlafond()) return '🏔 ' + eqPlafondTexte(); // 29/11 (lot 4) : le plafond du palier const c = eqPrixAmelio(Object.assign({}, p, { niv:n })); if (s.or < c) return `Il faut ${c} pièces d’or.`;
+  if (n >= eqPlafond()) return '🏔 ' + eqPlafondTexte(); /* 29/11 (lot 4) : le plafond du palier */ const c = eqPrixAmelio(Object.assign({}, p, { niv:n })); if (s.or < c) return `Il faut ${c} pièces d’or.`;
   s.or -= c;
   // 29/11 : on améliore ce qui fait le +N : la pièce si son +N est le plus haut, sinon la case du héros
   if (qui && lvCase(qui, p.slot) >= p.niv) { avSacEcrire(s); const d = lireEtoiles(), h = etatHerosE(d, qui); h.lv = h.lv || {}; h.lv[p.slot] = n + 1; ecrireEtoiles(d); }
@@ -339,7 +339,7 @@ const REL_PLAFOND_POU = 10;
 function armurerieAjoute(k, silence, palier) {
   if (typeof localStorage === 'undefined' || !EQUIP[k]) return; const d = lireEtoiles(), avant = niveauEquip(k);
   if (palier && typeof Paliers !== 'undefined' && (d.armurerie[k] || 0) >= Paliers.relMax(palier)) { d.poussiere = (d.poussiere || 0) + REL_PLAFOND_POU; ecrireEtoiles(d);
-    if (!silence && typeof annonceRang === 'function') annonceRang(`🏔 ${EQUIP[k][2]} : déjà au maximum du palier ${Paliers.par(palier).n} · +${REL_PLAFOND_POU} 🔹 à la place`); return 'plafond'; } d.armurerie[k] = (d.armurerie[k] || 0) + 1; ecrireEtoiles(d);
+    if (!silence && typeof annonceRang === 'function') annonceRang(`🏔 ${EQUIP[k][2]} : déjà au maximum du palier ${Paliers.par(palier).n} · +${REL_PLAFOND_POU} 🔹 à la place`); return 'plafond'; } d.armurerie[k] = (d.armurerie[k] || 0) + 1; ecrireEtoiles(d);
   const apres = niveauEquip(k); if (!silence && typeof annonceRang === 'function') annonceRang(apres > avant ? `⚒ ${EQUIP[k][2]} fusionne : ${'★'.repeat(apres)} !` : `🎒 ${EQUIP[k][2]} rejoint ton armurerie`, apres > avant);
 }
 const RELIQUES_PL = { arme:'Relique d’arme', armure:'Relique d’armure', talisman:'Relique-talisman' };
