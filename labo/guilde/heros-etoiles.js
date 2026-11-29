@@ -223,8 +223,38 @@ function statsHeros(id) {
   S.att += (n >= 100 ? 1 : 0) + (n >= 200 ? 1 : 0); S.def += (n >= 50 ? 1 : 0) + (n >= 150 ? 1 : 0) + (n >= 250 ? 1 : 0); S.agi += n >= 120 ? 1 : 0;
   if (r >= 1) S.pv += 6; if (r >= 3) S.bouclier += 2; if (r >= 5) S.pc += 1; if (r >= 7) S.pv += 10; if (r >= 9) S.relance += 1; if (r >= 12) S.main += 1; if (r >= 14) { S.att += 1; S.bouclier += 2; }
   if (typeof localStorage !== 'undefined') Object.values(equipementDe(id)).filter(Boolean).forEach(p => Object.entries(eqStats(p)).forEach(([k, v]) => { S[k] += v; }));
+  const PB = parangonBonus(id); Object.keys(PB).forEach(k => { S[k] += PB[k]; }); // 29/11 : le Parangon (pas dans le Duel : le Duel ne lit jamais statsHeros)
   return S;
 }
+// ----------------------------------------------------------------------------------------------- LE PARANGON (29/11, inspiration Diablo 3 et 4)
+// Quand les 4 emplacements de pouvoirs sont au rang 10 (pouvoirs-heros.js), les points de niveau en trop vont dans le Parangon, sans fin.
+// 4 lignes ; 1 point = 1 cran. Rendements doux : les 20 premiers crans d'une ligne comptent en entier, du 21e au 60e à moitié, au-delà au quart.
+// Chaque ligne donne un vrai bonus entier (ce que les combats savent lire), au fil des paliers ; la barre de la ligne montre l'avance vers le prochain.
+// Stockage : guilde-etoiles → heros[id].pw.par = { vie, force, garde, elan } ; pw.parPlus (points reçus aux Échanges), pw.parMoins (points donnés).
+const PAR_LIGNES = [
+  { k:'vie', e:'❤', n:'Vie', pas:1, d:'+1 % de tes PV de départ par cran' },
+  { k:'force', e:'⚔', n:'Force', pas:8, d:'+1 aux dégâts tous les 8 crans' },
+  { k:'garde', e:'🛡', n:'Garde', pas:5, d:'+1 de bouclier au début de chaque combat tous les 5 crans' },
+  { k:'elan', e:'✨', n:'Élan', pas:12, d:'tous les 12 crans : +1 relance, puis +1 PC au début du combat, à tour de rôle' },
+];
+const parEffectif = c => Math.min(c, 20) + Math.min(Math.max(c - 20, 0), 40) / 2 + Math.max(c - 60, 0) / 4;
+const parCrans = id => { if (typeof localStorage === 'undefined') return {}; try { const h = lireEtoiles().heros[id]; return (h && h.pw && h.pw.par) || {}; } catch (e) { return {}; } };
+const parTotal = id => Object.values(parCrans(id)).reduce((t, v) => t + (v | 0), 0);
+const pvBaseDe = id => { if (PV_BASE[id]) return PV_BASE[id]; try { const a = typeof avTrouve === 'function' ? avTrouve(id) : null; if (a && PV_BASE[a.voie]) return PV_BASE[a.voie]; } catch (e) {} return 44; };
+// le bonus d'une ligne pour un nombre de crans : { pv, att, bouclier, relance, pc } + l'avance vers le prochain palier (0 à 1)
+function parLigneBonus(k, c, id) {
+  const E = parEffectif(c | 0), L = PAR_LIGNES.find(x => x.k === k), B = {};
+  if (k === 'vie') { B.pv = Math.floor(pvBaseDe(id) * E / 100); return { B, avance:(pvBaseDe(id) * E / 100) % 1 }; }
+  const n = Math.floor(E / L.pas), avance = (E % L.pas) / L.pas;
+  if (k === 'force') B.att = n; else if (k === 'garde') B.bouclier = n; else if (k === 'elan') { B.relance = Math.ceil(n / 2); B.pc = Math.floor(n / 2); }
+  return { B, avance };
+}
+function parangonBonus(id) {
+  const C = parCrans(id), T = {};
+  PAR_LIGNES.forEach(L => { if (!C[L.k]) return; const { B } = parLigneBonus(L.k, C[L.k], id); Object.keys(B).forEach(x => { if (B[x]) T[x] = (T[x] || 0) + B[x]; }); });
+  return T;
+}
+const parTexteBonus = B => [B.pv && `❤ +${B.pv} PV`, B.att && `⚔ +${B.att} dégât${B.att > 1 ? 's' : ''}`, B.bouclier && `🛡 +${B.bouclier} bouclier`, B.relance && `🎲 +${B.relance} relance${B.relance > 1 ? 's' : ''}`, B.pc && `◆ +${B.pc} PC`].filter(Boolean).join(' · ');
 const PV_BASE = { maelle:44, aldric:47, pip:35, oria:44, gorm:47, zephine:44 };
 function puissanceHeros(id, pvBase) {
   const S = statsHeros(id), pv = (pvBase || (typeof HEROS !== 'undefined' && HEROS[id] && HEROS[id].pv) || PV_BASE[id] || 15) + S.pv;
@@ -289,9 +319,59 @@ function remetAZero(id) {
   EQ_CASES.forEach(c => { const pid = h.gear[c.k]; const p = pid && s.pieces.find(x => x.id === pid); if (p) { p.niv = Math.min(eqNivMax(p), Math.max(p.niv, (h.lv || {})[c.k] || 0)); if (h.lv) delete h.lv[c.k]; } h.gear[c.k] = null; });
   s.or += B.or; d.poussiere = (d.poussiere || 0) + B.pou; d.libres = (d.libres || 0) + B.ec;
   h.niv = 1; h.rang = 0; h.n = 0;
-  if (h.pw) { h.pw.rangs = {}; if (typeof avTrouve === 'function' && avTrouve(id)) { ['groupe', 'solo'].forEach(k => { if (h.pw[k]) delete h.pw[k].passif; }); h.pw.repriseT = 1; } }
+  if (h.pw) { h.pw.rangs = {}; delete h.pw.par; if (typeof avTrouve === 'function' && avTrouve(id)) { ['groupe', 'solo'].forEach(k => { if (h.pw[k]) delete h.pw[k].passif; }); h.pw.repriseT = 1; } }
   avSacEcrire(s); ecrireEtoiles(d);
   if (typeof avMaj === 'function' && typeof avTrouve === 'function' && avTrouve(id)) avMaj(id, a => { a.bonus = [0, 0, 0, 0, 0, 0]; a.talents = {}; });
   try { localStorage.setItem(ZERO_CLE, jourZero()); } catch (e) {}
+  return 'ok';
+}
+
+// ----------------------------------------------------------------------------------------------- LES ÉCHANGES DU FORGERON (29/11, demande de l'utilisateur)
+// « Dans beaucoup de jeux, chaque ressource contre une autre. » Une valeur par ressource, en pièces d'or (déduite des coûts du jeu),
+// on reçoit 70 % de ce qu'on donne (la perte empêche de tricher en faisant tourner), et chaque échange a une limite par jour (remise à zéro à minuit).
+//   🪙 or = 1 · 🔹 poussière = 2 (on en gagne deux fois moins que d'or, et un niveau en demande deux fois moins : coutNiveau)
+//   ✨ éclat d'un héros = 5 (le Forgeron les change déjà 1 → 2 poussière, soit 80 %) · 💠 éclat de Guilde = 8 (il va sur le héros de son choix)
+//   ⬆ point de compétence (Parangon) : se DONNE seulement en trop (tout au rang 10), vaut 140 ; se REÇOIT au prix du prochain niveau du héros (or + 2 × poussière), ÷ 0,7
+const ECH_TAUX = 0.7, ECH_POINT_DON = 140, ECH_CLE = 'guilde-echanges';
+const ECH_RESS = [
+  { k:'or', e:'🪙', ico:'ress-or', n:'Or', v:1, lot:100 },
+  { k:'pou', e:'🔹', ico:'ress-poussiere', n:'Poussière de rune', v:2, lot:50 },
+  { k:'eclat', e:'✨', ico:'ress-eclat-heros', n:'Éclats du héros', v:5, lot:20, heros:true },
+  { k:'guilde', e:'💠', ico:'ress-eclats', n:'Éclats de Guilde', v:8, lot:10 },
+  { k:'point', e:'⬆', ico:'ress-point', n:'Point de compétence', v:ECH_POINT_DON, lot:1, heros:true },
+];
+const ECH_MAX = (de, vers) => vers === 'point' ? 1 : de === 'point' ? 3 : 5; // fois par jour
+const echJour = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function echCompte() { let o; try { o = JSON.parse(localStorage.getItem(ECH_CLE) || '{}'); } catch (e) { o = {}; } if (o.j !== echJour()) o = { j:echJour(), n:{} }; return o; }
+const echFaits = (de, vers) => echCompte().n[de + '>' + vers] || 0;
+function echStock(k, hid) {
+  if (k === 'or') return avSac().or; const d = lireEtoiles();
+  if (k === 'pou') return d.poussiere || 0; if (k === 'guilde') return d.libres || 0;
+  if (k === 'eclat') return hid ? etatH(hid).e || 0 : 0;
+  if (k === 'point') return hid && typeof toutAuMax === 'function' && toutAuMax(hid) ? pointsPouvoirs(hid) : 0;
+  return 0;
+}
+// l'offre : combien on donne pour un échange, combien on reçoit
+function echOffre(de, vers, hid) {
+  const A = ECH_RESS.find(r => r.k === de), B = ECH_RESS.find(r => r.k === vers); if (!A || !B || de === vers) return null;
+  if ((A.heros || B.heros) && !hid) return null;
+  let donne, recoit;
+  if (vers === 'point') { const c = coutNiveau(Math.max(1, niveauH(hid) || 1)), V = c.or + 2 * c.pou; recoit = 1; donne = Math.ceil(V / ECH_TAUX / A.v); }
+  else { donne = A.lot; recoit = Math.floor(donne * A.v * ECH_TAUX / B.v); }
+  const faits = echFaits(de, vers), max = ECH_MAX(de, vers), stock = echStock(de, hid);
+  return { A, B, donne, recoit, faits, max, reste:max - faits, stock, possible:Math.min(max - faits, Math.floor(stock / donne)) };
+}
+function echFaire(de, vers, hid, fois = 1) {
+  const O = echOffre(de, vers, hid); if (!O) return 'Échange impossible.';
+  if (de === 'point' && !(typeof toutAuMax === 'function' && toutAuMax(hid))) return 'Seuls les points en trop se changent : mets d’abord les 4 pouvoirs au rang 10.';
+  fois = Math.min(fois | 0, O.possible); if (fois <= 0) return O.reste <= 0 ? 'Limite du jour atteinte : reviens demain.' : 'Pas assez à donner.';
+  const tot = O.donne * fois, gain = O.recoit * fois, mod = (k, n) => {
+    if (k === 'or') { const s = avSac(); s.or = Math.max(0, s.or + n); avSacEcrire(s); return; }
+    if (k === 'point') { for (let i = 0; i < Math.abs(n); i++) n < 0 ? parDonnePoint(hid) : parRecoitPoint(hid); return; }
+    const d = lireEtoiles();
+    if (k === 'pou') d.poussiere = Math.max(0, (d.poussiere || 0) + n); else if (k === 'guilde') d.libres = Math.max(0, (d.libres || 0) + n); else if (k === 'eclat') { const h = etatHerosE(d, hid); h.e = Math.max(0, (h.e || 0) + n); }
+    ecrireEtoiles(d); };
+  mod(de, -tot); mod(vers, gain);
+  const C = echCompte(); C.n[de + '>' + vers] = (C.n[de + '>' + vers] || 0) + fois; try { localStorage.setItem(ECH_CLE, JSON.stringify(C)); } catch (e) {}
   return 'ok';
 }

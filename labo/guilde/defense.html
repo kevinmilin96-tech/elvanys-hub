@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-090844"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-100354"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -21,6 +21,11 @@
   .entete { display:flex; gap:6px; align-items:center; background:#1e1838; border-radius:12px; padding:5px 7px; font-size:.82em; }
   .entete img { width:40px; height:40px; border-radius:50%; object-fit:cover; border:2px solid var(--or); }
   .entete .bloc { flex:1; }
+  /* 29/11 (l'utilisateur) : Porte et Ultime l'une sous l'autre, les 4 icônes dans un seul bouton ☰ */
+  .entete .pile { flex:1; display:flex; flex-direction:column; gap:6px; min-width:0; } .entete .pile .bloc { flex:none; }
+  .entete .droiteD { display:flex; flex-direction:column; align-items:flex-end; gap:4px; } .entete .droiteD .p { white-space:nowrap; }
+  .menuD { width:38px; height:38px; border-radius:50%; padding:0; font-size:20px; line-height:1; background:#2a2650; color:#f3c96b; border:2px solid #f3c96b88; cursor:pointer; }
+  .menuDL button { display:flex; align-items:center; gap:10px; width:100%; margin:8px 0; padding:12px 14px; text-align:left; font:inherit; font-size:1.05em; color:#f1ecff; background:#1c1838; border:1px solid #4b4580; border-radius:12px; cursor:pointer; }
   .barre { height:9px; background:#0007; border-radius:6px; overflow:hidden; margin-top:2px; } .barre i { display:block; height:100%; background:linear-gradient(90deg, #c0392b, #f39c12); transition:width .4s; }
   .jauge i { background:linear-gradient(90deg, #6b2bd9, #f3c96b); }
   .p { display:inline-block; background:#0006; border-radius:9px; padding:1px 6px; margin-right:3px; }
@@ -199,14 +204,14 @@
 <body>
 <div id="app"></div>
 <div id="fen"></div>
-<script src="guide.js?v=ceb10204e9"></script>
+<script src="guide.js?v=ec1d97f2b8"></script>
 <script src="cartes.js?v=68497176d5"></script>
 <script src="musique.js?v=770d391164"></script>
 <script src="rang.js?v=4410d7b6ab"></script>
-<script src="heros-etoiles.js?v=33eeb50536"></script>
+<script src="heros-etoiles.js?v=d765d7c872"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="attente.js?v=4d257f32f6"></script>
-<script src="defense-moteur.js?v=c727775a47"></script>
+<script src="defense-moteur.js?v=b4a8bfccc5"></script>
 <script src="configurateur.js?v=4c1cf7d25b"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script>
@@ -367,10 +372,9 @@ function rendu() {
   GM.retour(null); // 22/11 : la partie commence
   app.innerHTML = `
   <div class="entete"><button class="ultB ${ultimePretD(D) ? 'pret' : ''}" onclick="confirmeUltime()" title="Ultime">${imgD()}</button>
-    <div class="bloc">🚪 Porte <b>${D.porte}</b>/${D.porteMax}<div class="barre"><i style="width:${D.porte / D.porteMax * 100}%"></i></div></div>
-    <div class="bloc blocU ${ultimePretD(D) ? 'pret' : ''}" onclick="confirmeUltime()">⚡ ${ultimePretD(D) ? `<b>Ultime prêt !</b>${D.jaugeRes ? ` <small>+${D.jaugeRes} d’avance</small>` : ''}` : `Ultime ${D.jauge}/${DEF.jaugeMax}`}<div class="barre jauge"><i style="width:${Math.min(100, D.jauge / DEF.jaugeMax * 100)}%"></i></div></div>
-    <div class="bas icones"><button onclick="toutesTours()" title="Les tours">🏰</button><button onclick="regles()" title="Règles">📜</button><button onclick="journal()" title="Journal">📖</button><button onclick="quitter()" title="Quitter">⌂</button></div>
-    <div style="text-align:right"><span class="p" title="${DIFFS_D[diffD(D)].n}">${DIFFS_D[diffD(D)].e} 🌊 ${D.sansFin ? `${D.vague + 1} ♾` : `${Math.min(D.vague + 1, VAGUES.length)}/${VAGUES.length}`}</span><br><span class="p">◆ ${D.pc} PC</span></div></div>
+    <div class="pile"><div class="bloc">🚪 Porte <b>${D.porte}</b>/${D.porteMax}<div class="barre"><i style="width:${D.porte / D.porteMax * 100}%"></i></div></div>
+      <div class="bloc blocU ${ultimePretD(D) ? 'pret' : ''}" onclick="confirmeUltime()">⚡ ${ultimePretD(D) ? `<b>Ultime prêt !</b>${D.jaugeRes ? ` <small>+${D.jaugeRes} d’avance</small>` : ''}` : `Ultime ${D.jauge}/${DEF.jaugeMax}`}<div class="barre jauge"><i style="width:${Math.min(100, D.jauge / DEF.jaugeMax * 100)}%"></i></div></div></div>
+    <div class="droiteD"><button class="menuD" onclick="menuD()" title="Menu" aria-label="Menu">☰</button><span class="p" title="${DIFFS_D[diffD(D)].n}">${DIFFS_D[diffD(D)].e} 🌊 ${D.sansFin ? `${D.vague + 1} ♾` : `${Math.min(D.vague + 1, VAGUES.length)}/${VAGUES.length}`}</span><span class="p">◆ ${D.pc} PC</span></div></div>
   ${bandeVague()}
   <div class="zoneP">${PD ? '<div class="plateauD">' : ''}<div class="${PD ? 'cheminD' : 'chemin'}">${chemin.map(({ r, col }) => `<div class="cc ${okPiege(r, col) ? 'ok' : ''} ${besoinCase ? 'vise' : ''}" style="${PD ? posCC(r, col) : ''}" onclick="toucheChemin(event, ${r}, ${col})">${piegeHTML(r, col)}${D.monstres.filter(m => m.row === r && m.col === col).map(m => { const M = MONSTRES[m.t];
       return `<div class="mo ${M.boss ? 'boss' : ''} ${m.elite ? 'elite' : ''} ${m.gel || m.colle > 0 ? 'gele' : ''} ${m.poison > 0 ? 'empoisonne' : ''} ${m.inv ? 'invisible' : ''} ${m.sous ? 'sous' : ''} ${besoinMonstre && !m.sous ? 'cible' : ''}" data-m="${m.id}" onclick="toucheMonstre(${m.id})">${IMG_D[m.t] ? `<img class="e" src="${IMG_D[m.t]}" alt="">` : `<span class="e">${M.e}</span>`}<span class="pv">${m.pv}</span>${tagsM(m)}${m.colle > 0 || m.gel ? `<span class="bloque" title="Bloqué : il ne bougera pas au prochain pas">❄</span>` : ''}</div>`; }).join('')}</div>`).join('')}</div>
@@ -626,15 +630,16 @@ function prevHTML() {
   if (!PD || D.fini) return ''; let P; try { P = previsionD(D); } catch (e) { return ''; }
   const y = (PD.chemin_bas + (PD.dalles[0][1] - PD.dalle[1] / 2)) / 2;
   return P.map((r, col) => { const cls = !r.n ? 'calme' : r.tete ? 'suffit' : 'court';
-    const txt = r.n ? `${icD('def-degats', '⚔')}${r.dg}<span class="sepP">/</span>${icD('def-vie', '❤')}${r.pv}` : `${icD('def-degats', '⚔')}${r.force}`;
+    // 29/11 (l'utilisateur : « ⚔59 / ❤59, je croyais que c'était bloqué ») : la FORCE ENTIÈRE des tours du chemin, sans plafond ; la couleur garde le calcul exact
+    const txt = r.n ? `${icD('def-degats', '⚔')}${r.force}<span class="sepP">/</span>${icD('def-vie', '❤')}${r.pv}` : `${icD('def-degats', '⚔')}${r.force}`;
     return `<div class="prevD ${cls}" style="left:${PD.voies[col]}%;top:${y}%" onclick="expliquePrev(${col})">${txt}</div>`; }).join('');
 }
 function expliquePrev(col) {
   const r = previsionD(D)[col], ic = (k, e) => icD(k, e);
   const corps = !r.n ? `<p>Aucun monstre sur ce chemin pour l’instant.</p><p>${ic('def-degats', '⚔')} Tes tours de ce chemin tirent en tout <b>${r.force}</b> à la fin du tour.</p>`
-    : `<p>${ic('def-degats', '⚔')} À la fin du tour, tes tours retireront <b>${r.dg}&nbsp;PV</b> aux monstres de ce chemin.</p><p>${ic('def-vie', '❤')} Ils ont <b>${r.pv}&nbsp;PV</b> en tout (${r.n} monstre${r.n > 1 ? 's' : ''}).</p>
+    : `<p>${ic('def-degats', '⚔')} La force de tes tours sur ce chemin au prochain tir : <b>${r.force}</b> (tous bonus compris).</p><p>Elles retireront vraiment <b>${r.dg}&nbsp;PV</b> : on ne peut pas retirer plus que la vie des monstres, et l’armure compte.</p><p>${ic('def-vie', '❤')} Ils ont <b>${r.pv}&nbsp;PV</b> en tout (${r.n} monstre${r.n > 1 ? 's' : ''}).</p>
        <p>${r.tete ? `✅ Le premier monstre tombe${r.tombent > 1 ? ` (et ${r.tombent - 1} autre${r.tombent > 2 ? 's' : ''})` : ''} : ce chemin tient.` : `⚠ Le premier monstre ne tombe pas : renforce ce chemin (monte une tour, bâtis-en une, pose un piège).`}</p>`;
-  fenetre(`<h2>Chemin ${col + 1} · les dégâts prévus</h2>${corps}<p class="doux">Tout est compté : niveaux, étoiles, Tours-runes voisines, ton héros, le poison, l’armure des monstres et ce que chaque tour peut voir. Vert : le premier monstre tombe ; orange : pas encore.</p><div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`);
+  fenetre(`<h2>Chemin ${col + 1} · les dégâts prévus</h2>${corps}<p class="doux">La force compte tout : niveaux, étoiles, Tours-runes voisines, ton héros, le poison, et ce que chaque tour peut voir. Pour la couleur, on compte aussi l’armure des monstres : vert, le premier monstre tombe ; orange, pas encore.</p><div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`);
 }
 // 29/11 (demande de l'utilisateur) : LE GLISSER-DÉPOSER des tours. Appui long sur une tour, on la fait glisser, on la lâche :
 // sur une tour pareille qui la touche = fusion (vert) ; sur une case vide = déplacer (bleu) ; sur une autre tour = échanger (violet). Toujours une confirmation
@@ -656,6 +661,7 @@ function finGlisse() { if (!glisse) return; clearTimeout(glisse.tm); if (glisse.
 app.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.rc')) e.preventDefault(); });
 app.addEventListener('pointerdown', e => {
   const rc = e.target.closest && e.target.closest('.rc[data-tour]'); if (!rc || !D || D.fini || attente || enAnim || fen.innerHTML) return;
+  if (D.entr && typeof Entrainement !== 'undefined' && !Entrainement.permet('glisse')) return; // 29/11 : dans l'entraînement, glisser seulement quand Moustache le demande
   if (e.target.closest('.pouvT')) return; // la pastille du pouvoir garde son toucher
   const a = +rc.dataset.c; finGlisse();
   glisse = { a, x0:e.clientX, y0:e.clientY, id:e.pointerId, actif:false, tm:setTimeout(() => debutGlisse(), 320) };
@@ -834,6 +840,7 @@ function fin() {
 function journal() { fenetre(`<h2>📖 Journal</h2><div class="journal">${D.log.map(t => `<div>${t}</div>`).join('')}</div><div class="choixh"><button onclick="fermer()">Fermer</button></div>`); }
 function confirmeAbandonD() { fenetre(`<h2>Abandonner ?</h2><p>La partie en cours sera effacée.</p><div class="choixh"><button onclick="fermer()">Garder</button><button class="or" onclick="fermer();localStorage.removeItem(CLE_EN_COURS);accueil()">✕ Abandonner</button></div>`); }
 function quitter(ok) { if (D && !D.fini && !ok) { fenetre(`<h2>Quitter ?</h2><p>Ta partie est gardée : « Reprendre » à l’accueil de la Défense.</p><div class="choixh"><button onclick="fermer()">Rester</button><button class="or" onclick="quitter(1)">⌂ Quitter</button></div>`); return; } location.href = 'menu.html'; }
+function menuD() { fenetre(`<h2>☰ Menu</h2><div class="menuDL"><button onclick="fermer();toutesTours()">🏰 Les tours</button><button onclick="fermer();regles()">📜 Les règles</button><button onclick="fermer();journal()">📖 Le journal de la partie</button><button onclick="fermer();quitter()">⌂ Quitter la partie</button></div>`); }
 function regles() {
   fenetre(`<h2>📜 La Défense de la porte</h2>
   <p>Les monstres descendent les 3 chemins. À la fin de chaque tour, <b>tes tours tirent</b> sur le monstre le plus avancé de leur colonne, puis <b>les monstres avancent</b>. Celui qui sort du chemin frappe la porte.</p>
@@ -938,7 +945,7 @@ accueil();
 // 13/11 soir : musique
 GM.musique('duel'); GM.bouton();
 </script>
-<script src="entrainement.js?v=de4c95fb9b"></script>
-<script src="defense-entrainement.js?v=1fc7ecf88b"></script>
+<script src="entrainement.js?v=824e2ffe6e"></script>
+<script src="defense-entrainement.js?v=2ffb76c269"></script>
 </body>
 </html>

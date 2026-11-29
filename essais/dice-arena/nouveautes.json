@@ -1,5 +1,9 @@
 [
 {
+"v": "20261129-100354",
+"m": "Défense de la porte : entraînement réparé, dégâts prévus en force entière, bandeau du haut rangé (menu ☰). Le Parangon des pouvoirs quand tout est à 10/10, et les échanges de ressources chez le Forgeron."
+},
+{
 "v": "20261129-090844",
 "m": "Équipement : le +N d'une pièce achetée reste à la pièce ; ta case garde seulement ce que tu as amélioré."
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261128-194544",
 "m": "Entre amis : un vrai bouton « Créer un salon » (dans la porte Entre amis et dans Mes amis)"
-},
-{
-"v": "20261128-194345",
-"m": "Salon des Chroniques : reprends une partie sauvegardée directement depuis le salon, et le choix « avec / sans initiative » se voit enfin"
 }
 ]

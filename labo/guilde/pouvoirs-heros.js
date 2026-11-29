@@ -226,7 +226,22 @@ function pwPourMoteur(id) {
 const coutRang = n => n <= 4 ? 1 : n <= 7 ? 2 : 3;
 const coutJusqua = r => { let t = 0; for (let n = 1; n <= r; n++) t += coutRang(n); return t; };
 const rangsTotal = id => Object.values(pwBrut(id).rangs || {}).reduce((t, v) => t + coutJusqua(v || 0), 0); // points déjà dépensés
-const pointsPouvoirs = id => Math.max(0, nivDe(id) - 1 - rangsTotal(id));
+// 29/11 : le Parangon prend les points en trop (heros-etoiles.js : PAR_LIGNES, parangonBonus) ; les Échanges du Forgeron en ajoutent (parPlus) ou en retirent (parMoins)
+const parDepense = id => Object.values(pwBrut(id).par || {}).reduce((t, v) => t + (v | 0), 0);
+const pointsPouvoirs = id => { const P0 = pwBrut(id); return Math.max(0, nivDe(id) - 1 + (P0.parPlus | 0) - (P0.parMoins | 0) - rangsTotal(id) - parDepense(id)); };
+const toutAuMax = id => { const R = pwBrut(id).rangs || {}; return PW_EMP.every(E => (R[E.k] || 0) >= PW_RANG_MAX); };
+// placer n points dans une ligne du Parangon (seulement quand tout est au rang 10)
+function placerParangon(id, k, n = 1) {
+  if (!classeDe(id)) return 'Héros inconnu.'; if (!toutAuMax(id)) return 'Le Parangon s’ouvre quand les 4 emplacements sont au rang 10.';
+  if (typeof PAR_LIGNES === 'undefined' || !PAR_LIGNES.some(L => L.k === k)) return 'Ligne inconnue.';
+  n = Math.min(n | 0, pointsPouvoirs(id)); if (n <= 0) return 'Plus de point à placer : monte le niveau du héros.';
+  pwEcrit(id, P => { P.par = P.par || {}; P.par[k] = (P.par[k] || 0) + n; }); return 'ok';
+}
+// remise à zéro des crans : gratuite, quand on veut hors partie ; les points reviennent
+function parangonZero(id) { if (!parDepense(id)) return 'Aucun cran placé.'; pwEcrit(id, P => { delete P.par; }); return 'ok'; }
+// les Échanges : donner un point en trop / recevoir un point
+function parDonnePoint(id) { if (!toutAuMax(id)) return 'Seuls les points en trop (tout au rang 10) se donnent.'; if (pointsPouvoirs(id) < 1) return 'Aucun point libre.'; pwEcrit(id, P => { P.parMoins = (P.parMoins | 0) + 1; }); return 'ok'; }
+function parRecoitPoint(id) { if (!classeDe(id)) return 'Héros inconnu.'; pwEcrit(id, P => { P.parPlus = (P.parPlus | 0) + 1; }); return 'ok'; }
 function pwEcrit(id, f) { const d = lireEtoiles(), h = etatHerosE(d, id); h.pw = h.pw || {}; ['groupe', 'solo'].forEach(k => h.pw[k] = h.pw[k] || {}); h.pw.rangs = h.pw.rangs || {}; f(h.pw); ecrireEtoiles(d); }
 // choisir une version (gratuit, hors partie) ; renvoie 'ok' ou une phrase qui dit pourquoi
 function choisirPouvoir(id, pre, emp, v) {
@@ -252,6 +267,6 @@ function nomBuild(id, pre) {
 const PW_VER = { 'oria-ultime-a':2 }; // image refaite = nouvelle adresse
 const pwIcone = (c, emp, d, px) => `<img src="decor/pw-${c}-${emp}-${d.v.toLowerCase()}.webp?v=${PW_VER[c + '-' + emp + '-' + d.v.toLowerCase()] || 1}" alt="" style="width:${px || 34}px;height:${px || 34}px;object-fit:contain;vertical-align:middle;border-radius:8px" onerror="this.replaceWith(document.createTextNode('${d.e}'))">`;
 
-const API = { PW_TALENTS, versionsDe, versionOuverte, estAventurier, repriseTalents, PW_EMP, PW_RANG_MAX, PW_ROLES, PW_CLASSES, PW_COMBOS, POUVOIRS_H, classeDe, pouvoirsDe, pwPourMoteur, pointsPouvoirs, choisirPouvoir, monterRang, coutRang, coutJusqua, prereglagePour, nomBuild, pwIcone, pwOuvert, pwEssai };
+const API = { toutAuMax, placerParangon, parangonZero, parDonnePoint, parRecoitPoint, parDepense, PW_TALENTS, versionsDe, versionOuverte, estAventurier, repriseTalents, PW_EMP, PW_RANG_MAX, PW_ROLES, PW_CLASSES, PW_COMBOS, POUVOIRS_H, classeDe, pouvoirsDe, pwPourMoteur, pointsPouvoirs, choisirPouvoir, monterRang, coutRang, coutJusqua, prereglagePour, nomBuild, pwIcone, pwOuvert, pwEssai };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else Object.assign(racine, API);
 })(typeof window !== 'undefined' ? window : globalThis);
