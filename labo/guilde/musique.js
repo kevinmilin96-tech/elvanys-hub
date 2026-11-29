@@ -510,3 +510,14 @@ const ENTRAINEMENTS = [['duel', 'Le Duel (le tutoriel)', 'duel.html?tuto=1'], ['
   const go = () => { traite(document.body); new MutationObserver(L => L.forEach(m => { if (m.type === 'attributes') traite(m.target); else m.addedNodes.forEach(traite); })).observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:['src', 'style'] }); };
   if (document.body) go(); else addEventListener('DOMContentLoaded', go);
 })();
+
+// 29/11 (l'utilisateur : « j'ai toujours mon ancienne image de Zéphine alors que j'ai choisi la capitaine ») : UN SEUL CHOIX d'apparence.
+// Un portrait de profil choisi AVANT le 28/11 soir n'avait pas habillé les héros d'aventure : on rattrape, une fois, au chargement de chaque page,
+// pour les héros qui n'ont pas encore d'apparence à eux (a.img).
+(function () { try {
+  const p = JSON.parse(localStorage.getItem('guilde-profil') || '{}'), k = p && p.portrait;
+  if (!k || !/^avatar-\d\d$/.test(k)) return;
+  const l = JSON.parse(localStorage.getItem('guilde-aventuriers') || '[]'); let ch = false;
+  l.forEach(a => { if (a && a.id && !a.img) { a.img = k; ch = true; } });
+  if (ch) localStorage.setItem('guilde-aventuriers', JSON.stringify(l));
+} catch (e) {} })();

@@ -1,5 +1,9 @@
 [
 {
+"v": "20261129-070955",
+"m": "Ton héros d'aventure porte partout le portrait choisi dans ton profil, même s'il a été choisi avant."
+},
+{
 "v": "20261129-070208",
 "m": "Le 2e monde du Rempart a ses vraies images : la plage, le Kraken, les monstres pirates et les pièges du décor."
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261128-171950",
 "m": "Chroniques : 3 emplacements de sauvegarde dans ⚙️ Paramètres pour enregistrer et reprendre tes parties"
-},
-{
-"v": "20261128-161658",
-"m": "Chroniques : les 6 héros de base lancent maintenant 4 dés (Gorm 5), plus les dés de leur équipement"
 }
 ]
