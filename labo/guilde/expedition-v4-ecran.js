@@ -411,7 +411,8 @@ accueil = function () {
 depart = function (id) { GM.retour(null); /* 22/11 : le voyage commence */ const i = haInfo(id); X = nouveauVoyage(haVoie(id), typeof flashChoisi !== 'undefined' && flashChoisi ? { mer:'nuages', asc:0, flash:true } : jourChoisi ? { mer:'nuages', asc:0, jour:true } : { mer:merChoisie, asc:ascChoisi }); if (X.flash) { const fm = lireMeta4().flash || {}; X.flashLibre = !!fm[new Date().toISOString().slice(0, 10)]; } // le voyage du jour : le même pour tous (Mer des nuages, sans ascension) X.diff = diffChoisie;
   if (i) { X.av = i.id; const cap = X.plateau.av[1]; if (cap && cap.key === 'capitaine') { cap.n = i.nom; cap.av = i.id; } }
   // 27/11 soir (l'utilisateur : « les modes ne devaient-ils pas s'ajuster à mon personnage ? ») : le héros monté compte aussi en Expédition
-  try { if (typeof bonusHerosPvE === 'function' && typeof forceSuiveuse === 'function') { const hid = X.av || X.heros; appliqueHerosExp(X, bonusHerosPvE(hid), forceSuiveuse(hid)); } } catch (e) { console.warn(e); }
+  // 29/11 (lot 2 du plan des modes, famille 1) : le flash du jour est ÉQUITABLE : capitaine aux stats de base, monstres sans suivi
+  try { if (!X.flash && typeof bonusHerosPvE === 'function' && typeof forceSuiveuse === 'function') { const hid = X.av || X.heros; appliqueHerosExp(X, bonusHerosPvE(hid), forceSuiveuse(hid)); } } catch (e) { console.warn(e); }
   sel = null; sauve(); introVoyage(); };
 function introVoyage() { const R = REGLES_V4[X.regle], B = BOSS_V4[X.boss];
   fenetre(`<h2>⛵ ${MERS[X.mer].e} ${MERS[X.mer].n}</h2><p class="doux">${MERS[X.mer].d}</p>

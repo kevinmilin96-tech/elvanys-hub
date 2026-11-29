@@ -8,7 +8,8 @@
 //           options:(mode)=>[{ k, titre, aide?, verrou?:texte, choix?:[{ v, n, d? }], def? }],
 //           resume:(mode, opts)=>texte, lancer:(mode, opts)=>{},
 //           herosId?:()=>clé du héros choisi (ou tableau : une équipe) → « ⚡ Puissance » sous le choix du héros,
-//           paliers?:'recolte'|'aventure'|(mode)=>…, paliersMode?:(mode)=>clé → l'option commune « 🏔 Palier » (paliers.js ; 29/11 : mode atelier seulement) }
+//           paliers?:'recolte'|'aventure'|(mode)=>…, paliersMode?:(mode)=>clé → l'option commune « 🏔 Palier » (paliers.js ; 29/11 : mode atelier seulement),
+//           equitable?:(mode)=>vrai → la ligne « ⚖ Mode équitable » (29/11, lot 2 : famille 1, stats de base pour tous, pas de Puissance) }
 // Le dernier mode et les options choisies sont gardés sur le téléphone (clé guilde-config-<jeu>).
 (function () {
   const css = document.createElement('style');
@@ -42,6 +43,7 @@
   .cfg .heros button { background:#221d42; border:2px solid #4b4580; border-radius:3cqw; padding:2cqw 1cqw; font-size:3.2cqw; color:#efe6ff; cursor:pointer; }
   .cfg .heros button.on { border-color:var(--or, #ffd98a); background:#3a2f12; } .cfg .heros button:disabled { opacity:.35; }
   .cfg .heros img { width:16cqw; height:16cqw; border-radius:50%; object-fit:cover; display:block; margin:0 auto 1cqw; }
+  .cfg-equi { text-align:center; margin:2.4cqw auto 0; padding:1.6cqw 3cqw; border-radius:3cqw; background:#1d3a4a; color:#bfe8ff; font-size:3.3cqw; line-height:1.35; max-width:92%; } .cfg-bas .cfg-equi { margin:0 auto 1.6cqw; font-size:3cqw; }
   .cfg .cfg-puiss { text-align:center; margin-top:2.4cqw; font-size:3.6cqw; color:#f3c96b; } .cfg .cfg-puiss b { font-size:4.4cqw; }
   .cfg .heros small { display:block; font-size:2.5cqw; color:var(--doux, #c9c1ea); }
   .cfg .fiche { display:block !important; text-align:left; background:#ffffff0d; border-radius:3cqw; padding:2.5cqw 3cqw; margin-top:3cqw; font-size:3.2cqw; color:#ddd3ff; line-height:1.4; }
@@ -123,7 +125,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp
         : partie ? `<button class="go2" onclick="CFG.ferme();${partie.reprendre}">▶ Reprendre</button><button class="go3" onclick="CFG.va(2)">Nouvelle partie ›</button><button class="ab" onclick="if(confirm('Abandonner cette partie ? Elle sera effacée.')){${partie.abandonner};CFG.dessine()}">✕ abandonner la partie en cours</button>`
         : `<button class="go" onclick="CFG.va(2)">Suivant ›</button>`;
     } else if (E === 2) {
-      corps = `<div class="etape">2 · Avec qui ?</div><div class="heros">${D.heros()}</div>${puissHTML()}${D.fiche ? `<div class="fiche">${D.fiche()}</div>` : ''}`;
+      corps = `<div class="etape">2 · Avec qui ?</div><div class="heros">${D.heros()}</div>${equiHTML() || puissHTML()}${D.fiche ? `<div class="fiche">${D.fiche()}</div>` : ''}`;
       // 23/11 (les Chroniques : de 1 à 4 héros) : un jeu peut dire qu'il manque un héros (herosOk : '' = bon, sinon le message)
       const manque = D.herosOk ? D.herosOk() : '';
       bas = manque ? `<button class="go" disabled>${manque}</button>` : `<button class="go" onclick="CFG.va(3)">Suivant ›</button>`;
@@ -134,7 +136,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp
         const c = x.choix.find(c => c.v === V[x.k]);
         return `<div class="opt"><h4>${x.titre}</h4>${x.aide ? `<div class="aide" style="margin-bottom:1.6cqw">${x.aide}</div>` : ''}<div class="ch">${x.choix.map(c => `<button class="${c.v === V[x.k] ? 'on' : ''}" ${c.dis ? 'disabled' : ''} onclick='CFG.choix(${JSON.stringify(x.k)}, ${JSON.stringify(c.v)})'>${c.dis ? '🔒 ' : ''}${c.n}</button>`).join('')}</div>${c && c.d ? `<div class="ch-d">${c.d}</div>` : ''}</div>`;
       }).join('') : '<div class="opt"><div class="aide">Pas d’option pour ce mode.</div></div>'}`;
-      bas = `<div class="recap">${D.resume ? D.resume(M.k, V) : ''}</div>${partie && !D.plusieurs ? '<div class="recap" style="color:#ffb3a8">⚠ Ta partie en cours sera abandonnée.</div>' : ''}<button class="go" onclick="CFG.jouer()">▶ Jouer</button>`;
+      bas = `<div class="recap">${D.resume ? D.resume(M.k, V) : ''}</div>${M.sansHeros ? equiHTML() : ''}${partie && !D.plusieurs ? '<div class="recap" style="color:#ffb3a8">⚠ Ta partie en cours sera abandonnée.</div>' : ''}<button class="go" onclick="CFG.jouer()">▶ Jouer</button>`;
     }
     jeu.innerHTML = `<div class="cfg-boite"><div class="cfg"><div class="haut"${D.place ? ` style="padding-right:${D.place}"` : ''}>${retour}<span></span><button onclick="${D.regles || ''}">❓ Règles</button></div><h1>${D.titre}</h1>${fil}${corps}</div></div>`;
     let b = document.getElementById('cfg-bas');
@@ -143,6 +145,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp
     // 23/11 (l'utilisateur : « que le scroll soit bloqué ») : si tout tient sur l'écran au-dessus de la barre du bas, la page ne défile plus du tout
     fige(); jeu.querySelectorAll('img').forEach(i => i.complete || i.addEventListener('load', fige, { once:true }));
   };
+  // 29/11 (lot 2 du plan des modes) : les modes ÉQUITABLES (famille 1 : Duel, flashs…) le disent clairement, et la Puissance n'y est pas montrée
+  function equiHTML() { const D = CFG.def; let e = false; try { e = typeof D.equitable === 'function' ? !!D.equitable(CFG.mode) : !!D.equitable; } catch (x) {} return e ? '<div class="cfg-equi">⚖ <b>Mode équitable</b> : ton héros joue avec ses stats de base, comme tout le monde.</div>' : ''; }
   // 29/11 (lot 1) : la Puissance du héros choisi (ou de chaque héros de l'équipe), sous le choix du héros
   function puissHTML() {
     const D = CFG.def; if (!D.herosId || typeof puissanceHeros !== 'function') return '';

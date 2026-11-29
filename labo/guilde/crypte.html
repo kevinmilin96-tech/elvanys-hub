@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261129-135518"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-140256"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -563,9 +563,9 @@ function defCrypte() {
   const D = lire(), j = D.jours[jour()], vj = C.VARIANTES[C.varianteDuJour('c' + jour())], rj = C.REGLES[C.regleDuJour('c' + jour())];
   const E = lireD(), pg = partieGardee(), dg = descenteGardee(), rjD = C.REGLES[C.regleDuJour('descente-' + jour())];
   const mesB = Object.keys(E.breloques).filter(k => E.breloques[k] > 0);
-  return { jeu:'crypte', herosId:() => choixH, paliers:m => m === 'hasard' || m === 'descente' ? 'recolte' : null, paliersMode:m => m === 'descente' ? 'descente' : 'crypte', /* 29/11 lot 1 : jour et flash = équitables (famille 1) */ titre:'🪦 La Crypte aux Sceaux', retour:'menu.html', regles:"CFG.mode==='descente'?descenteRegles():regles()",
+  return { jeu:'crypte', herosId:() => choixH, paliers:m => m === 'hasard' || m === 'descente' ? 'recolte' : null, paliersMode:m => m === 'descente' ? 'descente' : 'crypte', equitable:m => m === 'flash', /* 29/11 lot 1 : jour et flash = équitables (famille 1) ; lot 2 : le flash joue aux stats de base */ titre:'🪦 La Crypte aux Sceaux', retour:'menu.html', regles:"CFG.mode==='descente'?descenteRegles():regles()",
     heros:() => choixHerosHTML('accueil'),
-    fiche:() => `${haInfo(choixH) ? `⚔ <b>${haEsc(haInfo(choixH).nom)}</b>, ${haEsc(haInfo(choixH).titre)} · la voie de ${HER[vJ()].n}.<br>` : ''}⚡ <b>${C.POUVOIRS[vJ()].n}</b> : ${C.POUVOIRS[vJ()].d}<br>❤ ${C.PV_HEROS} PV dans la crypte.<br>✨ ${texteBonus(pJ())}`,
+    fiche:() => `${haInfo(choixH) ? `⚔ <b>${haEsc(haInfo(choixH).nom)}</b>, ${haEsc(haInfo(choixH).titre)} · la voie de ${HER[vJ()].n}.<br>` : ''}⚡ <b>${C.POUVOIRS[vJ()].n}</b> : ${C.POUVOIRS[vJ()].d}<br>${CFG.mode === 'flash' ? `❤ ${FLASH_PV} PV dans le flash.` : `❤ ${C.PV_HEROS} PV dans la crypte.<br>✨ ${texteBonus(pJ())}`}`,
     modes:[
       { k:'jour', e:'🗓️', n:'Crypte du jour', img:'menu-recu/mode-crypte.webp',
         desc:() => 'La même crypte pour tout le monde aujourd’hui : compare ton score avec tes amis.' + amisJourHTML(),
@@ -617,9 +617,13 @@ function accueil(o) { S = null; if (typeof DR !== 'undefined') DR = null; choixH
 // Réglé au simulateur (/tmp/cfg/sim-flash.mjs, pilote glouton) : ≈ 7 tours (13 pour une crypte normale), 92-98 % de victoires, ≈ 12 PV restants.
 const FLASH_COLS = [[3, 2], [3, 2], [2, 1]], FLASH_PV = 30;
 const flashDuJour = () => (lire().flash || {})[jour()] || null;
+// 29/11 (lot 2 du plan des modes, famille 1 « équitable ») : le flash se joue avec les STATS DE BASE, comme tout le monde : aucun bonus du héros
+// (niveau, rang, équipement, Parangon, faces forgées, armurerie), donc aucune force suivie ni sceau en plus chez les monstres. Seule la voie
+// du héros (son pouvoir de crypte) change. Même crypte et même héros de base pour tous ce jour-là.
+const etatFlash = () => C.nouvelle(vJ(), 'flash-' + jour(), {}, { bonusF:null, cols:FLASH_COLS, gardien:'fin', vies:1, pv:FLASH_PV, pvmax:FLASH_PV });
 function lanceFlash() {
   duJour = false; const D = lire(); D.heros = choixH; ecrire(D);
-  S = C.nouvelle(vJ(), 'flash-' + jour(), bonusMode(pJ()), { bonusF:(typeof avTrouve === 'function' && avTrouve(choixH) && avTrouve(choixH).bonus) || null, cols:FLASH_COLS, gardien:'fin', vies:1, pv:FLASH_PV, pvmax:FLASH_PV });
+  S = etatFlash();
   S.flash = flashDuJour() ? 'libre' : 'compte'; S.fdefis = defisJourTire('crypte', C.FLASH_DEFIS); S.av = haInfo(choixH) ? haInfo(choixH).id : null;
   oublie(); S.des.forEach(d => d.neuf = true); visibles().forEach(c => c.neuve = true); sel = null; mode = null; son('melange'); dessine();
 }
@@ -639,7 +643,7 @@ function lance(j, o) {
 if (typeof GM !== 'undefined') { try { GM.musique('carte') /* 16/11 soir : la piste « exploration » n'existe pas (page sans musique) */; GM.bouton(); } catch (e) {} }
 // 22/11 : le premier accueil est lancé après descente-ecran.js (le configurateur montre aussi la Descente)
 </script>
-<script src="configurateur.js?v=bc921e7f67"></script>
+<script src="configurateur.js?v=4b2147521e"></script>
 <script src="descente-ecran.js?v=298cfda301"></script>
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="guides-modes.js?v=e111523360"></script>

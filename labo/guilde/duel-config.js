@@ -26,7 +26,7 @@ function optionsDuel() {
 function defDuel() {
   const z = localStorage.getItem('guilde-tuto') === 'fait';
   const sem = typeof regleActive === 'function' ? regleActive() : null, sceaux = typeof lesSceaux === 'function' ? lesSceaux() : {};
-  return { jeu:'duel', racine:'cfg-duel', titre:'⚔ Le Duel', retour:'menu.html', retourFixe:window.DUEL_RETOUR || null, regles:'voileDuel(false);regles()',
+  return { jeu:'duel', equitable:m => m !== 'tuto', /* 29/11 lot 2 : famille 1, rien de la progression ne compte (seulement le deck et les versions des pouvoirs) */ racine:'cfg-duel', titre:'⚔ Le Duel', retour:'menu.html', retourFixe:window.DUEL_RETOUR || null, regles:'voileDuel(false);regles()',
     heros:() => ORDRE.map(id => id === 'zephine' && !z ? `<button disabled><img src="${IMG(id)}" alt="" style="filter:grayscale(1)">🔒 ${HEROS[id].nom}<small>Fais le tutoriel</small></button>`
       : `<button class="${choixDuel === id ? 'on' : ''}" onclick="choisitDuel('${id}')"><img src="${IMG(id)}" alt="">${HEROS[id].nom}</button>`).join(''),
     fiche:() => { const H = HEROS[choixDuel] || HEROS.maelle; return `⚔ <b>${H.nom}</b><br>${H.role || ""}<br>❤ ${H.pv} PV au départ du Duel.`; },
