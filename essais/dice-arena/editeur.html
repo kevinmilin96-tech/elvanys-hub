@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261128-211237"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261129-063611"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -109,8 +109,8 @@
   </div>
 </div>
 <div id="etapeBC" style="display:none"></div>
-<script src="cartes-format.js"></script>
-<script src="cartes-local.js"></script>
+<script src="cartes-format.js?v=5d93de01d6"></script>
+<script src="cartes-local.js?v=9b0b41bbce"></script>
 <script>
 // ------------------------------------------------------------------ les données : une salle = sa taille intérieure, ses cases peintes, son image
 const CLE = 'guilde-editeur-salles'; // petit JSON gardé sur le téléphone (et dans la sauvegarde du compte) ; les images à part (IndexedDB)
@@ -253,8 +253,8 @@ let ouiNonFn = null;
 function ouiNon(q, fn) { ouiNonFn = fn; fen(`<p>${q}</p><div class="ligne"><button class="or" onclick="fen('');ouiNonFn&&ouiNonFn()">Oui</button><button onclick="fen('')">Non</button></div>`); }
 tout();
 </script>
-<script src="editeur-plan.js"></script>
-<script src="editeur-pieces.js"></script>
+<script src="editeur-plan.js?v=684bcc200e"></script>
+<script src="editeur-pieces.js?v=8edbc9db8c"></script>
 <script src="musique.js?v=60fb469496"></script>
 </body>
 </html>

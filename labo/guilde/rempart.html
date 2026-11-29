@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261128-211237"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
+<head><meta name="guilde-version" content="20261129-063611"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -51,6 +51,9 @@
   .case .tour { position:relative; width:76%; height:76%; align-self:flex-end; margin-bottom:6%; display:flex; align-items:center; justify-content:center; }
   .case img.canon { width:96%; height:96%; object-fit:contain; filter:drop-shadow(0 3px 2px #0007); transition:transform .12s; }
   .case .tour.tire img.canon { transform:scale(1.08) translateY(-3%); }
+  .piege.appat { animation:appat .7s ease-in-out infinite alternate; filter:drop-shadow(0 0 8px #ff9f43); }
+  @keyframes appat { from { transform:translate(-50%,-50%) scale(1); } to { transform:translate(-50%,-50%) scale(1.25); } }
+  .case .hb { position:absolute; right:-5px; top:-5px; width:20px; height:20px; border-radius:50%; border:2px solid #f3c96b; object-fit:cover; z-index:3; box-shadow:0 0 6px #f3c96b99; pointer-events:none; }
   .case .so { position:absolute; left:-6px; top:-6px; background:#000c; border:2px solid #888; border-radius:10px; padding:0 4px; font-size:12px; line-height:20px; z-index:2; white-space:nowrap; }
   .case .so b { font-size:17px; color:#fff; } .case .so .ets { font-style:normal; color:#ffd76b; font-weight:bold; font-size:14px; margin-left:2px; text-shadow:0 0 4px #000; } .case .so.n2 { border-color:#4ade80; } .case .so.n3 { border-color:#60a5fa; } .case .so.n4 { border-color:#ffd76b; background:#3a2a00e6; }
   .case .so small { color:var(--or); font-weight:bold; font-size:.78em; }
@@ -191,6 +194,64 @@
   .portraitM { width:84px; height:84px; border-radius:50%; object-fit:cover; border:3px solid #b84a3a; display:block; margin:6px auto; background:#2a1414; text-align:center; font-size:52px; line-height:84px; }
   .etoiles { text-align:center; font-size:2.4em; letter-spacing:6px; color:#3e3370; } .etoiles .on { color:var(--or); text-shadow:0 0 12px var(--or); }
   .liste { font-size:.88em; } .liste li { margin:.3em 0; }
+  /* 29/11 : le choix d'amélioration (3 cartes qui se retournent), la pile « Mes améliorations », la collection */
+  .choixF h2 { text-align:center; margin-right:0; } .choixF .doux { text-align:center; }
+  .cartesA { display:flex; gap:6px; margin-top:8px; perspective:900px; }
+  .carteA { flex:1; min-width:0; position:relative; height:228px; border:0; padding:0; background:none; color:#fff; transform-style:preserve-3d; animation:retourne .55s ease-out both; }
+  .carteA .dos, .carteA .face { position:absolute; inset:0; border-radius:12px; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .carteA .dos { background:repeating-linear-gradient(45deg, #3a2f12 0 8px, #4a3a16 8px 16px); border:3px solid #f3c96b; display:flex; align-items:center; justify-content:center; font-size:38px; transform:rotateY(180deg); }
+  .carteA .face { background:linear-gradient(180deg, #2a2548, #17132b); border:3px solid #9a94b8; padding:6px 5px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:3px; overflow:hidden; }
+  .carteA .face .ra { font-size:10px; text-transform:uppercase; letter-spacing:1px; padding:0 5px; border-radius:6px; background:#0006; }
+  .carteA .face .em { font-size:30px; line-height:1.1; } .carteA .face b { font-size:13px; color:#ffe9b0; line-height:1.15; } .carteA .face p { margin:0; font-size:11px; line-height:1.25; color:#e7e0ff; }
+  .carteA .face .pl { font-size:10px; color:#ffd76b; line-height:1.2; }
+  .carteA.r-r .face { border-color:#4ea5ff; box-shadow:inset 0 0 14px #4ea5ff66; } .carteA.r-r .ra { color:#9dd0ff; }
+  .carteA.r-e .face { border-color:#b46bff; box-shadow:inset 0 0 16px #b46bff77; } .carteA.r-e .ra { color:#d9b3ff; }
+  .carteA.r-d .face { border-image:linear-gradient(135deg, #4ea5ff, #ff7ad9) 1; box-shadow:inset 0 0 16px #ff7ad966; } .carteA.r-d .ra { color:#ffb8ec; }
+  .carteA.r-l .face { border-color:#ffd76b; background:linear-gradient(180deg, #4a3a10, #1f1606); box-shadow:inset 0 0 20px #ffd76b88, 0 0 14px #ffd76b; animation:brille 1.4s infinite; } .carteA.r-l .ra { color:#ffd76b; }
+  .carteA.r-x .face { border-color:#ff5a4a; background:linear-gradient(180deg, #4a1712, #1c0a08); box-shadow:inset 0 0 16px #ff5a4a77; } .carteA.r-x .ra { color:#ffb3a8; }
+  .carteA.contre .face::after { content:'🛡'; position:absolute; top:3px; right:4px; font-size:14px; }
+  @keyframes retourne { 0% { transform:rotateY(180deg) translateY(-30px); opacity:0; } 30% { opacity:1; } 100% { transform:none; } }
+  @keyframes brille { 50% { filter:brightness(1.25); } }
+  .carteA.prise { animation:prise .45s ease-in forwards; } @keyframes prise { to { transform:translate(40%, 140%) scale(.25) rotate(20deg); opacity:0; } }
+  #pileA { position:absolute; right:4px; bottom:30px; z-index:31; height:38px; min-width:38px; border-radius:10px; border:2px solid #f3c96b; background:#2a1d0ee6; color:#ffe9b0; font-size:15px; padding:0 6px; }
+  #pileA.vide { opacity:.4; }
+  .case .evoB { position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); font-size:14px; filter:drop-shadow(0 0 4px #ffd76b); animation:pulse 1.4s infinite; pointer-events:none; }
+  .mesA { display:flex; gap:8px; align-items:flex-start; margin:6px 0; padding:6px; border-radius:10px; background:#0003; } .mesA .em { font-size:24px; flex:none; width:34px; text-align:center; }
+  .grilleC { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; } .grilleC .c { border:2px solid #9a94b8; border-radius:10px; padding:5px 3px; text-align:center; font-size:11px; background:#0004; min-height:78px; }
+  .grilleC .c .em { font-size:22px; display:block; } .grilleC .c.inc { filter:grayscale(1) brightness(.35); } .grilleC .c.r-r { border-color:#4ea5ff; } .grilleC .c.r-e { border-color:#b46bff; } .grilleC .c.r-d { border-color:#ff7ad9; } .grilleC .c.r-l { border-color:#ffd76b; } .grilleC .c.r-x { border-color:#ff5a4a; }
+  /* 29/11 : LE 2e MONDE (en attendant le plateau peint decor/fond-rempart2.webp : mer en haut, chemins de sable) */
+  #plateau.monde2 { background:url('decor/fond-rempart2.webp') center / 100% 100% no-repeat, linear-gradient(180deg, #2b8fc4 0%, #48b6dd 9%, #bfe9f0 12%, #9fcf7a 15%, #8cc46a 60%, #7db85c 100%) !important; }
+  #plateau.monde2 .voie { top:12% !important; background:linear-gradient(180deg, #f6e6b8, #ead39a) !important; border-radius:14px 14px 0 0; border-left:1px solid #fff5; border-right:1px solid #b8955a44; }
+  #plateau.monde2 #rempart { background:repeating-linear-gradient(90deg, #cdb98a 0 22px, #b59d6c 22px 24px), #c8b07a !important; border-top:3px solid #8a6f3d !important; }
+  .case.ponton { border:2px solid #6aa7c9; background:repeating-linear-gradient(0deg, #2f7fae99 0 6px, #4aa3d499 6px 12px); } .case.ponton::after { content:'🌊'; font-size:18px; opacity:.7; }
+  .case.noye { box-shadow:inset 0 0 0 999px #2f8fd877; border-color:#9fe3ff; } .case.mareeA { animation:mareeA .6s ease-in-out infinite alternate; } @keyframes mareeA { to { box-shadow:inset 0 0 0 999px #2f8fd855, 0 0 10px #9fe3ff; } }
+  .case .noyeI { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px; z-index:4; pointer-events:none; background:#1b5f9a99; border-radius:10px; }
+  .case .assI { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:22px; z-index:4; pointer-events:none; background:#5a1d6b99; border-radius:10px; animation:pulse .6s infinite; }
+  .brume { position:absolute; top:0; z-index:8; pointer-events:none; background:linear-gradient(180deg, #e9eef3f2 0%, #dfe7eee6 70%, #dfe7ee00 100%); border-radius:0 0 30px 30px; animation:brumeA 4s ease-in-out infinite alternate; }
+  @keyframes brumeA { to { opacity:.86; transform:translateY(6px); } }
+  .encre { position:absolute; top:0; z-index:8; pointer-events:none; background:radial-gradient(ellipse at 50% 20%, #0a0612f5, #120a22dd 60%, #120a2200); animation:encreA .5s ease-out; } @keyframes encreA { from { opacity:0; } }
+  .annc.der b { animation:der .35s steps(2) infinite; filter:drop-shadow(0 0 8px #ff4b3a); } @keyframes der { 50% { opacity:.25; } }
+  #decorB { position:absolute; right:4px; bottom:76px; z-index:31; display:flex; flex-direction:column; gap:6px; }
+  #decorB button { position:relative; width:46px; height:46px; border-radius:50%; border:3px solid #ffd76b; background:#3a2410e6; font-size:22px; padding:0; color:#fff; box-shadow:0 0 10px #ffd76b88; }
+  #decorB button.cd { border-color:#777; box-shadow:none; filter:grayscale(.7); } #decorB button.pret { animation:pulse 1.2s infinite; }
+  #decorB button small { position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); font-size:10px; background:#000c; border-radius:6px; padding:0 3px; white-space:nowrap; }
+  #kraken { position:absolute; left:0; right:0; top:0; z-index:7; pointer-events:none; }
+  #kraken.entre { animation:krEntre 2.2s ease-out; } @keyframes krEntre { 0% { transform:translateY(-110%); } 60% { transform:translateY(8%); } 100% { transform:none; } }
+  .kp { position:absolute; transform:translate(-50%, -50%); display:flex; flex-direction:column; align-items:center; pointer-events:auto; cursor:pointer; transition:opacity .4s, transform .4s; }
+  .kp .ki { display:flex; align-items:center; justify-content:center; line-height:1; filter:drop-shadow(0 4px 8px #0009); } .kp img { width:100%; height:100%; object-fit:contain; }
+  .kp.tete .ki { animation:krRespire 3s ease-in-out infinite; } @keyframes krRespire { 50% { transform:scale(1.04) translateY(-3px); } }
+  .kp.tent .ki { animation:krOndule 2.4s ease-in-out infinite; transform-origin:50% 100%; } @keyframes krOndule { 50% { transform:rotate(7deg); } }
+  .kp.tent.droite .ki { transform:scaleX(-1); animation-name:krOnduleD; } @keyframes krOnduleD { 0%, 100% { transform:scaleX(-1); } 50% { transform:scaleX(-1) rotate(7deg); } }
+  .kp.ret { opacity:.18; transform:translate(-50%, -20%) scale(.6); } .kp.touche .ki { filter:brightness(1.8) drop-shadow(0 0 10px #fff); }
+  .kp .kv { width:88%; height:7px; background:#000a; border-radius:4px; overflow:hidden; margin-top:2px; border:1px solid #ffd76b88; } .kp .kv i { display:block; height:100%; background:linear-gradient(90deg, #ff3b2f, #ff9f43); }
+  .kp.tete .kv { height:10px; } .kp .kt { font-size:10px; background:#000b; color:#ffe9b0; border-radius:6px; padding:0 4px; margin-top:1px; white-space:nowrap; }
+  .kp.vise .ki { animation:krVise .3s steps(2) infinite; } @keyframes krVise { 50% { filter:drop-shadow(0 0 14px #ff3b2f) brightness(1.4); } }
+  .kp .kn { position:absolute; top:-6px; right:-4px; background:#ff3b2f; color:#fff; font-weight:bold; border-radius:10px; padding:0 5px; font-size:13px; }
+  .ombre { position:absolute; z-index:6; pointer-events:none; border-radius:12px; background:repeating-linear-gradient(180deg, #ff3b2f33 0 10px, #0000 10px 20px); box-shadow:inset 0 0 0 2px #ff3b2faa; animation:clignote .4s steps(2) infinite; }
+  #plateau.krTremble { animation:krT .12s linear 14; } @keyframes krT { 25% { transform:translate(-3px, 2px); } 75% { transform:translate(3px, -2px); } }
+  .vagueK { position:absolute; left:0; right:0; top:0; height:0; z-index:6; pointer-events:none; background:linear-gradient(180deg, #1b6fa8ee, #2b8fc4aa 70%, #2b8fc400); animation:vagueK 2.4s ease-out forwards; } @keyframes vagueK { 40% { height:32%; } 100% { height:22%; opacity:.6; } }
+  .mo.brumeC { opacity:0 !important; } .mo .x.sg { font-size:15px; }
+  .mesC { font:inherit; font-size:.5em; margin-top:6px; background:#3a2f12; color:#ffe9b0; border:2px solid #f3c96b; border-radius:12px; padding:5px 12px; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -201,8 +262,8 @@
 <script src="rang.js?v=aadc90c69b"></script>
 <script src="heros-etoiles.js?v=6063faeeab"></script>
 <script src="donnees.js?v=911da28260"></script>
-<script src="rempart-moteur.js?v=feb363fd92"></script>
-<script src="configurateur.js?v=d5e9469a28"></script>
+<script src="rempart-moteur.js?v=6f82798c45"></script>
+<script src="configurateur.js?v=4c1cf7d25b"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script>
 // =============================================================================================== LE REMPART DES RUNES · l'ÉCRAN (27/11)
@@ -211,7 +272,7 @@ const P = REMPART, app = document.getElementById('app'), fen = document.getEleme
 const CLE = 'guilde-rempart', ORDRE_HEROS = ['maelle', 'gorm', 'aldric', 'pip', 'oria', 'zephine'];
 let S = null, cleH = 'maelle', sel = null, msgT = '', msgErr = false, pause = false, accu = 0, dernier = 0, boucle = 0, finMontree = false;
 const nbsp = s => String(s).replace(/ ([:;!?»])/g, ' $1').replace(/« /g, '« ');
-const lire = () => { let d; try { d = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { d = {}; } return Object.assign({ max:1, et:{}, med:{}, cent:{}, cour:{}, heros:['maelle'], vus:{}, parties:0 }, d); };
+const lire = () => { let d; try { d = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { d = {}; } d = Object.assign({ max:1, et:{}, med:{}, cent:{}, cour:{}, heros:['maelle'], vus:{}, parties:0, cartes:{} }, d); if (d.et[5] && d.max < 6) d.max = 6; /* 29/11 : le 2e monde s'ouvre au niveau 5 gagné */ return d; };
 // 27/11 soir : 3 étoiles + 3 médailles par niveau ; le pourcentage d'un niveau
 const ETOILES_D = ['Gagner le niveau', 'Garder le rempart à 45 % ou plus', 'Garder le rempart à 75 % ou plus'];
 const pctNiveau = (d, n) => Math.round(((d.et[n] || 0) + ((d.med[n] || []).length)) / 6 * 100);
@@ -222,7 +283,7 @@ const herosOk = k => { const v = haVoie(k), d = lire(); return d.heros.includes(
 const imgHeros = k => haEst(k) && haInfo(k) ? haInfo(k).img : `portraits/${haVoie(k)}.webp`;
 const IMG_M = { dore:'portraits/d-gobelin.webp?v=1', chauve:'portraits/d-chauve.webp?v=1', gobelin:'portraits/d-gobelin.webp?v=1', sanglier:'portraits/d-sanglier.webp?v=1', bouclier:'portraits/d-bouclier.webp?v=1',
   titan:'portraits/m-titan.webp?v=1', spectre:'portraits/m-spectregivre.webp', golem:'portraits/m-golem.webp', troll:'portraits/d-troll.webp?v=1',
-  chaman:'portraits/m-chaman.webp', mineur:'portraits/d-mineur.webp?v=1' }; // le troll : émoji en attendant son image
+  chaman:'portraits/m-chaman.webp', mineur:'portraits/d-mineur.webp?v=1', matelot:'portraits/d-gobelin.webp?v=1', cochon:'portraits/d-sanglier.webp?v=1' }; // 29/11 : les matelots gardent l'image du 1er monde en attendant les leurs (r2-*) // le troll : émoji en attendant son image
 const imgM = (t, cls = '') => IMG_M[t] ? `<img src="${IMG_M[t]}" alt="" class="${cls}">` : `<span>${P.MONSTRES[t].e}</span>`;
 const fenetre = h => { fen.innerHTML = `<div class="fenetre" onclick="if(event.target===this)fermer()"><div><button class="x" onclick="fermer()">✕</button>${nbsp(h)}</div></div>`; };
 const fileF = [];
@@ -245,6 +306,13 @@ const MOUSTACHE = {
   puits:'Le puits ne tire pas : toutes les 10 secondes, il fait jaillir une rune ◆ qu’il faut toucher (2 ◆ d’un coup). Pose-le tôt, en haut d’un chemin, loin des monstres !',
   chaman:'Tu vois le chaman ? Toutes les 2 secondes et demie, il soigne les monstres tout près de lui. Abats-le en premier… ou empoisonne-le : empoisonné, il ne soigne plus !',
   mineur:'Un mineur ! En haut de tes tours, il creuse et passe sous terre sur 2 cases : là, personne ne le voit. Garde des tours en bas du chemin, il ressort juste devant elles.',
+  matelot:'Des matelots ! Ce sont nos vieux gobelins, sangliers et chauves-souris… habillés en pirates : gobelins pirates, cochons de cale et perroquets. Mêmes règles qu’avant. Moi, je reste dans mon tonneau.',
+  crabe:'Un crabe sauteur ! Arrivé à ta première ligne de tours, hop, il saute par-dessus. Ralenti par le givre ❄, il n’y arrive plus : mets du givre tout en haut du chemin. Une barricade 🧱 devant lui marche aussi.',
+  singe:'Un singe voleur ! Il file droit sur un puits et le tient : plus une rune ne sort. Touche-le du bout du doigt : il lâche tout et s’enfuit. Les tours juste à côté du puits le visent aussi.',
+  corail:'Un gardien de corail. Le givre glisse sur sa carapace : il ne ralentit pas. Le poison ☠ et le canon 💣, oui ! Et le sort de ton héros lui fait deux fois plus mal.',
+  fantome:'Brrr, un pirate fantôme : complètement invisible ! Seule la foudre ⚡ le voit, et toutes les tours tout près d’une tour de foudre. La cloche du navire 🔔 le montre à tout le monde un moment.',
+  anguille:'Une anguille ! À mi-chemin, elle file sur le chemin voisin le moins défendu. Des archers 🏹 sur deux chemins voisins l’attendent ; l’appât 🥩 et le détour ↪️ la ramènent où tu veux.',
+  ktete:'MIAOU ! Le KRAKEN ! Sa tête au milieu, quatre tentacules sur les autres chemins : chaque chemin frappe SA partie. Tant que deux tentacules ne sont pas à terre, la tête ne prend que la moitié des coups. Quand un tentacule clignote, touche-le 3 fois !',
   golem:'Un golem de pierre : lent, mais il encaisse tout. Et au bout de la route… le TITAN DE FEU. Il change de chemin et écrase tes tours. Tape fort !',
 };
 // ---------------------------------------------------------------- la géométrie du plateau
@@ -265,9 +333,10 @@ function demarre(niveau, k, heroique) {
   let f = 1; try { f = typeof forceSuiveuse === 'function' ? forceSuiveuse(info ? info.id : v) : 1; } catch (e) {}
   S = P.nouvelle(v, niveau, { force:f, heroique:!!heroique }); S.av = info ? info.id : null; sel = null; pause = false; finMontree = false; msgT = '';
   app.classList.add('jeu');
+  const M2 = S.L.monde === 2;
   app.innerHTML = `<div id="haut"><button onclick="quitter()">‹</button><div class="t"><b>${heroique ? "👑 " : ""}${niveau}. ${S.L.n}</b><div class="prog" id="progB"><i id="prog" style="width:0"></i></div></div>
     <button id="appel" onclick="appel()" style="display:none"></button><button id="pause" onclick="basculePause()">⏸</button><button onclick="regles()">❓</button></div>
-    <div id="plateau"></div>
+    <div id="plateau" class="${M2 ? 'monde2' : ''}"></div>
     <div id="bas"><div class="l1"><div class="energie" id="energie"></div><div class="boutique" id="boutique"></div></div>
       <div class="l2"><div class="des" id="des"></div><button class="bowling" id="bowl" onclick="choisitBowling()" ${S.L.bowling ? '' : 'style="display:none"'}>🎳</button>
       <button class="sortB" id="sortB" onclick="choisitSort()">${P.SORTS_R[v].e}<small></small></button><button class="heros-u" id="hu" onclick="goUltime()"><img src="${imgHeros(k)}" onerror="this.src='portraits/${v}.webp'" alt=""><span class="u">⚡ Ultime</span></button></div>
@@ -277,8 +346,9 @@ function demarre(niveau, k, heroique) {
   try { GM.musique('duel'); } catch (e) {}
   const d = lire(); d.parties++; ecrire(d);
   const intro = () => fenetre(`<h2>${heroique ? "👑 Héroïque · " : "🏰 "}Niveau ${niveau} · ${S.L.n}</h2>${heroique ? "<p><b>Mode Héroïque</b> : monstres 80 % plus solides, une grosse vague de plus, et la difficulté ne baisse jamais. Bonne chance !</p>" : ""}<div class="mous"><img src="ui/moustache.webp" alt=""><div><p>${S.L.debloque}</p>
-    <p class="doux">Le rempart a ${S.rempartMax} PV. ${niveau === 5 ? 'Au bout : le Titan de feu.' : 'Tiens jusqu’à la dernière vague 🚩.'}</p></div></div>
+    <p class="doux">Le rempart a ${S.rempartMax} PV. ${niveau === 5 ? 'Au bout : le Titan de feu.' : niveau === 10 ? 'Au bout : le Kraken.' : 'Tiens jusqu’à la dernière vague 🚩.'}${S.decor.length ? ` Piège du décor : ${S.decor.map(x => P.DECOR[x.k].e + ' ' + P.DECOR[x.k].n).join(', ')} (bouton à droite du plateau).` : ''}</p></div></div>
     <p class="doux">🛡 ${info ? haEsc(info.nom) + ' · voie de ' + HEROS[v].nom : HEROS[v].nom} : ${P.HEROS_R[v].passif}</p>
+    ${P.CONSEILS[niveau] ? `<p class="doux">🐱 ${P.CONSEILS[niveau].h.includes(v) ? 'Bon choix : ' : 'Conseil : '}${nbsp(P.CONSEILS[niveau].t)}</p>` : ''}
     <div class="bts"><button class="go" onclick="fermer();if(!presentePuits())lanceGuide()">C’est parti !</button></div>`);
   intro();
   cancelAnimationFrame(boucle); dernier = performance.now(); accu = 0; boucle = requestAnimationFrame(tic);
@@ -310,6 +380,8 @@ function dessinePlateau() {
   let h = '';
   for (let c = 0; c < P.NC; c++) h += `<div class="voie" data-c="${c}" style="left:${xPx(c) - G.cw * .34}px;width:${G.cw * .68}px;bottom:${G.RH}px" onclick="toucheVoie(${c})"><span class="combo" id="combo${c}" style="display:none"></span></div>`;
   for (let i = 0; i < P.NC * P.NR; i++) { const p = caseXY(i); h += `<div class="case" id="case${i}" style="left:${p.x - G.cw * .44}px;top:${p.y - G.ch * .45}px;width:${G.cw * .88}px;height:${G.ch * .9}px" onclick="toucheCase(${i})"></div>`; }
+  for (const c of (S.L.brume || [])) h += `<div class="brume" style="left:${xPx(c) - G.cw * .5}px;width:${G.cw}px;height:${yPx(6.2)}px"></div>`;
+  h += `<div id="kraken"></div><div id="ombres"></div><div id="encres"></div>`;
   h += `<div id="monstres"></div><div id="rempart"><div class="pv"><i id="pvR"></i><b id="pvT"></b></div></div>`;
   pl.innerHTML = h; SIG.length = 0; majPlateau(true); if (sel && sel.t === 'sort') { sel = null; choisitSort(); }
 }
@@ -318,7 +390,7 @@ const SIG = [];
 const TOUR_IMG = { 1:'rempart3-givre', 2:'rempart3-poison', 3:'rempart3-archers', 4:'rempart3-canon', 5:'rempart3-foudre', 6:'rempart3-grande' };
 // 28/11 (l'utilisateur : « chercher quelle tour sélectionner en même temps, c'est trop stressant ») : une tour qu'un dé de la réserve peut monter
 // montre « ⬆+1 » ; un toucher dessus la monte, sans choisir le dé. Le ✦ du pouvoir se lance aussi d'un toucher, sans ouvrir la fiche.
-const deMonte = t => !t || t.puits || t.rune || (t.niv >= P.R.nivMax && t.et >= P.R.etoileMax) ? -1 : (k => k >= 0 ? k : S.des.findIndex(d => d.or))(S.des.findIndex(d => d.v === t.v));
+const deMonte = t => !t || t.puits || t.rune || (t.niv >= P.R.nivMax && t.et >= P.R.etoileMax) ? -1 : (k => k >= 0 ? k : S.effets.or > 0 && S.des.length ? 0 : S.des.findIndex(d => d.or))(S.des.findIndex(d => d.v === t.v));
 function monteParDe(i) { marqueGeste(); if (!S || S.fini || pause || fen.innerHTML) return; const k = deMonte(S.cases[i]); if (k < 0) return;
   const e = P.poserDe(S, k, i); if (e) { dis(e, true); return; } sel = null; son('tour-fusion'); dis(''); astucePouvoir(i); rafraichit(); }
 function pouvoirDirect(i) { marqueGeste(); if (!S || S.fini || pause || fen.innerHTML) return; const e = P.pouvoir(S, i); if (e) { dis(e, true); return; } son('ultime'); banniere('✦ ' + P.POUVOIRS[S.cases[i].v].n); rafraichit(); }
@@ -327,15 +399,15 @@ function pouvoirDirect(i) { marqueGeste(); if (!S || S.fini || pause || fen.inne
 const porteur = t => { let b = null; for (const x of S.cases) if (x && !x.puits && !x.rune && x.v === t.v && (!b || x.niv + (x.et || 0) / 10 > b.niv + (b.et || 0) / 10)) b = x; return b === t; };
 function htmlCase(t, i) {
   if (!t) return '';
-  if (t.puits) return `<div class="tour"><img class="pu" src="decor/obj-puits-runes.webp?v=1" alt=""></div>`; // 27/11 : image reçue
+  if (t.puits) return `<div class="tour">${S.heros === 'pip' ? `<img class="hb" src="portraits/pip.webp" alt="">` : ''}<img class="pu" src="decor/obj-puits-runes.webp?v=1" alt=""></div>`; // 27/11 : image reçue
   if (t.rune) return `<div class="tour"><div class="runeT"><img src="${FACE(S.heros, t.paire)}" alt=""></div><span class="so">${P.EFFET_PAIRE[t.paire].e}<small>${t.rv}</small></span></div>`;
-  const n = Math.min(3, t.niv);
-  const TI = TOUR_IMG[t.v]; return `<div class="tour">${TI ? `<img class="tr" src="tours/${TI}.webp?v=2" alt="">` : `<img class="canon" src="tours/canon-${S.heros}-${n}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${n}.webp?v=2'" alt="">`}${t.reforge > 0 ? `<span class="rfg">⚒ ${Math.ceil(t.reforge)}</span>` : ''}<span class="so n${Math.min(4, t.niv)}">${P.SORTES[t.v].e} <b>${t.niv}</b>${t.et ? `<i class="ets">★${t.et}</i>` : ''}</span>${deMonte(t) >= 0 ? `<button class="plus1" onpointerdown="event.stopPropagation();event.preventDefault();monteParDe(${i})">⬆+1</button>` : ''}${P.pouvoirPret(t) && porteur(t) ? `<button class="pw" onpointerdown="event.stopPropagation();event.preventDefault();pouvoirDirect(${i})">✦</button>` : t.niv >= P.R.nivMax ? (t.spe ? `<span class="spe ok">${t.spe.toUpperCase()}</span>` : '<span class="spe">!</span>') : ''}</div>`;
+  const n = Math.min(3, t.niv), hb = P.bonusHeros(S, t) && S.heros !== 'aldric' ? `<img class="hb" src="portraits/${S.heros}.webp" alt="">` : '';
+  const TI = TOUR_IMG[t.v]; return `<div class="tour">${hb}${TI ? `<img class="tr" src="tours/${TI}.webp?v=2" alt="">` : `<img class="canon" src="tours/canon-${S.heros}-${n}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${n}.webp?v=2'" alt="">`}${t.evo ? '<span class="evoB">⭐</span>' : ''}${t.noye > 0 ? '<span class="noyeI">🌊</span>' : ''}${t.assomme > 0 ? '<span class="assI">🦑</span>' : ''}${t.reforge > 0 ? `<span class="rfg">⚒ ${Math.ceil(t.reforge)}</span>` : ''}<span class="so n${Math.min(4, t.niv)}">${P.SORTES[t.v].e} <b>${t.niv}</b>${t.et ? `<i class="ets">★${t.et}</i>` : ''}</span>${deMonte(t) >= 0 ? `<button class="plus1" onpointerdown="event.stopPropagation();event.preventDefault();monteParDe(${i})">⬆+1</button>` : ''}${P.pouvoirPret(t) && porteur(t) ? `<button class="pw" onpointerdown="event.stopPropagation();event.preventDefault();pouvoirDirect(${i})">✦</button>` : t.niv >= P.R.nivMax ? (t.spe ? `<span class="spe ok">${t.spe.toUpperCase()}</span>` : '<span class="spe">!</span>') : ''}</div>`;
 }
 function caseOk(i) {
   if (!sel) return false; const t = S.cases[i];
-  if (sel.t === 'achat' || sel.t === 'deplace') return !t;
-  if (sel.t === 'de') { const d = S.des[sel.k]; return !!(d && t && !t.puits && !t.rune && (t.v === d.v || d.or) && !(t.niv >= 4 && t.et >= 5)); }
+  if (sel.t === 'achat' || sel.t === 'deplace') return !t && !(S.L.pontons || []).includes(i);
+  if (sel.t === 'de') { const d = S.des[sel.k]; return !!(d && t && !t.puits && !t.rune && (t.v === d.v || d.or || S.effets.or > 0) && !(t.niv >= 4 && t.et >= 5)); }
   if (sel.t === 'paire') { const d = S.des[sel.k1]; return !!d && (!t || (t.rune && t.paire === d.v && t.rv < P.R.runeMax)); }
   return false;
 }
@@ -343,11 +415,13 @@ function majPlateau(tout) {
   if (!S || !G) return;
   for (let i = 0; i < S.cases.length; i++) {
     const t = S.cases[i], el = document.getElementById('case' + i); if (!el) continue;
-    const sig = t ? `${t.id}|${t.v}|${t.reforge > 0 ? Math.ceil(t.reforge) : 0}|${t.niv}|${t.et}|${t.rv}|${P.pouvoirPret(t) && porteur(t)}|${t.spe || ''}|${deMonte(t) >= 0}` : '';
+    const sig = t ? `${t.noye > 0 ? 'N' : ''}${t.assomme > 0 ? 'A' : ''}${t.evo ? 'E' : ''}${t.id}|${t.v}|${t.reforge > 0 ? Math.ceil(t.reforge) : 0}|${t.niv}|${t.et}|${t.rv}|${P.pouvoirPret(t) && porteur(t)}|${t.spe || ''}|${deMonte(t) >= 0}` : '';
     if (tout || SIG[i] !== sig) { const avant = SIG[i]; el.innerHTML = htmlCase(t, i); SIG[i] = sig;
       // 27/11 (l'utilisateur : « un impact sur le sol avec de la poussière ») : une tour posée TOMBE sur sa case et soulève de la poussière ; une tour qui monte saute
       if (!tout && t && avant !== undefined) poseEffet(el, !avant || avant.split('|')[0] !== String(t.id) ? 'pose' : 'monte'); }
-    el.classList.toggle('ok', caseOk(i)); el.classList.toggle('sel', !!sel && sel.t === 'deplace' && sel.i === i);
+    const pon = (S.L.pontons || []).includes(i); el.classList.toggle('ponton', pon && !t);
+    el.classList.toggle('mareeA', !!S.mareeProchaine && i < P.NC && S.mareeProchaine.includes(i)); el.classList.toggle('noye', !!S.maree && i < P.NC && S.maree.cs.includes(i));
+    el.classList.toggle('ok', caseOk(i) && !pon); el.classList.toggle('sel', !!sel && sel.t === 'deplace' && sel.i === i);
   }
   document.querySelectorAll('.voie').forEach(v => v.classList.toggle('ok', !!sel && sel.t === 'bowling'));
   for (let c = 0; c < P.NC; c++) { const co = P.comboChemin(S, c), e = document.getElementById('combo' + c); if (e) { e.style.display = co ? '' : 'none'; e.textContent = co ? '🔗 ' + P.SORTES[co].e : ''; } }
@@ -358,15 +432,15 @@ function majMonstres() {
   const box = document.getElementById('monstres'); if (!box) return;
   const vus = new Set(), tailleN = G.cw * .62;
   for (const m of S.monstres) {
-    if (m.arrive && m.mort) continue; vus.add('m' + m.id);
+    if (m.arrive && m.mort) continue; if (P.MONSTRES[m.t].fixe) continue; vus.add('m' + m.id);
     let el = document.getElementById('m' + m.id); const B = P.MONSTRES[m.t], tl = B.boss ? G.cw * .95 : tailleN;
     if (!el) { el = document.createElement('div'); el.id = 'm' + m.id; el.className = 'mo' + (m.t === 'dore' ? ' dore' : '') + (m.charge ? ' charge' : '') + (m.elite ? ' elite' : '') + (B.boss ? ' boss' : '');
-      el.style.width = tl + 'px'; el.innerHTML = `<div class="p" style="height:${tl}px">${imgM(m.t)}</div><div class="vie"><i></i></div>${B.vol ? '<span class="x">🪽</span>' : B.armure ? '<span class="x">🛡</span>' : ''}`;
-      el.onclick = ev => { ev.stopPropagation(); if (gesteRecent() || runePres(ev)) return; ficheMonstre(m.t, m.elite); }; el.style.top = yPx(P.HAUT) + 'px'; box.appendChild(el); }
+      el.style.width = tl + 'px'; el.innerHTML = `<div class="p" style="height:${tl}px">${imgM(m.t)}</div><div class="vie"><i></i></div>${B.vol ? '<span class="x">🪽</span>' : B.armure ? '<span class="x">🛡</span>' : B.voleur ? '<span class="x sg">✋</span>' : ''}`;
+      el.onclick = ev => { ev.stopPropagation(); if (gesteRecent() || runePres(ev)) return; if (P.toucherMonstre(S, m.id)) { joueFx(); rafraichit(); return; } ficheMonstre(m.t, m.elite); }; el.style.top = yPx(P.HAUT) + 'px'; box.appendChild(el); }
     el.style.left = xPx(m.c) + 'px'; el.style.top = Math.max(tl / 2, yPx(m.y)) + 'px';
     el.querySelector('.vie i').style.width = Math.max(0, 100 * m.pv / m.pvMax) + '%';
     el.classList.toggle('lent', m.lent > 0 || m.racine > 0); el.classList.toggle('poison', !!m.poison); el.classList.toggle('touche', m.touche > 0);
-    el.classList.toggle('cache', !!B.spectre && Math.floor(S.t) % 2 === 1 && !P.revele(S, m)); el.classList.toggle('sous', P.sousTerre(m)); el.classList.toggle('mort', !!m.mort);
+    el.classList.toggle('cache', (!!B.spectre && Math.floor(S.t) % 2 === 1 && !P.revele(S, m)) || (!!B.fantome && !(S.cloche > 0) && !(m.marque > 0) && !P.revele(S, m))); el.classList.toggle('brumeC', (S.L.brume || []).includes(m.c) && m.y > 6.2); el.classList.toggle('sous', P.sousTerre(m)); el.classList.toggle('mort', !!m.mort);
   }
   // les runes ◆ à toucher
   for (const x of S.cristaux) { const id = 'cr' + x.id; vus.add(id); let el = document.getElementById(id);
@@ -376,13 +450,15 @@ function majMonstres() {
   // 27/11 soir : le chemin du prochain monstre annoncé 5 s avant (niveau 1 et début du niveau 2) : une flèche qui pulse en haut du chemin
   for (const a of P.annonces(S)) { const id = 'an' + a.c; if (vus.has(id)) continue; vus.add(id); let el = document.getElementById(id);
     if (!el) { el = document.createElement('div'); el.id = id; el.className = 'annc'; el.style.left = xPx(a.c) + 'px'; el.style.top = (G.cw * .1) + 'px'; box.appendChild(el); }
-    el.innerHTML = `<b>${P.MONSTRES[a.m] ? P.MONSTRES[a.m].e : '👹'}</b><i>▼</i>`; el.classList.toggle('vide', !P.defendu(S, a.c)); }
+    el.innerHTML = `<b>${P.MONSTRES[a.m] ? P.MONSTRES[a.m].e : '👹'}</b><i>▼</i>`; el.classList.toggle('vide', !P.defendu(S, a.c)); el.classList.toggle('der', !!a.der); }
   // les murs de ronces
   S.pieges.forEach(x => { const id = 'pg' + x.id; vus.add(id); let el = document.getElementById(id);
     if (!el) { el = document.createElement('div'); el.id = id; el.className = 'piege ' + x.k; el.textContent = P.OBJETS[x.k].e; el.style.left = xPx(x.c) + 'px'; el.style.top = yPx(x.y) + 'px'; box.appendChild(el); } });
+  (S.appats || []).forEach(x => { const id = 'ap' + x.id; vus.add(id); let el = document.getElementById(id);
+    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'piege appat'; el.textContent = '🥩'; el.style.left = xPx(x.c) + 'px'; el.style.top = yPx(x.y) + 'px'; box.appendChild(el); } });
   S.detours.forEach(x => { const id = 'dt' + x.c; vus.add(id); let el = document.getElementById(id);
     if (!el) { el = document.createElement('div'); el.id = id; el.className = 'detour'; el.textContent = x.v > x.c ? '↪️' : '↩️'; el.style.left = xPx(x.c) + 'px'; el.style.top = (G.cw * .45) + 'px'; box.appendChild(el); } });
-  majBesace();
+  majBesace(); majKraken(); majDecor();
   S.murs.forEach((w, k) => { const id = 'mur' + w.c + '_' + Math.round(w.y * 10); vus.add(id); let el = document.getElementById(id);
     if (!el) { el = document.createElement('div'); el.id = id; el.className = 'mur'; el.textContent = w.k === 'barricade' ? '🧱🧱🧱' : '🌿🌿🌿'; el.style.left = (xPx(w.c) - G.cw * .4) + 'px'; el.style.width = (G.cw * .8) + 'px'; el.style.top = yPx(w.y) + 'px'; box.appendChild(el); } });
   [...box.children].forEach(el => { if (!vus.has(el.id)) el.remove(); });
@@ -395,11 +471,11 @@ function dessineBas() {
   if (bo.dataset.sig !== sigB) bo.dataset.sig = sigB, bo.innerHTML = L.map(x => `<button class="${sel && sel.t === 'achat' && sel.v === x.v ? 'on' : ''} ${S.energie < x.p ? 'cher' : ''}" onclick="choisitAchat(${JSON.stringify(x.v).replace(/"/g, "'")})">${x.e}<small>${x.p} ◆</small></button>`).join('');
   // 27/11 soir (retour de l'utilisateur : « les dés ne se comprennent pas ») : sur chaque dé, LA TOUR qu'il fait monter, en grand ; le symbole du héros en fond discret.
   // Une case de dé vide : « 🎲 6 ◆ » pour en acheter un.
-  const D = S.des, so = [0, 1, 2].map(k => { const d = D[k]; if (!d) return k === D.length ? `<button class="de achat ${S.energie < P.PRIX_DE ? 'cher' : ''}" onclick="achatDe()">🎲<small>${P.PRIX_DE} ◆</small></button>` : `<div class="de"></div>`;
+  const D = S.des, so = Array.from({ length:Math.max(3, D.length) }, (_, k) => k).map(k => { const d = D[k]; if (!d) return k === D.length ? `<button class="de achat ${S.energie < P.PRIX_DE ? 'cher' : ''}" onclick="achatDe()">🎲<small>${P.PRIX_DE} ◆</small></button>` : `<div class="de"></div>`;
     const on = sel && ((sel.t === 'de' && sel.k === k) || (sel.t === 'paire' && (sel.k1 === k || sel.k2 === k)));
     if (d.or) return `<button class="de plein or ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''}" onclick="choisitDe(${k})">🌟<small>or</small></button>`;
-    return `<button class="de plein ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''}" onclick="choisitDe(${k})"><img class="fond" src="${FACE(S.heros, d.v)}" alt=""><img class="tdi" src="tours/${TOUR_IMG[d.v]}.webp?v=2" alt="${P.SORTES[d.v].n}"><small>${P.SORTES[d.v].e}</small></button>`; }).join('');
-  const sigD = JSON.stringify([sel, D.map(d => d.id), S.energie < P.PRIX_DE]), de = document.getElementById('des');
+    return `<button class="de plein ${S.effets.or > 0 ? 'or' : ''} ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''}" onclick="choisitDe(${k})"><img class="fond" src="${FACE(S.heros, d.v)}" alt=""><img class="tdi" src="tours/${TOUR_IMG[d.v]}.webp?v=2" alt="${P.SORTES[d.v].n}"><small>${P.SORTES[d.v].e}</small></button>`; }).join('');
+  const sigD = JSON.stringify([sel, D.map(d => d.id), S.energie < P.PRIX_DE, S.effets.or > 0]), de = document.getElementById('des');
   if (de.dataset.sig !== sigD) { de.dataset.sig = sigD; de.innerHTML = so + '<div class="prochain" id="prochain"></div>'; }
   D.forEach(d => { d.neuf = false; });
   document.getElementById('prochain').textContent = D.length >= P.R.desMax ? 'réserve pleine' : `🎲 dans ${Math.ceil(S.deT)} s`;
@@ -461,11 +537,11 @@ function toucheCadeau() { marqueGeste(); if (!S || S.fini || pause || fen.innerH
     const img = dd.querySelector('img'); let n = 0; const tic = setInterval(() => { img.src = FACE(S.heros, 1 + (n++ % 6)); if (n > 7) { clearInterval(tic); img.src = FACE(S.heros, r.f); dd.classList.add('fini'); son(r.mal ? 'erreur' : 'victoire'); banniere(`🎲 ${r.f} : ${r.txt}`, true); setTimeout(() => dd.remove(), 900); } }, 85); }
   else { son(r.k === 'etoile' ? 'jauge' : 'coffre'); banniere(`${E.e} ${r.txt}`, true); try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }
   rafraichit(); }
-function majBesace() { const pl = document.getElementById('plateau'); if (!pl || !S) return; majEvts(pl); let b = document.getElementById('besace');
+function majBesace() { const pl = document.getElementById('plateau'); if (!pl || !S) return; majEvts(pl); majPile(pl); let b = document.getElementById('besace');
   if (!b) { b = document.createElement('div'); b.id = 'besace'; pl.appendChild(b); }
-  const sig = JSON.stringify([S.deObjet, S.besace.map(o => o.id), sel && sel.t === 'objet' ? sel.n : -1]); if (b.dataset.sig === sig) return; b.dataset.sig = sig;
+  const sig = JSON.stringify([S.deObjet, S.besaceMax, S.besace.map(o => o.id), sel && sel.t === 'objet' ? sel.n : -1]); if (b.dataset.sig === sig) return; b.dataset.sig = sig;
   b.innerHTML = (S.deObjet ? `<button class="bs de" onpointerdown="event.preventDefault();lanceDeObjet()" title="Lancer le dé de la besace">🎲${S.deObjet > 1 ? `<small>${S.deObjet}</small>` : ''}</button>` : '')
-    + [0, 1].map(n => { const o = S.besace[n]; return o ? `<button class="bs ${sel && sel.t === 'objet' && sel.n === n ? 'on' : ''}" onpointerdown="event.preventDefault();choisitObjet(${n})">${o.k === 'joker' ? '🃏' : P.OBJETS[o.k].e}</button>` : '<span class="bs vide">🎒</span>'; }).join(''); }
+    + Array.from({ length:S.besaceMax }, (_, n) => n).map(n => { const o = S.besace[n]; return o ? `<button class="bs ${sel && sel.t === 'objet' && sel.n === n ? 'on' : ''}" onpointerdown="event.preventDefault();choisitObjet(${n})">${o.k === 'joker' ? '🃏' : P.OBJETS[o.k].e}</button>` : '<span class="bs vide">🎒</span>'; }).join(''); }
 function lanceDeObjet() { marqueGeste(); if (!S || S.fini || pause || fen.innerHTML) return; const e = P.lancerObjet(S); if (e) { dis(e, true); return; }
   const o = S.besace[S.besace.length - 1]; son('des'); try { navigator.vibrate && navigator.vibrate([20, 40, 20]); } catch (e) {}
   const pl = document.getElementById('plateau'), d = document.createElement('div'); d.className = 'deObjet'; d.innerHTML = `<img src="${FACE(S.heros, 1)}" alt="">`; pl.appendChild(d);
@@ -523,10 +599,13 @@ function ficheTour(i) {
     <p class="doux">${t.niv < 4 ? `Un dé de ${t.v} la fait monter au niveau ${t.niv + 1}. ${t.niv < P.R.pouvoirNiv ? `Au niveau ${P.R.pouvoirNiv}, elle gagne son pouvoir : ${P.POUVOIRS[t.v].n}.` : 'Au niveau 4, son pouvoir devient plus fort et elle choisit sa spécialisation.'}` : `Niveau maximum : chaque dé de ${t.v} lui donne une étoile ★ (+35 %, et son pouvoir +10 %).`}</p>${t.niv >= P.R.pouvoirNiv ? `<p>✦ <b>Pouvoir : ${P.POUVOIRS[t.v].n}</b> · ${P.POUVOIRS[t.v].d}${t.niv < 4 ? ' (plus petit avant le niveau 4)' : ''} Recharge ${P.R.pouvoirRecharge} s, partagée par toutes tes tours de cette sorte.</p>` : ''}`
     + (t.niv >= 4 ? (t.spe ? `<p>✦ <b>${P.SPE[t.v][t.spe].n}</b> : ${P.SPE[t.v][t.spe].d}</p>`
       : `<div class="speC"><b>✦ Choisis sa spécialisation</b> <span class="doux">(une fois pour toutes)</span>${['a', 'b'].map(k => `<button onclick="specialise(${i}, '${k}')"><b>${P.SPE[t.v][k].n}</b><br><span class="doux">${P.SPE[t.v][k].d}</span></button>`).join('')}</div>`) : ''); }
+  if (t.evo) corps += `<p>⭐ <b>Évolution : ${P.EVOS[t.v].n}</b> · ${nbsp(P.EVOS[t.v].d)}.</p>`;
+  else if (!t.puits && !t.rune) { const k = Object.keys(P.AMELIO).find(k => P.AMELIO[k].evo === t.v); if (k) corps += `<p class="doux">⭐ Avec la carte « ${P.AMELIO[k].n} », cette tour évoluera au niveau 4 : ${P.EVOS[t.v].n}.</p>`; }
+  { const b = P.bonusHeros(S, t); if (b) corps += `<p>🛡 <b>Bonus de ${HEROS[S.heros].nom}</b> : ${nbsp(b)}${t.puits ? '' : ' (déjà compté dans les chiffres ci-dessus)'}.</p>`; }
   const pw = !t.puits && !t.rune && t.niv >= P.R.pouvoirNiv;
   fenetre(`<h2>${t.puits ? '🔮' : t.rune ? '✨' : P.SORTES[t.v].e} ${P.nomTour(t)}</h2>${corps}
     <div class="bts">${pw ? `<button class="go" ${t.pw > 0 ? 'disabled' : ''} onclick="lancePouvoir(${i})">✦ ${P.POUVOIRS[t.v].n}${t.pw > 0 ? ` (${Math.ceil(t.pw)} s)` : ''}</button>` : ''}
-    ${P.prixMonter(t) ? `<button class="go" ${S.energie < P.prixMonter(t) ? 'disabled' : ''} onclick="monteE(${i})">⬆ ${t.niv < P.R.nivMax ? `Monter au niveau ${t.niv + 1}` : 'Une étoile ★ de plus'} : ${P.prixMonter(t)} ◆</button>` : ''}
+    ${P.prixMonter(t, S) ? `<button class="go" ${S.energie < P.prixMonter(t, S) ? 'disabled' : ''} onclick="monteE(${i})">⬆ ${t.niv < P.R.nivMax ? `Monter au niveau ${t.niv + 1}` : 'Une étoile ★ de plus'} : ${P.prixMonter(t, S)} ◆</button>` : ''}
     <button ${S.energie < 1 ? 'disabled' : ''} onclick="deplace(${i})">↔ Déplacer (1 ◆)</button><button onclick="demolirQ(${i})">🔨 Démolir (+${P.rendDemolir(t)} ◆)</button></div>
     ${!t.puits && !t.rune && S.L.sortes.length > 1 ? `<div class="speC"><b>⚒ Reforger en une autre tour</b> <span class="doux">(elle ${t.et ? 'perd une étoile ★' : t.niv > 1 ? 'perd un niveau' : 'reste au niveau 1'}${t.spe ? ', sa spécialisation est à refaire' : ''}, et elle ne tire plus pendant ${P.R.reforge} s)</span>
       <div class="reforge">${S.L.sortes.filter(v => v !== t.v).map(v => `<button ${S.energie < P.prixReforge(t, v) ? 'disabled' : ''} onclick="reforge(${i}, ${v})">${P.SORTES[v].e} ${P.SORTES[v].n.replace('Tour de ', '').replace('Tour d’', '')}<br><small>${P.prixReforge(t, v)} ◆</small></button>`).join('')}</div></div>` : ''}`);
@@ -539,7 +618,7 @@ function ficheMonstre(t, elite) { const B = P.MONSTRES[t]; son('ouvrir');
   fenetre(`<h2>${B.e} ${B.n}${elite ? ' · élite' : ''}</h2>${IMG_M[t] ? `<img class="portraitM" src="${IMG_M[t]}" alt="">` : `<div class="portraitM">${B.e}</div>`}<p>${B.d}</p><p>✅ <b>Ce qui le contre</b> : ${B.contre}</p>${elite ? '<p class="doux">Élite : plus de vie, et il frappe plus fort le rempart.</p>' : ''}`); }
 function goUltime() {
   if (!S || S.fini) return; const v = S.heros, H = P.HEROS_R[v];
-  if (S.jauge < P.R.jaugeMax) { dis(`⚡ ${H.ultime} : encore ${P.R.jaugeMax - S.jauge} monstre${P.R.jaugeMax - S.jauge > 1 ? 's' : ''} à abattre.`); return; }
+  if (S.jauge < P.R.jaugeMax) { dis(`⚡ ${H.ultime} : encore ${Math.ceil(P.R.jaugeMax - S.jauge)} monstre${Math.ceil(P.R.jaugeMax - S.jauge) > 1 ? 's' : ''} à abattre.`); return; }
   fenetre(`<h2>⚡ ${H.ultime}</h2><p>${H.ud}</p><div class="bts"><button onclick="fermer()">Pas encore</button><button class="go" onclick="fermer();P.ultime(S);son('ultime');banniere('⚡ ${H.ultime.replace(/'/g, '’')}');rafraichit()">Lancer !</button></div>`);
 }
 function banniere(t, petite) { const pl = document.getElementById('plateau'); if (!pl) return; const b = document.createElement('div'); b.className = 'banniere' + (petite ? ' petite' : ''); b.textContent = nbsp(t); pl.appendChild(b); setTimeout(() => b.remove(), 2300); }
@@ -560,6 +639,8 @@ function regles() {
   <li>🏅 <b>Les défis</b> : chaque niveau a 3 défis. Réussis-en pendant une victoire pour gagner leurs médailles.</li>
   <li>✨ <b>Les surprises</b> : environ une par minute (jamais pendant une grosse vague) : 🐈 Moustache et 🦅 l’aigle à toucher au vol, ⭐ l’étoile filante (Ultime plein), 🎲 le dé du destin (un pari !), 🪙 le gobelin doré à abattre, 🌩 l’orage, 🐗 la charge, 🎯 le défi du marchand.</li>
   <li>🎒 <b>La besace</b> : après chaque grosse vague et toutes les 2 petites vagues, un dé 🎲 apparaît en bas à gauche. Lance-le : sa face donne un objet (1 🧊 piège de givre, 2 🌵 piège d’épines, 3 🧱 barricade, 4 💨 souffle, 5 ↪️ détour, 6 🃏 joker au choix). 2 places ; touche l’objet puis le plateau.</li>
+  <li>🏴‍☠️ <b>La côte des pirates</b> (niveaux 6 à 10) : des <b>monstres qui dérangent</b>, annoncés en clignotant (touche le singe voleur pour qu’il lâche ton puits ; touche 3 fois un tentacule qui clignote), un <b>piège du décor</b> à droite du plateau (avec sa recharge), le sable, les pontons 🌊 sans tour, la marée et la brume.</li>
+  <li>🃏 <b>Les améliorations</b> : après chaque grosse vague, choisis une carte parmi trois (une relance par partie, ou « Passer » pour 8 ◆). Ta pile est en bas à droite.</li>
   <li>Toucher une tour : sa fiche (déplacer 1 ◆, démolir). Toucher un monstre : ce qui le contre.</li></ul>
   <h2>Les tours</h2><ul class="liste">${Object.values(P.SORTES).map(x => `<li>${x.e} <b>${x.n}</b> (${x.prix} ◆) : ${x.d}</li>`).join('')}<li>🔮 <b>${P.PUITS.n}</b> (${P.PUITS.prix} ◆) : ${P.PUITS.d}</li></ul>`);
 }
@@ -602,6 +683,33 @@ function joueFx() {
     else if (f.t === 'reforge') { const p = caseXY(f.i); boom(p.x, p.y - 8, '⚒'); anneau(p.x, p.y, '#ff9f43', 1.3); setTimeout(() => son('coup'), 250); setTimeout(() => son('coup'), 600); }
     else if (f.t === 'evt') { const E = P.EVTS[f.k]; banniere(`${E.e} ${E.n} !`); dis(`${E.e} ${E.d}`); son(f.k === 'orage' ? 'coup' : f.k === 'charge' ? 'titan-pas' : 'portail'); try { navigator.vibrate && navigator.vibrate([30, 50, 30]); } catch (e) {}
       if (f.k === 'orage') { const pl = document.getElementById('plateau'); pl.animate([{ filter:'brightness(2.2)' }, { filter:'brightness(.6)' }, { filter:'none' }], { duration:500 }); } }
+    else if (f.t === 'evo') { const p = caseXY(f.i); boom(p.x, p.y - 10, '⭐'); anneau(p.x, p.y, '#ffd76b', 2); banniere(`⭐ Évolution : ${P.EVOS[S.cases[f.i].v].n} !`); son('ultime'); }
+    else if (f.t === 'gele') { const el = document.getElementById('m' + f.id); if (el) boom(parseFloat(el.style.left), parseFloat(el.style.top), '🧊'); }
+    else if (f.t === 'tirelire') { banniere(`🐷 La tirelire : +${f.g} ◆`, true); son('coffre'); }
+    else if (f.t === 'maindor') { banniere('🌟 La main d’or : tous tes dés sont en or !', true); son('victoire'); }
+    else if (f.t === 'coeur') { banniere('💛 Le cœur du rempart : il tient !'); son('bouclier'); const r = document.getElementById('rempart'); if (r) anneau(G.W / 2, G.H - G.RH / 2, '#ffd76b', 4); }
+    else if (f.t === 'derange') { const B = P.MONSTRES[f.m]; banniere(`${B.e} ${B.n} en approche !`, true); son('vague'); try { navigator.vibrate && navigator.vibrate([30, 40, 30]); } catch (e) {} }
+    else if (f.t === 'saute') { const el = document.getElementById('m' + f.id); if (el) { boom(parseFloat(el.style.left), parseFloat(el.style.top), '💨'); el.animate([{ transform:'translate(-50%,-50%) translateY(-40px) scale(1.2)' }, { transform:'translate(-50%,-50%)' }], { duration:450, easing:'ease-out' }); } son('griffe'); }
+    else if (f.t === 'singeVole') { const p = caseXY(f.i); boom(p.x, p.y, '🐒'); banniere('🐒 Un singe vole ton puits : touche-le !', true); son('erreur'); }
+    else if (f.t === 'fuit') { const el = document.getElementById('m' + f.id); if (el) boom(parseFloat(el.style.left), parseFloat(el.style.top), '💨'); son('ok'); }
+    else if (f.t === 'anguille') { const el = document.getElementById('m' + f.id); if (el) boom(parseFloat(el.style.left), parseFloat(el.style.top), f.a > f.de ? '↪️' : '↩️'); }
+    else if (f.t === 'decor') { const D = P.DECOR[f.k], pl = document.getElementById('plateau'); banniere(`${D.e} ${D.n} !`, true);
+      if (f.k === 'tonneau') { const x = xPx(D.c), y = yPx(D.y); boom(x, y, '💥'); anneau(x, y, '#ff9f43', 4); son('gros'); pl.classList.remove('secousse'); void pl.offsetWidth; pl.classList.add('secousse'); }
+      else if (f.k === 'filet') { const z = document.createElement('div'); z.className = 'souffle'; z.style.cssText += `left:${xPx(f.c) - G.cw * .45}px;width:${G.cw * .9}px;height:${G.H - G.RH}px;background:repeating-linear-gradient(45deg, #fff5 0 2px, #0000 2px 12px), repeating-linear-gradient(-45deg, #fff5 0 2px, #0000 2px 12px)`; pl.appendChild(z); setTimeout(() => z.remove(), 900); son('poser'); }
+      else if (f.k === 'cloche') { son('victoire'); pl.animate([{ filter:'brightness(1.6)' }, { filter:'none' }], { duration:700 }); anneau(G.W / 2, (G.H - G.RH) / 2, '#ffe9b0', 6); }
+      else if (f.k === 'bordee') { const y = yPx(f.y); for (let c = 0; c < P.NC; c++) setTimeout(() => boom(xPx(c), y, '💥'), c * 90); son('gros'); try { navigator.vibrate && navigator.vibrate([50, 30, 50]); } catch (e) {} }
+      else if (f.k === 'ancre') { boom(xPx(f.c), (G.H - G.RH) * .5, '⚓'); son('porte-frappee'); } }
+    else if (f.t === 'mareeAnnonce') { banniere(`🌊 La marée monte dans 8 s : chemins ${f.cs[0] + 1} et ${f.cs[1] + 1} !`, true); son('vague'); }
+    else if (f.t === 'maree') { banniere(f.n ? `🌊 La marée noie ${f.n} tour${f.n > 1 ? 's' : ''} !` : '🌊 La marée monte… tes tours sont au sec !', true); }
+    else if (f.t === 'kraken') { const pl = document.getElementById('plateau'); pl.classList.remove('krTremble'); void pl.offsetWidth; pl.classList.add('krTremble'); const w = document.createElement('div'); w.className = 'vagueK'; pl.appendChild(w); setTimeout(() => w.remove(), 2600);
+      const k = document.getElementById('kraken'); if (k) { k.classList.add('entre'); setTimeout(() => k.classList.remove('entre'), 2300); } banniere('🐙 LE KRAKEN SURGIT !'); son('titan-pas'); try { GM.temporaire('boss'); navigator.vibrate && navigator.vibrate([80, 60, 80, 60, 120]); } catch (e) {} }
+    else if (f.t === 'kannonce') { banniere(f.k === 'coup' ? '🦑 Un tentacule va frapper une tour : touche-le 3 fois !' : f.k === 'encre' ? '🐙 Nuage d’encre dans 4 s ! (la cloche le dissipe)' : '🦀 Le Kraken appelle des crabes !', true); son('vague'); }
+    else if (f.t === 'ktouche') { son('coup'); } else if (f.t === 'kpare') { banniere('✋ Le tentacule lâche prise !', true); son('victoire'); }
+    else if (f.t === 'kcoup') { const p = caseXY(f.i); boom(p.x, p.y, '🦑'); anneau(p.x, p.y, '#b46bff', 1.6); son('porte-frappee'); }
+    else if (f.t === 'kencre') { son('magie'); }
+    else if (f.t === 'retracte') { son('gros'); banniere('🦑 Un tentacule recule !', true); } else if (f.t === 'repousse') { son('titan-pas'); }
+    else if (f.t === 'kphase') { banniere(f.n === 3 ? '🐙 RAGE ! Tous les tentacules repoussent !' : '🐙 Le Kraken entre en furie !'); son('titan-pas'); const pl = document.getElementById('plateau'); pl.classList.remove('krTremble'); void pl.offsetWidth; pl.classList.add('krTremble'); }
+    else if (f.t === 'krakenVaincu') { banniere('🐙 Le Kraken replonge pour de bon !'); son('victoire'); }
     else if (f.t === 'cadeauPerdu') { dis(`${P.EVTS[f.k].e} Trop tard, il est parti…`); }
     else if (f.t === 'eclair') { const el = document.getElementById('m' + f.id), pl = document.getElementById('plateau'); if (el) { const x = parseFloat(el.style.left), y = parseFloat(el.style.top); boom(x, y, '⚡');
         const z = document.createElement('div'); z.className = 'foudre'; z.style.left = x + 'px'; z.style.height = y + 'px'; pl.appendChild(z); setTimeout(() => z.remove(), 260); }
@@ -638,16 +746,73 @@ function presentePuits() { if (!S || !S.L.puits) return false; const d = lire();
   return !!(fenetre(`<h2>🐱 Nouveau : le puits de runes 🔮</h2><img class="portraitM" src="decor/obj-puits-runes.webp?v=1" alt="" style="border-color:#c084fc;background:#1b1838"><div class="mous"><img src="ui/moustache.webp" alt=""><p>${MOUSTACHE.puits}</p></div><div class="bts"><button class="go" onclick="fermer();lanceGuide()">Compris !</button></div>`) || 1); }
 function presente(t) { const B = P.MONSTRES[t]; son('miaou');
   fenetre(`<h2>🐱 Un nouveau monstre : ${B.n}</h2>${IMG_M[t] ? `<img class="portraitM" src="${IMG_M[t]}" alt="">` : `<div class="portraitM">${B.e}</div>`}<div class="mous"><img src="ui/moustache.webp" alt=""><p>${MOUSTACHE[t] || B.d}</p></div><p>✅ ${B.contre}</p><div class="bts"><button class="go" onclick="fermer()">Compris !</button></div>`); }
+// ---------------------------------------------------------------- 29/11 : le 2e monde (pièges du décor, Kraken)
+function majDecor() { const pl = document.getElementById('plateau'); if (!pl || !S) return; let b = document.getElementById('decorB');
+  if (!S.decor.length) { if (b) b.remove(); return; } if (!b) { b = document.createElement('div'); b.id = 'decorB'; pl.appendChild(b); }
+  const sig = S.decor.map(x => x.k + Math.ceil(x.cd)).join(',') + (sel && sel.t === 'decor' ? sel.n : ''); if (b.dataset.sig === sig) return; b.dataset.sig = sig;
+  b.innerHTML = S.decor.map((x, n) => `<button class="${x.cd > 0 ? 'cd' : 'pret'}" onpointerdown="event.preventDefault();event.stopPropagation();choisitDecor(${n})">${P.DECOR[x.k].e}<small>${x.cd > 0 ? Math.ceil(x.cd) + ' s' : 'prêt'}</small></button>`).join(''); }
+function choisitDecor(n) { marqueGeste(); if (!S || S.fini || pause || fen.innerHTML) return; const x = S.decor[n], D = P.DECOR[x.k];
+  if (x.cd > 0) { dis(`${D.e} ${D.n} : prêt dans ${Math.ceil(x.cd)} s. ${D.d}`); return; }
+  if (!D.vise) { const e = P.piegeDecor(S, n); if (e) dis(e, true); else { joueFx(); rafraichit(); } return; }
+  const pl = document.getElementById('plateau'), v0 = document.getElementById('visee'); if (v0) v0.remove(); sel = { t:'decor', n }; dis(`${D.e} ${D.n} : ${D.d}`); son('choisir');
+  const v = document.createElement('div'); v.id = 'visee'; v.innerHTML = nbsp(`<span>${D.e} ${D.vise === 'ligne' ? 'Touche la hauteur visée' : 'Touche le chemin visé'} · ✕ pour annuler</span>`);
+  v.onclick = ev => { const r = pl.getBoundingClientRect(), p = versJeu(ev.clientX - r.left, ev.clientY - r.top); v.remove(); sel = null; const e = P.piegeDecor(S, n, p.c, p.y); if (e) dis(e, true); else { dis(''); joueFx(); } rafraichit(); };
+  pl.appendChild(v); rafraichit(); }
+// le KRAKEN : la tête au centre, quatre tentacules ; images decor/kraken-tete.webp et decor/kraken-tentacule.webp (attente : émojis)
+const KR_IMG = { tete:'decor/kraken-tete.webp', tent:'decor/kraken-tentacule.webp' };
+function majKraken() { const box = document.getElementById('kraken'); if (!box || !S) return; const parts = S.monstres.filter(m => P.MONSTRES[m.t].fixe && !m.mort);
+  if (!parts.length) { if (box.innerHTML) box.innerHTML = ''; ['ombres', 'encres'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); return; }
+  const A = S.kraken && S.kraken.annonce;
+  for (const m of parts) { const tete = P.MONSTRES[m.t].kraken === 'tete'; let el = document.getElementById('k' + m.id);
+    if (!el) { el = document.createElement('div'); el.id = 'k' + m.id; el.className = 'kp ' + (tete ? 'tete' : 'tent' + (m.c > 2 ? ' droite' : '')); const w = tete ? G.cw * 1.7 : G.cw * 1.1, h = tete ? G.cw * 1.7 : G.FH * .6;
+      el.style.left = xPx(m.c) + 'px'; el.style.top = (tete ? G.FH * .3 : G.FH * .36) + 'px'; el.style.width = w + 'px';
+      el.innerHTML = `<div class="ki" style="width:${w}px;height:${h}px;font-size:${tete ? w * .72 : w * .8}px"><img src="${KR_IMG[tete ? 'tete' : 'tent']}" alt="" onerror="this.replaceWith(document.createTextNode('${tete ? '🐙' : '🦑'}'))"></div><div class="kv"><i></i></div>${tete ? '<span class="kt">🐙 Le Kraken</span>' : ''}`;
+      el.onpointerdown = ev => { ev.preventDefault(); ev.stopPropagation(); marqueGeste(); if (!S || pause || fen.innerHTML) return; if (P.toucherMonstre(S, m.id)) { son('coup'); joueFx(); rafraichit(); } else if (!tete || !(m.retracte > 0)) ficheMonstre(m.t); }; box.appendChild(el); }
+    el.querySelector('.kv i').style.width = Math.max(0, 100 * m.pv / m.pvMax) + '%'; el.classList.toggle('ret', m.retracte > 0); el.classList.toggle('touche', m.touche > 0);
+    const vise = !!A && A.k === 'coup' && A.c === m.c && !tete; el.classList.toggle('vise', vise); let kn = el.querySelector('.kn'); if (vise) { if (!kn) { kn = document.createElement('span'); kn.className = 'kn'; el.appendChild(kn); } kn.textContent = `✋ ${A.touches}/3`; } else if (kn) kn.remove(); }
+  [...box.children].forEach(el => { if (!parts.some(m => 'k' + m.id === el.id)) el.remove(); });
+  const om = document.getElementById('ombres'); if (om) { const sg = A ? A.k + (A.c ?? '') + (A.cs || []).join('') : ''; if (om.dataset.sg !== sg) { om.dataset.sg = sg; om.innerHTML = !A ? '' : A.k === 'coup' && A.i != null ? (p => `<div class="ombre" style="left:${p.x - G.cw * .45}px;top:${p.y - G.ch * .5}px;width:${G.cw * .9}px;height:${G.ch}px"></div>`)(caseXY(A.i)) : A.k === 'encre' ? A.cs.map(c => `<div class="ombre" style="left:${xPx(c) - G.cw * .45}px;top:0;width:${G.cw * .9}px;height:${G.H - G.RH}px"></div>`).join('') : ''; } }
+  const en = document.getElementById('encres'); if (en) { const sg = S.encre && S.encre.t > 0 && !(S.cloche > 0) ? S.encre.cs.join(',') : ''; if (en.dataset.sg !== sg) { en.dataset.sg = sg; en.innerHTML = sg ? S.encre.cs.map(c => `<div class="encre" style="left:${xPx(c) - G.cw * .5}px;width:${G.cw}px;height:${G.H - G.RH}px"></div>`).join('') : ''; } } }
+// ---------------------------------------------------------------- 29/11 : le choix d'amélioration
+const RAR_TXT = k => P.RARETES[P.AMELIO[k].r].n;
+function carteHTML(k, j, contre) { const A = P.AMELIO[k];
+  const plus = [A.evo ? `⭐ Peut faire évoluer ta ${P.SORTES[A.evo].n.toLowerCase()} niveau 4 : ${P.EVOS[A.evo].n}` : '', A.duo ? `✦ Duo ${A.duo.map(f => P.FAMILLES[f]).join(' + ')}` : '', A.fam ? P.FAMILLES[A.fam] : '', (A.contre || []).includes(contre) ? `🛡 Contre : ${P.MONSTRES[contre] ? P.MONSTRES[contre].n : contre}` : ''].filter(Boolean);
+  return `<button class="carteA r-${A.r} ${(A.contre || []).includes(contre) ? 'contre' : ''}" style="animation-delay:${.15 + j * .35}s" onclick="prendCarte('${k}', this)"><div class="dos">🃏</div><div class="face"><span class="ra">${RAR_TXT(k)}</span><span class="em">${A.e}</span><b>${nbsp(A.n)}</b><p>${nbsp(A.d)}</p>${plus.map(x => `<span class="pl">${nbsp(x)}</span>`).join('')}</div></button>`; }
+function montreChoix() { const C = S.choix; if (!C) return; son('melange');
+  const d = lire(); C.cartes.forEach(k => { d.cartes[k] = d.cartes[k] || { vic:0, pris:0 }; }); ecrire(d);
+  fen.innerHTML = `<div class="fenetre"><div class="choixF"><h2>🃏 Choisis une amélioration</h2><p class="doux">${nbsp(`Elle dure jusqu’à la fin de la partie.${C.contre && P.MONSTRES[C.contre] ? ` Un monstre qui dérange arrive (${P.MONSTRES[C.contre].e} ${P.MONSTRES[C.contre].n}) : la carte marquée 🛡 le contre.` : ''}`)}</p>
+    <div class="cartesA">${C.cartes.map((k, j) => carteHTML(k, j, C.contre)).join('')}</div>
+    <div class="bts"><button ${S.relances > 0 ? '' : 'disabled'} onclick="relanceCartes()">🔄 Relancer${S.relances > 0 ? ' (1 fois)' : ''}</button><button onclick="passeCartes()">${nbsp('⏭ Passer : +8 ◆')}</button>${S.amelio.length ? `<button onclick="mesAmelio(true)">🃏 Mes cartes (${S.amelio.length})</button>` : ''}</div></div></div>`;
+  C.cartes.forEach((k, j) => setTimeout(() => { son('carte'); if (P.AMELIO[k].r === 'l' || P.AMELIO[k].r === 'e') son('magie'); }, 250 + j * 350)); }
+function prendCarte(k, el) { if (!S || !S.choix) return; el.classList.add('prise'); son('pioche'); setTimeout(() => { const e = P.choisirAmelio(S, k); fen.innerHTML = ''; if (e) { dis(e, true); return; }
+  const A = P.AMELIO[k]; banniere(`${A.e} ${A.n}`, true); dis(`🃏 ${A.n} : ${A.d}`); joueFx(); rafraichit(); }, 420); }
+function relanceCartes() { const e = P.relancerChoix(S); if (e) { dis(e, true); return; } fen.innerHTML = ''; montreChoix(); }
+function passeCartes() { P.passerChoix(S); fen.innerHTML = ''; son('vendre'); banniere('⏭ +8 ◆', true); rafraichit(); }
+function majPile(pl) { let b = document.getElementById('pileA'); if (!b) { b = document.createElement('button'); b.id = 'pileA'; b.onpointerdown = ev => { ev.preventDefault(); ev.stopPropagation(); marqueGeste(); mesAmelio(); }; pl.appendChild(b); }
+  const t = `🃏 ${S.amelio.length}`; if (b.textContent !== t) b.textContent = t; b.classList.toggle('vide', !S.amelio.length); }
+function mesAmelio(depuisChoix) { if (!S) return; const L = S.amelio.map(k => { const A = P.AMELIO[k], g = A.grandit ? ` <span class="doux">(a grandi ${S.grandit[k] || 0} fois)</span>` : '', ev = A.evo ? ` <span class="doux">${S.cases.some(t => t && t.evo && t.v === A.evo) ? `⭐ ${P.EVOS[A.evo].n} est là !` : `⭐ fait évoluer ta ${P.SORTES[A.evo].n.toLowerCase()} niveau 4`}</span>` : '';
+    return `<div class="mesA"><span class="em">${A.e}</span><div><b>${A.n}</b> <small class="doux">${RAR_TXT(k)}</small><br><small>${A.d}</small>${g}${ev}</div></div>`; }).join('');
+  if (depuisChoix) { const avant = fen.innerHTML; fen.innerHTML = `<div class="fenetre"><div><h2>🃏 Mes améliorations</h2>${L}<div class="bts"><button class="go" id="retCh">‹ Retour aux cartes</button></div></div></div>`; document.getElementById('retCh').onclick = () => { fen.innerHTML = avant; }; return; }
+  fenetre(`<h2>🃏 Mes améliorations</h2>${L || '<p>Pas encore de carte : après chaque grosse vague, tu en choisis une parmi trois.</p>'}${S.relances > 0 ? '<p class="doux">🔄 Il te reste une relance des cartes dans cette partie.</p>' : ''}`); }
+function mesCartes() { const d = lire(), K = Object.keys(P.AMELIO), vues = K.filter(k => d.cartes[k]).length, ord = ['c', 'r', 'e', 'd', 'l', 'x'];
+  fenetre(`<h2>📖 Mes cartes du Rempart</h2><p>${vues} carte${vues > 1 ? 's' : ''} découverte${vues > 1 ? 's' : ''} sur ${K.length}. ${d.toutesCartes ? '🏅 Médaille gagnée : toutes les cartes découvertes !' : '🏅 Une médaille quand toutes seront découvertes.'}</p>
+    <p class="doux">Les cartes arrivent après chaque grosse vague. Les duos sortent quand tu as déjà une carte de chacune de leurs deux familles ; les légendaires sont très rares.</p>
+    ${ord.map(r => `<h3 style="margin:8px 0 4px;font-size:.95em;color:#f3c96b">${P.RARETES[r].n}</h3><div class="grilleC">${K.filter(k => P.AMELIO[k].r === r).map(k => { const A = P.AMELIO[k], c = d.cartes[k];
+      return c ? `<div class="c r-${r}"><span class="em">${A.e}</span><b>${nbsp(A.n)}</b><br><small class="doux">gardée ${c.pris} · 🏆 ${c.vic}</small></div>` : `<div class="c inc r-${r}"><span class="em">❔</span><b>???</b></div>`; }).join('')}</div>`).join('')}`); }
 // ---------------------------------------------------------------- la boucle
 function tic(now) {
   boucle = requestAnimationFrame(tic);
   const dt = Math.min(.25, (now - dernier) / 1000); dernier = now;
   if (S && S.fini && !finMontree && !fen.innerHTML) { rafraichit(); const vi = document.getElementById('visee'); if (vi) vi.remove(); setTimeout(() => { if (!fen.innerHTML) fin(); else finMontree = false; }, 600); finMontree = 'attente'; return; }
+  if (S && S.choix && !S.fini && !fen.innerHTML && !document.getElementById('guide')) { rafraichit(); montreChoix(); return; }
   if (!S || S.fini || pause || fen.innerHTML || document.getElementById('guide') || document.hidden) return;
   accu += dt; let n = 0;
   while (accu >= P.PAS && n < 4) { accu -= P.PAS; P.etape(S); n++; if (S.fini) break; }
-  if (n) { joueFx(); if (sel && sel.t === 'de' && !S.des[sel.k]) sel = null; rafraichit(); }
+  if (n) { joueFx(); if (sel && sel.t === 'de' && !S.des[sel.k]) sel = null; rafraichit(); rappelPuits(); }
 }
+// 28/11 soir : sur un niveau à puits, aucune rune ne tombe seule ; si le joueur manque d'énergie sans puits, Moustache le lui rappelle (une fois par partie)
+function rappelPuits() { if (!S || !S.L.puits || S.rapPuits || S.puitsBatis || S.t < 20 || S.energie >= 3) return; S.rapPuits = true;
+  banniere('🔮 Pas assez d’énergie ? Bâtis un puits de runes : ici, c’est lui qui fabrique les ◆.'); dis('🔮 Ici, seul le puits de runes fabrique de l’énergie : touche 🔮 en bas, puis une case verte, loin des monstres.'); son('miaou'); }
 addEventListener('resize', () => { if (S && document.getElementById('plateau')) { geometrie(); dessinePlateau(); } });
 // ---------------------------------------------------------------- la fin du niveau
 function fin() {
@@ -660,6 +825,10 @@ function fin() {
   if (nouvM.length) { d.med[n] = [...dejaM, ...nouvM]; xp += 15 * nouvM.length; or += 10 * nouvM.length; }
   if (g) d.et[n] = Math.max(avant, e);
   const cour = g && S.heroique && !d.cour[n]; if (cour) { d.cour[n] = 1; xp += 100; or += 80; } if (g && S.heroique) { xp += 20; or += 15; } // 28/11 : la couronne 👑 du mode Héroïque
+  // 29/11 : la collection des cartes du Rempart (vues, gardées, victoires avec elles)
+  (S.choixVus || []).forEach(k => { d.cartes[k] = d.cartes[k] || { vic:0, pris:0 }; });
+  S.amelio.forEach(k => { const c = d.cartes[k] = d.cartes[k] || { vic:0, pris:0 }; c.pris++; if (g) c.vic++; });
+  const toutes = !d.toutesCartes && Object.keys(P.AMELIO).every(k => d.cartes[k]); if (toutes) { d.toutesCartes = 1; xp += 80; or += 60; }
   const cent = g && pctNiveau(d, n) >= 100 && !d.cent[n]; if (cent) { d.cent[n] = 1; xp += 60; or += 50; }
   if (g) { if (n < P.NIVEAUX.length && d.max < n + 1) d.max = n + 1;
     const h = ORDRE_HEROS[n]; if (h && !d.heros.includes(h)) { d.heros.push(h); nouvHeros.push(h); } }
@@ -667,21 +836,22 @@ function fin() {
   try { if (typeof gagneXP === 'function') gagneXP(xp, g ? `Rempart des runes · niveau ${n}` : 'Rempart des runes'); } catch (x) {}
   try { if (or && typeof donneRessources === 'function') donneRessources(or, 0); } catch (x) {}
   try { if (g && typeof guildeEvt === 'function') guildeEvt('rempart', 1, { heros:S.av || S.heros, voie:S.heros }); } catch (x) {}
-  try { if (typeof guildeJournal === 'function') guildeJournal('rempart', { heros:S.av || S.heros, resultat:S.fini, journal:[...S.log].reverse(), resume:{ niveau:n, etoiles:e, medailles:medsIci, rempart:Math.ceil(S.rempart), rempartMax:S.rempartMax, abattus:S.kills, duree:Math.round(S.t), runes:S.ramasses + '/' + (S.ramasses + S.perdus), sorts:S.sorts, appels:S.appels, adapt:S.adapt } }); } catch (x) {}
+  try { if (typeof guildeJournal === 'function') guildeJournal('rempart', { heros:S.av || S.heros, resultat:S.fini, journal:[...S.log].reverse(), resume:{ niveau:n, heroique:!!S.heroique, etoiles:e, medailles:medsIci, rempart:Math.ceil(S.rempart), rempartMax:S.rempartMax, abattus:S.kills, duree:Math.round(S.t), runes:S.ramasses + '/' + (S.ramasses + S.perdus), ameliorations:S.amelio.map(k => P.AMELIO[k].n), sorts:S.sorts, appels:S.appels, adapt:S.adapt } }); } catch (x) {}
   try { GM.jingle(g ? 'victoire' : 'defaite'); } catch (x) {}
-  const suiv = g && n < P.NIVEAUX.length;
+  const suiv = g && n < P.NIVEAUX.length && !(S.heroique && n >= 5);
   fen.innerHTML = '';
   fenetre(`<h2>${g ? '🏆 Le rempart a tenu !' : '💥 Le rempart est tombé…'}</h2>
     ${g ? `<div class="etoiles">${[1, 2, 3].map(k => `<span class="${k <= e ? 'on' : ''}">★</span>`).join('')}</div>
     <div class="meds">${P.DEFIS[n].map(D => `<span class="${medsIci.includes(D.k) || dejaM.includes(D.k) ? '' : 'off'}">🏅</span>`).join('')}</div>
     ${nouvM.map(k => `<p>🏅 <b>Nouveau défi relevé : ${P.DEFIS[n].find(D => D.k === k).n}</b> · ${P.DEFIS[n].find(D => D.k === k).d}</p>`).join('')}
     ${cent ? `<p>💯 <b>Niveau complété à 100 %</b> : 3 étoiles et 3 médailles !</p>` : `<p class="doux">Niveau complété à ${pctNiveau(d, n)} %.</p>`}` : ''}
+    ${S.amelio.length ? `<p class="doux">🃏 Tes améliorations : ${S.amelio.map(k => P.AMELIO[k].e + ' ' + P.AMELIO[k].n).join(' · ')}</p>` : ''}${toutes ? '<p>📖 <b>Médaille : toutes les cartes du Rempart découvertes !</b> +80 XP et +60 or.</p>' : ''}
     ${cour ? '<p>👑 <b>Couronne héroïque gagnée !</b> Le niveau est vaincu en mode Héroïque.</p>' : g && S.heroique ? '<p>👑 Encore une victoire héroïque !</p>' : ''}
     <p>${S.heroique ? '👑 Héroïque · ' : ''}Niveau ${n} · ${S.L.n} · rempart ${Math.ceil(S.rempart)}/${S.rempartMax} PV · monstres abattus : ${S.kills}.</p>
     <p>✨ +${xp} XP de la Guilde${or ? ` · 🪙 +${or} d’or` : ''}${g && !avant ? ' (première victoire !)' : ''}</p>
     ${g ? '<p class="doux">★ la victoire · ★★ le rempart à 45 % ou plus · ★★★ à 75 % ou plus.</p>' : '<p class="doux">Astuce : touche un monstre pour savoir ce qui le contre.</p>'}
     ${nouvHeros.map(h => `<p>🎉 <b>${HEROS[h].nom}</b> te rejoint au Rempart${h === 'zephine' && !zOk() ? ' (après le tutoriel du Duel)' : ''} !</p>`).join('')}
-    ${g && n === P.NIVEAUX.length ? '<p>👑 Le premier monde est sauvé ! Le mode sans fin arrive bientôt.</p>' : ''}
+    ${g && n === 5 ? '<p>👑 Le premier monde est sauvé ! 🏴‍☠️ <b>La côte des pirates s’ouvre</b> : des voiles noires approchent…</p>' : ''}${g && n === 10 ? '<p>🐙 <b>Le Kraken replonge pour de bon</b>, et le capitaine Grisebarbe s’enfuit ! Tu es le <b>Fléau des pirates</b>.</p>' : ''}
     <div class="bts"><button onclick="rejouer()">↺ Rejouer</button>${suiv ? `<button class="go" onclick="suivant()">Niveau ${n + 1} ›</button>` : ''}<button onclick="fen.innerHTML='';accueil()">Retour</button></div>`);
   finHTML = fen.querySelector('.fenetre > div').innerHTML.replace(/^<button class="x"[^>]*>✕<\/button>/, '');
 }
@@ -692,26 +862,28 @@ let choixH = localStorage.getItem('guilde-config-rempart-heros') || 'maelle';
 function choisitH(k) { if (!herosOk(k)) return; choixH = k; try { localStorage.setItem('guilde-config-rempart-heros', k); } catch (e) {} CFG.dessine(); }
 function defRempart() {
   const d = lire(), etT = Object.values(d.et).reduce((a, x) => a + x, 0);
-  return { jeu:'rempart', racine:'app', titre:'🏰 Le Rempart des runes', retour:'menu.html', regles:'regles()',
+  return { jeu:'rempart', racine:'app', titre:'🏰 Le Rempart des runes<br><button class="mesC" onclick="event.stopPropagation();mesCartes()">📖 Mes cartes du Rempart</button>', retour:'menu.html', regles:'regles()',
     heros:() => ORDRE_HEROS.map(h => herosOk(h) ? `<button class="${choixH === h ? 'on' : ''}" onclick="choisitH('${h}')"><img src="portraits/${h}.webp" alt="">${HEROS[h].nom}</button>`
         : `<button disabled><img src="portraits/${h}.webp" alt="" style="filter:grayscale(1)">🔒 ${HEROS[h].nom}<small>${d.heros.includes(h) ? 'après le tutoriel' : `niveau ${ORDRE_HEROS.indexOf(h)} gagné`}</small></button>`).join('')
       + haListe().map(a => haInfo('av:' + a.id)).filter(i => i && herosOk(i.cle)).map(i => `<button class="${choixH === i.cle ? 'on' : ''}" onclick="choisitH('${i.cle}')">${haImg(i, `box-shadow:0 0 0 2px ${i.couleur}`)}${haEsc(i.nom)}<small>voie de ${HEROS[i.voie].nom}</small></button>`).join(''),
     fiche:() => { const v = haVoie(choixH), H = P.HEROS_R[v]; return `🛡 <b>${haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HEROS[v].nom}</b><br>${nbsp(H.passif)}<br>⚡ <b>Ultime : ${H.ultime}</b> · ${nbsp(H.ud)}<br><span class="doux">Les autres héros te rejoignent au fil des niveaux gagnés.</span>`; },
     modes:[
       { k:'monde', e:'🌿', n:'Le premier monde', img:'menu-recu/rempart-monde.webp', desc:() => nbsp('Les monstres descendent cinq chemins vers le rempart, sans s’arrêter. Bâtis tes tours avec ton énergie ◆, fais-les monter avec les dés qui roulent, et tiens jusqu’à la dernière vague. Cinq niveaux, le Titan de feu au bout.'),
-        pas:() => { const mT = Object.values(d.med).reduce((a, x) => a + x.length, 0); return [`🏰 Niveau ${Math.min(d.max, P.NIVEAUX.length)} sur ${P.NIVEAUX.length}`, `★ ${etT} étoile${etT > 1 ? 's' : ''} sur ${P.NIVEAUX.length * 3}`, `🏅 ${mT} médaille${mT > 1 ? 's' : ''} sur ${P.NIVEAUX.length * 3}`]; } },
+        pas:() => { const L = [1, 2, 3, 4, 5], e1 = L.reduce((a, n) => a + (d.et[n] || 0), 0), mT = L.reduce((a, n) => a + (d.med[n] || []).length, 0); return [`🏰 Niveau ${Math.min(d.max, 5)} sur 5`, `★ ${e1} étoile${e1 > 1 ? 's' : ''} sur 15`, `🏅 ${mT} médaille${mT > 1 ? 's' : ''} sur 15`]; } },
+      { k:'monde2', e:'🏴‍☠️', n:'La côte des pirates', img:'menu-recu/rempart-monde.webp', desc:() => nbsp('Le deuxième monde : des pirates débarquent, et quelque chose de bien plus grand les suit sous l’eau. Des monstres qui dérangent (crabes sauteurs, singes voleurs, fantômes…), des pièges du décor, la marée, et le Kraken au bout.'),
+        verrou:() => d.et[5] ? null : 'Gagne d’abord le niveau 5', pas:() => { const L = [6, 7, 8, 9, 10], e2 = L.reduce((a, n) => a + (d.et[n] || 0), 0), m2 = L.reduce((a, n) => a + (d.med[n] || []).length, 0); return [`🏴‍☠️ Niveau ${Math.max(6, Math.min(d.max, 10))} sur 10`, `★ ${e2} sur 15`, `🏅 ${m2} sur 15`]; } },
       { k:'heroique', e:'👑', n:'Héroïque', img:'menu-recu/rempart-monde.webp', desc:() => nbsp('Les niveaux déjà gagnés, rejoués pour les meilleurs : monstres 80 % plus solides, une grosse vague de plus, et la difficulté ne baisse jamais. Une couronne 👑 par niveau vaincu.'),
-        verrou:() => Object.keys(d.et).length ? null : 'Gagne d’abord le niveau 1', pas:() => [`👑 ${Object.keys(d.cour).length} couronne${Object.keys(d.cour).length > 1 ? 's' : ''} sur ${P.NIVEAUX.length}`] },
+        verrou:() => Object.keys(d.et).length ? null : 'Gagne d’abord le niveau 1', pas:() => [`👑 ${Object.keys(d.cour).length} couronne${Object.keys(d.cour).length > 1 ? 's' : ''} sur 5`] },
       { k:'sansfin', e:'♾', n:'Sans fin', img:'menu-recu/rempart-sansfin.webp', desc:() => 'Les vagues ne s’arrêtent jamais. Bientôt !', verrou:() => 'Bientôt' } ],
     options:m => m === 'heroique' ? [{ k:'niveau', titre:'👑 Le niveau héroïque', aide:'Seulement les niveaux déjà gagnés.',
-      choix:P.NIVEAUX.map((L, i) => { const n = i + 1; return { v:n, n:`${n}<br><small>${d.cour[n] ? '👑' : '○'}</small>`, dis:!d.et[n], d:nbsp(`<b>${L.n}</b> en Héroïque · ${d.cour[n] ? '👑 couronne déjà gagnée (+20 XP et +15 or par victoire).' : 'première victoire : 👑 couronne, +100 XP et +80 or.'}`) }; }),
+      choix:P.NIVEAUX.slice(0, 5).map((L, i) => { const n = i + 1; return { v:n, n:`${n}<br><small>${d.cour[n] ? '👑' : '○'}</small>`, dis:!d.et[n], d:nbsp(`<b>${L.n}</b> en Héroïque · ${d.cour[n] ? '👑 couronne déjà gagnée (+20 XP et +15 or par victoire).' : 'première victoire : 👑 couronne, +100 XP et +80 or.'}`) }; }),
       def:Math.max(1, ...Object.keys(d.et).map(Number).filter(n => !d.cour[n]).slice(0, 1), 1) }] : [{ k:'niveau', titre:'🏰 Le niveau', aide:'Chaque niveau gagné ouvre le suivant et débloque quelque chose.',
-      choix:P.NIVEAUX.map((L, i) => { const n = i + 1, et = d.et[n] || 0;
+      choix:P.NIVEAUX.map((L, i) => ({ L, n:i + 1 })).filter(x => m === 'monde2' ? x.n > 5 : x.n <= 5).map(({ L, n }) => { const et = d.et[n] || 0;
         return { v:n, n:`${n}<br><small style="color:#f3c96b">${'★'.repeat(et)}<span style="opacity:.35">${'★'.repeat(3 - et)}</span></small><br><small>${medsTexte(d, n)}</small>`, dis:n > d.max,
           d:nbsp(`<b>${L.n}</b> · ${L.debloque}<div class="detN" style="margin-top:6px">${ETOILES_D.map((t, k) => `<span class="${k < et ? 'on' : 'off'}">${k < et ? '★' : '☆'} ${t}</span>`).join('<br>')}<br>`
-            + P.DEFIS[n].map(D => `${(d.med[n] || []).includes(D.k) ? '✅' : '○'} <b>${D.n}</b> : ${D.d}`).join('<br>') + `<br><b>Niveau complété à ${pctNiveau(d, n)} %</b></div>`) }; }), def:Math.min(d.max, P.NIVEAUX.length) }],
-    resume:(m, o) => `${m === 'heroique' ? '👑 Héroïque · ' : '🏰 '}Niveau ${o.niveau} · ${P.NIVEAUX[o.niveau - 1].n} · <b>${haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HEROS[haVoie(choixH)].nom}</b>`,
-    lancer:(m, o) => { if (!herosOk(choixH)) { choixH = 'maelle'; } demarre(o.niveau || 1, choixH, m === 'heroique'); } };
+            + P.DEFIS[n].map(D => `${(d.med[n] || []).includes(D.k) ? '✅' : '○'} <b>${D.n}</b> : ${D.d}`).join('<br>') + `<br><b>Niveau complété à ${pctNiveau(d, n)} %</b></div>`) }; }), def:m === 'monde2' ? Math.max(6, Math.min(d.max, 10)) : Math.min(d.max, 5) }],
+    resume:(m, o) => `${m === 'heroique' ? '👑 Héroïque · ' : m === 'monde2' ? '🏴‍☠️ ' : '🏰 '}Niveau ${o.niveau} · ${P.NIVEAUX[o.niveau - 1].n} · <b>${haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HEROS[haVoie(choixH)].nom}</b>${P.CONSEILS[o.niveau] ? `<br><small>🐱 ${P.CONSEILS[o.niveau].h.includes(haVoie(choixH)) ? 'Bon choix pour ce niveau.' : 'Mieux placés ici : ' + P.CONSEILS[o.niveau].h.map(h => HEROS[h].nom).join(', ') + '.'}</small>` : ''}`,
+    lancer:(m, o) => { if (!herosOk(choixH)) { choixH = 'maelle'; } let n = o.niveau || 1; if (m === 'monde2' && n < 6) n = 6; if (m !== 'monde2' && n > 5) n = 5; demarre(n, choixH, m === 'heroique'); } };
 }
 function accueil() { cancelAnimationFrame(boucle); S = null; sel = null; app.classList.remove('jeu'); if (!herosOk(choixH)) choixH = 'maelle'; CFG.ouvre(defRempart()); try { GM.musique('menu'); GM.retour && GM.retour(null); } catch (e) {} }
 accueil();
