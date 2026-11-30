@@ -623,6 +623,9 @@ function specialiser(S, i, k) {
 // Rien n'est montré au joueur ; une ligne « ⚖ » par vague dans le journal de la partie.
 // 27/11 nuit : maxN1 vaut pour les niveaux 1 ET 2 (ils ne durcissent jamais, retour de l'utilisateur battu au niveau 2)
 const ADAPT = { min:.8, max:2.2 /* 28/11 : 1,25 → 1,6 ; 29/11 : 1,6 → 2,2, l’utilisateur gagnait encore le niveau 3 sans perdre un PV au plafond */, maxN1:1, monteFort:.16, monte:.08, monteDoux:.04, baisse:.07, baisseFort:.1 };
+// 30/11 (lot B) : avec la roue, la Salve et les ordres, les monstres tombent PLUS HAUT : la difficulté qui s'adapte montait trop vite (+16 % par vague)
+// et écrasait le débutant à la fin. Montée adoucie et seuils relevés (ADAPT_B), mêmes bornes.
+Object.assign(ADAPT, { monteFort:.07, monte:.04, monteDoux:.02, loinFort:8.5, loin:5, loinDoux:3 });
 // 28/11 : après une grosse vague finie, si la suivante est encore loin, on annonce l'accalmie (le temps de bâtir)
 function calme(S, iv) { if (!S.grosses.includes(iv) || iv >= S.nbVagues - 1) return; S.deObjet++;
   if (S.am.macon) S.rempart = Math.min(S.rempartMax, S.rempart + 1);
@@ -641,9 +644,9 @@ function bilanVague(S, iv) {
   const loin = V.morts.length ? V.morts.reduce((a, y) => a + y, 0) / V.morts.length : 0, avant = S.adapt; let txt;
   if (V.pertes >= 5) { S.adapt -= ADAPT.baisseFort; txt = 'pression forte → monstres moins forts'; }
   else if (V.pertes >= 3) { S.adapt -= ADAPT.baisse; txt = 'pression assez forte → monstres un peu moins forts'; }
-  else if (V.pertes === 0 && loin > 7) { S.adapt += ADAPT.monteFort; txt = 'pression très faible (ils tombent tout en haut) → monstres plus forts'; } // 29/11
-  else if (V.pertes === 0 && loin > 3) { S.adapt += ADAPT.monte; txt = 'pression faible → monstres un peu plus forts'; }
-  else if (V.pertes === 0 && loin > 2) { S.adapt += ADAPT.monteDoux; txt = 'pression un peu faible → monstres à peine plus forts'; }
+  else if (V.pertes === 0 && loin > ADAPT.loinFort) { S.adapt += ADAPT.monteFort; txt = 'pression très faible (ils tombent tout en haut) → monstres plus forts'; } // 29/11
+  else if (V.pertes === 0 && loin > ADAPT.loin) { S.adapt += ADAPT.monte; txt = 'pression faible → monstres un peu plus forts'; }
+  else if (V.pertes === 0 && loin > ADAPT.loinDoux) { S.adapt += ADAPT.monteDoux; txt = 'pression un peu faible → monstres à peine plus forts'; }
   else if (V.pertes > 0 && loin < 1.5) { S.adapt -= ADAPT.monteDoux; txt = 'le rempart souffre un peu → monstres à peine moins forts'; }
   else txt = 'bonne pression → rien ne change';
   // 28/11 soir : en Héroïque, les niveaux 1-2 durcissent aussi (la règle « jamais durcis » est pour les débutants)
@@ -680,7 +683,7 @@ function apparait(S, x) {
   if (x.m === 'kraken') { spawnKraken(S, x); return; }
   const elite = x.m.endsWith('*'), t = elite ? x.m.slice(0, -1) : x.m, B = MONSTRES[t];
   const ad = x.doux ? 1 : B.boss ? Math.max(.9, Math.min(1.1, S.adapt)) : S.adapt; // la difficulté qui s'adapte (le boss : ±10 % au plus)
-  const c = x.c != null ? x.c : Math.floor(S.rng() * NC), pv = Math.round(B.pv * (B.boss && !B.chef ? S.fBoss * (S.sansFin ? S.f / SF.f * 1.6 : 1) : x.doux ? S.fDoux : S.f) * (elite ? ELITE.pv : 1) * ad * (x.k || 1) * (B.fleau ? Math.pow(SF.fleauPente, Math.max(0, numVague(S, x.vague) - SF.fleau)) * ((S.savoir && S.savoir.fleau) || 1) : 1));
+  const c = x.c != null ? x.c : Math.floor(S.rng() * NC), pv = Math.round(B.pv * (B.boss && !B.chef ? S.fBoss * (S.sansFin ? S.f / 2.5 : 1) : x.doux ? S.fDoux : S.f) * (elite ? ELITE.pv : 1) * ad * (x.k || 1) * (B.fleau ? Math.pow(SF.fleauPente, Math.max(0, numVague(S, x.vague) - SF.fleau)) * ((S.savoir && S.savoir.fleau) || 1) : 1));
   const m = { id:++MID, t, c, y:x.y || HAUT, pv, pvMax:pv, elite, lent:0, poison:null, racine:0, change:B.boss ? 14 : 0, vague:x.vague, vitX:x.charge ? 2.4 : 1, charge:!!x.charge };
   // le singe voleur file droit sur un puits libre (le plus proche de son chemin)
   if (B.voleur) { const L = S.cases.map((t, i) => t && t.puits && !t.vole && !S.monstres.some(o => o.but === i && !o.mort) ? i : -1).filter(i => i >= 0).sort((a, b) => Math.abs(a % NC - c) - Math.abs(b % NC - c)); if (L.length) { m.but = L[0]; m.c = L[0] % NC; } }
@@ -1092,16 +1095,16 @@ RARETES.q = { n:'Relique', p:0 };
 Object.keys(RELIQUES).forEach(k => { AMELIO[k] = Object.assign({ r:'q', relique:true }, RELIQUES[k]); });
 
 // ---------------------------------------------------------------- 👑 LES CHEFS (un boss au milieu de chaque niveau, à partir du niveau 2) et LE FLÉAU (sans fin)
-MONSTRES.roitroll = { n:'Roi des trolls', e:'👑', pv:150, vit:.2, dg:8, boss:true, chef:true, regen:3, d:'Un chef : beaucoup de vie, il change de chemin et se soigne… sauf s’il est empoisonné. Abattu, il laisse une RELIQUE.', contre:'Le poison ☠ (plus de soin), la grande tour 🗼 et le canon 💣.' };
-MONSTRES.capitaine = { n:'Capitaine Grisebarbe', e:'🏴‍☠️', pv:150, vit:.22, dg:8, boss:true, chef:true, d:'Le chef des pirates : il change de chemin. Abattu, il laisse une RELIQUE.', contre:'Toutes tes plus grosses tours, et la Salve ✨.' };
-MONSTRES.golemroi = { n:'Golem ancien', e:'🗿', pv:190, vit:.15, dg:10, boss:true, chef:true, antiPoison:true, d:'Un chef de pierre, très lent et très solide ; le poison ne prend pas. Abattu, il laisse une RELIQUE.', contre:'Le canon 💣, la grande tour 🗼, et la vapeur ♨ (givre puis canon).' };
+MONSTRES.roitroll = { n:'Roi des trolls', e:'👑', pv:110, vit:.2, dg:8, boss:true, chef:true, regen:3, d:'Un chef : beaucoup de vie, il change de chemin et se soigne… sauf s’il est empoisonné. Abattu, il laisse une RELIQUE.', contre:'Le poison ☠ (plus de soin), la grande tour 🗼 et le canon 💣.' };
+MONSTRES.capitaine = { n:'Capitaine Grisebarbe', e:'🏴‍☠️', pv:100, vit:.22, dg:8, boss:true, chef:true, d:'Le chef des pirates : il change de chemin. Abattu, il laisse une RELIQUE.', contre:'Toutes tes plus grosses tours, et la Salve ✨.' };
+MONSTRES.golemroi = { n:'Golem ancien', e:'🗿', pv:140, vit:.15, dg:10, boss:true, chef:true, antiPoison:true, d:'Un chef de pierre, très lent et très solide ; le poison ne prend pas. Abattu, il laisse une RELIQUE.', contre:'Le canon 💣, la grande tour 🗼, et la vapeur ♨ (givre puis canon).' };
 MONSTRES.fleau = { n:'Le Fléau', e:'☄', pv:420, vit:.14, dg:10, boss:true, chef:true, fleau:true, d:'Il revient à chaque vague après la 25e, plus fort à chaque fois. Il n’est pas invincible : la roue, la Salve et tes plus grosses tours le font tomber.', contre:'Tout ce que tu as : la chaîne de réactions, la Salve, l’Ultime.' };
 const CHEF_M = { 1:'roitroll', 2:'capitaine' };
 
 // ---------------------------------------------------------------- ♾ LE SANS FIN (vagues fabriquées au fur et à mesure)
 // La vie des monstres monte de SF.vie par vague, TOUS tes dégâts de SF.ech (S.ech) : le rapport grandit doucement, ce sont les NIVEAUX des tours qui suivent.
 // Un boss toutes les 3 vagues (relique + point de sauvegarde), le Fléau à chaque vague dès la 25e (franchissable : SF.fleauPente par vague, crochet du Savoir).
-const SF = { vie:1.14, ech:1.085, fleau:25, fleauPente:1.25, f:2.4, ecart:20, ecartBoss:12, depart:8 };
+const SF = { vie:1.14, ech:1.085, fleau:25, fleauPente:1.25, f:.75, ecart:20, ecartBoss:12, depart:8 };
 const SF_POOL = [[0, 'gobelin'], [0, 'sanglier'], [1, 'chauve'], [3, 'bouclier'], [5, 'troll'], [5, 'chaman'], [7, 'spectre'], [7, 'mineur'], [9, 'golem'], [12, 'crabe'], [12, 'corail'], [14, 'anguille'], [14, 'fantome']];
 const SF_BOSS = ['roitroll', 'capitaine', 'golemroi', 'titan'];
 const numVague = (S, iv) => (S.vDepart || 0) + iv + 1; // le numéro affiché d'une vague (le sans fin peut repartir d'un point de sauvegarde)
