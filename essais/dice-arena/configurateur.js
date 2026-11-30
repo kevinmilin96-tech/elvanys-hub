@@ -46,6 +46,8 @@
   .cfg-equi { text-align:center; margin:2.4cqw auto 0; padding:1.6cqw 3cqw; border-radius:3cqw; background:#1d3a4a; color:#bfe8ff; font-size:3.3cqw; line-height:1.35; max-width:92%; } .cfg-bas .cfg-equi { margin:0 auto 1.6cqw; font-size:3cqw; }
   .cfg .cfg-puiss { text-align:center; margin-top:2.4cqw; font-size:3.6cqw; color:#f3c96b; } .cfg .cfg-puiss b { font-size:4.4cqw; }
   .cfg .heros small { display:block; font-size:2.5cqw; color:var(--doux, #c9c1ea); }
+  #cfg-recomp { position:fixed; inset:0; z-index:9999; background:#000a; display:flex; align-items:center; justify-content:center; padding:16px; } #cfg-recomp .b { position:relative; max-width:440px; width:100%; max-height:80dvh; overflow-y:auto; overscroll-behavior:contain; background:#1d1838; border:1px solid #f3c96b88; border-radius:16px; padding:16px 16px 18px; color:#ddd3ff; font:15px/1.5 Georgia, serif; } #cfg-recomp h3 { color:#f3c96b; margin:0 34px 10px 0; } #cfg-recomp p { margin:0; } #cfg-recomp .x { position:absolute; top:8px; right:8px; width:36px; height:36px; border-radius:50%; border:2px solid #f3c96b; background:#0006; color:#f3c96b; font-size:18px; }
+  .cfg button.recomp { display:block; width:100%; color:#f3c96b; font-weight:bold; cursor:pointer; }
   .cfg .recomp { margin:1.5cqw 0; background:#2a1f45; border:1px solid #f3c96b55; border-radius:2.5cqw; padding:1.5cqw 2.5cqw; font-size:3cqw; color:#ddd3ff; text-align:left; } .cfg .recomp summary { color:#f3c96b; font-weight:bold; cursor:pointer; } .cfg .recomp p { margin:1.5cqw 0 0; line-height:1.4; }
   .cfg .fiche { display:block !important; text-align:left; background:#ffffff0d; border-radius:3cqw; padding:2.5cqw 3cqw; margin-top:3cqw; font-size:3.2cqw; color:#ddd3ff; line-height:1.4; }
   .cfg .opt { background:#ffffff0c; border:1px solid #ffffff1c; border-radius:3cqw; padding:2.4cqw 3cqw; margin-bottom:2.4cqw; }
@@ -116,7 +118,12 @@
     'chroniques:aventures': 'Fin d’aventure : +150 ✨ (selon l’aventure) · 5 💎 à chaque héros de l’équipe · 🎒 relique d’armurerie ★★★ · 🪙 60 + 1 🛡 pour la Forge · ⬆ XP des héros d’aventure · or et 🛡 trouvés pendant le donjon · aventure de saison : quête « chapitre de la saison » · pas de 🏅 ni de palier',
     'chroniques:ligne': 'Chacun sur son téléphone : boss vaincu = 60 ✨ · 50 🪙 · 25 🔹 · 5 💎 pour chacun de TES héros · 📬 dans la boîte aux lettres, une seule fois : 🪙 25 + 🔹 30 + jusqu’à 3 🛡 (🪙 5 + 🔹 10 si perdu) · 🏅 2 marques · chapitre de saison : +150 ✨'
   };
-  const recompHTML = M => { const t = RECOMP_MODES[CFG.def.jeu + ':' + M.k]; return t ? `<details class="recomp" onclick="event.stopPropagation()"><summary>🎁 Ce que tu peux gagner</summary><p>${t}</p></details>` : ''; };
+  // 30/11 (l'utilisateur : « je déplie les récompenses, on ne peut pas descendre, on ne voit pas tout ») : le texte s'ouvre dans une petite fenêtre qui défile
+  const recompHTML = M => { const t = RECOMP_MODES[CFG.def.jeu + ':' + M.k]; return t ? `<button class="recomp" onclick="event.stopPropagation();CFG.recomp('${CFG.def.jeu}:${M.k}')">🎁 Ce que tu peux gagner ›</button>` : ''; };
+  CFG.recomp = cle => { const t = RECOMP_MODES[cle]; if (!t) return; let v = document.getElementById('cfg-recomp'); if (v) v.remove();
+    v = document.createElement('div'); v.id = 'cfg-recomp'; v.onclick = e => { if (e.target === v) v.remove(); };
+    v.innerHTML = `<div class="b"><button class="x" onclick="document.getElementById('cfg-recomp').remove()">✕</button><h3>🎁 Ce que tu peux gagner</h3><p>${t.split(' · ').join('<br>• ')}</p></div>`;
+    document.body.appendChild(v); };
   const leMode = () => CFG.def.modes.find(m => m.k === CFG.mode) || CFG.def.modes[0];
   // 25/11 : un mot trop long pour la carte (« l’ordinateur ») : le nom rétrécit au lieu d’être coupé
 const taillNom = n => { const L = Math.max(...String(n).split(/[\s-]+/).map(w => w.length)); return L > 10 ? ` style="font-size:${Math.max(2.2, 3 * 10.5 / L).toFixed(2)}cqw"` : ''; };
