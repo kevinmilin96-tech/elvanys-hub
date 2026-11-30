@@ -12,11 +12,33 @@
 // Moteur sans dessin : sert à l'écran defense-v4.html et au simulateur ~/perso/dice-arena/outils/simuler-defense-v4.mjs. Utilise donnees.js (HEROS).
 // Tous les noms finissent par 4 (ou commencent par V4) pour ne jamais se mélanger avec la Défense actuelle.
 
-const DEF4 = { porte:20, pcDepart:3, pcMax:8, relances:2, jaugeMax:8, chemin:4, nivMax:4, killsPC:3, coutBatir:1, coutDeplace:1, recharge:3, surcharge:3, ordreH:3,
-  etatT:2, etoilesMax:2, etoile:.25, hpBase:37, hpVague:1.7, chaine:.2, chaineMax:5, reliquesMax:6, sfPorte:2, sfPente:.05, sfDoux:1.03, armure:.3 };
-// la vie des monstres (hors boss) des 6 premières vagues × la rampe (réglée au simulateur)
-let RAMPE4 = [.55, .62, .7, .78, .86, .95];
-const BASE_NIV4 = [0, 10, 22, 46, 95];
+const DEF4 = { porte:20, pcDepart:4, pcTour:2, pcMax:10, relances:2, jaugeMax:8, chemin:4, nivMax:4, nivSpec:7, killsPC:2, coutBatir:1, coutDeplace:1, coutOrdre:1, recharge:3, surcharge:3, ordreH:3,
+  etatT:2, etoilesMax:2, etoile:.25, ech:100, vieK:10, chaine:.2, chaineMax:5, reliquesMax:6, sfPorte:2, sfEch:1.15, sfVie:.10, sfVieMax:3.2, sfBoss:5, sfDur:20, sfFleau:25, armure:.3 };
+// =============================================================================================== LE TABLEAU DE RÉFÉRENCE (30/11, décision de l'utilisateur)
+// UNE SEULE ÉCHELLE pour la vie des monstres ET pour TOUS les dégâts du joueur (tours, pouvoirs, réactions, ordres, Ultime, cartes, nuages) :
+//   ech4(D)   = DEF4.ech (×100 : de GROS chiffres) × PAL4 (l'échelle de la vague, qui monte pour tout le monde) ;
+//   vie       = facteur du monstre × DEF4.vieK × ech4(D) × RAMPE4 (la vie monte un peu plus que l'échelle : ce sont les NIVEAUX des tours qui suivent) ;
+//   tir       = BASE_NIV4[niveau] × mul de la sorte × ech4(D) ;
+//   réactions = un tir × leur multiplicateur + un POURCENTAGE de la vie du monstre (vapeur 15 %, électrocution 10 %, cristaux 20 %, nuage 4 % par tour).
+// Le simulateur vérifie vague par vague que (vie d'un monstre ordinaire) / (tir moyen d'une tour au niveau attendu) reste entre 1 et 40.
+const PAL4 = [1, 1.25, 1.55, 1.9, 2.35, 2.9];           // vagues 1 à 6 ; en sans fin : × DEF4.sfEch par vague
+let RAMPE4 = [1, 2, 3.4, 5.5, 8.5, 12];                 // la vie des monstres, en plus (vagues 1 à 6)
+const BASE_NIV4 = [0, 10, 18, 30, 48, 70, 100, 140];     // niveaux 1 à 4, puis 5 à 7 = la spécialisation qui continue (une PAIRE de dés de sa face)
+const NIV_ATTENDU4 = v => v < 6 ? [1, 2, 2, 3, 4, 4][v] : v < 10 ? 5 : v < 15 ? 6 : 7;
+const MUL_MOYEN4 = .83;                                  // la moyenne des 6 sortes de tours
+const palier4 = v => v < PAL4.length ? PAL4[v] : PAL4[PAL4.length - 1] * Math.pow(DEF4.sfEch, v - PAL4.length + 1);
+const vagueE4 = D => Math.min(D.vague, D.sansFin ? 999 : PAL4.length - 1);
+const ech4 = (D, v) => DEF4.ech * palier4(v == null ? vagueE4(D) : v);
+const rampeV4 = v => v < RAMPE4.length ? RAMPE4[v] : RAMPE4[RAMPE4.length - 1] * Math.min(DEF4.sfVieMax, Math.pow(1 + DEF4.sfVie, v - RAMPE4.length + 1));
+// la vie d'un monstre « ordinaire » (facteur 10) et le tir moyen attendu, à la vague v : les deux colonnes du tableau
+const pvStd4 = (D, v) => { v = v == null ? vagueE4(D) : v; return Math.round(10 * DEF4.vieK * ech4(D, v) * rampeV4(v)); };
+const tirRef4 = (D, niv, v) => Math.round(BASE_NIV4[niv || 1] * MUL_MOYEN4 * ech4(D, v));
+// les grands nombres en court : 950 · 8 450 · 12 k · 1,5 M (espaces insécables)
+function fmt4(n) { n = Math.round(n || 0); const a = Math.abs(n);
+  if (a < 10000) return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  if (a < 1e6) return (a < 1e5 ? (n / 1000).toFixed(1).replace('.0', '') : Math.round(n / 1000)).toString().replace('.', ',') + '\u00a0k';
+  if (a < 1e9) return (n / 1e6).toFixed(a < 1e7 ? 1 : 0).replace('.0', '').replace('.', ',') + '\u00a0M';
+  return (n / 1e9).toFixed(1).replace('.0', '').replace('.', ',') + '\u00a0Md'; }
 
 // ---------------------------------------------------------------- la roue des éléments
 const ELEM4 = { 1:'givre', 2:'poison', 4:'feu', 5:'foudre' };
@@ -28,16 +50,16 @@ const ETATS4 = {
   fumant:{ e:'🔥', n:'Fumant', c:'#ff8a2a', d:'Il brûle un peu à chaque tour. Le poison ☠ fera un nuage toxique.' },
   empoisonne:{ e:'☠', n:'Empoisonné', c:'#7dff6a', d:'Le poison le ronge à chaque tour (il traverse l’armure) et il ne se soigne plus. Le givre ❄ le fera éclater en cristaux.' } };
 const REACT4 = {
-  vapeur:{ e:'♨', n:'Vapeur', de:'gele', par:'feu', laisse:'mouille', mul:1.6, eclat:.8, d:'Le feu sur la glace : une explosion de vapeur touche la case et tout autour, et laisse tout le monde Mouillé 💧.' },
-  electro:{ e:'⚡', n:'Électrocution', de:'mouille', par:'foudre', laisse:'fumant', mul:1.5, saut:1, sauts:3, d:'La foudre sur un mouillé : la décharge saute sur 3 voisins (sur les mouillés d’abord, qui s’électrocutent à leur tour), les étourdit et les laisse Fumants 🔥.' },
-  nuage:{ e:'☁', n:'Nuage toxique', de:'fumant', par:'poison', laisse:'empoisonne', mul:1, nuage:.6, tours:3, d:'Le poison sur la fumée : un nuage vert reste 3 tours sur la case et ronge tous ceux qui y passent, qui ressortent Empoisonnés ☠.' },
-  cristaux:{ e:'💎', n:'Cristaux', de:'empoisonne', par:'givre', laisse:'gele', mul:2.2, eclat:.8, d:'Le givre sur le poison : il cristallise et éclate (traverse l’armure), les éclats touchent devant et derrière, et tout le monde finit Gelé ❄.' } };
+  vapeur:{ e:'♨', n:'Vapeur', de:'gele', par:'feu', laisse:'mouille', mul:1.6, eclat:.8, pct:.15, pctE:.08, d:'Le feu sur la glace : une explosion de vapeur (15 % de sa vie en plus du tir) touche la case et tout autour, et laisse tout le monde Mouillé 💧.' },
+  electro:{ e:'⚡', n:'Électrocution', de:'mouille', par:'foudre', laisse:'fumant', mul:1.5, saut:1, sauts:3, pct:.10, pctE:.10, d:'La foudre sur un mouillé (10 % de sa vie en plus) : la décharge saute sur 3 voisins (10 % de leur vie chacun) (sur les mouillés d’abord, qui s’électrocutent à leur tour), les étourdit et les laisse Fumants 🔥.' },
+  nuage:{ e:'☁', n:'Nuage toxique', de:'fumant', par:'poison', laisse:'empoisonne', mul:1, nuage:.6, tours:3, pct:.10, pctE:.04, d:'Le poison sur la fumée (10 % de sa vie) : un nuage vert reste 3 tours sur la case et ronge (4 % de leur vie par tour) tous ceux qui y passent, qui ressortent Empoisonnés ☠.' },
+  cristaux:{ e:'💎', n:'Cristaux', de:'empoisonne', par:'givre', laisse:'gele', mul:2.2, eclat:.8, pct:.20, pctE:.10, d:'Le givre sur le poison : il cristallise et éclate (20 % de sa vie en plus, traverse l’armure), les éclats touchent devant et derrière, et tout le monde finit Gelé ❄.' } };
 const ROUE4 = ['vapeur', 'electro', 'nuage', 'cristaux'];
 const reactionDe4 = (etat, el) => ROUE4.find(k => REACT4[k].de === etat && REACT4[k].par === el) || null;
 // ce que ferait un élément sur un monstre (pour l'annonce « ⚡ ici = électrocution »)
 function predit4(D, m, el) {
   if (!m || !el) return null; const M = MONSTRES4[m.t];
-  if (m.immun === el || (el === 'poison' && M.antiPoison)) return { resiste:true, txt:'🚫' };
+  if (m.immun === el || M.fleau || (el === 'poison' && M.antiPoison)) return { resiste:true, txt:'🚫' };
   if (M.titan && el === 'givre') return { etat:'mouille', txt:'→ 💧' };
   let k = reactionDe4(m.etat, el);
   if (!k && el === 'feu' && m.etat === 'mouille' && D.reliques.includes('poudre')) k = 'vapeur';
@@ -94,10 +116,16 @@ const MONSTRES4 = {
   etendard:{ n:'Porte-étendard', e:'🚩', pv:11, vit:1, dg:3, etendard:true, renfort:true, d:'Ceux qui marchent derrière lui avancent d’une case de plus. Annonce des renforts.' },
   golem:{ n:'Golem de pierre', e:'🗿', pv:22, vit:1, lent:2, dg:6, antiPoison:true, frappeur:true, d:'Lent et énorme ; le poison ne prend pas. Annonce des coups sur tes tours.' },
   squelette:{ n:'Squelette', e:'💀', pv:6, vit:1, dg:2, d:'Relevé par le Roi des Os.' },
-  titan:{ n:'Titan de feu', e:'🌋', pv:1500, vit:1, lent:2, dg:99, boss:true, titan:true, d:'Le boss : annonce chaque tour quelle tour il va faire FONDRE (déplace-la ou électrocute-le). Il ne gèle pas : le givre fond sur lui et le laisse Mouillé 💧. S’il touche la porte, elle tombe.' },
-  colosse:{ n:'Colosse des racines', e:'🌳', pv:1500, vit:1, lent:2, dg:99, boss:true, racines:.03, d:'Le boss : reprend 3 % de sa vie chaque tour, sauf empoisonné. Annonce des coups sur tes tours.' },
-  roios:{ n:'Roi des Os', e:'👑', pv:1200, vit:1, lent:2, dg:99, boss:true, releve:true, d:'Le boss : annonce des renforts (deux squelettes sur les autres chemins).' },
-  roihiver:{ n:'Roi de l’Hiver', e:'❄', pv:1400, vit:1, lent:2, dg:99, boss:true, blizzard:true, d:'Le boss : son blizzard gèle un de tes dés chaque tour et GÈLE tous les monstres de son chemin (le feu adore ça).' } };
+  titan:{ n:'Titan de feu', e:'🌋', pv:36, vit:1, lent:2, dg:99, boss:true, titan:true, d:'Le boss : annonce chaque tour quelle tour il va faire FONDRE (déplace-la ou électrocute-le). Il ne gèle pas : le givre fond sur lui et le laisse Mouillé 💧. S’il touche la porte, elle tombe.' },
+  colosse:{ n:'Colosse des racines', e:'🌳', pv:36, vit:1, lent:2, dg:99, boss:true, racines:.03, d:'Le boss : reprend 3 % de sa vie chaque tour, sauf empoisonné. Annonce des coups sur tes tours.' },
+  roios:{ n:'Roi des Os', e:'👑', pv:30, vit:1, lent:2, dg:99, boss:true, releve:true, d:'Le boss : annonce des renforts (deux squelettes sur les autres chemins).' },
+  roihiver:{ n:'Roi de l’Hiver', e:'❄', pv:34, vit:1, lent:2, dg:99, boss:true, blizzard:true, d:'Le boss : son blizzard gèle un de tes dés chaque tour et GÈLE tous les monstres de son chemin (le feu adore ça).' } };
+// SANS FIN (30/11) : l'ennemi final, inévitable (comme la Mort de Vampire Survivors) : il arrive à la vague 25 et grossit à chaque vague
+MONSTRES4.fleau = { n:'Le Fléau', e:'☄', pv:30, vit:1, dg:999, boss:true, fleau:true, d:'L’ennemi final du sans fin. Aucun état ne prend sur lui, rien ne le ralentit, et il grossit de 60 % à chaque vague. S’il touche la porte, elle tombe. Il faut l’abattre avant, avec tout ce que tu as.' };
+const fleauMul4 = D => Math.pow(1.6, Math.max(0, D.vague - (DEF4.sfFleau - 1)));
+// à partir de la vague 20 : chaque monstre arrive avec UNE capacité (tirée au hasard)
+const CAPAS4 = { blinde:{ e:'🛡', n:'Blindé', d:'retire 30 % des tirs (comme un porte-bouclier)' }, regen:{ e:'✚', n:'Régénère', d:'reprend 6 % de sa vie chaque tour (sauf empoisonné)' },
+  rapide:{ e:'💨', n:'Rapide', d:'avance d’une case de plus' }, immun:{ e:'🚫', n:'Immunisé', d:'un élément ne lui fait pas d’état' } };
 const BOSS_SF4 = ['titan', 'colosse', 'roios', 'roihiver'];
 const ELITE4 = { pv:1.8, dg:1.3 };
 // « * » = une élite ; « ! » = le CHEF DE VAGUE (élite qui donne une relique quand il tombe)
@@ -122,12 +150,11 @@ const INTENTS4 = {
 // ---------------------------------------------------------------- les ordres du héros (un par tour, au choix parmi 3)
 const ORDRES4 = {
   concentre:{ e:'🎯', n:'Feu concentré', col:true, d:'Les tours du chemin choisi tirent +50 % ce tour.' },
-  gel:{ e:'🌬', n:'Vent glacé', col:true, d:'Tous les monstres du chemin choisi prennent un souffle de givre tout de suite (gel… ou cristaux).' },
-  averse:{ e:'🌧', n:'Averse', d:'Tous les monstres deviennent Mouillés 💧 tout de suite (sauf ceux qui sont gelés).' },
-  braises:{ e:'🔥', n:'Braises', col:true, d:'Tous les monstres du chemin choisi prennent du feu tout de suite (fumants… ou vapeur sur les gelés).' },
+  gel:{ e:'🌬', n:'Vent glacé', col:true, offensif:true, d:'Chaque monstre du chemin choisi prend un coup de givre tout de suite (la moitié de la force moyenne de tes tours), puis le givre : il gèle… ou éclate en 💎 cristaux s’il est empoisonné.' },
+  averse:{ e:'🌧', n:'Averse', d:'Les monstres SANS état deviennent Mouillés 💧 tout de suite (ceux qui ont déjà un état le gardent). Prépare ⚡ l’électrocution.' },
+  braises:{ e:'🔥', n:'Braises', col:true, offensif:true, d:'Chaque monstre du chemin choisi prend un coup de feu tout de suite (60 % de la force moyenne de tes tours), puis le feu : il devient Fumant… ou ♨ Vapeur s’il est gelé.' },
   porte:{ e:'🛡', n:'Renforcer la porte', d:'La porte reprend 2 PV, et elle ne prend que la moitié des coups ce tour.' },
   relance:{ e:'🎲', n:'Relance de plus', d:'+2 relances ce tour.' },
-  pc:{ e:'◆', n:'Réquisition', d:'+2 PC tout de suite.' },
   manoeuvre:{ e:'🧭', n:'Manœuvre', d:'Déplacer tes tours ne coûte rien ce tour.' },
   // l'ordre propre à chaque héros (toujours proposé)
   forge:{ e:'⚒', n:'Coup de forge', heros:'maelle', tour:true, d:'Une tour de ton choix monte d’un niveau, sans dé.' },
@@ -136,17 +163,39 @@ const ORDRES4 = {
   lianes:{ e:'🌿', n:'Lianes', heros:'pip', col:true, d:'Les monstres du chemin choisi restent sur place au prochain pas (sauf les élites et les boss).' },
   vue:{ e:'🔭', n:'Longue-vue', heros:'oria', d:'Les tours de la dernière rangée (contre la porte) tirent +80 % ce tour.' },
   souffle:{ e:'💨', n:'Souffle', heros:'zephine', col:true, d:'Les monstres du chemin choisi reculent d’une case (sauf les élites et les boss).' } };
-const ORDRES_COMMUNS4 = ['concentre', 'gel', 'averse', 'braises', 'porte', 'relance', 'pc', 'manoeuvre'];
+const ORDRES_COMMUNS4 = ['concentre', 'gel', 'braises', 'averse', 'porte', 'relance', 'manoeuvre'];
+// 30/11 (l'utilisateur : ordres « tirés au hasard, toujours pareils, inutiles au mauvais moment ») : on CHOISIT son ordre dans la liste complète.
+// Un ordre commun coûte 1 PC ; l'ordre propre du héros est gratuit (un tour sur trois). Un ordre qui ne servirait à rien est grisé, avec la raison.
+const coutOrdre4 = (D, k) => ORDRES4[k] && ORDRES4[k].heros ? 0 : DEF4.coutOrdre;
+function inutileOrdre4(D, k, cible) {
+  const O = ORDRES4[k], vis = D.monstres.filter(m => !m.sous), tours = D.rempart.some(Boolean);
+  const duCh = c => vis.filter(m => m.col === c), petits = c => duCh(c).filter(m => !MONSTRES4[m.t].boss && !m.elite);
+  if (O.col && cible != null) {
+    if ((k === 'lianes' || k === 'souffle') && !petits(cible).length) return 'aucun petit monstre sur ce chemin (élites et boss ne bougent pas)';
+    if (k === 'concentre' && ![0, 1, 2].some(r => D.rempart[r * 3 + cible])) return 'aucune tour sur ce chemin';
+    if (!duCh(cible).length) return 'aucun monstre sur ce chemin';
+    return null; }
+  if (O.col) return [0, 1, 2].every(c => inutileOrdre4(D, k, c)) ? (k === 'concentre' ? 'aucun chemin avec des tours ET des monstres' : k === 'lianes' || k === 'souffle' ? 'aucun petit monstre à retenir' : 'aucun monstre sur le chemin') : null;
+  if (!vis.length && !['relance', 'manoeuvre', 'forge'].includes(k)) return 'aucun monstre sur le chemin';
+  if (k === 'averse' && !vis.some(m => !m.etat && m.immun !== 'eau')) return 'tous les monstres ont déjà un état';
+  if (k === 'relance' && (!lances4(D) || !libres4(D).some(d => !d.gele))) return 'plus aucun dé à relancer';
+  if ((k === 'manoeuvre' || k === 'cor') && !tours) return 'aucune tour';
+  if (k === 'forge' && !D.rempart.some(t => t && t.niv < DEF4.nivMax)) return 'aucune tour qui peut monter';
+  if (k === 'vue' && ![6, 7, 8].some(c => D.rempart[c])) return 'aucune tour sur la dernière rangée';
+  if (k === 'benir' && D.porte >= D.porteMax && !vis.some(m => m.elite || MONSTRES4[m.t].boss)) return 'porte pleine, ni élite ni boss';
+  if (k === 'porte' && D.porte >= D.porteMax && !vis.some(m => m.row >= 2)) return 'porte pleine et aucun monstre près d’elle';
+  return null;
+}
 const ORDRE_HEROS4 = { maelle:'forge', gorm:'cor', aldric:'benir', pip:'lianes', oria:'vue', zephine:'souffle' };
 
 // ---------------------------------------------------------------- les héros (passif + Ultime, simplifiés pour l'essai)
 const HEROS4 = {
-  maelle:{ passif:'Métal chaud : tes canons 💣, tes tours de foudre ⚡ et tes grandes tours 🗼 tirent +8.', ultime:{ n:'Le Grand Martelage', d:'Un coup énorme sur le monstre le plus avancé, et toutes tes tours tirent deux fois ce tour.' } },
-  gorm:{ passif:'Écho du cor : chaque montée de niveau ou fusion donne +10 aux tours voisines ce tour.', ultime:{ n:'Le Grand Souffle', d:'Un gros coup sur la tête de chaque chemin, et toutes tes tours tirent +30 % ce tour.' } },
+  maelle:{ passif:'Métal chaud : tes canons 💣, tes tours de foudre ⚡ et tes grandes tours 🗼 tirent +20 %.', ultime:{ n:'Le Grand Martelage', d:'Un coup énorme sur le monstre le plus avancé, et toutes tes tours tirent deux fois ce tour.' } },
+  gorm:{ passif:'Écho du cor : chaque montée de niveau ou fusion donne +25 % aux tours voisines ce tour.', ultime:{ n:'Le Grand Souffle', d:'Un gros coup sur la tête de chaque chemin, et toutes tes tours tirent +30 % ce tour.' } },
   aldric:{ passif:'Rempart béni : la porte a +2 PV.', ultime:{ n:'Jugement', d:'Un coup sur chaque monstre, et la porte reprend 1 PV.' } },
   pip:{ passif:'Forêt amie : tes nuages toxiques ☁ durent un tour de plus et rongent 50 % de plus.', ultime:{ n:'Forêt vivante', d:'Tous les monstres prennent un coup ; ceux qui ne sont ni élites ni boss restent sur place un tour.' } },
-  oria:{ passif:'Longue-vue : tes tours de la dernière rangée (contre la porte) tirent +8.', ultime:{ n:'Pluie d’étoiles', d:'Un gros coup sur les deux monstres les plus avancés, et +2 PC.' } },
-  zephine:{ passif:'Vent glacé : tes tours de givre ❄, de poison ☠ et d’archers 🏹 tirent +2.', ultime:{ n:'Tempête de neige', d:'Tous les monstres prennent un coup et du givre ; ceux qui ne sont ni élites ni boss reculent d’une case.' } } };
+  oria:{ passif:'Longue-vue : tes tours de la dernière rangée (contre la porte) tirent +25 %.', ultime:{ n:'Pluie d’étoiles', d:'Un gros coup sur les deux monstres les plus avancés, et +2 PC.' } },
+  zephine:{ passif:'Vent glacé : tes tours de givre ❄, de poison ☠ et d’archers 🏹 tirent +15 %.', ultime:{ n:'Tempête de neige', d:'Tous les monstres prennent un coup et du givre ; ceux qui ne sont ni élites ni boss reculent d’une case.' } } };
 
 // ---------------------------------------------------------------- LOT B : reliques (1 sur 3 au chef de vague et à chaque boss) et cartes
 const RELIQUES4 = {
@@ -172,20 +221,20 @@ const CARTES4 = {
 
 // ---------------------------------------------------------------- LOT C : le terrain (une tuile de chemin parmi 3 entre deux vagues)
 const TUILES4 = {
-  marais:{ e:'🟦', i:'💧', n:'Marais', d:'Le monstre qui y entre devient Mouillé 💧.', groupe:{ n:'Tourbière', d:'3 marais qui se touchent : en plus, ils ralentissent (un pas de moins).' } },
+  marais:{ e:'🟦', i:'💧', n:'Marais', d:'Le monstre qui y entre devient Mouillé 💧 (s’il n’a pas déjà un état : le marais n’efface jamais le tien).', groupe:{ n:'Tourbière', d:'3 marais qui se touchent : en plus, ils ralentissent (un pas de moins).' } },
   lac:{ e:'🧊', i:'❄', n:'Lac gelé', d:'Le monstre qui y entre prend du givre (gel… ou cristaux).', groupe:{ n:'Glacier', d:'3 lacs qui se touchent : le gel dure un tour de plus.' } },
   foret:{ e:'🌲', i:'🌲', n:'Forêt', d:'Le feu qui touche un monstre dans la forêt l’embrase : toute la case prend feu, +50 %.', groupe:{ n:'Forêt ancienne', d:'3 forêts qui se touchent : l’incendie fait deux fois plus mal.' } },
-  lacet:{ e:'🌀', i:'🌀', n:'Lacet', d:'Un détour : le monstre s’arrête en y entrant (deux lacets au plus par monstre). Un trajet plus long = plus de tirs.', groupe:{ n:'Labyrinthe', d:'3 lacets qui se touchent : il y reste un tour de plus.' } },
+  lacet:{ e:'🌀', i:'🌀', n:'Lacet', d:'Le chemin fait une boucle sur cette case. Un monstre qui y ARRIVE s’arrête net et tourne en rond pendant TOUT le tour suivant (un tour de marche perdu = un tour de tirs de plus). Posé sous un monstre : il tourne dès le prochain tour. Deux lacets au plus par monstre ; les boss et le Fléau passent.', groupe:{ n:'Labyrinthe', d:'3 lacets qui se touchent : il y tourne un tour de plus.' } },
   pont:{ e:'🌉', i:'↔', n:'Passerelle', dir:true, d:'Le monstre qui y entre passe sur le chemin voisin (tu choisis le côté) : amène-les sur tes meilleures tours.', groupe:null },
   autel:{ e:'⛩', i:'✨', n:'Autel', d:'Les tours de ce chemin tirent +15 %.', groupe:{ n:'Sanctuaire', d:'3 autels qui se touchent : +40 %.' } } };
 const cleT4 = (r, col) => r + ',' + col;
 
 // ---------------------------------------------------------------- IDÉES DE CLAUDE (à valider) : la météo de la vague, les élites élémentaires
 const METEO4 = {
-  clair:{ e:'☀', n:'Ciel clair', d:'Rien de spécial.' },
-  pluie:{ e:'🌧', n:'Pluie', d:'Les monstres de cette vague arrivent Mouillés 💧 : la foudre va s’amuser.', etat:'mouille' },
-  froid:{ e:'🥶', n:'Grand froid', d:'Les monstres de cette vague arrivent Gelés ❄ : prépare le feu.', etat:'gele' },
-  canicule:{ e:'🌞', n:'Canicule', d:'Les monstres de cette vague arrivent Fumants 🔥 : le poison fera des nuages.', etat:'fumant' } };
+  clair:{ e:'☀', n:'Temps clair', d:'Aucun effet : les monstres arrivent sans état.' },
+  pluie:{ e:'🌧', n:'Pluie', d:'Les monstres de cette vague ARRIVENT Mouillés 💧 (la pluie ne touche pas ceux qui sont déjà là, ni les états que tu poses) : la foudre ⚡ va s’amuser.', etat:'mouille' },
+  froid:{ e:'🥶', n:'Grand froid', d:'Les monstres de cette vague ARRIVENT Gelés ❄ (ceux qui sont déjà là ne changent pas) : prépare le feu 🔥.', etat:'gele' },
+  canicule:{ e:'🌞', n:'Canicule', d:'Les monstres de cette vague ARRIVENT Fumants 🔥 (ceux qui sont déjà là ne changent pas) : le poison ☠ fera des nuages.', etat:'fumant' } };
 
 // ---------------------------------------------------------------- la partie
 let DID4 = 0;
@@ -206,21 +255,29 @@ const col4 = c => c % 3, rang4 = c => Math.floor(c / 3);
 const voisins4 = c => [c - 3, c + 3, col4(c) > 0 ? c - 1 : -1, col4(c) < 2 ? c + 1 : -1].filter(x => x >= 0 && x < 9);
 const libres4 = D => D.des.filter(d => !d.pose);
 const tete4 = (D, col, sauf) => D.monstres.filter(m => m.col === col && m !== sauf && !m.sous).sort((a, b) => b.row - a.row || a.id - b.id)[0];
-const echelle4 = D => D.sansFin && D.vague >= VAGUES4.length ? Math.pow(DEF4.hpVague, VAGUES4.length - 1) * (1 + DEF4.sfPente * (D.vague - VAGUES4.length + 1)) * Math.pow(DEF4.sfDoux, D.vague - VAGUES4.length + 1) : Math.pow(DEF4.hpVague, Math.min(D.vague, VAGUES4.length - 1));
-const rampe4 = (D, v) => { v = v == null ? D.vague : v; if (v < RAMPE4.length) return RAMPE4[v]; const der = RAMPE4[RAMPE4.length - 1]; return der + (1 - der) * Math.min(1, (v - RAMPE4.length + 1) / 6); };
-// un coup « en % de la vie d'un monstre ordinaire » de la vague (Ultime, cartes)
-const dgU4 = (D, pct) => Math.max(1, Math.round(pct / 100 * 10 * DEF4.hpBase * echelle4(D) * rampe4(D)));
+// un coup « en % de la vie d'un monstre ordinaire » de la vague (Ultime, cartes) : il suit l'échelle, comme tout le reste
+const dgU4 = (D, pct) => Math.max(1, Math.round(pct / 100 * pvStd4(D)));
+// la part « en % de la vie » d'une réaction (plafonnée à 3 monstres ordinaires : un boss ne fond pas en 5 vapeurs)
+const pctVie4 = (D, m, pct) => Math.round(pct * Math.min(m.pvMax, 3 * pvStd4(D)));
+// ◆ LES PC, LISIBLES (30/11, l'utilisateur : « jamais corrects ») : chaque gain et chaque dépense est noté avec sa raison et s'affiche à l'écran
+function gainPC4(D, n, raison) { if (!n) return 0; const av = D.pc; D.pc = Math.max(0, n > 0 ? Math.min(DEF4.pcMax, D.pc + n) : D.pc + n); const g = D.pc - av;
+  (D.pcT = D.pcT || []).push({ n:g, voulu:n, r:raison }); if (g || n > 0) fx4(D, { t:'pc', n:g, plein:n > 0 && g < n, r:raison }); return g; }
+const pcDe4 = n => n === 1 ? 'PC' : 'PC';
 const recharge4 = D => D.reliques.includes('rapide') ? 2 : DEF4.recharge;
 
 function debutTour4(D) {
+  // le RELEVÉ des PC du tour qui finit, dans le journal (d'où ils viennent, où ils sont partis)
+  if (D.pcT && D.pcT.length) { const g = D.pcT.filter(x => x.n > 0), p = D.pcT.filter(x => x.n < 0), perdu = D.pcT.filter(x => x.voulu > x.n && x.voulu > 0).reduce((a, x) => a + x.voulu - x.n, 0);
+    log4(D, `◆ PC du tour ${D.tour} : ${[...g.map(x => `+${x.n} ${x.r}`), ...p.map(x => `${x.n} ${x.r}`)].join(' · ') || 'rien'}${perdu ? ` · ${perdu} perdu${perdu > 1 ? 's' : ''} (${DEF4.pcMax} au plus)` : ''} → il t’en reste ${D.pc}.`); }
+  D.pcAvant = D.pcT || []; D.pcT = [];
   D.tour++; D.chaine = 0; D.reactT = 0; D.roueGain = 0;
-  if (D.tour > 1) D.pc = Math.min(DEF4.pcMax, D.pc + 1);
+  if (D.tour > 1) gainPC4(D, DEF4.pcTour, 'nouveau tour');
   D.des = Array.from({ length:5 }, (_, i) => ({ i, v:1 + Math.floor(D.rng() * 6), pose:false }));
   D.relance = DEF4.relances; D.deplace = false; D.ordre = null; D.mod = {};
   D.rempart.forEach(t => { if (t) t.tmp = 0; });
   if (D.monstres.some(m => MONSTRES4[m.t].blizzard)) { const d = D.des[Math.floor(D.rng() * 5)]; d.gele = true; log4(D, '🧊 Le blizzard du Roi de l’Hiver gèle un de tes dés (il ne sert plus qu’à être vendu).'); }
-  // trois ordres : celui du héros (quand il est rechargé : un tour sur trois) + des ordres communs tirés au hasard
-  const oh = (D.ordreH || 0) <= D.tour; D.ordres = [...(oh ? [ORDRE_HEROS4[D.heros]] : []), ...melange4(ORDRES_COMMUNS4.slice(), D.rng).slice(0, oh ? 2 : 3)];
+  // les ordres : tous les ordres communs (1 PC) + celui du héros quand il est rechargé (gratuit, un tour sur trois)
+  const oh = (D.ordreH || 0) <= D.tour; D.ordres = [...(oh ? [ORDRE_HEROS4[D.heros]] : []), ...ORDRES_COMMUNS4];
   intentions4(D);
   log4(D, `— Tour ${D.tour}`);
 }
@@ -263,9 +320,9 @@ function resoutIntentions4(D) {
   for (const m of [...D.monstres]) {
     if (!m.intent || !D.monstres.includes(m)) continue;
     const I = INTENTS4[m.intent.k], M = MONSTRES4[m.t], p = pare4(D, m);
-    if (p) { D.parades++; D.serie++; D.stats.parades++; D.pc = Math.min(DEF4.pcMax, D.pc + 1); gagneJauge4(D, 1);
+    if (p) { D.parades++; D.serie++; D.stats.parades++; gainPC4(D, 1, '🛡 parade'); gagneJauge4(D, 1);
       log4(D, `🛡 Parade ! ${M.n} rate « ${I.n} » (${p}) : +1 PC.`); fx4(D, { t:'parade', id:m.id, raison:p });
-      if (D.serie >= 3) { D.serie = 0; D.stats.series++; D.pc = Math.min(DEF4.pcMax, D.pc + 2); gagneJauge4(D, 2); log4(D, '🛡🛡🛡 Série de parades : +2 PC et +2 à la jauge !'); fx4(D, { t:'serie' }); }
+      if (D.serie >= 3) { D.serie = 0; D.stats.series++; gainPC4(D, 2, '🛡🛡🛡 série de parades'); gagneJauge4(D, 2); log4(D, '🛡🛡🛡 Série de parades : +2 PC et +2 à la jauge !'); fx4(D, { t:'serie' }); }
       m.intent = null; continue; }
     D.serie = 0; D.stats.rates++;
     if (m.intent.k === 'frappe' || m.intent.k === 'fond') { const t = D.rempart[m.intent.c]; const n = m.intent.k === 'fond' ? 2 : 1;
@@ -282,17 +339,18 @@ function resoutIntentions4(D) {
 
 // ---------------------------------------------------------------- la puissance d'une tour
 function puissance4(D, c, t) {
-  let n = BASE_NIV4[Math.max(1, Math.min(4, t.niv))] + (t.tmp || 0);
-  if (D.heros === 'maelle' && (t.v >= 5 || t.v === 4)) n += 8;
-  if (D.heros === 'oria' && rang4(c) === 2) n += 8;
-  if (D.heros === 'zephine' && t.v <= 3) n += 2;
-  let mul = SORTES4[t.v].mul * (1 + DEF4.etoile * (t.et || 0));
+  const n = BASE_NIV4[Math.max(1, Math.min(DEF4.nivSpec, t.niv))];
+  let mul = SORTES4[t.v].mul * (1 + DEF4.etoile * (t.et || 0)) * (1 + (t.tmp || 0));
+  // les passifs des héros : en POURCENTAGE (ils suivent l'échelle, comme tout le reste)
+  if (D.heros === 'maelle' && t.v >= 4) mul *= 1.2;
+  if (D.heros === 'oria' && rang4(c) === 2) mul *= 1.25;
+  if (D.heros === 'zephine' && t.v <= 3) mul *= 1.15;
   const col = col4(c), md = D.mod || {};
   if (md.concentre === col) mul *= 1.5;
   if (md.cor) mul *= 1.5; if (md.cri) mul *= 1.3;
   if (md.vue && rang4(c) === 2) mul *= 1.8;
   const aut = autel4(D, col); if (aut) mul *= aut;
-  return Math.max(1, Math.round(n * mul));
+  return Math.max(1, Math.round(n * mul * ech4(D)));
 }
 // les autels d'un chemin (+15 % chacun, Sanctuaire : +40 %)
 function autel4(D, col) { let m = 1; for (let r = 0; r < DEF4.chemin; r++) { const T = D.terrain[cleT4(r, col)]; if (T && T.k === 'autel') m *= groupe4(D, r, col) ? 1.4 : 1.15; } return m > 1 ? m : 0; }
@@ -304,9 +362,10 @@ function blesse4(D, m, n, perce, src) {
   const M = MONSTRES4[m.t];
   
   if (D.mod && D.mod.benir && (M.boss || m.elite) && src && src.tour) n *= 1.4;
-  let r = Math.round(n * (M.armure && !perce ? 1 - DEF4.armure : 1));
+  let r = Math.round(n * ((M.armure || m.capa === 'blinde') && !perce ? 1 - DEF4.armure : 1));
   if (r < 1) r = 1;
-  m.pv -= r; fx4(D, { t:'touche', id:m.id, n:r });
+  m.pv -= r; fx4(D, { t:'touche', id:m.id, n:r, fort:r >= m.pvMax * .3 || !!(src && src.reac), reac:!!(src && src.reac) });
+  if (src && src.tour && !src.pouv && !src.reac && D.statsTir) { D.statsTir.n++; D.statsTir.s += r; }
   if (src && src.tid) { m.tireurs = m.tireurs || []; if (!m.tireurs.includes(src.tid)) m.tireurs.push(src.tid); }
   if (src && src.grace && m.pv > 0 && m.pv < m.pvMax * .2 && !M.boss) { m.pv = 0; fx4(D, { t:'grace', id:m.id }); }
   if (m.pv > 0 && M.fuit && !m.fuite && r > 0) { const vs = [m.col - 1, m.col + 1].filter(c => c >= 0 && c <= 2); if (vs.length) { m.col = tire4(D, vs); m.fuite = true; fx4(D, { t:'fuit', id:m.id }); } }
@@ -316,7 +375,7 @@ function blesse4(D, m, n, perce, src) {
 function meurt4(D, m) {
   const M = MONSTRES4[m.t];
   D.monstres = D.monstres.filter(x => x !== m); D.kills++; gagneJauge4(D, 1);
-  if (++D.killsPC >= DEF4.killsPC) { D.killsPC = 0; D.pc = Math.min(DEF4.pcMax, D.pc + 1); }
+  if (++D.killsPC >= DEF4.killsPC) { D.killsPC = 0; gainPC4(D, 1, `${DEF4.killsPC} monstres abattus`); }
   fx4(D, { t:'mort', id:m.id, boss:!!M.boss });
   // ✖ FEU CROISÉ : trois tours différentes ont touché le même monstre ce tour
   if ((m.tireurs || []).length >= 3 && m.tirT === D.tour) { D.stats.feuCroise++; gagneJauge4(D, 1); log4(D, `✖ Feu croisé sur ${M.n} (${m.tireurs.length} tours) : +1 à la jauge.`); fx4(D, { t:'feuCroise', id:m.id, n:m.tireurs.length }); }
@@ -324,7 +383,7 @@ function meurt4(D, m) {
   if (m.etat === 'empoisonne' && aSpec4(D, 'peste')) { const o = D.monstres.filter(x => !MONSTRES4[x.t].antiPoison).sort((a, b) => (Math.abs(a.row - m.row) + Math.abs(a.col - m.col)) - (Math.abs(b.row - m.row) + Math.abs(b.col - m.col)))[0];
     if (o) { element4(D, o, 'poison', m.dotP || 5, null, 3); fx4(D, { t:'peste', de:m.id, id:o.id }); } }
   log4(D, `${M.e} ${M.n} tombe.`);
-  if (M.boss || m.chef) { const o = tirageReliques4(D); log4(D, M.boss ? `🏆 ${M.n} est vaincu !` : '👑 Le chef de vague tombe !');
+  if ((M.boss && !M.fleau) || m.chef) { const o = tirageReliques4(D); log4(D, M.boss ? `🏆 ${M.n} est vaincu !` : '👑 Le chef de vague tombe !');
     if (o.length) D.file.push({ type:'relique', opts:o, carte:true, boss:M.boss ? m.t : null, chef:!M.boss }); else if (D.cartes.length < 3) D.cartes.push(tire4(D, Object.keys(CARTES4))); }
   verifieFin4(D);
 }
@@ -332,7 +391,7 @@ function meurt4(D, m) {
 function element4(D, m, el, pw, src, prof) {
   if (!m || !D.monstres.includes(m) || !el) return;
   const M = MONSTRES4[m.t]; prof = prof || 0;
-  if (m.immun === el) { fx4(D, { t:'resiste', id:m.id, e:ELEMS4[el].e }); return; }
+  if (m.immun === el || M.fleau) { fx4(D, { t:'resiste', id:m.id, e:M.fleau ? '🚫' : ELEMS4[el].e }); return; }
   if (el === 'poison' && M.antiPoison) { fx4(D, { t:'resiste', id:m.id, e:'🚫☠' }); return; }
   let k = reactionDe4(m.etat, el);
   if (!k && el === 'feu' && m.etat === 'mouille' && D.reliques.includes('poudre')) k = 'vapeur';
@@ -365,17 +424,17 @@ function reagit4(D, m, k, pw, src, prof) {
   if (!D.roue.includes(k)) D.roue.push(k);
   fx4(D, { t:'reaction', k, id:m.id, row, col, chaine:D.chaine, faible:m.faible === k });
   log4(D, `${R.e} ${R.n} sur ${M.n}${D.chaine > 1 ? ` · chaîne ×${D.chaine}` : ''}${m.faible === k ? ' · point faible !' : ''}`);
-  if (D.reliques.includes('roueFolle') && (D.roueGain || 0) < 2) { D.roueGain = (D.roueGain || 0) + 1; D.pc = Math.min(DEF4.pcMax, D.pc + 1); }
+  if (D.reliques.includes('roueFolle') && (D.roueGain || 0) < 2) { D.roueGain = (D.roueGain || 0) + 1; gainPC4(D, 1, '🎡 Roue folle'); }
   const laisse = x => { if (!D.monstres.includes(x)) return; const e = R.laisse; const XM = MONSTRES4[x.t];
     if (e === 'gele' && (XM.boss || XM.nonGel)) { x.etat = null; return; }
     x.etat = e; x.etatT = DEF4.etatT; if (e === 'fumant') x.dotF = Math.max(x.dotF || 0, Math.round(pw * .3)); if (e === 'empoisonne') x.dotP = Math.max(x.dotP || 0, Math.round(pw * .5)); };
   const specT = src && src.spec;
   if (k === 'vapeur') {
     const large = specT === 'mortier' || D.reliques.includes('vapeurLarge'), f = D.reliques.includes('vapeurLarge') ? 1.5 : 1;
-    m.etat = null; blesse4(D, m, Math.round(pw * R.mul * mul * f), false, src); laisse(m);
-    D.monstres.filter(x => x !== m && ((x.col === col && Math.abs(x.row - row) <= 1) || (x.row === row && (large || Math.abs(x.col - col) === 1)))).forEach(x => { blesse4(D, x, Math.round(pw * R.eclat * mul * f), false); laisse(x); });
+    m.etat = null; blesse4(D, m, Math.round((pw * R.mul + pctVie4(D, m, R.pct)) * mul * f), false, { ...(src || {}), reac:true }); laisse(m);
+    D.monstres.filter(x => x !== m && ((x.col === col && Math.abs(x.row - row) <= 1) || (x.row === row && (large || Math.abs(x.col - col) === 1)))).forEach(x => { blesse4(D, x, Math.round((pw * R.eclat + pctVie4(D, x, R.pctE)) * mul * f), false, { reac:true }); laisse(x); });
   } else if (k === 'electro') {
-    m.etat = null; m.electrise = D.tour; blesse4(D, m, Math.round(pw * R.mul * mul), false, src); laisse(m);
+    m.etat = null; m.electrise = D.tour; blesse4(D, m, Math.round((pw * R.mul + pctVie4(D, m, R.pct)) * mul), false, { ...(src || {}), reac:true }); laisse(m);
     const deja = new Set([m.id]); let n = R.sauts + (specT === 'chaine' || aSpec4(D, 'chaine') ? 2 : 0) + (D.reliques.includes('conducteur') ? 2 : 0);
     let de = { row, col, id:m.id };
     while (n-- > 0) {
@@ -383,7 +442,7 @@ function reagit4(D, m, k, pw, src, prof) {
         .sort((a, b) => (b.etat === 'mouille') - (a.etat === 'mouille') || (Math.abs(a.row - de.row) + Math.abs(a.col - de.col)) - (Math.abs(b.row - de.row) + Math.abs(b.col - de.col)));
       const o = cands[0]; if (!o) break; deja.add(o.id); fx4(D, { t:'arc', de:de.id, id:o.id });
       o.electrise = D.tour; const mouille = o.etat === 'mouille';
-      blesse4(D, o, Math.round(pw * R.saut * mul), false);
+      blesse4(D, o, Math.round((pw * R.saut + pctVie4(D, o, R.pctE)) * mul), false, { reac:true });
       if (D.monstres.includes(o)) { if (mouille && prof < 5) reagit4(D, o, 'electro', pw, null, prof + 1); else laisse(o); }
       de = { row:o.row, col:o.col, id:o.id };
     }
@@ -391,20 +450,20 @@ function reagit4(D, m, k, pw, src, prof) {
     m.etat = null; const key = cleT4(row, col), tours = R.tours + (D.heros === 'pip' ? 1 : 0) + (D.reliques.includes('nuageTenace') ? 2 : 0);
     const dg = Math.round(pw * R.nuage * mul * (D.heros === 'pip' ? 1.5 : 1));
     D.nuages[key] = { t:Math.max(tours, (D.nuages[key] || {}).t || 0), pw:Math.max(dg, (D.nuages[key] || {}).pw || 0) };
-    blesse4(D, m, Math.round(pw * R.mul * mul), true, src); laisse(m);
+    blesse4(D, m, Math.round((pw * R.mul + pctVie4(D, m, R.pct)) * mul), true, { ...(src || {}), reac:true }); laisse(m);
     D.monstres.filter(x => x !== m && x.row === row && x.col === col).forEach(x => { blesse4(D, x, dg, true); laisse(x); });
   } else if (k === 'cristaux') {
     const f = (D.reliques.includes('cristalPur') ? 2 : 1) * (specT === 'tranchante' ? 2 : 1);
-    m.etat = null; blesse4(D, m, Math.round(pw * R.mul * mul * f), true, src); laisse(m);
-    D.monstres.filter(x => x !== m && x.col === col && Math.abs(x.row - row) <= 1).forEach(x => { blesse4(D, x, Math.round(pw * R.eclat * mul * f), true); laisse(x); });
+    m.etat = null; blesse4(D, m, Math.round((pw * R.mul + pctVie4(D, m, R.pct)) * mul * f), true, { ...(src || {}), reac:true }); laisse(m);
+    D.monstres.filter(x => x !== m && x.col === col && Math.abs(x.row - row) <= 1).forEach(x => { blesse4(D, x, Math.round((pw * R.eclat + pctVie4(D, x, R.pctE)) * mul * f), true, { reac:true }); laisse(x); });
   }
   // 🎡 la roue complète : les 4 réactions dans la même série de tours
-  if (ROUE4.every(x => D.roue.includes(x))) { D.roue = []; D.stats.roues++; D.pc = Math.min(DEF4.pcMax, D.pc + 2); gagneJauge4(D, 2); log4(D, '🎡 La roue a tourné : les 4 réactions ! +2 PC et +2 à la jauge.'); fx4(D, { t:'roue' }); }
+  if (ROUE4.every(x => D.roue.includes(x))) { D.roue = []; D.stats.roues++; gainPC4(D, 2, '🎡 la roue a tourné'); gagneJauge4(D, 2); log4(D, '🎡 La roue a tourné : les 4 réactions ! +2 PC et +2 à la jauge.'); fx4(D, { t:'roue' }); }
 }
 // un tir de tour (ou de pouvoir) sur un monstre
 function frappe4(D, c, t, m, pw, opts) {
   opts = opts || {}; if (!m || !D.monstres.includes(m)) return;
-  const S = SORTES4[t.v], spec = t.spec, src = { tour:true, tid:t.id, spec, grace:spec === 'grace' };
+  const S = SORTES4[t.v], spec = t.spec, src = { tour:true, tid:t.id, spec, grace:spec === 'grace', pouv:!!opts.pouv };
   m.tirT = D.tour; fx4(D, { t:'tir', c, id:m.id, v:t.v, pouv:!!opts.pouv });
   let mul = opts.mul || 1;
   // les tours neutres consomment un état
@@ -462,11 +521,14 @@ function pouvoirsAuto4(D) {
     if (fait) { t.pretT = D.tour + recharge4(D); D.stats.pouvoirs++; fx4(D, { t:'pouvoir', c, v:t.v }); log4(D, `✨ Pouvoir de ${SORTES4[t.v].n.toLowerCase()} : ${POUV4[t.v].n}.`); }
   }
 }
-function tirs4(D) {
+function tirsTours4(D) {
   D.monstres.forEach(m => { m.reculeG = false; m.fuite = false; m.tireurs = []; });
   for (const r of [0, 1, 2]) for (const col of [0, 1, 2]) { if (D.fini) return; tireTour4(D, r * 3 + col); }
   if (D.fini) return;
-  pouvoirsAuto4(D); if (D.fini) return;
+  pouvoirsAuto4(D);
+}
+function tirs4(D) {
+  tirsTours4(D); if (D.fini) return;
   // brûlure, poison, nuages
   [...D.monstres].forEach(m => { if (m.etat === 'fumant' && m.dotF) { fx4(D, { t:'brule', id:m.id }); blesse4(D, m, m.dotF, true); }
     if (D.monstres.includes(m) && m.etat === 'empoisonne' && m.dotP) { fx4(D, { t:'poison', id:m.id }); blesse4(D, m, m.dotP, true); } });
@@ -475,11 +537,11 @@ function tirs4(D) {
 }
 function nuages4(D) {
   for (const key of Object.keys(D.nuages)) { const N = D.nuages[key], [r, col] = key.split(',').map(Number);
-    D.monstres.filter(m => m.row === r && m.col === col && !m.sous).forEach(m => { fx4(D, { t:'nuageT', id:m.id }); const k = reactionDe4(m.etat, 'poison'); if (k) element4(D, m, 'poison', N.pw / .6, null, 4); blesse4(D, m, N.pw, true); if (!k) element4(D, m, 'poison', N.pw / .6, null, 4); }); }
+    D.monstres.filter(m => m.row === r && m.col === col && !m.sous).forEach(m => { fx4(D, { t:'nuageT', id:m.id }); const k = reactionDe4(m.etat, 'poison'); if (k) element4(D, m, 'poison', N.pw / .6, null, 4); blesse4(D, m, N.pw + pctVie4(D, m, REACT4.nuage.pctE), true); if (!k) element4(D, m, 'poison', N.pw / .6, null, 4); }); }
 }
 function soins4(D) {
   const soin = (m, n) => { n = Math.min(Math.round(n), m.pvMax - m.pv); if (n > 0) { m.pv += n; fx4(D, { t:'soin', id:m.id, n }); } };
-  D.monstres.forEach(m => { const M = MONSTRES4[m.t], r = M.regen || M.racines; if (r && m.etat !== 'empoisonne') soin(m, m.pvMax * r); });
+  D.monstres.forEach(m => { const M = MONSTRES4[m.t], r = M.regen || M.racines || (m.capa === 'regen' ? .06 : 0); if (r && m.etat !== 'empoisonne') soin(m, m.pvMax * r); });
   D.monstres.filter(m => MONSTRES4[m.t].soigne && !m.sous).forEach(ch => D.monstres.filter(x => x !== ch && x.col === ch.col && !MONSTRES4[x.t].boss && x.etat !== 'empoisonne').forEach(x => soin(x, x.pvMax * MONSTRES4[ch.t].soigne)));
 }
 
@@ -496,26 +558,28 @@ function pas4(D, m) { // un pas ; renvoie true s'il s'arrête
   if (m.sous || M.vol) return false;
   const T = D.terrain[cleT4(m.row, m.col)]; if (!T) return false;
   const g = groupe4(D, m.row, m.col);
-  if (T.k === 'marais') { if (m.etat !== 'gele' && m.immun !== 'eau') { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } if (g) return true; }
+  if (T.k === 'marais') { if (!m.etat && m.immun !== 'eau') { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } if (g) return true; }
   else if (T.k === 'lac') element4(D, m, 'givre', puissanceMoy4(D), null, 2);
-  else if (T.k === 'lacet' && (m.lacetN || 0) < 2) { m.lacetN = (m.lacetN || 0) + 1; m.lacet = (m.lacet || 0) + (g ? 1 : 0); return true; }
+  else if (T.k === 'lacet' && !M.boss && (m.lacetN || 0) < 2) { m.lacetN = (m.lacetN || 0) + 1; m.lacet = 1 + (g ? 1 : 0); fx4(D, { t:'lacet', id:m.id }); return true; }
   else if (T.k === 'pont' && !M.boss) { const nc = m.col + (T.dir || 1); if (nc >= 0 && nc <= 2 && !m.pontT) { m.col = nc; m.pontT = D.tour; fx4(D, { t:'pont', id:m.id }); } }
   return false;
 }
-const puissanceMoy4 = D => { const ts = D.rempart.map((t, c) => t ? puissance4(D, c, t) : 0).filter(Boolean); return ts.length ? Math.round(ts.reduce((a, b) => a + b, 0) / ts.length) : 10; };
+// la force moyenne des tours (au moins celle d'une tour niveau 1 : un ordre fait toujours des dégâts, même sans tour)
+const puissanceMoy4 = D => { const ts = D.rempart.map((t, c) => t ? puissance4(D, c, t) : 0).filter(Boolean); return Math.max(tirRef4(D, 1), ts.length ? Math.round(ts.reduce((a, b) => a + b, 0) / ts.length) : 0); };
 function avance4(D) {
   resoutIntentions4(D); if (D.fini) return;
   for (const m of [...D.monstres]) {
     if (!D.monstres.includes(m)) continue; const M = MONSTRES4[m.t];
     if (M.spectre) m.inv = !m.inv;
     if (M.blizzard) D.monstres.filter(x => x.col === m.col && x !== m).forEach(x => element4(D, x, 'givre', puissanceMoy4(D), null, 3));
+    if (M.fleau) { m.colle = 0; m.lacet = 0; }
     if (M.lent) { m.attente = (m.attente || 0) + 1; if (m.attente < M.lent) { m.bonusPas = 0; continue; } m.attente = 0; }
     if (m.colle > 0) { m.colle--; m.bonusPas = 0; continue; }
-    if (m.lacet > 0) { m.lacet--; continue; }
+    if (m.lacet > 0) { m.lacet--; fx4(D, { t:'lacet', id:m.id }); continue; }
     const press = D.monstres.some(x => x !== m && x.col === m.col && x.row > m.row && MONSTRES4[x.t].etendard) ? 1 : 0;
     const T = D.terrain[cleT4(m.row, m.col)], tourbe = T && T.k === 'marais' && groupe4(D, m.row, m.col) ? 1 : 0;
     const gel = m.etat === 'gele' && m.ralentiT !== D.tour - 1; if (gel) m.ralentiT = D.tour; // le gel retire un pas, mais jamais deux tours de suite (sinon un monstre lent ne bougerait plus)
-    const vit = Math.max(0, M.vit + press + (m.bonusPas || 0) - (gel ? 1 : 0) - tourbe); m.bonusPas = 0;
+    const vit = M.fleau ? 1 : Math.max(0, M.vit + press + (m.bonusPas || 0) + (m.capa === 'rapide' ? 1 : 0) - (gel ? 1 : 0) - tourbe); m.bonusPas = 0;
     for (let p = 0; p < vit && D.monstres.includes(m) && !D.fini; p++) if (pas4(D, m)) break;
     if (D.fini) return; m.fonce = false;
   }
@@ -525,24 +589,26 @@ function avance4(D) {
 }
 
 // ---------------------------------------------------------------- les vagues
-const bossSF4 = v => BOSS_SF4[Math.floor(v / 6) % BOSS_SF4.length];
+const bossSF4 = v => BOSS_SF4[Math.floor(v / DEF4.sfBoss) % BOSS_SF4.length];
 function vagueSansFin4(D) {
   D.vaguesSF = D.vaguesSF || {};
   if (!D.vaguesSF[D.vague]) {
     const v = D.vague, ks = Object.keys(POOL_SF4), tot = ks.reduce((a, k) => a + POOL_SF4[k], 0);
     const tirage = () => { let x = D.rng() * tot; for (const k of ks) { x -= POOL_SF4[k]; if (x < 0) return k; } return ks[0]; };
     const pElite = Math.min(.2, .06 + .01 * (v - 6)), nb = () => 1 + (D.rng() < Math.min(.9, .5 + .04 * (v - 6)) ? 1 : 0) + (D.rng() < Math.min(.6, .03 * (v - 6)) ? 1 : 0) + (v >= 16 && D.rng() < .3 ? 1 : 0); // monte en douceur après la 6e vague
-    const base = [0, 1, 2, 3].map(() => Array.from({ length:nb() }, () => tirage() + (D.rng() < pElite ? '*' : '')));
-    if ((v + 1) % 6 === 0) base[0] = [bossSF4(v), ...base[0].slice(0, 2)];
-    if ((v + 1) % 6 === 3) base[2][0] = typeV4(base[2][0]) + '!';
+    const plus = v >= DEF4.sfDur - 1 ? 1 : 0; // vague 20 et plus : un monstre de plus à chaque arrivée
+    const base = [0, 1, 2, 3].map(() => Array.from({ length:nb() + plus }, () => tirage() + (D.rng() < pElite ? '*' : '')));
+    if ((v + 1) % DEF4.sfBoss === 0) base[0] = [bossSF4(v), ...base[0].slice(0, 2)];   // un boss à mécanique toutes les 5 vagues
+    if ((v + 1) % DEF4.sfBoss === 3) base[2][0] = typeV4(base[2][0]) + '!';
+    if (v >= DEF4.sfFleau - 1) base[1] = ['fleau', ...base[1]];                          // vague 25 et plus : le Fléau
     D.vaguesSF[v] = base;
   }
   return D.vaguesSF[D.vague];
 }
 function ajouteMonstre4(D, t, col, elite, chef) {
   const M = MONSTRES4[t];
-  const pv = M.boss ? Math.round(M.pv * Math.max(1, echelle4(D) / Math.pow(DEF4.hpVague, VAGUES4.length - 1)) * (DEF4.bossMul || 1))
-    : Math.round(M.pv * DEF4.hpBase * echelle4(D) * rampe4(D) * (elite || chef ? ELITE4.pv : 1));
+  // la vie : facteur du monstre × le tableau de référence (un boss = 3 à 4 monstres ordinaires)
+  const pv = Math.round(M.pv / 10 * pvStd4(D) * (M.boss ? (DEF4.bossMul || 1) : 1) * (elite || chef ? ELITE4.pv : 1) * (M.fleau ? fleauMul4(D) : 1));
   const m = { id:++DID4, t, pv:Math.max(1, pv), pvMax:Math.max(1, pv), col, row:0, etat:null, etatT:0 };
   if (M.sous) m.sous = true;
   if (elite || chef) { m.elite = true; m.dg = Math.round(M.dg * ELITE4.dg);
@@ -550,6 +616,7 @@ function ajouteMonstre4(D, t, col, elite, chef) {
     m.immun = tire4(D, ['givre', 'feu', 'foudre', 'poison'].filter(e => !(e === 'givre' && M.nonGel) && !(e === 'poison' && M.antiPoison)));
     m.faible = tire4(D, ROUE4.filter(k => REACT4[k].par !== m.immun && REACT4[k].de !== ELEMS4[m.immun].etat)); }
   if (chef) m.chef = true;
+  if (D.sansFin && D.vague >= DEF4.sfDur - 1 && !M.boss && !m.elite) { m.capa = tire4(D, Object.keys(CAPAS4)); if (m.capa === 'immun') m.immun = tire4(D, ['givre', 'feu', 'foudre', 'poison']); }
   const me = METEO4[D.meteo]; if (me && me.etat && !M.boss && !(me.etat === 'gele' && M.nonGel)) { m.etat = me.etat; m.etatT = DEF4.etatT + 1; }
   D.monstres.push(m); return m;
 }
@@ -558,7 +625,8 @@ function apparitions4(D) {
   const V = D.vague < VAGUES4.length ? VAGUES4[D.vague] : vagueSansFin4(D);
   if (D.pas === 0) {
     // IDÉE DE CLAUDE : la météo de la vague (à partir de la 2e)
-    D.meteo = D.vague === 0 ? 'clair' : tire4(D, ['clair', 'clair', 'pluie', 'froid', 'canicule']);
+    D.meteo = D.vague === 0 ? 'clair' : D.meteoSuiv || tire4(D, ['clair', 'clair', 'pluie', 'froid', 'canicule']);
+    D.meteoSuiv = tire4(D, ['clair', 'clair', 'pluie', 'froid', 'canicule']); // la météo de la vague SUIVANTE, annoncée d'avance
     const b = V.flat().map(typeV4).find(t => MONSTRES4[t].boss);
     log4(D, `🌊 Vague ${D.vague + 1}${D.sansFin ? '' : ` sur ${VAGUES4.length}`}${b ? ` : ${MONSTRES4[b].n} !` : ''} · ${METEO4[D.meteo].e} ${METEO4[D.meteo].n}`);
     fx4(D, { t:'vague', n:D.vague + 1, boss:b || null, meteo:D.meteo });
@@ -576,7 +644,7 @@ function verifieFin4(D) {
 function finTour4(D) {
   if (D.fini) return 'Partie finie.';
   if (!lances4(D)) lancer4(D);
-  const reste = libres4(D); if (reste.length) { D.pc = Math.min(DEF4.pcMax, D.pc + reste.length); reste.forEach(d => { d.pose = true; }); }
+  const reste = libres4(D); if (reste.length) { gainPC4(D, reste.length, `${reste.length} dé${reste.length > 1 ? 's' : ''} pas utilisé${reste.length > 1 ? 's' : ''}, vendu${reste.length > 1 ? 's' : ''}`); reste.forEach(d => { d.pose = true; }); }
   D.fx = [];
   tirs4(D); if (D.fini) return;
   avance4(D); if (D.fini) return;
@@ -593,12 +661,12 @@ function batir4(D, d, c) {
   if (D.pc < DEF4.coutBatir) return `Bâtir coûte ${DEF4.coutBatir} PC (vends un dé).`;
   if (t && t.v !== d.v) return `Cette ${SORTES4[t.v].n.toLowerCase()} monte avec un dé de ${t.v}.`;
   if (t && t.niv >= DEF4.nivMax) return 'Tour au maximum : ce dé fait une Surcharge ou une étoile.';
-  D.pc -= DEF4.coutBatir; d.pose = true;
+  gainPC4(D, -DEF4.coutBatir, t ? `monter ${SORTES4[t.v].n.toLowerCase()}` : `bâtir ${SORTES4[d.v].n.toLowerCase()}`); d.pose = true;
   if (!t) { D.rempart[c] = { id:++DID4, v:d.v, niv:1, tmp:0, et:0 }; log4(D, `${SORTES4[d.v].e} ${SORTES4[d.v].n} bâtie.`); fx4(D, { t:'batit', c }); return; }
   monte4(D, c);
 }
 function monte4(D, c) { const t = D.rempart[c]; if (!t || t.niv >= DEF4.nivMax) return false; t.niv++; log4(D, `${SORTES4[t.v].e} ${SORTES4[t.v].n} : niveau ${t.niv}.`); fx4(D, { t:'monte', c });
-  if (D.heros === 'gorm') voisins4(c).forEach(x => { if (D.rempart[x]) D.rempart[x].tmp += 10; });
+  if (D.heros === 'gorm') voisins4(c).forEach(x => { if (D.rempart[x]) D.rempart[x].tmp += .25; });
   if (t.niv >= DEF4.nivMax && !t.spec) { D.file.unshift({ type:'spec', c, tid:t.id }); t.pretT = D.tour + 1; }
   return true; }
 // un dé de sa face sur une tour au niveau 4 : SURCHARGE (3 tirs ce tour, puis 3 tours de recharge) ou une ÉTOILE (2 au plus, +25 % chacune)
@@ -609,10 +677,23 @@ function maxi4(D, d, c, k) {
   if (k === 'surcharge') { if ((t.surchP || 0) > D.tour) return `Surcharge en recharge (encore ${t.surchP - D.tour} tour${t.surchP - D.tour > 1 ? 's' : ''}).`; t.surchT = D.tour; t.surchP = D.tour + DEF4.surcharge + 1; log4(D, `⚡ Surcharge : ${SORTES4[t.v].n.toLowerCase()} tire trois fois ce tour.`); }
   else if (k === 'etoile') { if ((t.et || 0) >= DEF4.etoilesMax) return 'Deux étoiles au plus.'; t.et = (t.et || 0) + 1; log4(D, `★ ${SORTES4[t.v].n} : étoile ${t.et}.`); }
   else return 'Choix inconnu.';
-  D.pc -= DEF4.coutBatir; d.pose = true; fx4(D, { t:'monte', c });
+  gainPC4(D, -DEF4.coutBatir, k === 'surcharge' ? 'Surcharge' : 'étoile'); d.pose = true; fx4(D, { t:'monte', c });
 }
+// 30/11 : LA SPÉCIALISATION CONTINUE après le niveau 4 (l'utilisateur : « elle fait 100, si j'ai des monstres à 1 000 PV je fais comment ? ») :
+// niveaux 5, 6, 7 de la voie choisie, chacun avec une PAIRE de dés de sa face (1 PC).
+const paireSpecOk4 = (D, ds, t) => !!t && ds.length === 2 && ds.every(d => okDe4(D, d) && d.v === t.v) && !!t.spec && t.niv >= DEF4.nivMax && t.niv < DEF4.nivSpec;
+function paireSpec4(D, ds, c) {
+  const t = D.rempart[c]; if (!t) return 'Choisis une tour.';
+  if (!t.spec) return 'Choisis d’abord sa voie (au niveau 4).'; if (t.niv >= DEF4.nivSpec) return `Niveau ${DEF4.nivSpec} : le maximum.`;
+  if (!paireSpecOk4(D, ds, t)) return `Il faut une paire de dés de ${t.v} (deux dés).`;
+  if (D.pc < DEF4.coutBatir) return `Il faut ${DEF4.coutBatir} PC.`;
+  gainPC4(D, -DEF4.coutBatir, `${specDe4(t).n} niveau ${t.niv + 1}`); ds.forEach(d => { d.pose = true; }); t.niv++; D.stats.specNiv = (D.stats.specNiv || 0) + 1;
+  log4(D, `🔱 ${SORTES4[t.v].n} · ${specDe4(t).n} : niveau ${t.niv}.`); fx4(D, { t:'monte', c }); fx4(D, { t:'spec', c });
+  if (D.heros === 'gorm') voisins4(c).forEach(x => { if (D.rempart[x]) D.rempart[x].tmp += .25; });
+}
+function demolir4(D, c) { const t = D.rempart[c]; if (!t || D.fini) return 'Pas de tour ici.'; D.rempart[c] = null; gainPC4(D, 1, 'tour démolie'); log4(D, `🔨 ${SORTES4[t.v].n} démolie (+1 PC).`); fx4(D, { t:'batit', c }); }
 const surchargePrete4 = (D, t) => !!t && t.niv >= DEF4.nivMax && (t.surchP || 0) <= D.tour;
-function vendre4(D, ds) { if (!ds.length || ds.some(d => d.pose) || !lances4(D)) return 'Choisis des dés.'; ds.forEach(d => { d.pose = true; }); D.pc = Math.min(DEF4.pcMax, D.pc + ds.length); log4(D, `Vente : +${ds.length} PC.`); }
+function vendre4(D, ds) { if (!ds.length || ds.some(d => d.pose) || !lances4(D)) return 'Choisis des dés.'; ds.forEach(d => { d.pose = true; }); const g = gainPC4(D, ds.length, `${ds.length} dé${ds.length > 1 ? 's' : ''} vendu${ds.length > 1 ? 's' : ''}`); log4(D, `◆ Vente : +${g} PC${g < ds.length ? ` (${DEF4.pcMax} au plus)` : ''}.`); }
 function relancer4(D, ds) { if (!D.relance) return 'Plus de relance ce tour.'; if (!ds.length || ds.some(d => d.pose || d.gele)) return 'Choisis des dés libres (pas gelés).'; ds.forEach(d => { d.v = 1 + Math.floor(D.rng() * 6); }); D.relance--; }
 function fusion4(D, a, b) {
   const ta = D.rempart[a], tb = D.rempart[b];
@@ -623,7 +704,7 @@ const coutDeplace4 = D => D.deplace === false || (D.mod && D.mod.manoeuvre) ? 0 
 function deplacer4(D, a, b) {
   if (D.fini) return 'Partie finie.'; if (!D.rempart[a] || a === b) return 'Choisis une tour.';
   const cout = coutDeplace4(D); if (D.pc < cout) return `Déplacer coûte ${cout} PC.`;
-  D.pc -= cout; D.deplace = true; const x = D.rempart[b]; D.rempart[b] = D.rempart[a]; D.rempart[a] = x;
+  if (cout) gainPC4(D, -cout, 'déplacer une tour'); D.deplace = true; const x = D.rempart[b]; D.rempart[b] = D.rempart[a]; D.rempart[a] = x;
   log4(D, `🧭 Tour déplacée${x ? ' (échange)' : ''}${cout ? ` : −${cout} PC` : ''}.`); fx4(D, { t:'deplace', a, b });
 }
 // un ORDRE du héros (un seul par tour)
@@ -632,15 +713,21 @@ function ordre4(D, k, cible) {
   const O = ORDRES4[k];
   if (O.col && !(cible >= 0 && cible <= 2)) return 'Choisis un chemin.';
   if (O.tour && !(D.rempart[cible] && D.rempart[cible].niv < DEF4.nivMax)) return 'Choisis une tour qui peut monter.';
+  const inu = inutileOrdre4(D, k, O.col ? cible : null); if (inu) return `${O.n} ne servirait à rien : ${inu}.`;
+  const cout = coutOrdre4(D, k); if (D.pc < cout) return `Un ordre coûte ${cout} PC : tu en as ${D.pc}.`;
+  if (cout) gainPC4(D, -cout, `ordre ${O.n}`);
   D.ordre = k; D.stats.ordres++; D.mod = D.mod || {}; if (O.heros) D.ordreH = D.tour + DEF4.ordreH;
-  const pm = puissanceMoy4(D), duChemin = D.monstres.filter(m => m.col === cible);
+  const pm = puissanceMoy4(D), duChemin = D.monstres.filter(m => m.col === cible && !m.sous);
+  // un ordre offensif fait TOUJOURS des dégâts de base, puis son élément ; s'il ne réagit pas, on le dit
+  const offensif = (el, part) => duChemin.forEach(m => { const reac = !!reactionDe4(m.etat, el) || (el === 'feu' && m.etat === 'mouille' && D.reliques.includes('poudre'));
+    if (reac) element4(D, m, el, pm); if (!D.monstres.includes(m)) return; blesse4(D, m, Math.round(pm * part), false, { ordre:true });
+    if (!reac && D.monstres.includes(m)) { if (m.etat && m.etat !== ELEMS4[el].etat) fx4(D, { t:'pasReac', id:m.id, txt:`pas de réaction (${ETATS4[m.etat].e} + ${ELEMS4[el].e})` }); element4(D, m, el, pm); } });
   if (k === 'concentre') D.mod.concentre = cible;
-  else if (k === 'gel') duChemin.forEach(m => element4(D, m, 'givre', pm));
-  else if (k === 'averse') D.monstres.forEach(m => { if (m.etat !== 'gele' && m.immun !== 'eau') { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } });
-  else if (k === 'braises') duChemin.forEach(m => element4(D, m, 'feu', pm));
+  else if (k === 'gel') offensif('givre', .5);
+  else if (k === 'averse') D.monstres.forEach(m => { if (!m.etat && m.immun !== 'eau' && !m.sous && !MONSTRES4[m.t].fleau) { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } });
+  else if (k === 'braises') offensif('feu', .6);
   else if (k === 'porte') { D.mod.porte = true; D.porte = Math.min(D.porteMax, D.porte + 2); }
   else if (k === 'relance') D.relance += 2;
-  else if (k === 'pc') D.pc = Math.min(DEF4.pcMax, D.pc + 2);
   else if (k === 'manoeuvre') D.mod.manoeuvre = true;
   else if (k === 'forge') monte4(D, cible);
   else if (k === 'cor') D.mod.cor = true;
@@ -648,7 +735,7 @@ function ordre4(D, k, cible) {
   else if (k === 'lianes') duChemin.filter(m => !MONSTRES4[m.t].boss && !m.elite).forEach(m => { m.colle = 1; });
   else if (k === 'vue') D.mod.vue = true;
   else if (k === 'souffle') duChemin.filter(m => !MONSTRES4[m.t].boss && !m.elite).forEach(m => { m.row = Math.max(0, m.row - 1); fx4(D, { t:'recule', id:m.id }); });
-  log4(D, `${O.e} Ordre : ${O.n}.`); fx4(D, { t:'ordre', k, cible });
+  log4(D, `${O.e} Ordre : ${O.n}${cout ? ` (−${cout} PC)` : ''}.`); fx4(D, { t:'ordre', k, cible });
 }
 // l'ULTIME (jauge pleine, d'un toucher) : la cible est choisie seule (le monstre le plus avancé)
 const ultimePret4 = D => !D.fini && D.jauge >= DEF4.jaugeMax;
@@ -660,7 +747,7 @@ function ultime4(D) {
   else if (h === 'gorm') { [0, 1, 2].map(c => tete4(D, c)).filter(Boolean).forEach(m => blesse4(D, m, dgU4(D, 70))); D.mod.cri = true; }
   else if (h === 'aldric') { [...D.monstres].forEach(m => blesse4(D, m, dgU4(D, 14))); D.porte = Math.min(D.porteMax, D.porte + 1); }
   else if (h === 'pip') nonBoss.forEach(m => { if (!m.elite) m.colle = 1; blesse4(D, m, dgU4(D, 25)); });
-  else if (h === 'oria') { avances4(D).slice(0, 2).forEach(m => blesse4(D, m, dgU4(D, 100))); D.pc = Math.min(DEF4.pcMax, D.pc + 2); }
+  else if (h === 'oria') { avances4(D).slice(0, 2).forEach(m => blesse4(D, m, dgU4(D, 100))); gainPC4(D, 2, 'Pluie d’étoiles'); }
   else if (h === 'zephine') nonBoss.forEach(m => { if (!m.elite) m.row = Math.max(0, m.row - 1); blesse4(D, m, dgU4(D, 25)); element4(D, m, 'givre', puissanceMoy4(D)); });
   log4(D, `🌟 Ultime : ${HEROS4[h].ultime.n} !`); fx4(D, { t:'ultime', h });
 }
@@ -673,7 +760,7 @@ function carte4(D, i, cible) {
   if (k === 'pluie') D.monstres.forEach(m => { if (m.etat !== 'gele') { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } });
   else if (k === 'hiver') D.monstres.filter(m => m.col === cible).forEach(m => element4(D, m, 'givre', pm));
   else if (k === 'forge') monte4(D, cible);
-  else if (k === 'tresor') D.pc = Math.min(DEF4.pcMax + 3, D.pc + 3);
+  else if (k === 'tresor') gainPC4(D, 3, '💰 carte Trésor');
   else if (k === 'orage') { D.chaine = D.chaine || 0; [...D.monstres].filter(m => !m.sous).forEach(m => { const r = reactionDe4(m.etat, 'foudre'); if (r) element4(D, m, 'foudre', pm); blesse4(D, m, pm); if (!r) element4(D, m, 'foudre', pm); }); }
   else if (k === 'muraille') D.porte = Math.min(D.porteMax, D.porte + 4);
   log4(D, `🃏 Carte : ${C.n}.`); fx4(D, { t:'carte', k });
@@ -696,6 +783,10 @@ function poserTuile4(D, k, r, col, dir) {
   if (!placeTuileOk4(D, r, col)) return 'Une tuile se pose sur la 1re rangée, ou contre une tuile déjà posée, sur une case vide.';
   D.file.shift(); D.terrain[cleT4(r, col)] = { k, dir:TUILES4[k].dir ? (dir === -1 ? -1 : 1) : 0 }; D.stats.tuiles++;
   const g = groupe4(D, r, col); log4(D, `${TUILES4[k].e} ${TUILES4[k].n} posé${g ? ` : ${TUILES4[k].groupe.n} !` : ''}.`); fx4(D, { t:'tuile', r, col, groupe:!!g });
+  // posée SOUS des monstres : le lacet les fait tourner dès le prochain tour, le marais les mouille (sans effacer un état)
+  D.monstres.filter(m => m.row === r && m.col === col && !m.sous && !MONSTRES4[m.t].vol).forEach(m => { const M = MONSTRES4[m.t];
+    if (k === 'lacet' && !M.boss && (m.lacetN || 0) < 2) { m.lacetN = (m.lacetN || 0) + 1; m.lacet = 1 + (g ? 1 : 0); fx4(D, { t:'lacet', id:m.id }); }
+    if (k === 'marais' && !m.etat && m.immun !== 'eau' && !M.fleau) { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } });
 }
 function passerTuile4(D) { const f = D.file[0]; if (f && f.type === 'tuile') D.file.shift(); }
 // 3 tuiles pareilles qui se touchent = un groupe (bonus)
@@ -710,5 +801,30 @@ function prochaines4(D) {
   if (D.vague >= VAGUES4.length && !D.sansFin) return { tour:[], reste:[], vague:VAGUES4.length };
   const V = D.vague < VAGUES4.length ? VAGUES4[D.vague] : vagueSansFin4(D);
   return { tour:V[D.pas] || [], reste:V.slice(D.pas + 1).flat(), vague:D.vague + 1 };
+}
+// ⚔ / ❤ AU PIED DE CHAQUE CHEMIN (repris de la Défense actuelle) : la force des tours du chemin au prochain tir (tous bonus, réactions comprises)
+// et la vie des monstres du chemin. Calculé sur des copies de la partie : l'une normale (qui tombe ?), l'autre où les monstres ne tombent jamais (la force entière).
+function prevision4(D) {
+  const copie = pv => { const { rng, fx, ...r } = D; const E = JSON.parse(JSON.stringify(r)); E.rng = () => .5; E.fx = []; E.log = []; E.file = []; E.fini = null; E.pcT = []; if (pv) E.monstres.forEach(m => { m.pv = m.pvMax = pv; }); return E; };
+  const res = [0, 1, 2].map(col => { const ms = D.monstres.filter(m => m.col === col); const t = tete4(D, col);
+    return { n:ms.length, pv:ms.reduce((a, m) => a + Math.max(0, m.pv), 0), dg:0, force:0, tete:false, tombent:0, teteId:t ? t.id : null }; });
+  const id0 = DID4;
+  try { const E = copie(); tirsTours4(E); const apres = {}; E.monstres.forEach(m => { apres[m.id] = m; });
+    D.monstres.forEach(m => { const r = res[m.col], x = apres[m.id]; r.dg += Math.max(0, m.pv - (x ? Math.max(0, x.pv) : 0)); if (!x) { r.tombent++; if (m.id === r.teteId) r.tete = true; } }); } catch (e) {}
+  try { const F = copie(1e15), col = {}; F.monstres.forEach(m => { col[m.id] = m.col; }); tirsTours4(F); F.fx.forEach(x => { if (x.t === 'touche' && col[x.id] != null) res[col[x.id]].force += x.n || 0; }); } catch (e) {}
+  // sans monstre sur le chemin : la force « à vide » de ses tours
+  res.forEach((r, col) => { if (!r.n) r.force = [0, 1, 2].map(k => k * 3 + col).reduce((a, c) => a + (D.rempart[c] ? puissance4(D, c, D.rempart[c]) * (D.rempart[c].v === 3 ? 2 : 1) : 0), 0); else r.force = Math.max(r.force, r.dg); });
+  DID4 = id0; return res;
+}
+// les tours d'un chemin qui NE VOIENT AUCUN monstre de ce chemin (même règle que tireTour4) : chauve-souris, spectre invisible, mineur sous terre
+function aveugles4(D, col) {
+  const ms = D.monstres.filter(m => m.col === col); if (!ms.length) return [];
+  const devant = [0, 1, 2].map(r => r * 3 + col).find(x => D.rempart[x]), L = [];
+  [0, 1, 2].map(r => r * 3 + col).forEach(c => { const t = D.rempart[c]; if (!t) return;
+    const vu = x => !x.sous && !(x.inv && t.v !== 5) && !(MONSTRES4[x.t].vol && devant === c && t.v !== 3);
+    if (ms.some(vu)) return;
+    const pq = ms.some(x => MONSTRES4[x.t].vol) && devant === c ? 'elle est devant et ne voit pas la chauve-souris 🦇 (seuls les archers 🏹 la voient ; une tour placée derrière, oui)' : ms.some(x => x.inv) ? 'le spectre est invisible ce tour-ci (seule la foudre ⚡ le voit)' : 'le monstre est sous terre (seuls les éclats du canon le touchent)';
+    L.push(`Ta ${SORTES4[t.v].n.toLowerCase()} ne tire pas ce tour-ci : ${pq}. Elle ne compte donc pas dans la force de ce chemin.`); });
+  return L;
 }
 const score4 = D => D.porte * 10 + D.kills + D.stats.parades * 5 + D.stats.roues * 20 + D.stats.chaineMax * 3;
