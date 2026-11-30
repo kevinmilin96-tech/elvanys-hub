@@ -428,7 +428,7 @@ const JET4 = { monstres:'monstres', elite:'elite', fantome:'rival', evenement:'e
 const jet4 = (t, e) => JET4[t] ? `<img class="jet4" src="ui/voyage/jeton-${JET4[t]}.webp?v=1" alt="${e || ''}">` : (e || '');
 function carteVoyage(choisir) {
   const ici = X.escale, peut = choisir && doitChoisir(X);
-  const type = { monstres:'⚔ monstres', elite:'💀 élite', fantome:'👻 navire rival', evenement:'❔ événement', tresor:'💎 trésor', port:'🏝 port franc', boss:'👑 boss' };
+  const type = { monstres:'⚔ monstres', elite:'💀 élite', fantome:'👻 navire rival', evenement:'❔ événement', tresor:'💎 trésor', port:'🏝 port franc', forge:'⚒ améliorer le capitaine', boss:'👑 boss' }; // 30/11 : la forge affichait « undefined »
   if (!X.carte4b) { // voyage commencé avant le 19/11 : l'ancienne carte (6 étapes au choix)
     fenetre(`<h2>🗺 La carte du voyage</h2><div class="carte4l">${X.carte.map((opts, k) => {
       const fait = X.route[k], vue = k <= ici + 1 || X.carteVue || k === X.carte.length - 1;
