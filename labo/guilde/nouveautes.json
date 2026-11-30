@@ -1,5 +1,9 @@
 [
 {
+"v": "20261130-084443",
+"m": "5 quêtes de la semaine et leur coffre, le tableau du mois (calendrier + bingo) dans le carnet, le Prestige après le rang 30, et la Défense dit quand une tour ne voit pas son monstre"
+},
+{
 "v": "20261130-082506",
 "m": "La quête « Passe à la Guilde » se valide bien à chaque ouverture du menu"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261129-083718",
 "m": "Défense de la porte : choisis ta difficulté (Facile, Normal, Difficile), l'Ultime frappe vraiment, glisse une tour pour fusionner, déplacer ou échanger, et les dés servent encore sur une tour au maximum. Rempart : boutons fixes dans la fiche d'une tour, pouvoir sur toutes les tours."
-},
-{
-"v": "20261129-073229",
-"m": "La carte Héroïque du Rempart a son image ; le Rempart devient plus dur pour les très bons joueurs ; l'atelier des cartes a son portail dans « Entre amis »."
 }
 ]

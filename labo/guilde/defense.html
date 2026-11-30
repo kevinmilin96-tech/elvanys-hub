@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-082506"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-084443"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -208,7 +208,7 @@
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="cartes.js?v=68497176d5"></script>
 <script src="musique.js?v=770d391164"></script>
-<script src="rang.js?v=3522f68f7a"></script>
+<script src="rang.js?v=df9dd7a307"></script>
 <script src="heros-etoiles.js?v=f00310dfea"></script>
 <script src="paliers.js?v=78fb34a624"></script>
 <script src="donnees.js?v=911da28260"></script>
@@ -217,7 +217,7 @@
 <script src="configurateur.js?v=102a6ee4f3"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script src="succes.js?v=3d51d9abc3"></script>
-<script src="profil.js?v=f8f2df35d8"></script>
+<script src="profil.js?v=70ab7ebda8"></script>
 <script>window.AMIS_SANS_BOUTON = true; /* 29/11 (lot 2b) : le défi du jour se compare entre amis */</script>
 <script src="amis.js?v=94f2300cdd"></script>
 <script>
@@ -663,14 +663,27 @@ function prevHTML() {
   return P.map((r, col) => { const cls = !r.n ? 'calme' : r.tete ? 'suffit' : 'court';
     // 29/11 (l'utilisateur : « ⚔59 / ❤59, je croyais que c'était bloqué ») : la FORCE ENTIÈRE des tours du chemin, sans plafond ; la couleur garde le calcul exact
     const txt = r.n ? `${icD('def-degats', '⚔')}${r.force}<span class="sepP">/</span>${icD('def-vie', '❤')}${r.pv}` : `${icD('def-degats', '⚔')}${r.force}`;
-    return `<div class="prevD ${cls}" style="left:${PD.voies[col]}%;top:${y}%" onclick="expliquePrev(${col})">${txt}</div>`; }).join('');
+    return `<div class="prevD ${cls}" style="left:${PD.voies[col]}%;top:${y}%" onclick="expliquePrev(${col})">${txt}${aveuglesD(col).length ? '<span title="Une tour de ce chemin ne voit pas son monstre : touche pour savoir pourquoi">⚠</span>' : ''}</div>`; }).join('');
+}
+// les tours d'un chemin qui ne peuvent viser AUCUN monstre de ce chemin (même règle que tireTourD) : chauve-souris, spectre invisible, mineur sous terre
+function aveuglesD(col) {
+  const ms = D.monstres.filter(m => m.col === col); if (!ms.length) return [];
+  const devant = [0, 1, 2].map(rr => rr * 3 + col).find(x => D.rempart[x] && !D.rempart[x].rune), L = [];
+  [0, 1, 2].map(rr => rr * 3 + col).forEach(c => { const t = D.rempart[c]; if (!t || t.rune) return;
+    const vu = x => !x.sous && !(x.inv && t.v !== 5) && !(MONSTRES[x.t].vol && devant === c && t.v !== 3);
+    if (ms.some(vu)) return;
+    const pq = ms.some(x => MONSTRES[x.t].vol) && devant === c ? `elle est devant et ne voit pas la chauve-souris 🦇 (seuls les archers 🏹 la voient ; une tour placée derrière, oui)` : ms.some(x => x.inv) ? `le spectre est invisible ce tour-ci (seule la foudre ⚡ le voit)` : `le monstre est sous terre`;
+    L.push(`Ta ${nomTourD(t).toLowerCase()} ne tire pas ce tour-ci : ${pq}. Elle ne compte donc pas dans la force de ce chemin.`); });
+  return L;
 }
 function expliquePrev(col) {
   const r = previsionD(D)[col], ic = (k, e) => icD(k, e);
   const corps = !r.n ? `<p>Aucun monstre sur ce chemin pour l’instant.</p><p>${ic('def-degats', '⚔')} Tes tours de ce chemin tirent en tout <b>${r.force}</b> à la fin du tour.</p>`
     : `<p>${ic('def-degats', '⚔')} La force de tes tours sur ce chemin au prochain tir : <b>${r.force}</b> (tous bonus compris).</p><p>Elles retireront vraiment <b>${r.dg}&nbsp;PV</b> : on ne peut pas retirer plus que la vie des monstres, et l’armure compte.</p><p>${ic('def-vie', '❤')} Ils ont <b>${r.pv}&nbsp;PV</b> en tout (${r.n} monstre${r.n > 1 ? 's' : ''}).</p>
        <p>${r.tete ? `✅ Le premier monstre tombe${r.tombent > 1 ? ` (et ${r.tombent - 1} autre${r.tombent > 2 ? 's' : ''})` : ''} : ce chemin tient.` : `⚠ Le premier monstre ne tombe pas : renforce ce chemin (monte une tour, bâtis-en une, pose un piège).`}</p>`;
-  fenetre(`<h2>Chemin ${col + 1} · les dégâts prévus</h2>${corps}<p class="doux">La force compte tout : niveaux, étoiles, Tours-runes voisines, ton héros, le poison, et ce que chaque tour peut voir. Pour la couleur, on compte aussi l’armure des monstres : vert, le premier monstre tombe ; orange, pas encore.</p><div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`);
+  // 30/11 (l'utilisateur : « 87 alors que ma tour fait 273 ») : une tour qui NE VOIT PAS les monstres de son chemin ne compte pas ; on dit laquelle et pourquoi
+  const aveugles = aveuglesD(col);
+  fenetre(`<h2>Chemin ${col + 1} · les dégâts prévus</h2>${corps}${aveugles.map(x => `<p>⚠ ${x}</p>`).join('')}<p class="doux">La force compte tout : niveaux, étoiles, Tours-runes voisines, ton héros, le poison, et ce que chaque tour peut voir. Pour la couleur, on compte aussi l’armure des monstres : vert, le premier monstre tombe ; orange, pas encore.</p><div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`);
 }
 // 29/11 (demande de l'utilisateur) : LE GLISSER-DÉPOSER des tours. Appui long sur une tour, on la fait glisser, on la lâche :
 // sur une tour pareille qui la touche = fusion (vert) ; sur une case vide = déplacer (bleu) ; sur une autre tour = échanger (violet). Toujours une confirmation
