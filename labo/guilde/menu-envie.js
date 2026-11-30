@@ -165,7 +165,10 @@ function envieGrille(E) {
 }
 
 // 22/11 : la quête du jour « Passe à la Guilde » se valide à l'ouverture du menu (une fois par jour)
-try { if (typeof guildeEvt === 'function' && localStorage.getItem('guilde-connexion-jour') !== envJourLocal()) { localStorage.setItem('guilde-connexion-jour', envJourLocal()); setTimeout(() => guildeEvt('connexion', 1), 800); } } catch (e) {}
+// 30/11 (l'utilisateur : « la visite de la Guilde n'a pas été validée aujourd'hui ») : le drapeau du jour pouvait être posé (ou revenir
+// d'une sauvegarde d'un autre téléphone) sans que la quête soit comptée : on relance aussi tant que la quête « Passe à la Guilde » du jour n'est pas faite
+const cxPasFaite = () => { try { const Q = typeof lireQuetes === 'function' ? lireQuetes() : null, q = Q && (Q.j || []).find(x => x.id === 'cx'); return !!(q && !q.fait); } catch (e) { return false; } };
+try { if (typeof guildeEvt === 'function' && (localStorage.getItem('guilde-connexion-jour') !== envJourLocal() || cxPasFaite())) { localStorage.setItem('guilde-connexion-jour', envJourLocal()); setTimeout(() => guildeEvt('connexion', 1), 800); } } catch (e) {}
 if (typeof document !== 'undefined' && MENU_ENVIE) {
   const st = document.createElement('style');
   st.textContent = `
