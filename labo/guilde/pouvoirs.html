@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-200538"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-201112"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -64,6 +64,17 @@
   .par-l .ic { font-size:26px; width:40px; text-align:center; flex:none; } .par-l .mi { flex:1; min-width:0; } .par-l b { color:#e2ccff; } .par-l small { display:block; color:var(--doux); font-size:.78em; }
   .par-l .bar { height:7px; border-radius:4px; background:#2a2346; margin-top:4px; overflow:hidden; } .par-l .bar i { display:block; height:100%; background:linear-gradient(90deg, #b98cff, #f3c96b); }
   .par-l button { flex:none; font:bold 1.1em Georgia, serif; width:48px; height:48px; border-radius:14px; border:0; background:#b98cff; color:#1c1030; cursor:pointer; } .par-l button[disabled] { opacity:.35; }
+  .ciel { position:relative; aspect-ratio:1; margin:8px 0; border-radius:16px; overflow:hidden; border:1px solid #b98cff66;
+    background:url(ui/heros/ciel-constellation.webp) center/cover, radial-gradient(circle at 50% 50%, #3b2a6b 0%, #1a1438 55%, #0b0a1c 100%); }
+  .ciel svg { position:absolute; inset:0; width:100%; height:100%; } .ciel .fond { fill:#fff; opacity:.45; }
+  .ciel .tr { stroke:#6d63a8; stroke-width:.25; stroke-dasharray:.8 .8; opacity:.5; } .ciel .tr.on { stroke:#f3e1ff; stroke-width:.45; stroke-dasharray:none; opacity:.9; filter:drop-shadow(0 0 .8px #b98cff); }
+  .ciel .et { fill:#4b4580; } .ciel .et.on { fill:#fff6d6; filter:drop-shadow(0 0 1.2px #f3c96b) drop-shadow(0 0 2.5px #b98cff); }
+  .ciel .et[data-der] { animation:cielPulse 1.6s ease-in-out infinite; } @keyframes cielPulse { 50% { r:2.1px; } }
+  .ciel .fig { cursor:pointer; } .ciel .cimg { width:100%; height:100%; border-radius:50%; overflow:hidden; opacity:.92; display:flex; align-items:center; justify-content:center; font-size:8px; }
+  .ciel .cimg img { width:100% !important; height:100% !important; } .ciel .cnom { fill:#e2ccff; font:bold 3.2px Georgia, serif; text-anchor:middle; paint-order:stroke; stroke:#0b0a1c; stroke-width:.6; }
+  .ciel-c { position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); text-align:center; color:#e2ccff; background:#0b0a1ccc; border:1px solid #b98cff; border-radius:12px; padding:5px 10px; font-size:.82em; pointer-events:none; } .ciel-c b { color:#f3c96b; font-size:1.3em; }
+  .ciel-l { margin:-2px 4px 6px; font-size:.74em; color:#c9c1ea; text-align:center; }
+  .par-plus { flex:none; color:#1c1030; background:#b98cff; border-radius:50%; width:30px; height:30px; display:flex; align-items:center; justify-content:center; font-weight:bold; }
   .par .bilan { color:#f3c96b; font-size:.88em; margin:6px 2px 0; } .par .zero { display:block; width:100%; margin-top:8px; padding:9px; border-radius:12px; border:1px solid #b98cff; background:none; color:#e2ccff; font:inherit; font-size:.88em; cursor:pointer; }
   .par-l .segs { display:flex; gap:2px; margin-top:5px; } .par-l .segs i { flex:1; height:8px; border-radius:3px; background:#2a2346; border:1px solid #4b4580; } .par-l .segs i.on { background:linear-gradient(90deg, #b98cff, #f3c96b); border-color:#f3c96b; }
   .points.cst { font:inherit; font-size:.8em; line-height:1.25; cursor:pointer; color:#e2ccff; border-color:#b98cff; }
@@ -162,13 +173,35 @@ function parangonHTML() {
     <p class="aide" style="margin:6px 2px">Une seule Constellation pour <b>tous tes héros</b>, héros d’aventure compris. Elle se remplit avec les points de niveau <b>en trop</b> de chaque héros qui a ses 4 emplacements au rang 10, sans fin. Elle a 4 constellations (Vie, Force, Garde, Élan) : 1 point = 1 étoile posée dans l’une d’elles, et chaque étoile renforce tous tes héros. Les 20 premières étoiles d’une constellation comptent en entier, de la 21e à la 60e à moitié, ensuite au quart. Contre les monstres seulement (le Duel reste équitable) ; les modes où les monstres suivent ton héros suivent aussi ces bonus.</p>
     <p class="aide" style="margin:0 2px 6px">🧮 Points gagnés : ${parGagnes()} (${qui}) · étoiles placées : ${tot}${mien ? ` · dont ${mien} de ${I.nom}` : toutAuMax(actuel) ? '' : ` · ${I.nom} n’y verse rien tant que ses 4 pouvoirs ne sont pas au rang 10`}.</p>
     ${at ? `<p class="aide" style="margin:0 2px 6px;color:#ffb36a">⏳ ${at} étoile${at > 1 ? 's' : ''} placée${at > 1 ? 's' : ''} n’${at > 1 ? 'ont' : 'a'} plus de point derrière (un héros a été remis à zéro). Elles restent actives, mais aucune nouvelle étoile ne se pose tant que les points en trop ne sont pas revenus (remonte ce héros, ou un autre).</p>` : ''}
+    ${cielHTML(C, pts)}
     ${PAR_LIGNES.map(L => { const c = C[L.k] || 0, R = parLigneBonus(L.k, c, actuel), t = parTexteBonus(R.B), G = parSegments(L.k, c, actuel), tp = parTexteBonus(G.prochain);
-      return `<div class="par-l"><span class="ic">${fhIco('par-' + L.k, L.e, '36px')}</span><div class="mi"><b>✦ ${L.n}</b> · ${c} étoile${c > 1 ? 's' : ''}<small>${L.d}</small><small style="color:#f3c96b">${t ? t + ` <span style="color:#a9a3cc">(${I.nom})</span>` : 'pas encore de bonus'}</small><div class="segs" title="étoiles jusqu’au prochain bonus">${Array.from({ length:G.total }, (_, j) => `<i class="${j < G.faits ? 'on' : ''}"></i>`).join('')}</div><small>${G.total - G.faits} étoile${G.total - G.faits > 1 ? 's' : ''} jusqu’à ${tp || 'la suite'}</small></div><button ${pts ? '' : 'disabled'} onclick="parDemande('${L.k}')">＋</button></div>`; }).join('')}
+      return `<div class="par-l" ${pts ? `onclick="parDemande('${L.k}')" style="cursor:pointer"` : ''}><span class="ic">${fhIco('par-' + L.k, L.e, '36px')}</span><div class="mi"><b>✦ ${L.n}</b> · ${c} étoile${c > 1 ? 's' : ''}<small>${L.d}</small><small style="color:#f3c96b">${t ? t + ` <span style="color:#a9a3cc">(${I.nom})</span>` : 'pas encore de bonus'}</small><div class="segs" title="étoiles jusqu’au prochain bonus">${Array.from({ length:G.total }, (_, j) => `<i class="${j < G.faits ? 'on' : ''}"></i>`).join('')}</div><small>${G.total - G.faits} étoile${G.total - G.faits > 1 ? 's' : ''} jusqu’à ${tp || 'la suite'}</small></div>${pts ? `<span class="par-plus">＋</span>` : ''}</div>`; }).join('')}
     <p class="bilan">✦ ${tot} étoile${tot > 1 ? 's' : ''} placée${tot > 1 ? 's' : ''}${parTexteBonus(B) ? ` : pour ${I.nom}, ` + parTexteBonus(B) : ''}</p>
     ${tot ? `<button class="zero" onclick="parZeroDemande()">↺ Retirer toutes les étoiles (gratuit, les points reviennent)</button>` : ''}
     <p class="aide" style="margin:6px 2px 0">❤ La Vie se compte sur les PV de départ de chaque héros : la même étoile donne un peu plus aux héros solides. 🔄 Des points en trop peuvent aussi se changer chez le Forgeron (onglet Échanges).</p></div>`;
 }
 function versConstellation() { const e = document.getElementById('constellation'); if (e) e.scrollIntoView({ behavior:'smooth', block:'start' }); }
+// 30/11 (l'utilisateur : « des images plus sympa qu'un simple carré ») : LA CARTE DU CIEL. 4 figures de 12 étoiles (cœur, épée, bouclier, comète) ;
+// chaque étoile placée allume l'étoile suivante de sa figure et la relie à la précédente ; une figure pleine recommence, plus brillante (✦ tours).
+const CIEL_FIG = {
+  vie:   { x:4,  y:6,  p:[[50,88],[30,70],[14,50],[12,30],[24,16],[40,18],[50,32],[60,18],[76,16],[88,30],[86,50],[70,70]] },
+  force: { x:52, y:6,  p:[[12,92],[22,82],[14,66],[38,90],[30,74],[40,64],[50,54],[60,44],[70,34],[80,24],[88,16],[92,10]] },
+  garde: { x:4,  y:52, p:[[16,14],[34,10],[50,8],[66,10],[84,14],[86,36],[80,56],[68,74],[50,90],[32,74],[20,56],[14,36]] },
+  elan:  { x:52, y:52, p:[[86,14],[76,22],[66,30],[56,40],[46,48],[36,58],[26,66],[18,76],[12,88],[30,74],[42,82],[54,88]] },
+};
+function cielHTML(C, pts) {
+  const fig = PAR_LIGNES.map(L => { const F = CIEL_FIG[L.k], c = C[L.k] || 0, tours = Math.floor(c / 12), on = c % 12 || (c && c % 12 === 0 ? 12 : 0), lit = c ? (c % 12 === 0 ? 12 : c % 12) : 0;
+    const P = F.p.map(([x, y]) => [F.x + x * .44, F.y + y * .4]), lum = Math.min(1, .55 + tours * .15);
+    const traits = P.slice(1).map((q, i) => `<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${q[0]}" y2="${q[1]}" class="${i + 1 < lit ? 'tr on' : 'tr'}"/>`).join('');
+    const etoiles = P.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i < lit ? 1.5 : .9}" class="${i < lit ? 'et on' : 'et'}" style="${i < lit ? `opacity:${lum}` : ''}"${i === lit - 1 ? ' data-der="1"' : ''}/>`).join('');
+    const cx = F.x + 22, cy = F.y + 20;
+    return `<g class="fig" ${pts ? `onclick="parDemande('${L.k}')"` : ''}>${traits}${etoiles}
+      <foreignObject x="${cx - 7}" y="${cy - 7}" width="14" height="14"><div class="cimg">${fhIco('par-' + L.k, L.e, '100%')}</div></foreignObject>
+      <text x="${cx}" y="${F.y + 44}" class="cnom">${L.n} · ${c}${tours ? ' · ' + '✦'.repeat(Math.min(tours, 5)) : ''}</text></g>`; }).join('');
+  return `<div class="ciel"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">${Array.from({ length:40 }, (_, i) => `<circle cx="${(i * 37.7) % 100}" cy="${(i * 61.3 + 7) % 100}" r="${.15 + (i % 3) * .12}" class="fond"/>`).join('')}${fig}</svg>
+    <div class="ciel-c">${pts ? `<b>${pts}</b> étoile${pts > 1 ? 's' : ''} à placer<br><small>touche une figure</small>` : `<small>Plus d’étoile à placer</small>`}</div></div>
+    <p class="ciel-l">Chaque figure a 12 étoiles : chaque étoile posée allume la suivante. Une figure pleine recommence plus brillante (✦ = une figure complète).</p>`;
+}
 function parDemande(k) {
   const L = PAR_LIGNES.find(x => x.k === k), c = parCrans()[k] || 0, pts = parLibres(), I = fhInfo(actuel);
   const choix = [1, 5, pts].filter((n, i, a) => n <= pts && a.indexOf(n) === i);
