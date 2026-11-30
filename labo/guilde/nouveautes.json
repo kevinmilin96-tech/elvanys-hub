@@ -1,5 +1,9 @@
 [
 {
+"v": "20261130-161640",
+"m": "Défense : copier le journal d'un toucher, et l'écran de fin dit quelle étoile manque"
+},
+{
 "v": "20261130-161309",
 "m": "Le Rempart enrichi : roue des éléments, tours sans niveau maximum, menu en demi-cercle au ralenti, Salve, ordres, sans fin et défi du jour ; et beaucoup de corrections de la Défense"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261129-190240",
 "m": "Puissance en grands chiffres, les Runes noires annoncées après le palier V, et l'équipement plafonné selon ton palier"
-},
-{
-"v": "20261129-183840",
-"m": "Les défis du jour (crypte, île, voyage, Défense) se jouent à chances égales, avec un classement entre amis ; Rempart : la paire de dés se comprend et la pile 🃏 s'ouvre d'un toucher"
 }
 ]
