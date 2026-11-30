@@ -1106,7 +1106,7 @@ const CHEF_M = { 1:'roitroll', 2:'capitaine' };
 // Un boss toutes les 3 vagues (relique + point de sauvegarde), le Fléau à chaque vague dès la 25e (franchissable : SF.fleauPente par vague, crochet du Savoir).
 const SF = { vie:1.14, ech:1.085, fleau:25, fleauPente:1.25, f:.75, ecart:20, ecartBoss:12, depart:8 };
 const SF_POOL = [[0, 'gobelin'], [0, 'sanglier'], [1, 'chauve'], [3, 'bouclier'], [5, 'troll'], [5, 'chaman'], [7, 'spectre'], [7, 'mineur'], [9, 'golem'], [12, 'crabe'], [12, 'corail'], [14, 'anguille'], [14, 'fantome']];
-const SF_BOSS = ['roitroll', 'capitaine', 'golemroi', 'titan'];
+const SF_BOSS = ['roitroll', 'capitaine', 'golemroi', 'roitroll', 'capitaine', 'golemroi', 'titan']; // le Titan (qui fait tomber le rempart s'il l'atteint) à la vague 21, puis toutes les 21 vagues
 const numVague = (S, iv) => (S.vDepart || 0) + iv + 1; // le numéro affiché d'une vague (le sans fin peut repartir d'un point de sauvegarde)
 function genSF(S, iv) {
   const v = (S.vDepart || 0) + iv, pool = SF_POOL.filter(x => x[0] <= v).map(x => x[1]), n = 3 + Math.floor(v / 3), L = [];
