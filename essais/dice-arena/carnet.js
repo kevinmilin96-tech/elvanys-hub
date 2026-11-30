@@ -141,6 +141,7 @@
   st2.textContent = `
   #env-auj .ongl button { position:relative; font-size:12.5px; padding:8px 2px; } #env-auj .ongl button i { display:block; margin:1px 0 0; }
   #env-auj .ongl .pt { position:absolute; top:-5px; right:-3px; min-width:16px; height:16px; line-height:16px; border-radius:8px; background:#ff4d4d; color:#fff; font:bold 10.5px Georgia, serif; box-shadow:0 0 0 2px #1d1838; }
+  #env-auj .coffre-s .rec, #env-auj .bingo-r .rec, #env-auj .boite > .rec { border:0; border-radius:10px; padding:7px 10px; font:bold 13px Georgia, serif; background:linear-gradient(#7dff8a, #2fbf47); color:#0b3a12; white-space:nowrap; cursor:pointer; flex:none; animation:halo 1s ease-in-out infinite alternate; }
   #env-auj .coffre-s { display:flex; align-items:center; gap:10px; background:linear-gradient(135deg, #3a2a10, #1d1838); border:2px solid #8a6a2a; border-radius:14px; padding:10px; margin:2px 0 10px; }
   #env-auj .coffre-s.dispo { border-color:#f3c96b; box-shadow:0 0 16px #f3c96b77; } #env-auj .coffre-s.pris { opacity:.7; border-color:#2fbf47; }
   #env-auj .coffre-s .ic { font-size:34px; } #env-auj .coffre-s.dispo .ic { animation:cadeauR 1.2s ease-in-out infinite; } #env-auj .coffre-s .t { flex:1; min-width:0; }

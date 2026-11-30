@@ -83,7 +83,7 @@ const FONDS = {
 const CADRES_PEINTS = ['serie7', 'serie30', 'serie100', 'fidele30', 'fidele100', 'hiver1', 'veteran', 'abysses', 'diplome', 'odyssee', 'neant', 'traversee', 'rempart', 'sceaux', 'profondeurs', 'chroniques', 'fosse', 'sphinx', 'apprenti', 'compagnon', 'maitre', 'champion', 'legende', 'archimage'];
 // 27/11 : un cadre peint par titre, sauf les titres des succès (s-…) qui partagent « succes » et ceux des points de succès (sp-…) qui partagent « archiviste »
 // 29/11 : cadres et emblèmes EN ATTENTE de leur image : ils passent dans les listes dès que le fichier existe (sonde au chargement)
-if (typeof Image !== 'undefined') { [['cadres/profil-', 'briseur1', CADRES_PEINTS]].forEach(([d, k, L]) => { const i = new Image(); i.onload = () => { if (!L.includes(k)) L.push(k); }; i.src = d + k + '.webp?v=1'; }); }
+if (typeof Image !== 'undefined') { [['cadres/profil-', 'briseur1', CADRES_PEINTS], ...['2027-02', '2027-03', '2027-04'].map(m => ['cadres/profil-', 'bingo-' + m, CADRES_PEINTS])].forEach(([d, k, L]) => { const i = new Image(); i.onload = () => { if (!L.includes(k)) L.push(k); }; i.src = d + k + '.webp?v=1'; }); }
 const cadrePeint = t => !t ? null : CADRES_PEINTS.includes(t) ? t : typeof bingoCadre === 'function' && bingoCadre(t) ? bingoCadre(t) : /^sp-/.test(t) ? 'archiviste' : /^s-/.test(t) ? 'succes' : null;
 // 26/11 : les cadres qui ont un ruban peint : le mot que le jeu écrit dessus (profil.html, .ruban)
 const CADRES_RUBAN = {}; // 26/11 (l'utilisateur) : pas de mot écrit par le jeu sur un ruban : rien, ou c'est Gemini qui l'écrit
