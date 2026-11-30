@@ -50,6 +50,7 @@
 <main id="app"></main>
 <script src="musique.js?v=13b9d888ed"></script>
 <script src="rang.js?v=50fb172e98"></script>
+<script src="succes.js?v=1"></script>
 <script src="heros-etoiles.js?v=f00310dfea"></script>
 <script src="paliers.js?v=78fb34a624"></script>
 <script src="donnees.js?v=911da28260"></script>
@@ -125,9 +126,18 @@ function panoplies() {
         : `<p class="ou">🔒 ${P.pasEncore ? 'Les Runes noires arrivent bientôt : cette panoplie tombera aux paliers Runes noires, pendant la saison 1 et ensuite.' : `Pour l’ouvrir : gagne l’Odyssée au palier ${bat} (🗺 Partir à l’aventure → L’Odyssée, choisis le palier ${bat} dans les options) : le boss de fin y est le Gardien du palier.`}</p>`}</div>`; };
   // 29/11 soir (l'utilisateur : « c'est marqué aventure palier I, c'est quoi ? ») : on nomme les vrais modes et on y mène
   const OU_PANO = (p, deb) => `<b>Où la trouver :</b> ${deb}gagne une aventure au palier ${nomP(p)} : 🗺 Partir à l’aventure → <b>L’Odyssée</b> (Saison 1, sans fin ou Route du Titan, palier ${nomP(p)} choisi dans les options)${p === 1 ? ', <b>les Chroniques</b> (tous leurs modes) ou <b>l’Invasion</b>' : ''}. Pas l’île du jour : elle est à chances égales pour tous, sans butin de panoplie. Chaque victoire : 2 marques et une chance sur cinq d’avoir une pièce (toujours une au premier Gardien battu). Ou achète la pièce qui manque ici, 20 marques.<br><a class="yaller" href="odyssee.html">🗺 L’Odyssée</a>${p === 1 ? ' <a class="yaller" href="chroniques.html">📜 Les Chroniques</a> <a class="yaller" href="campement.html">🔥 L’Invasion</a>' : ''}`;
-  $('zone').innerHTML = `<p class="doux" style="margin:0 0 8px">Une panoplie par palier : 6 pièces, une par case. À 2 et 4 pièces portées par le même héros, de petits bonus ; à 6, un vrai pouvoir contre la mécanique du Gardien de ce palier (en aventure). Les pièces tombent en aventure ; celles qui manquent s’achètent ici avec les <b>marques du palier</b> (${PAN_PRIX} marques la pièce).</p>
+  const RAT = panRattrapage(); // 30/11 : les victoires d'avant les panoplies comptent (lues dans les succès)
+  $('zone').innerHTML = `${RAT ? `<p class="ok" style="margin:0 0 8px;padding:8px;border:1px solid #6be38a;border-radius:10px">🎁 <b>Tes victoires d’avant comptent !</b> ${RAT.n} victoire${RAT.n > 1 ? 's' : ''} d’aventure gagnée${RAT.n > 1 ? 's' : ''} avant l’arrivée des panoplies (Odyssées, Route du Titan, Chroniques, Invasion, lues dans tes succès) : <b>+${RAT.m} marques du palier I</b>${RAT.plafond ? ' (de quoi acheter toute la panoplie I)' : ''}.</p>` : ''}<p class="doux" style="margin:0 0 8px">Une panoplie par palier : 6 pièces, une par case. À 2 et 4 pièces portées par le même héros, de petits bonus ; à 6, un vrai pouvoir contre la mécanique du Gardien de ce palier (en aventure). Les pièces tombent en aventure ; celles qui manquent s’achètent ici avec les <b>marques du palier</b> (${PAN_PRIX} marques la pièce).</p>
     <div class="pan-m">${M}</div>${PANOPLIES.map(carte).join('')}
     <details class="ech-d"><summary>Comment gagner des marques ?</summary><p>Victoire d’aventure au palier : +${PAN_GAIN.victoire} · Gardien du palier battu la 1re fois : +${PAN_GAIN.gardien1} (et une pièce sûre) · rebattu : +${PAN_GAIN.gardien} · coffre du jour d’un mode de récolte à ce palier : +${PAN_GAIN.coffre} · pièce déjà possédée : changée en +${PAN_GAIN.doublon}. Les marques d’un palier n’achètent que la panoplie de ce palier.</p></details>`;
+}
+// 30/11 (l'utilisateur : « j'avais déjà fait des choses, ça n'a pas compté ») : rattrapage, une seule fois. Chaque victoire d'aventure d'avant
+// = ce qu'elle aurait rapporté en moyenne (2 marques + 1 chance sur 5 d'une pièce à 20 marques = 6 marques), au palier I, plafonné à la panoplie I entière.
+function panRattrapage() {
+  const CLE = 'guilde-pan-rattrapage'; if (localStorage.getItem(CLE) || typeof succesValeur !== 'function') return null;
+  let n = 0; ['odys', 'route', 'scenarios', 'invasions'].forEach(id => { try { const s = SUCCES.find(x => x[0] === id); if (s) n += succesValeur(s) | 0; } catch (e) {} });
+  const max = PAN_PRIX * 6, m = Math.min(max, n * 6); localStorage.setItem(CLE, JSON.stringify({ quand:new Date().toISOString(), n, m }));
+  if (!m) return null; donneMarques(1, m); return { n, m, plafond:m >= max };
 }
 function panVoir(k, slot) { const p = avSac().pieces.find(x => x.pan === k && x.slot === slot); if (!p) return; const I = fhInfo(qui), C = EQ_CASES.find(c => c.k === slot), lock = C.niv && niveauH(qui) < C.niv, porte = porteurDe(p.id) === qui;
   _fen(`<h2>${panDe(k).nom}</h2>${fhPiece(p, '')}<div class="fh-bts">${porte ? `<p class="doux">${I.nom} la porte déjà.</p>` : lock ? `<p class="doux">La case ${C.n} de ${I.nom} s’ouvre au niveau ${C.niv}.</p>` : `<button class="fh-bt or" onclick="panEquipe('${p.id}')">Équiper sur ${I.nom}</button>`}<button class="fh-bt" onclick="_fen('')">Fermer</button></div>`); }
