@@ -710,7 +710,7 @@ function regles(page) {
   <p><b>♾ Sans fin</b> : les monstres grandissent à chaque vague ; dès la 20e, chacun a une capacité ; dès la 25e, <b>le Fléau</b> ☄ arrive à chaque vague (+30 % par vague) : il faut tout ce que tu as pour l’abattre.</p>
   <p><b>🗓️ Le défi du jour</b> : les mêmes vagues et les mêmes dés pour tous ; ★ la victoire, ★ la porte à 15 PV ou plus, ★ le défi : <b>${defiDuJour4().n}</b>. Un score, comparé avec tes amis.</p>
   <p class="doux">Tous les dégâts (tours, pouvoirs, réactions, ordres, Ultime) grandissent avec la partie, comme la vie des monstres. Règle d’or : une résistance bloque l’<b>effet</b> d’un élément, jamais les dégâts.</p>`;
-  if (page) { app.innerHTML = `<div style="padding:6px 4px">${h}<div class="choixh"><button class="or" onclick="history.length > 1 ? history.back() : location.href='defense.html'">‹ Retour</button><button onclick="roue()">🎡 La roue</button></div></div>`; try { GM.retour('defense.html', 'La Défense'); } catch (e) {} return; }
+  if (page) { app.innerHTML = `<div style="padding:48px 4px 6px">${h}<div class="choixh"><button class="or" onclick="history.length > 1 ? history.back() : location.href='defense.html'">‹ Retour</button><button onclick="roue()">🎡 La roue</button></div></div>`; try { GM.retour('defense.html', 'La Défense'); } catch (e) {} return; }
   fenetre(h + '<div class="choixh"><button onclick="fermer();roue()">🎡 La roue</button><button class="or" onclick="fermer()">Compris</button></div>');
 }
 function annonceVague() { const f = D.log.find(x => x.startsWith('🌊')); if (!f) return; son('vague'); setTimeout(() => gros(f.replace(/ · .*/, '')), 200);
