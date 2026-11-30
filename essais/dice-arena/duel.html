@@ -1939,7 +1939,7 @@ function annuler() { sel = []; ciblage = null; attaquant = null; rendu(); }
 // 29/11 soir : le petit menu ☰ de la barre du bas (paramètres, règles, journal, équipe)
 function menuBas(ev) { if (ev) ev.stopPropagation(); let m = document.getElementById('menuBas'); if (m) { m.remove(); return; }
   m = document.createElement('div'); m.id = 'menuBas';
-  m.innerHTML = `<button onclick="menuBasFerme();GM.parametres()">⚙️ Paramètres</button><button onclick="menuBasFerme();regles()">❓ Les règles</button><button onclick="menuBasFerme();voirJournal()">📜 Le journal</button>${S && S.coop ? '<button onclick="menuBasFerme();voirEquipe()">👥 L’équipe</button>' : ''}`;
+  m.innerHTML = `<button onclick="menuBasFerme();GM.parametres()">⚙️ Paramètres</button><button onclick="menuBasFerme();regles()">❓ Les règles</button><button onclick="menuBasFerme();voirJournal()">📜 Le journal</button>${S && S.J && !S.coop ? `<button onclick="menuBasFerme();fichePouvoirs(S.J)">🦸 Pouvoirs de ${S.J.nom}</button>` : ''}${S && S.O && !S.coop && HEROS[S.O.id] && HEROS[S.O.id].garde ? `<button onclick="menuBasFerme();fichePouvoirs(S.O)">👹 Pouvoirs de ${S.O.nom}</button>` : ''}${S && S.coop ? '<button onclick="menuBasFerme();voirEquipe()">👥 L’équipe</button>' : ''}`;
   document.body.appendChild(m); setTimeout(() => document.addEventListener('click', menuBasFerme, { once:true }), 0); }
 function menuBasFerme() { const m = document.getElementById('menuBas'); if (m) m.remove(); }
 function placeAnnul() { const a = document.querySelector('.annulB'), bas = document.querySelector('.bas'), f = bas && bas.querySelector('.b2');
@@ -2346,6 +2346,16 @@ function mullToucher(i) {
 function mullValide() {
   const n = mullSel.length; echangeMain(S.J, mullSel); mullSel = []; S.mullFait = true; log(`↺ ${S.J.nom} change ${n} carte${n > 1 ? 's' : ''} de sa main de départ.`);
   fermer(); son('melange'); rendu();
+}
+// 30/11 (l'utilisateur, duel éclair : « les pouvoirs d'Oria consultables, pour chaque héros joué ») : la fiche des pouvoirs d'un héros, depuis le menu ☰
+function fichePouvoirs(J) {
+  const h = hDe(J), autre = J === S.J ? S.O : S.J, voit = autre && !S.coop && HEROS[autre.id] && HEROS[autre.id].garde;
+  fenetre(`<h2>${J === S.J ? '🦸' : '👹'} ${J.nom}${h.titre ? ', ' + h.titre : ''}</h2>
+  <p><b>👁 Passif</b> (toujours actif) : ${h.passif || '—'}</p>
+  <p><b>🛡 Garde · ${h.garde.n}</b> (${h.garde.txt}) : ${h.garde.d}</p>
+  <p><b>✨ Pouvoir · ${h.pouvoir.n}</b> (${h.pouvoir.txt}) : ${h.pouvoir.d}</p>
+  <p><b>🌟 Ultime · ${h.ultime.n}</b> (jauge pleine, ${h.ultime.txt}, 3 PC) : ${h.ultime.d}</p>
+  <div class="choixh"><button onclick="fermer()">OK</button>${voit ? `<button onclick="fichePouvoirs(${J === S.J ? 'S.O' : 'S.J'})">${J === S.J ? '👹' : '🦸'} Pouvoirs de ${autre.nom}</button>` : ''}</div>`);
 }
 function regles(court) {
   if (court) return rappelDebut();
