@@ -1,5 +1,9 @@
 [
 {
+"v": "20261130-200538",
+"m": "Panoplies : tes victoires d’aventure d’avant comptent (marques du palier I offertes une fois)"
+},
+{
 "v": "20261130-200251",
 "m": "Duel : les pouvoirs de ton héros et de l’adversaire dans le menu ☰ ; Forgeron et Pouvoirs : tous les héros visibles sans glisser"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261129-224503",
 "m": "Chez le Forgeron, l'onglet Panoplies dit clairement où trouver chaque panoplie"
-},
-{
-"v": "20261129-223624",
-"m": "Les panoplies des paliers et leurs marques (onglet 🛡 Panoplies chez le Forgeron), les Gardiens du palier dans l'Odyssée, et la Défense sans fin rééquilibrée"
 }
 ]
