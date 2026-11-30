@@ -984,7 +984,7 @@ function reaction(S, m, k, dg, prof) {
     (S.nuages = S.nuages || []).push({ id:++MID, c:m.c, y:Math.max(.4, m.y), t:X.duree + (S.am.rqNuage ? 3 : 0) + (S.heros === 'pip' ? 1 : 0), dps:X.dps * (S.heros === 'pip' ? 1.5 : 1) });
   }
   if (S.am.rqFolle && (S.folleV || 0) < 4) { S.folleV = (S.folleV || 0) + 1; S.energie = Math.min(R.energieMax, S.energie + 1); }
-  fx(S, { t:'reac', k, id:m.id, c:m.c, y:m.y, n:S.chaine, dg:tot, nb:n });
+  fx(S, { t:'reac', k, id:m.id, c:m.c, y:m.y, n:S.chaine, dg:tot, nb:n, prof:prof || 0 });
   if (!prof) log(S, `${X.e} ${X.n}${S.chaine > 1 ? ` (chaîne ×${S.chaine})` : ''} : ${aff(tot)} de dégâts sur ${n} monstre${n > 1 ? 's' : ''}.`);
   S.roue = S.roue || []; if (!S.roue.includes(k)) S.roue.push(k);
   if (ROUE.every(x => S.roue.includes(x))) { S.roue = []; S.roues = (S.roues || 0) + 1; S.energie = Math.min(R.energieMax, S.energie + 5); S.jauge = Math.min(R.jaugeMax, S.jauge + 2);
