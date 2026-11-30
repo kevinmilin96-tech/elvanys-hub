@@ -274,6 +274,7 @@
   .pcF { position:fixed; z-index:34; pointer-events:none; transform:translate(-50%, 0); font:bold 13px Georgia; color:#9fe7ff; text-shadow:0 0 4px #000; white-space:nowrap; background:#0a1a2acc; border:1px solid #4aa3ff; border-radius:8px; padding:0 5px; animation:monteN 1.4s ease-out forwards; }
   .pcF.moins { color:#ffc0b0; border-color:#c0504a; } .pcF.plein { color:#c9c1ea; border-color:#6d6690; }
   .pcB { cursor:pointer; border:1px solid #4aa3ff88 !important; }
+  .de.habille.sel { transform:translateY(-12px) scale(1.06); outline:3px solid #ffd76b; outline-offset:1px; box-shadow:0 0 16px #ffd76b, 0 6px 10px #000a; z-index:3; } .de.sel::after { content:'✔'; position:absolute; right:-6px; top:-8px; width:20px; height:20px; border-radius:50%; background:#2f9e4f; color:#fff; font:bold 13px/20px sans-serif; text-align:center; box-shadow:0 1px 3px #000; z-index:4; }
   .de.habille { background:linear-gradient(160deg, var(--d1), var(--d2)); border-color:var(--d3); padding:2px; overflow:visible; }
   .de.habille img.tdi { position:absolute; inset:7% 7% 14% 7%; width:86%; height:79%; object-fit:contain; filter:drop-shadow(0 2px 2px #000a); }
   .de.habille .pips { position:absolute; left:-5px; top:-6px; width:20px; height:20px; border-radius:6px; background:#fff; box-shadow:0 1px 3px #000; padding:1px; }
@@ -422,7 +423,7 @@ function monstreHTML(m) {
 }
 function tourHTML(t, c) {
   const un = sel.length === 1 ? sel[0] : null, viseM = D.monstres.filter(m => m.intent && m.intent.c === c && (m.intent.k === 'frappe' || m.intent.k === 'fond')), vise = viseM.some(m => !PAR[m.id] || PAR[m.id].frappe), pareT = viseM.length && !vise;
-  if (!t) { const ok = un && lances4(D) && !un.gele && D.pc >= DEF4.coutBatir && !mode; const dep = mode && mode.k === 'deplace';
+  if (!t) { const paireV = sel.length === 2 && sel[0].v === sel[1].v && !sel.some(d => d.gele) && lances4(D); const ok = (un || paireV) && lances4(D) && !(un && un.gele) && D.pc >= DEF4.coutBatir && !mode; const dep = mode && mode.k === 'deplace';
     return `<div class="rc vide ${ok ? 'ok4' : ''} ${dep ? 'dep4' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"></div>`; }
   const ok = un && lances4(D) && !un.gele && un.v === t.v && D.pc >= Math.min(coutNiv4(t), DEF4.coutBatir) && !mode;
   // LOT A : une PAIRE dans la main (deux dés pareils) allume les tours de sa face : un toucher suffit
@@ -610,7 +611,7 @@ function toucheDe(i) { const d = D.des[i]; if (anim || !d || d.pose) return; mod
   if (sel.includes(d)) sel = sel.filter(x => x !== d); else sel.push(d); son('choisir');
   if (sel.length === 1) { const el = elDe(sel[0]); dis(sel[0].gele ? '🧊 Dé gelé : il ne sert qu’à être vendu.' : el ? `${ELEMS4[el].e} ${SORTES4[sel[0].v].n} : regarde ce qu’il ferait à chaque monstre, puis touche une case.` : `${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} : neutre, elle consomme un état pour un coup plus fort.`); }
   else if (sel.length === 2 && sel[0].v === sel[1].v) { const ok = D.rempart.some(t => paireOk4(D, sel, t));
-    dis(ok ? `🎲🎲 Une paire de ${sel[0].v} : touche une ${SORTES4[sel[0].v].n.toLowerCase()} (cadre violet) : +2 niveaux pour le prix d’un. Ou Vendre / Relancer.` : `Une paire de ${sel[0].v} : elle montera de 2 niveaux une ${SORTES4[sel[0].v].n.toLowerCase()} (bâtis-en une d’abord). Sinon : Vendre ou Relancer.`); }
+    dis(ok ? `🎲🎲 Une paire de ${sel[0].v} : touche une ${SORTES4[sel[0].v].n.toLowerCase()} (cadre violet) : +2 niveaux pour le prix d’un. Ou Vendre / Relancer.` : `🎲🎲 Une paire de ${sel[0].v} : touche une case libre (verte) : ${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} bâtie directement au niveau 2. Ou Vendre / Relancer.`); }
   else dis(sel.length ? `${sel.length} dés : Vendre ou Relancer.` : ''); rendu(); }
 function annule() { sel = []; selTour = -1; mode = null; placeT = null; dis(''); rendu(); }
 function toucheCase(c) {
@@ -628,6 +629,10 @@ function toucheCase(c) {
   if (P) { const ds = sel.length === 2 ? sel.slice() : P.des, cout = coutNiv4(t);
     return confirme(`🎲🎲 Paire de ${t.v} : +2 niveaux ?`, `${SORTES4[t.v].e} ${SORTES4[t.v].n} niveau ${t.niv} → <b>${t.niv + 2}</b>.<br>Force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, niv:t.niv + 2 }))}</b>.${t.niv < DEF4.nivVoie && t.niv + 2 >= DEF4.nivVoie ? '<br>🔱 Au niveau 4 : tu choisis sa voie, et elle gagne son pouvoir (✨ Salve).' : ''}${eveilDe4({ niv:t.niv + 2 }) > eveilDe4(t) ? '<br>🌟 Elle s’éveille : +25 % de plus !' : ''}<br>Les deux dés de ${t.v} sont utilisés. <b>Coût : ${cout} PC</b> (le prix d’un seul niveau ; tu en as ${D.pc}).`,
       () => { sel = []; agit(() => paire4(D, ds, c)); }, t ? `<button onclick="fermer();ficheT(${c})">Sa fiche</button>` : ''); }
+  // 30/11 (l'utilisateur : « j'ai sélectionné la paire, je ne peux mettre la tour nulle part ») : une PAIRE sur une case VIDE bâtit la tour directement au niveau 2
+  if (!t && sel.length === 2 && sel[0].v === sel[1].v && !sel.some(d => d.gele) && lances4(D)) { const ds = sel.slice(), v = ds[0].v;
+    return confirme(`🎲🎲 ${SORTES4[v].e} ${SORTES4[v].n} au niveau 2 ?`, `${SORTES4[v].e} Une paire de ${v} : la tour est bâtie directement au <b>niveau 2</b>, pour le prix d’une seule tour.<br><b>Coût : ${DEF4.coutBatir} PC.</b>`,
+      () => { sel = []; agit(() => { const e = batir4(D, ds[0], c); if (e) return e; const nt = D.rempart[c]; if (nt) { nt.niv = 2; ds[1].pose = true; log4(D, `🎲🎲 Paire de ${v} : ${SORTES4[v].n} au niveau 2 d’un coup.`); } }); }); }
   if (un && !un.gele && lances4(D)) {
     if (!t) return confirme(`${SORTES4[un.v].e} Bâtir ${SORTES4[un.v].n.toLowerCase()} ?`, `${SORTES4[un.v].d}<br><b>Coût : ${DEF4.coutBatir} PC.</b>`, () => { const d = un; sel = []; agit(() => batir4(D, d, c)); });
     if (t.v === un.v) { const cout = coutNiv4(t), niv = `<b>Force ${fmt4(puissance4(D, c, t))} → ${fmt4(puissance4(D, c, { ...t, niv:t.niv + 1 }))}</b>${t.niv + 1 === DEF4.nivVoie ? '<br>🔱 Au niveau 4 : tu choisis sa voie, et elle gagne son pouvoir (✨ Salve).' : ''}${eveilDe4({ niv:t.niv + 1 }) > eveilDe4(t) ? '<br>🌟 Elle s’éveille : +25 % de plus !' : ''}`;
