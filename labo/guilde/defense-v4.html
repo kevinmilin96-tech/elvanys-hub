@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-122307"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-150507"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
-<title>La Guilde des Runes · La Défense v4 (essai)</title>
+<title>La Guilde des Runes · La Défense de la porte</title>
 <style>
   :root { --or:#f3c96b; --texte:#f1ecff; --doux:#c9c1ea; --ok:#7dffb0; --rouge:#ff6a5a; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -200,7 +200,7 @@
   .fantomeT { position:fixed; z-index:40; pointer-events:none; transform:translate(-50%, -60%) scale(1.15); opacity:.85; filter:drop-shadow(0 6px 8px #000c); }
   .fantomeT img { width:100%; height:100%; object-fit:contain; }
   .bulleG { position:fixed; z-index:41; pointer-events:none; transform:translate(-50%, -100%); background:#120e22ee; border:1px solid #8a7ec4; color:#fff; font:bold .75em Georgia; padding:2px 7px; border-radius:8px; white-space:nowrap; }
-  /* ======================================================= DÉFENSE v4 (essai) */
+  /* ======================================================= DÉFENSE (v4) */
   .bandeV4 { display:flex; gap:5px; align-items:center; flex-wrap:nowrap; overflow:hidden; background:#1e1838; border:1px solid #3e3370; border-radius:10px; padding:3px 7px; margin:4px 0 0; font-size:.76em; min-height:26px; cursor:pointer; white-space:nowrap; }
   .bandeV4 .roueM { display:inline-flex; gap:1px; } .bandeV4 .roueM span { opacity:.25; filter:grayscale(1); } .bandeV4 .roueM span.on { opacity:1; filter:none; text-shadow:0 0 6px #ffd76b; }
   .bandeV4 img { width:20px; height:20px; border-radius:50%; object-fit:cover; vertical-align:middle; }
@@ -297,25 +297,45 @@
   .ftNiv.large { flex-wrap:wrap; } .ftN.spec { background:rgba(192,132,252,.15); }
   .rc.paire4 { border-color:#c084fc !important; box-shadow:inset 0 0 12px #c084fc88, 0 0 10px #c084fc; }
   .rc .eveil4 { position:absolute; top:-6px; right:-4px; z-index:4; font-size:.62em; font-weight:bold; color:#fff3b0; background:#5a3a00e6; border:1px solid #ffd76b; border-radius:8px; padding:0 3px; box-shadow:0 0 6px #ffd76b88; }
+  /* LOT A (30/11) : la paire qui brille, la Salve, la parade prévue, les moments forts */
+  .de.paireD { box-shadow:0 0 0 3px #c084fc, 0 0 14px #c084fc; animation:pulseP 1.2s infinite; }
+  .de.paireD::before { content:'🎲🎲'; position:absolute; right:-7px; top:-9px; font-size:10px; background:#3a1a6a; border:1px solid #c084fc; border-radius:7px; padding:0 2px; z-index:3; }
+  .rc.paireT { border-color:#c084fc !important; box-shadow:inset 0 0 12px #c084fc88, 0 0 14px #c084fc !important; animation:pulseP 1.2s infinite; }
+  .rc .paireB { position:absolute; right:-6px; top:30%; z-index:5; font:bold 11px Georgia; color:#fff; background:#6b2bd9; border:1px solid #f0e0ff; border-radius:8px; padding:0 4px; box-shadow:0 0 8px #c084fc; }
+  .ordres4 button.salveB { flex:.8; } .ordres4 button.salveB.pret { border-color:#ffd76b; background:linear-gradient(180deg, #5a4210, #2a1f08); color:#fff3b0; animation:pulseLD 1s infinite; }
+  .mo .pred4.pare { border-color:#7dffb0; color:#c8ffd4; background:#0d2a1ce6; } .mo .pred4.frappe { border-color:#ff6a5a; color:#ffd0c8; background:#3a0d0de6; animation:pulseLD 1s infinite; }
+  .mo .int4.ok { background:#0d3a22; border-color:#7dffb0; box-shadow:0 0 8px #7dffb0; animation:none; }
+  .rc.pare4::before { content:'🛡'; position:absolute; top:-10px; left:-6px; z-index:5; font-size:14px; text-shadow:0 0 5px #7dffb0; }
+  .momentF { position:fixed; inset:0; z-index:45; pointer-events:none; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(circle, #ffd76b55, #000c 70%); animation:momentF 2.6s ease-out forwards; }
+  .momentF img, .momentF .fe { width:46vw; max-width:220px; aspect-ratio:1; border-radius:50%; object-fit:cover; font-size:6em; text-align:center; filter:grayscale(.4) brightness(1.3); box-shadow:0 0 40px #ffd76b, 0 0 90px #ff8a2a; animation:momentI 2.6s ease-out forwards; }
+  .momentF b { margin-top:16px; font:bold 2.1em Georgia; color:#fff; text-align:center; text-shadow:0 0 12px #ff8a2a, 0 0 26px #ffd76b; animation:momentT 2.6s ease-out forwards; } .momentF small { color:#ffe9b0; font-size:1.05em; margin-top:6px; text-shadow:0 0 6px #000; }
+  @keyframes momentF { 0% { background-color:#fff; opacity:1; } 8% { background-color:transparent; } 85% { opacity:1; } 100% { opacity:0; } }
+  @keyframes momentI { 0% { transform:scale(1.6); } 25% { transform:scale(1) rotate(-6deg); } 70% { transform:scale(.95) rotate(4deg); filter:grayscale(1) brightness(.6); } 100% { transform:scale(.2) rotate(30deg); opacity:0; } }
+  @keyframes momentT { 0% { transform:scale(.3); opacity:0; } 20% { transform:scale(1.25); opacity:1; } 40% { transform:scale(1); } 100% { opacity:1; } }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="fen"></div>
-<script src="musique.js?v=4d612e4ce3"></script>
+<script src="musique.js?v=5ade4c470c"></script>
 <script src="donnees.js?v=911da28260"></script>
-<script src="rang.js?v=df9dd7a307"></script>
+<script src="rang.js?v=50fb172e98"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
-<script src="defense-v4-moteur.js?v=27c8944354"></script>
+<script src="heros-etoiles.js?v=f00310dfea"></script>
+<script src="paliers.js?v=78fb34a624"></script>
+<script>window.AMIS_SANS_BOUTON = true; /* lot A : le défi du jour se compare entre amis */</script>
+<script src="amis.js?v=94f2300cdd"></script>
+<script src="entrainement.js?v=824e2ffe6e"></script>
+<script src="defense-v4-moteur.js?v=13dab8b053"></script>
 <script>
-// =============================================================================================== LA DÉFENSE v4 (ESSAI) · l'ÉCRAN (29-30/11)
-// Case essai à côté de defense.html (qui ne change pas). On y arrive par le configurateur de la Défense (« 🧪 Défense v4 (essai) »),
+// =============================================================================================== LA DÉFENSE DE LA PORTE · l'ÉCRAN (v4 du 29-30/11, devenue « la » Défense au lot A du 30/11)
+// On y arrive par le configurateur de la Défense (defense.html : 6 vagues, Défi du jour, Sans fin ; l'ancienne Défense est gardée de côté là-bas),
 // ou directement : defense-v4.html?h=<héros>[&sf=1]. Règles : defense-v4-moteur.js ; cahier : Defense-boucle-v4-proposition.md.
-let D = null, sel = [], selTour = -1, mode = null, msg = '', err = false, anim = false, placeT = null, CALME = false;
+let D = null, sel = [], selTour = -1, mode = null, msg = '', err = false, anim = false, placeT = null, CALME = false, PAR = {}, PAIRES = [];
 const app = document.getElementById('app'), fen = document.getElementById('fen');
 const fenetre = h => { fen.innerHTML = `<div class="fenetre" onclick="if(event.target===this)fermer()"><div>${h}</div></div>`; };
 const fermer = () => { fen.innerHTML = ''; setTimeout(suiteFile, 120); };
-const CLE4 = 'guilde-defense-v4-en-cours', REC4 = 'guilde-defense-v4', SF4 = 'guilde-defense-v4-sansfin', TUTO4 = 'guilde-defense-v4-tuto';
+const CLE4 = 'guilde-defense-v4-en-cours', REC4 = 'guilde-defense-v4', SF4 = 'guilde-defense-v4-sansfin', TUTO4 = 'guilde-defense-v4-tuto'; // (les noms de clés restent : les parties en cours se reprennent)
 const IMG_D = { chauve:'portraits/d-chauve.webp?v=1', gobelin:'portraits/d-gobelin.webp?v=1', sanglier:'portraits/d-sanglier.webp?v=1', bouclier:'portraits/d-bouclier.webp?v=1', titan:'portraits/m-titan.webp?v=1',
   chaman:'portraits/m-chaman.webp', etendard:'portraits/m22-etendard-gobelin.webp', spectre:'portraits/m-spectregivre.webp', golem:'portraits/m-golem.webp', squelette:'portraits/m-osclaque.webp',
   colosse:'portraits/m-colosseracines.webp', roios:'portraits/m-roios.webp', roihiver:'portraits/m-roihiver.webp', rat:'portraits/d-rat.webp?v=1', feufollet:'portraits/d-feufollet.webp?v=1', mineur:'portraits/d-mineur.webp?v=1', troll:'portraits/d-troll.webp?v=1' };
@@ -329,28 +349,44 @@ const dis = (t, e) => { msg = t; err = !!e; };
 const son = k => { try { GM.son(k); } catch (e) {} };
 const gros = (t, c) => { const n = document.createElement('div'); n.className = 'grandTitre'; n.style.setProperty('--gc', c || '#f3c96b'); n.textContent = t; document.body.appendChild(n); setTimeout(() => n.remove(), 1600); };
 
-// ---------------------------------------------------------------- l'accueil (si on arrive sans héros)
+// ---------------------------------------------------------------- LOT A (30/11) : LA Défense de la porte. On y arrive par le configurateur de defense.html
+// (6 vagues · Défi du jour · Sans fin ; l'ancienne Défense est gardée de côté là-bas). Paramètres : h=<héros> · sf=1 · jour=1 · p=<palier> · reprendre=1
+// · point=<héros>|<id> (repartir d'un point de sauvegarde du sans fin) · entrainement=1 · regles=1.
 const Q = new URLSearchParams(location.search);
-function accueil() {
-  app.classList.remove('jeu'); D = null;
-  const g = enCours();
-  app.innerHTML = `<h1>🧪 La Défense v4 <small style="color:var(--doux)">(essai)</small></h1>
-  <p class="doux" style="text-align:center">La même porte, les mêmes monstres… mais ici, on prépare des COMBOS : la roue des éléments, les coups annoncés à parer, un ordre du héros par tour, des tuiles de chemin.</p>
-  ${g ? `<div class="choixh"><button class="or" onclick="reprend()">▶ Reprendre<br><small>vague ${g.vague + 1}${g.sansFin ? ' ♾' : ''} · porte ${g.porte}/${g.porteMax}</small></button><button onclick="localStorage.removeItem(CLE4);accueil()">✕ Abandonner</button></div>` : ''}
-  <div class="choixh">${['maelle', 'gorm', 'aldric', 'pip', 'oria', 'zephine'].filter(h => h !== 'zephine' || localStorage.getItem('guilde-tuto') === 'fait').map(h => `<button onclick="demarre('${h}', false)"><img src="${IMG(h)}" style="width:44px;height:44px;border-radius:50%" alt=""><br>${HEROS[h].nom}</button>`).join('')}</div>
-  <div class="choixh"><button onclick="sfAccueil = !sfAccueil; accueil()">${sfAccueil ? '♾ Sans fin (toucher : 6 vagues)' : '🌊 6 vagues (toucher : sans fin)'}</button><button onclick="roue()">🎡 La roue des éléments</button><button onclick="location.href='defense.html'">🏰 La Défense actuelle</button></div>`;
-  try { GM.retour('defense.html', 'La Défense'); } catch (e) {}
-}
-let sfAccueil = Q.get('sf') === '1';
+function accueil() { location.replace('defense.html'); }
+const ETO_CLE = 'guilde-defense-etoiles', JOUR_CLE_D = 'guilde-defense-jour', REC_D = 'guilde-defense', SF_D = 'guilde-defense-sansfin', CLE_POINTS4 = 'guilde-defense-points4', POINTS_MAX = 3;
+const jourCle = () => new Date().toISOString().slice(0, 10);
+const cleH = () => D && D.av ? 'av:' + D.av : D.heros;
 function enCours() { try { return JSON.parse(localStorage.getItem(CLE4) || 'null'); } catch (e) { return null; } }
-function garde() { if (!D || D.fini) { try { localStorage.removeItem(CLE4); } catch (e) {} return; } try { const { rng, fx, ...rest } = D; localStorage.setItem(CLE4, JSON.stringify(rest)); } catch (e) {} }
-function reprend() { const g = enCours(); if (!g) return accueil(); D = g; D.rng = Math.random; D.fx = []; DID4 = Math.max(DID4, ...D.monstres.map(m => m.id), ...D.rempart.filter(Boolean).map(t => t.id), 0); sel = []; selTour = -1; mode = null; dis('Partie reprise : à toi.'); rendu(); }
-function demarre(h, sf) {
-  const i = typeof haInfo === 'function' ? haInfo(h) : null, voie = typeof haVoie === 'function' ? haVoie(h) : h;
-  D = nouvelleDefense4(voie, null, sf); D.av = i ? i.id : null; sel = []; selTour = -1; mode = null;
+function garde() { if (!D || D.entr) return; if (D.fini) { try { localStorage.removeItem(CLE4); } catch (e) {} return; } try { const { rng, fx, ...rest } = D; localStorage.setItem(CLE4, JSON.stringify(rest)); } catch (e) {} }
+function reprend() { const g = enCours(); if (!g) return accueil(); D = g; D.rng = D.rgsH ? rngJour4(D.rgsH) : Math.random; D.fx = []; DID4 = Math.max(DID4, ...D.monstres.map(m => m.id), ...D.rempart.filter(Boolean).map(t => t.id), 0); sel = []; selTour = -1; mode = null; dis('Partie reprise : à toi.'); rendu(); }
+function demarre(h, sf, opts) {
+  opts = opts || {}; const i = typeof haInfo === 'function' ? haInfo(h) : null, voie = typeof haVoie === 'function' ? haVoie(h) : h;
+  if (opts.jour) { const j = jourCle(), H = { s:graineJour4(j) }; D = nouvelleDefense4(voie, rngJour4(H), false); D.rgsH = H; D.jourD = j;
+    log4(D, `🗓️ Défi du jour (${defiDuJour4().n}) : les mêmes vagues et les mêmes dés pour tout le monde aujourd’hui ; ton héros joue avec ses stats de base.`); }
+  else { const pk = +opts.palier || 0, P = pk && typeof Paliers !== 'undefined' ? Paliers.par(pk) : null;
+    D = nouvelleDefense4(voie, null, sf, { mon:P ? P.monstres : 1 });
+    if (P) { D.gain = Paliers.debut('defense', pk); D.palier = pk;
+      // le héros garde ses stats : la porte +15 PV au plus et ses PC de départ (comme la Défense d'avant)
+      try { if (typeof bonusHerosPvE === 'function') { const B = bonusHerosPvE(haProg(h)), bp = Math.min(15, Math.max(0, B.pv || 0)); D.porte += bp; D.porteMax += bp; D.pc = Math.min(DEF4.pcMax, D.pc + Math.max(0, B.pc || 0)); if (bp) log4(D, `🛡 Ton héros renforce la porte : +${bp} PV.`); } } catch (e) {} } }
+  D.av = i ? i.id : null; if (opts.entr) D.entr = true; sel = []; selTour = -1; mode = null;
   dis('Touche 🎲 Lancer. Puis un dé : les monstres te disent ce que son élément leur ferait.');
-  rendu(); annonceVague(); setTimeout(tuto, 600);
+  rendu(); annonceVague(); setTimeout(() => tuto(opts.entr ? 0 : null), 600);
 }
+// 💾 LES POINTS DE SAUVEGARDE DU SANS FIN (repris de la Défense d'avant) : chaque boss vaincu (vagues 3, 6, 9…) enregistre la partie entière ;
+// 3 points par héros (le plus récent remplace le plus ancien). « Repartir » se fait depuis le configurateur (defense.html).
+const lesPoints4 = () => { try { return JSON.parse(localStorage.getItem(CLE_POINTS4) || '{}'); } catch (e) { return {}; } };
+function notePoint4() {
+  if (!D || !D.sansFin || !D.pointSauv || D.fini || D.entr) return; const v = D.pointSauv; D.pointSauv = 0;
+  const { rng, fx, jc, ...r } = D, c = JSON.parse(JSON.stringify(r)); c.log = (c.log || []).slice(0, 40); c.journalEnvoye = false; c.enregistre = false;
+  const P = lesPoints4(), k = cleH(), L = (P[k] || []).filter(x => x.vague !== v);
+  L.unshift({ id:Date.now().toString(36), vague:v, repart:D.vague + 1, porte:D.porte, porteMax:D.porteMax, quand:new Date().toISOString(), maxV:Math.max(D.vague, D.xpDes || 0), D:c });
+  P[k] = L.slice(0, POINTS_MAX); try { localStorage.setItem(CLE_POINTS4, JSON.stringify(P)); } catch (e) {}
+  log4(D, `💾 Point de sauvegarde : vague ${v}.`); setTimeout(() => gros(`💾 Point de sauvegarde : vague ${v}`, '#7dffb0'), 300);
+}
+function repartPoint(k, id) { const x = (lesPoints4()[k] || []).find(y => y.id === id); if (!x) return accueil();
+  D = JSON.parse(JSON.stringify(x.D)); D.rng = Math.random; D.fx = []; D.fini = null; D.sansFin = true; D.pointSauv = 0; D.enregistre = false; D.journalEnvoye = false; D.xpDes = Math.max(x.maxV || 0, x.vague);
+  DID4 = Math.max(DID4, ...D.monstres.map(m => m.id), ...D.rempart.filter(Boolean).map(t => t.id), 0); sel = []; selTour = -1; mode = null; dis(`💾 Reparti de la vague ${x.repart || x.vague + 1}. À toi de jouer.`); rendu(); }
 
 // ---------------------------------------------------------------- le dessin
 const elDe = d => d ? ELEM4[d.v] || null : null;
@@ -360,18 +396,22 @@ function monstreHTML(m) {
   if (un && lances4(D)) { if (el) { const p = predit4(D, m, el); if (p) pred = `<span class="pred4 ${p.k ? 'reac' : p.resiste ? 'non' : ''}">${p.txt}</span>`; }
     else if (un.v === 3 && m.etat === 'gele') pred = '<span class="pred4 reac">🏹 brise-glace ×2</span>';
     else if (un.v === 6 && (m.etat === 'fumant' || m.etat === 'empoisonne')) pred = '<span class="pred4 reac">🗼 coup de grâce</span>'; }
+  // LOT A : la PRÉDICTION DE LA PARADE sur le coup annoncé (la fin du tour jouée sur une copie)
+  const pp = m.intent && PAR[m.id]; if (!pred && pp) pred = pp.pare ? `<span class="pred4 pare">🛡 paré : ${pp.pare}</span>` : pp.tombe ? '<span class="pred4 pare">✖ il tombera avant</span>' : '<span class="pred4 frappe">⚠ il frappera</span>';
   const E = m.etat ? ETATS4[m.etat] : null;
-  return `<div class="mo ${M.boss ? 'boss' : ''} ${M.fleau ? 'fleau' : ''} ${m.elite ? 'elite' : ''} ${m.chef ? 'chef4' : ''} ${m.etat ? 'e-' + m.etat : ''} ${m.inv ? 'invisible' : ''} ${m.sous ? 'sous' : ''}" data-m="${m.id}" onclick="ficheM(${m.id});event.stopPropagation()">${IMG_D[m.t] ? `<img class="e" src="${IMG_D[m.t]}" alt="">` : `<span class="e">${M.e}</span>`}<span class="pv">${fmt4(m.pv)}</span>${m.capa ? `<span class="capa4">${CAPAS4[m.capa].e}</span>` : ''}${m.lacet > 0 ? '<span class="lacet4">🌀</span>' : ''}${E ? `<span class="etat4" style="--ec:${E.c}">${E.e}</span>` : ''}${m.intent ? `<span class="int4">${INTENTS4[m.intent.k].e}</span>` : ''}${m.elite && m.immun ? `<span class="immun4">🚫${ELEMS4[m.immun].e}</span>` : ''}${pred}</div>`;
+  return `<div class="mo ${M.boss ? 'boss' : ''} ${M.fleau ? 'fleau' : ''} ${m.elite ? 'elite' : ''} ${m.chef ? 'chef4' : ''} ${m.etat ? 'e-' + m.etat : ''} ${m.inv ? 'invisible' : ''} ${m.sous ? 'sous' : ''}" data-m="${m.id}" onclick="ficheM(${m.id});event.stopPropagation()">${IMG_D[m.t] ? `<img class="e" src="${IMG_D[m.t]}" alt="">` : `<span class="e">${M.e}</span>`}<span class="pv">${fmt4(m.pv)}</span>${m.capa ? `<span class="capa4">${CAPAS4[m.capa].e}</span>` : ''}${m.lacet > 0 ? '<span class="lacet4">🌀</span>' : ''}${E ? `<span class="etat4" style="--ec:${E.c}">${E.e}</span>` : ''}${m.intent ? `<span class="int4 ${pp && !pp.frappe ? 'ok' : ''}">${INTENTS4[m.intent.k].e}</span>` : ''}${m.elite && m.immun ? `<span class="immun4">🚫${ELEMS4[m.immun].e}</span>` : ''}${pred}</div>`;
 }
 function tourHTML(t, c) {
-  const un = sel.length === 1 ? sel[0] : null, vise = D.monstres.some(m => m.intent && m.intent.c === c && (m.intent.k === 'frappe' || m.intent.k === 'fond'));
+  const un = sel.length === 1 ? sel[0] : null, viseM = D.monstres.filter(m => m.intent && m.intent.c === c && (m.intent.k === 'frappe' || m.intent.k === 'fond')), vise = viseM.some(m => !PAR[m.id] || PAR[m.id].frappe), pareT = viseM.length && !vise;
   if (!t) { const ok = un && lances4(D) && !un.gele && D.pc >= DEF4.coutBatir && !mode; const dep = mode && mode.k === 'deplace';
     return `<div class="rc vide ${ok ? 'ok4' : ''} ${dep ? 'dep4' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"></div>`; }
-  const ok = un && lances4(D) && !un.gele && un.v === t.v && D.pc >= DEF4.coutBatir && !mode, mx = ok && t.niv >= DEF4.nivMax, paire = !mode && sel.length === 2 && lances4(D) && paireSpecOk4(D, sel, t) && D.pc >= DEF4.coutBatir;
-  const fus = selTour >= 0 && selTour !== c && voisins4(selTour).includes(c) && D.rempart[selTour] && D.rempart[selTour].v === t.v && D.rempart[selTour].niv === t.niv && t.niv < DEF4.nivMax;
-  const pr = t.niv >= DEF4.nivMax ? ((t.pretT || 0) <= D.tour ? ((t.garde || D.gardeTout) ? `<span class="pouv4 garde" onclick="event.stopPropagation();gardePouv(${c})">🔒</span>` : `<span class="pouv4 pret" onclick="event.stopPropagation();gardePouv(${c})">✨</span>`) : `<span class="pouv4">${t.pretT - D.tour}</span>`) : '';
-  const S = specDe4(t);
-  return `<div data-tour="1" class="rc ${paire ? 'paire4' : ''} ${mx ? 'maxi4' : ok || fus ? 'ok4' : ''} ${mode && mode.k === 'deplace' ? 'dep4' : ''} ${selTour === c ? 'sel' : ''} ${vise ? 'vise4' : ''} ${t.surchT === D.tour ? 'surch' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"><img class="canon" src="tours/canon-${D.heros}-${Math.min(3, t.niv)}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${Math.min(3, t.niv)}.webp?v=2'" alt=""><span class="sorte">${SORTES4[t.v].e}<small>${t.niv}</small></span>${t.et ? `<span class="et4">${'★'.repeat(t.et)}</span>` : ''}${t.eveil ? `<span class="eveil4">🌟${t.eveil}</span>` : ''}${S ? `<span class="spec4">🔱</span>` : ''}${pr}<span class="pw">${fmt4(puissance4(D, c, t))}</span></div>`;
+  const ok = un && lances4(D) && !un.gele && un.v === t.v && D.pc >= Math.min(coutNiv4(t), DEF4.coutBatir) && !mode;
+  // LOT A : une PAIRE dans la main (deux dés pareils) allume les tours de sa face : un toucher suffit
+  const pDe = !mode && selTour < 0 && (sel.length === 0 || (sel.length === 2 && sel[0].v === sel[1].v && sel[0].v === t.v)) && PAIRES.some(P => P.v === t.v) && D.pc >= coutNiv4(t);
+  const ts = selTour >= 0 ? D.rempart[selTour] : null, fus = ts && selTour !== c && ts.v === t.v && ts.niv === t.niv;
+  const pr = t.niv >= DEF4.nivVoie ? ((t.pretT || 0) <= D.tour ? ((t.garde || D.gardeTout) ? `<span class="pouv4 garde" onclick="event.stopPropagation();gardePouv(${c})">🔒</span>` : `<span class="pouv4 pret" onclick="event.stopPropagation();gardePouv(${c})">✨</span>`) : `<span class="pouv4">${t.pretT - D.tour}</span>`) : '';
+  const S = specDe4(t), ev = eveilDe4(t);
+  return `<div data-tour="1" class="rc ${pDe ? 'paireT' : ''} ${ok || fus ? 'ok4' : ''} ${mode && mode.k === 'deplace' ? 'dep4' : ''} ${selTour === c ? 'sel' : ''} ${vise ? 'vise4' : pareT ? 'pare4' : ''} ${t.surchT === D.tour ? 'surch' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"><img class="canon" src="tours/canon-${D.heros}-${Math.min(3, t.niv)}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${Math.min(3, t.niv)}.webp?v=2'" alt=""><span class="sorte">${SORTES4[t.v].e}<small>${t.niv}</small></span>${t.et ? `<span class="et4">${'★'.repeat(t.et)}</span>` : ''}${ev ? `<span class="eveil4">🌟${ev}</span>` : ''}${S ? `<span class="spec4">🔱</span>` : ''}${pDe ? '<span class="paireB">+2</span>' : ''}${pr}<span class="pw">${fmt4(puissance4(D, c, t))}</span></div>`;
 }
 function caseHTML(r, col) {
   const T = D.terrain[cleT4(r, col)], N = D.nuages[cleT4(r, col)], pl = placeT && placeTuileOk4(D, r, col);
@@ -379,7 +419,7 @@ function caseHTML(r, col) {
 }
 function bandeHTML() {
   const P = prochaines4(D), me = METEO4[D.meteo] || METEO4.clair;
-  const ic = x => { const t = typeV4(x); return IMG_D[t] ? `<img src="${IMG_D[t]}" alt="">` : MONSTRES4[t].e; };
+  const ic = x => { const t = typeV4(x, D); return IMG_D[t] ? `<img src="${IMG_D[t]}" alt="">` : MONSTRES4[t].e; };
   const ms = METEO4[D.meteoSuiv];
   return `<div class="bandeV4" onclick="ficheMeteo()"><span class="meteoT">${me.e} ${me.n}</span>${ms ? `<span class="meteoS">→ ${ms.e}</span>` : ''}<span class="roueM" onclick="event.stopPropagation();roue()">${ROUE4.map(k => `<span class="${D.roue.includes(k) ? 'on' : ''}">${REACT4[k].e}</span>`).join('')}</span>${P.tour && P.tour.length ? `<span>⏭ ${P.tour.map(ic).join('')}</span>` : ''}<span class="rel">${D.reliques.map(k => RELIQUES4[k].e).join('')}</span></div>`;
 }
@@ -387,11 +427,12 @@ function rendu() {
   if (!D) return accueil();
   try { GM.retour(null); } catch (e) {}
   const H = HEROS4[D.heros], ultOk = ultimePret4(D), lan = lances4(D);
+  try { PAR = D.fini ? {} : predParades4(D); } catch (e) { PAR = {}; } PAIRES = D.fini ? [] : paires4(D);
   app.innerHTML = `
   <div class="entete"><button class="ultB ${ultOk ? 'pret' : ''}" onclick="confUltime()">${imgH()}</button>
     <div class="pile"><div class="bloc">🚪 Porte <b>${D.porte}</b>/${D.porteMax}<div class="barre"><i style="width:${Math.min(100, D.porte / D.porteMax * 100)}%"></i></div></div>
       <div class="bloc blocU ${ultOk ? 'pret' : ''}" onclick="confUltime()">⚡ ${ultOk ? '<b>Ultime prêt !</b>' : `Ultime ${Math.min(D.jauge, DEF4.jaugeMax)}/${DEF4.jaugeMax}`}<div class="barre jauge"><i style="width:${Math.min(100, D.jauge / DEF4.jaugeMax * 100)}%"></i></div></div></div>
-    <div class="droiteD"><button class="menuD" onclick="menu4()">☰</button><span class="p">🧪 🌊 ${D.sansFin ? `${D.vague + 1} ♾` : `${Math.min(D.vague + 1, VAGUES4.length)}/${VAGUES4.length}`}</span><span class="p pcB" id="pcP" onclick="relevePC()">◆ ${D.pc} PC</span></div></div>
+    <div class="droiteD"><button class="menuD" onclick="menu4()">☰</button><span class="p">${D.jourD ? '🗓️ ' : ''}🌊 ${D.sansFin ? `${D.vague + 1} ♾` : `${Math.min(D.vague + 1, VAGUES4.length)}/${VAGUES4.length}`}</span><span class="p pcB" id="pcP" onclick="relevePC()">◆ ${D.pc} PC</span></div></div>
   ${bandeHTML()}
   <div class="zoneP"><div class="plateauD"><div class="cheminD">${[0, 1, 2, 3].map(r => [0, 1, 2].map(col => caseHTML(r, col)).join('')).join('')}</div>
     <div class="rempartD">${D.rempart.map(tourHTML).join('')}</div>
@@ -416,14 +457,17 @@ const DE_COUL4 = { 1:['#dff3ff', '#3f86c8', '#9fd8ff'], 2:['#d8ffc4', '#2f7f2a',
 const DE_IMG4 = { 1:'rempart3-givre', 2:'rempart3-poison', 3:'rempart3-archers', 4:'rempart3-canon', 5:'rempart3-foudre', 6:'rempart3-grande' };
 const DE_NOM4 = { 1:'Givre', 2:'Poison', 3:'Archers', 4:'Canon', 5:'Foudre', 6:'Grande' };
 function deHTML(d, i) { const c = DE_COUL4[d.v];
-  return `<div class="de habille ${d.pose ? 'pose' : ''} ${d.gele ? 'gele' : ''} ${sel.includes(d) ? 'sel' : ''}" style="--d1:${c[0]};--d2:${c[1]};--d3:${c[2]}" onclick="toucheDe(${i})"><img class="tdi" src="tours/${DE_IMG4[d.v]}.webp?v=2" alt="${SORTES4[d.v].n}"><span class="pips"><img src="${FACE(D.heros, d.v)}" alt="${d.v}"></span><span class="nomD">${SORTES4[d.v].e} ${DE_NOM4[d.v]}</span></div>`; }
+  const pa = !d.pose && PAIRES.some(P => P.des.includes(d));
+  return `<div class="de habille ${pa ? 'paireD' : ''} ${d.pose ? 'pose' : ''} ${d.gele ? 'gele' : ''} ${sel.includes(d) ? 'sel' : ''}" style="--d1:${c[0]};--d2:${c[1]};--d3:${c[2]}" onclick="toucheDe(${i})"><img class="tdi" src="tours/${DE_IMG4[d.v]}.webp?v=2" alt="${SORTES4[d.v].n}"><span class="pips"><img src="${FACE(D.heros, d.v)}" alt="${d.v}"></span><span class="nomD">${SORTES4[d.v].e} ${DE_NOM4[d.v]}</span></div>`; }
 
 // 3 · LES ORDRES AU CHOIX : l'ordre du héros (gratuit, un tour sur trois) + « 📣 Choisir un ordre » (tous les ordres, 1 PC, grisés s'ils ne servent à rien)
 function ordresHTML() {
   const h = ORDRE_HEROS4[D.heros], Oh = ORDRES4[h], pret = D.ordres.includes(h), fait = D.ordre ? ORDRES4[D.ordre] : null;
-  return `<div class="ordres4"><span class="lbl">ordre</span>
+  const nS = salvePrets4(D).length;
+  return `<div class="ordres4">
     <button class="ligne1 oheros ${D.ordre === h ? 'fait' : ''}" ${D.ordre || !pret ? 'disabled' : ''} onclick="ficheOrdre('${h}')"><b>${Oh.e}</b> ${Oh.n} · ${pret ? 'gratuit' : `dans ${D.ordreH - D.tour} t.`}</button>
-    <button class="ligne1 ordreB ${D.ordre && D.ordre !== h ? 'fait' : ''}" ${D.ordre ? 'disabled' : ''} onclick="listeOrdres()">${fait && !fait.heros ? `<b>${fait.e}</b> ${fait.n} ✔` : `<b>📣</b> Ordres · ${DEF4.coutOrdre} PC`}</button></div>`;
+    <button class="ligne1 ordreB ${D.ordre && D.ordre !== h ? 'fait' : ''}" ${D.ordre ? 'disabled' : ''} onclick="listeOrdres()">${fait && !fait.heros ? `<b>${fait.e}</b> ${fait.n} ✔` : `<b>📣</b> Ordres · ${DEF4.coutOrdre} PC`}</button>
+    <button class="ligne1 salveB ${nS ? 'pret' : ''}" onclick="salve()"><b>✨</b> Salve (${nS})</button></div>`;
 }
 function listeOrdres() {
   if (anim || D.ordre) return;
@@ -440,7 +484,7 @@ function ficheMeteo() { const me = METEO4[D.meteo] || METEO4.clair, ms = METEO4[
 
 // 5 et 7 · LES PC LISIBLES : d'où ils viennent ce tour, et le relevé du tour d'avant
 function relevePC() { const L = x => x && x.length ? x.map(p => `<div>${p.n > 0 ? `<b style="color:#9fe7ff">+${p.n}</b>` : p.n < 0 ? `<b style="color:#ffb0a0">${p.n}</b>` : '<b style="color:#c9c1ea">+0</b>'} ${p.r}${p.voulu > p.n && p.voulu > 0 ? ` <small class="doux">(${p.voulu - p.n} perdu${p.voulu - p.n > 1 ? 's' : ''} : ${DEF4.pcMax} au plus)</small>` : ''}</div>`).join('') : '<div class="doux">rien encore</div>';
-  fenetre(`<h2>◆ Tes PC : ${D.pc} / ${DEF4.pcMax}</h2><p class="doux">Ils viennent de : +${DEF4.pcTour} à chaque tour, +1 par dé vendu (et les dés pas utilisés sont vendus à la fin du tour), +1 tous les ${DEF4.killsPC} monstres abattus, les parades, la roue. Ils partent pour : bâtir ou monter une tour (${DEF4.coutBatir}), un ordre (${DEF4.coutOrdre}), déplacer une tour (${DEF4.coutDeplace}, le 1er du tour gratuit).</p>
+  fenetre(`<h2>◆ Tes PC : ${D.pc} / ${DEF4.pcMax}</h2><p class="doux">Ils viennent de : +${DEF4.pcTour} à chaque tour, +1 par dé vendu (et les dés pas utilisés sont vendus à la fin du tour), +1 tous les ${DEF4.killsPC} monstres abattus, les parades, la roue. Ils partent pour : bâtir une tour (${DEF4.coutBatir}), la monter (1, puis 2, puis 3… selon son niveau), un ordre (${DEF4.coutOrdre}), déplacer une tour (${DEF4.coutDeplace}, le 1er du tour gratuit).</p>
     <h3 style="margin:.4em 0 .2em">Ce tour-ci</h3><div class="journal">${L(D.pcT)}</div><h3 style="margin:.6em 0 .2em">Le tour d’avant</h3><div class="journal">${L(D.pcAvant)}</div><div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`); }
 
 // 1 · LA FORCE ET LA VIE PAR CHEMIN (comme la Défense actuelle) : ⚔ force des tours du chemin au prochain tir / ❤ vie des monstres du chemin ; ⚠ une tour aveugle
@@ -457,7 +501,7 @@ function expliquePrev(col) {
   const corps = !r.n ? `<p>Aucun monstre sur ce chemin pour l’instant.</p><p>⚔ Tes tours de ce chemin tirent <b>${fmt4(r.force)}</b> en tout à la fin du tour.</p>`
     : `<p>⚔ La force de tes tours sur ce chemin au prochain tir : <b>${fmt4(r.force)}</b> (tous bonus compris, réactions de la roue comprises).</p><p>Elles retireront vraiment <b>${fmt4(r.dg)}&nbsp;PV</b> (on ne retire pas plus que la vie des monstres, et l’armure compte).</p><p>❤ Ils ont <b>${fmt4(r.pv)}&nbsp;PV</b> en tout (${r.n} monstre${r.n > 1 ? 's' : ''}).</p>
        <p>${r.tete ? `✅ Le premier monstre tombe${r.tombent > 1 ? ` (et ${r.tombent - 1} autre${r.tombent > 2 ? 's' : ''})` : ''} : ce chemin tient.` : '⚠ Le premier monstre ne tombe pas : renforce ce chemin (monte une tour, prépare une réaction, un ordre).'}</p>`;
-  fenetre(`<h2>Chemin ${col + 1} · les dégâts prévus</h2>${corps}${aveugles4(D, col).map(x => `<p>⚠ ${x}</p>`).join('')}<p class="doux">Vert : le premier monstre tombe ; orange : pas encore. Les tirs et les pouvoirs qui partent à la fin du tour sont comptés ; pas ton ordre ni l’Ultime.</p><div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`);
+  fenetre(`<h2>Chemin ${col + 1} · les dégâts prévus</h2>${corps}${aveugles4(D, col).map(x => `<p>⚠ ${x}</p>`).join('')}<p class="doux">Vert : le premier monstre tombe ; orange : pas encore. Sont comptés : les tirs de la fin du tour, les réactions de la roue (et leur part en % de la vie), la brûlure, le poison et les nuages. Ta Salve, ton ordre et l’Ultime comptent dès que tu les as lancés (la prévision se refait).</p><div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`);
 }
 
 // 13 · LA FICHE COMPLÈTE D'UNE TOUR (reprise de la Défense actuelle, avec la roue et la spécialisation)
@@ -465,20 +509,20 @@ const ROLE_T4 = { 1:'Gèle : ralentit, pare les coups annoncés', 2:'Empoisonne 
 function ficheT(c) {
   const t = D.rempart[c], S = SORTES4[t.v], P = POUV4[t.v], Sp = specDe4(t), vis = D.monstres.filter(m => m.intent && m.intent.c === c), el = S.el;
   const roueT = el ? ROUE4.filter(k => REACT4[k].par === el).map(k => `${ETATS4[REACT4[k].de].e} ${ETATS4[REACT4[k].de].n} → <b>${REACT4[k].e} ${REACT4[k].n}</b>`).join(' ; ') : '';
-  const niv = n => `<span class="ftN ${n === t.niv ? 'on' : ''} ${n > DEF4.nivMax ? 'spec' : ''}">niv.&nbsp;${n}<b>${fmt4(puissance4(D, c, { ...t, niv:n }))}</b>${n > DEF4.nivMax ? '<small>🔱 paire</small>' : ''}</span>`;
-  const fusOk = voisins4(c).some(x => D.rempart[x] && D.rempart[x].v === t.v && D.rempart[x].niv === t.niv && t.niv < DEF4.nivMax);
-  const deIci = t.niv < DEF4.nivMax ? `un dé de ${t.v} la monte au niveau ${t.niv + 1} (${DEF4.coutBatir} PC)` : t.spec && t.niv < DEF4.nivSpec ? `une <b>paire</b> de dés de ${t.v} la monte au niveau ${t.niv + 1} de sa voie (${DEF4.coutBatir} PC) ; un seul dé de ${t.v} : Surcharge ou étoile` : t.niv >= DEF4.nivSpec ? `elle est au maximum (niveau ${DEF4.nivSpec}) ; un dé de ${t.v} : Surcharge ou étoile` : `choisis d’abord sa voie`;
-  fenetre(`<div class="ficheT"><h2>${S.e} ${S.n} <small>niveau ${t.niv}${t.et ? ' ' + '★'.repeat(t.et) : ''}${Sp ? ` · 🔱 ${Sp.n}` : ''}</small></h2><p class="ftRole">${ROLE_T4[t.v]}</p><p>${S.d}</p>
+  const niv = n => `<span class="ftN ${n === t.niv ? 'on' : ''} ${n >= DEF4.nivVoie ? 'spec' : ''}">niv.&nbsp;${n}<b>${fmt4(puissance4(D, c, { ...t, niv:n }))}</b>${eveilDe4({ niv:n }) > eveilDe4({ niv:n - 1 }) ? '<small>🌟 éveil</small>' : ''}</span>`;
+  const n0 = Math.max(1, t.niv - 1), nivs = Array.from({ length:6 }, (_, i) => n0 + i);
+  const fusOk = D.rempart.some((x, k) => x && k !== c && x.v === t.v && x.niv === t.niv), cout = coutNiv4(t);
+  fenetre(`<div class="ficheT"><h2>${S.e} ${S.n} <small>niveau ${t.niv}${t.et ? ' ' + '★'.repeat(t.et) : ''}${eveilDe4(t) ? ` · 🌟 ${eveilDe4(t)} éveil${eveilDe4(t) > 1 ? 's' : ''}` : ''}${Sp ? ` · 🔱 ${Sp.n}` : ''}</small></h2><p class="ftRole">${ROLE_T4[t.v]}</p><p>${S.d}</p>
     ${el ? `<p>🎡 Son élément : <b>${ELEMS4[el].e} ${ELEMS4[el].n}</b>. Il réagit sur : ${roueT}.</p>` : `<p>🎡 Neutre : elle ne pose pas d’état, elle en CONSOMME un pour un gros coup.</p>`}
-    <p class="doux">Dégâts par tir à cette vague, ici (tous bonus de la case) :</p><div class="ftNiv large">${[1, 2, 3, 4, 5, 6, 7].map(niv).join('')}</div>
-    <p class="doux">Ils montent avec la vague (comme la vie des monstres) : la tour ne « décroche » jamais. Les niveaux 5 à 7 viennent de sa spécialisation, avec une PAIRE de dés de ${t.v}.</p>
-    <p>🎲 Ici, ${deIci}.</p>
+    <p class="doux">Dégâts par tir à cette vague, ici (tous bonus de la case) :</p><div class="ftNiv large">${nivs.map(niv).join('')}</div>
+    <p class="doux">Pas de niveau maximum : elle monte toujours. Ses dégâts montent avec la vague, comme la vie des monstres : la tour ne « décroche » jamais. Tous les 5 niveaux à partir du 10e, elle s’éveille (🌟 +25 %, cumulés).</p>
+    <p>🎲 Ici : un dé de ${t.v} = <b>+1 niveau</b> (${cout} PC)${t.niv >= DEF4.nivVoie ? ', ou une ⚡ Surcharge, ou une ★ étoile (1 PC)' : ''} ; <b>une paire de dés de ${t.v} = +2 niveaux</b> pour le prix d’un (${cout} PC). Le prix d’un niveau monte doucement avec la tour.</p>
     ${Sp ? `<p>🔱 <b>${Sp.n}</b> : ${Sp.d}</p>` : `<p class="doux">🔱 Au niveau 4, tu choisis sa voie (définitif) : ${SPECS4[t.v].a.n} ou ${SPECS4[t.v].b.n}.</p>`}
-    <div class="ftPouv">✨ Pouvoir (niveau 4, part tout seul à la fin du tour, puis ${recharge4(D)} tours de recharge ; touche le ✨ de la tour pour le garder en réserve 🔒) : <b>${P.n}</b> — ${P.d} ${t.niv >= DEF4.nivMax ? ((t.pretT || 0) <= D.tour ? '<b style="color:var(--ok)">Prêt : il partira à la fin du tour.</b>' : `Recharge : ${t.pretT - D.tour} tour(s).`) : '<i>(pas encore)</i>'}</div>
-    ${t.niv >= DEF4.nivMax ? `<p>⚡ Surcharge : ${surchargePrete4(D, t) ? 'prête (un dé de ' + t.v + ')' : `encore ${t.surchP - D.tour} tour(s)`} · ★ étoiles : ${t.et || 0}/${DEF4.etoilesMax} (+${Math.round(DEF4.etoile * 100)} % chacune).</p>` : ''}
-    ${vis.length ? `<p style="color:#ffb0a0">👊 Visée par ${vis.map(m => MONSTRES4[m.t].n).join(', ')} : déplace-la sur un autre chemin, ou gèle / électrocute le monstre.</p>` : ''}
-    <p class="doux" style="font-size:.85em">↔ <b>Appuie longtemps sur la tour et fais-la glisser</b> : sur une case vide = déplacer ; sur une tour pareille du même niveau qui la touche = fusionner ; sur une autre tour = échanger. Le 1er déplacement du tour est gratuit${D.deplace ? ' (déjà fait ce tour)' : ''}, ensuite ${DEF4.coutDeplace}&nbsp;PC.</p></div>
-    <div class="choixh"><button onclick="fermer();mode={k:'deplace',c:${c}};dis('Touche la case où la poser (${coutDeplace4(D) ? coutDeplace4(D) + ' PC' : 'gratuit'}).');rendu()">🧭 Déplacer</button>${fusOk ? `<button onclick="fermer();selTour=${c};dis('Touche la tour voisine pareille.');rendu()">🔗 Fusionner</button>` : ''}<button onclick="choixConvertir(${c})">🔄 Convertir (${DEF4.coutConv || 2} PC)</button><button onclick="confDemolir(${c})">🔨 Démolir</button><button class="or" onclick="fermer()">Fermer</button></div>`);
+    <div class="ftPouv">✨ Pouvoir (dès le niveau 4) : <b>${P.n}</b> — ${P.d}<br>Il part avec ta <b>✨ Salve</b> (bouton au-dessus des dés : un toucher lance tous les pouvoirs prêts), puis ${recharge4(D)} tours de recharge. Touche le ✨ de la tour pour le garder en réserve 🔒. ${t.niv >= DEF4.nivVoie ? ((t.pretT || 0) <= D.tour ? (t.garde ? '<b style="color:var(--or)">En réserve 🔒.</b>' : '<b style="color:var(--ok)">Prêt : il partira à ta prochaine Salve.</b>') : `Recharge : ${t.pretT - D.tour} tour(s).`) : '<i>(pas encore)</i>'}</div>
+    ${t.niv >= DEF4.nivVoie ? `<p>⚡ Surcharge : ${surchargePrete4(D, t) ? 'prête (un dé de ' + t.v + ')' : `encore ${t.surchP - D.tour} tour(s)`} · ★ étoiles : ${t.et || 0}/${DEF4.etoilesMax} (+${Math.round(DEF4.etoile * 100)} % chacune).</p>` : ''}
+    ${vis.length ? `<p style="color:#ffb0a0">👊 Visée par ${vis.map(m => MONSTRES4[m.t].n + (PAR[m.id] && !PAR[m.id].frappe ? ` (🛡 ${PAR[m.id].pare || 'il tombera avant'})` : ' (⚠ il frappera)')).join(', ')} : déplace-la sur un autre chemin, ou gèle / électrocute le monstre.</p>` : ''}
+    <p class="doux" style="font-size:.85em">↔ <b>Appuie longtemps sur la tour et fais-la glisser</b> : sur une case vide = déplacer ; sur une tour pareille du même niveau, <b>n’importe où</b> = fusionner ; sur une autre tour = échanger. Le 1er déplacement du tour est gratuit${D.deplace ? ' (déjà fait ce tour)' : ''}, ensuite ${DEF4.coutDeplace}&nbsp;PC.</p></div>
+    <div class="choixh"><button onclick="fermer();mode={k:'deplace',c:${c}};dis('Touche la case où la poser (${coutDeplace4(D) ? coutDeplace4(D) + ' PC' : 'gratuit'}).');rendu()">🧭 Déplacer</button>${fusOk ? `<button onclick="fermer();selTour=${c};dis('Touche la tour pareille (même niveau, n’importe où) : c’est là qu’elles fusionnent.');rendu()">🔗 Fusionner</button>` : ''}<button onclick="choixConvertir(${c})">🔄 Convertir (${DEF4.coutConv || 2} PC)</button><button onclick="confDemolir(${c})">🔨 Démolir</button><button class="or" onclick="fermer()">Fermer</button></div>`);
 }
 function choixConvertir(c) { const t = D.rempart[c]; if (!t) return fermer(); const cout = DEF4.coutConv || 2;
   fenetre(`<h2>🔄 Convertir ${SORTES4[t.v].e} ${SORTES4[t.v].n} niv. ${t.niv}</h2><p>Elle devient une autre sorte et garde son <b>niveau</b>${t.niv > 4 ? ' (ramené à 4)' : ''}. Elle perd sa voie${t.spec ? ' (🔱)' : ''} et ses étoiles. Coût : <b>${cout}&nbsp;PC</b> (tu en as ${D.pc}).</p>
@@ -493,7 +537,7 @@ const caseSous = (x, y) => { const e = document.elementFromPoint(x, y); const rc
 function cibleGlisse(a, b) {
   if (b < 0 || b === a) return null; const ta = D.rempart[a], tb = D.rempart[b], cout = coutDeplace4(D);
   if (!tb) return { k:'dep', cout };
-  if (ta.v === tb.v && ta.niv === tb.niv && tb.niv < DEF4.nivMax && voisins4(a).includes(b)) return { k:'fus' };
+  if (ta.v === tb.v && ta.niv === tb.niv) return { k:'fus' };
   return { k:'ech', cout };
 }
 function marqueCibles(a) { app.querySelectorAll('.rc[data-c]').forEach(e => { const b = +e.dataset.c, k = cibleGlisse(a, b); e.classList.toggle('glisseSrc', b === a);
@@ -529,8 +573,8 @@ document.addEventListener('pointerup', e => {
   if (!g.actif) { finGlisse(); return; }
   const a = g.a, b = caseSous(e.clientX, e.clientY), k = cibleGlisse(a, b); finGlisse();
   if (b === a) return; sansClic = Date.now();
-  if (!k) { dis('Lâche la tour sur une case du rempart : une tour pareille qui la touche (fusion), une case vide (déplacer) ou une autre tour (échanger).'); rendu(); return; }
-  if (k.k === 'fus') { const t = D.rempart[b]; return confirme('🔗 Fusionner ?', `Les deux ${SORTES4[t.v].n.toLowerCase()}s niveau ${t.niv} deviennent une seule tour niveau ${t.niv + 1} (gratuit). Une case se libère.`, () => agit(() => fusion4(D, a, b))); }
+  if (!k) { dis('Lâche la tour sur une case du rempart : une tour pareille du même niveau (fusion), une case vide (déplacer) ou une autre tour (échanger).'); rendu(); return; }
+  if (k.k === 'fus') { const t = D.rempart[b]; return confirme('🔗 Fusionner ?', `Les deux tours pareilles (${SORTES4[t.v].e} ${SORTES4[t.v].n.toLowerCase()}, niveau ${t.niv}) deviennent une seule tour niveau ${t.niv + 1}, là où tu l’as lâchée (gratuit). Force ${fmt4(puissance4(D, b, t))} → <b>${fmt4(puissance4(D, b, { ...t, niv:t.niv + 1 }))}</b>. L’autre case se libère.`, () => agit(() => fusion4(D, a, b))); }
   if (D.pc < k.cout) { dis(`Ça coûte ${k.cout} PC : tu en as ${D.pc}. Le 1er déplacement du tour est gratuit.`, true); return rendu(); }
   const vise = D.monstres.some(m => m.intent && m.intent.c === a) ? '<br>🛡 La tour visée change de case : si elle quitte son chemin, le coup annoncé tombera dans le vide (Parade).' : '';
   if (!k.cout) return agit(() => deplacer4(D, a, b));
@@ -546,28 +590,34 @@ function lance() { if (anim || lances4(D)) return; son('relance');
 function toucheDe(i) { const d = D.des[i]; if (anim || !d || d.pose) return; mode = null; selTour = -1;
   if (sel.includes(d)) sel = sel.filter(x => x !== d); else sel.push(d); son('choisir');
   if (sel.length === 1) { const el = elDe(sel[0]); dis(sel[0].gele ? '🧊 Dé gelé : il ne sert qu’à être vendu.' : el ? `${ELEMS4[el].e} ${SORTES4[sel[0].v].n} : regarde ce qu’il ferait à chaque monstre, puis touche une case.` : `${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} : neutre, elle consomme un état pour un coup plus fort.`); }
-  else if (sel.length === 2 && sel[0].v === sel[1].v) { const ok = D.rempart.some(t => paireSpecOk4(D, sel, t));
-    dis(ok ? `🔱 Une paire de ${sel[0].v} : touche la tour spécialisée (cadre violet) pour la monter au niveau suivant de sa voie, ou Vendre / Relancer.` : `Une paire de ${sel[0].v} : elle montera une ${SORTES4[sel[0].v].n.toLowerCase()} spécialisée (niveau 4 et sa voie choisie). Sinon : Vendre ou Relancer.`); }
+  else if (sel.length === 2 && sel[0].v === sel[1].v) { const ok = D.rempart.some(t => paireOk4(D, sel, t));
+    dis(ok ? `🎲🎲 Une paire de ${sel[0].v} : touche une ${SORTES4[sel[0].v].n.toLowerCase()} (cadre violet) : +2 niveaux pour le prix d’un. Ou Vendre / Relancer.` : `Une paire de ${sel[0].v} : elle montera de 2 niveaux une ${SORTES4[sel[0].v].n.toLowerCase()} (bâtis-en une d’abord). Sinon : Vendre ou Relancer.`); }
   else dis(sel.length ? `${sel.length} dés : Vendre ou Relancer.` : ''); rendu(); }
 function annule() { sel = []; selTour = -1; mode = null; placeT = null; dis(''); rendu(); }
 function toucheCase(c) {
   if (anim) return; const t = D.rempart[c], un = sel.length === 1 ? sel[0] : null;
   if (mode && mode.k === 'deplace') { const a = mode.c; mode = null; if (a === c) return rendu(); const cout = coutDeplace4(D);
     return confirme(`🧭 ${D.rempart[c] ? 'Échanger ces deux tours' : 'Déplacer la tour ici'} ?`, `${cout ? `Coût : ${cout} PC.` : 'Gratuit (le premier déplacement du tour).'}${D.monstres.some(m => m.intent && m.intent.c === a) ? '<br>🛡 La tour visée change de chemin : le coup annoncé tombera dans le vide (Parade).' : ''}`, () => agit(() => deplacer4(D, a, c))); }
-  if (mode && (mode.k === 'ordreTour' || mode.k === 'carteTour')) { const m = mode; mode = null; if (!t || t.niv >= DEF4.nivMax) { dis('Choisis une tour qui peut monter.', true); return rendu(); }
+  if (mode && (mode.k === 'ordreTour' || mode.k === 'carteTour')) { const m = mode; mode = null; if (!t) { dis('Choisis une tour.', true); return rendu(); }
     return m.k === 'ordreTour' ? agit(() => ordre4(D, m.o, c)) : agit(() => carte4(D, m.i, c)); }
-  if (selTour >= 0 && t && selTour !== c && voisins4(selTour).includes(c)) { const a = selTour; selTour = -1; const ta = D.rempart[a];
-    if (ta.v === t.v && ta.niv === t.niv && t.niv < DEF4.nivMax) return confirme('🔗 Fusionner ?', `Les deux ${SORTES4[t.v].n.toLowerCase()}s niveau ${t.niv} deviennent une seule tour niveau ${t.niv + 1} (gratuit).`, () => agit(() => fusion4(D, a, c))); }
-  if (t && sel.length === 2 && paireSpecOk4(D, sel, t)) { const ds = sel.slice(), Sp = specDe4(t);
-    if (t.niv >= DEF4.nivSpec) return confirme(`🌟 Éveil ${(t.eveil || 0) + 1} ?`, `${SORTES4[t.v].e} ${SORTES4[t.v].n} : force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, eveil:(t.eveil || 0) + 1 }))}</b> (+25 %, et ça se cumule).<br>La paire de dés de ${t.v} est utilisée. <b>Coût : ${coutEveil4(t)} PC</b> (un de plus à chaque Éveil).`, () => { sel = []; agit(() => paireSpec4(D, ds, c)); });
-    return confirme(`🔱 ${Sp.n} niveau ${t.niv + 1} ?`, `${SORTES4[t.v].e} ${SORTES4[t.v].n} : force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, niv:t.niv + 1 }))}</b>.<br>La paire de dés de ${t.v} est utilisée. <b>Coût : ${DEF4.coutBatir} PC.</b>`, () => { sel = []; agit(() => paireSpec4(D, ds, c)); }); }
+  // la FUSION (lot A : pas forcément voisines)
+  if (selTour >= 0 && t && selTour !== c) { const a = selTour; selTour = -1; const ta = D.rempart[a];
+    if (ta && ta.v === t.v && ta.niv === t.niv) return confirme('🔗 Fusionner ?', `Les deux tours pareilles (${SORTES4[t.v].e} ${SORTES4[t.v].n.toLowerCase()}, niveau ${t.niv}) deviennent une seule tour niveau ${t.niv + 1}, ici (gratuit). Force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, niv:t.niv + 1 }))}</b>. L’autre case se libère.`, () => agit(() => fusion4(D, a, c)));
+    dis('Fusion : il faut une tour pareille, du même niveau.', true); return rendu(); }
+  // LA PAIRE (lot A) : deux dés pareils dans la main, une tour de leur face allumée : un toucher suffit
+  const P = (sel.length === 0 || (sel.length === 2 && sel[0].v === sel[1].v)) && t && lances4(D) ? PAIRES.find(x => x.v === t.v) : null;
+  if (P) { const ds = sel.length === 2 ? sel.slice() : P.des, cout = coutNiv4(t);
+    return confirme(`🎲🎲 Paire de ${t.v} : +2 niveaux ?`, `${SORTES4[t.v].e} ${SORTES4[t.v].n} niveau ${t.niv} → <b>${t.niv + 2}</b>.<br>Force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, niv:t.niv + 2 }))}</b>.${t.niv < DEF4.nivVoie && t.niv + 2 >= DEF4.nivVoie ? '<br>🔱 Au niveau 4 : tu choisis sa voie, et elle gagne son pouvoir (✨ Salve).' : ''}${eveilDe4({ niv:t.niv + 2 }) > eveilDe4(t) ? '<br>🌟 Elle s’éveille : +25 % de plus !' : ''}<br>Les deux dés de ${t.v} sont utilisés. <b>Coût : ${cout} PC</b> (le prix d’un seul niveau ; tu en as ${D.pc}).`,
+      () => { sel = []; agit(() => paire4(D, ds, c)); }, t ? `<button onclick="fermer();ficheT(${c})">Sa fiche</button>` : ''); }
   if (un && !un.gele && lances4(D)) {
     if (!t) return confirme(`${SORTES4[un.v].e} Bâtir ${SORTES4[un.v].n.toLowerCase()} ?`, `${SORTES4[un.v].d}<br><b>Coût : ${DEF4.coutBatir} PC.</b>`, () => { const d = un; sel = []; agit(() => batir4(D, d, c)); });
-    if (t.v === un.v && t.niv < DEF4.nivMax) return confirme(`⬆ ${SORTES4[t.v].n} niveau ${t.niv + 1} ?`, `Force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, niv:t.niv + 1 }))}</b>.${t.niv + 1 >= DEF4.nivMax ? '<br>🔱 Au niveau 4 : tu choisis sa spécialisation, et son pouvoir partira tout seul.' : ''}<br><b>Coût : ${DEF4.coutBatir} PC.</b>`, () => { const d = un; sel = []; agit(() => batir4(D, d, c)); });
-    if (t.v === un.v) { const sOk = surchargePrete4(D, t), eOk = (t.et || 0) < DEF4.etoilesMax, d = un;
-      return fenetre(`<h2>${SORTES4[t.v].e} Tour au maximum</h2><p class="doux">Ce dé de ${t.v} peut (1 PC) :${t.spec && t.niv < DEF4.nivSpec ? ` <br>🔱 (Avec une <b>paire</b> de ${t.v}, elle monterait au niveau ${t.niv + 1} de sa voie.)` : eveilPossible4(D, t) ? ` <br>🌟 (Avec une <b>paire</b> de ${t.v} : Éveil ${(t.eveil || 0) + 1}, +25 % de dégâts cumulés, ${coutEveil4(t)} PC.)` : t.spec && t.niv >= DEF4.nivSpec ? ' <br>(Niveau 7 : le maximum de cette partie. En sans fin, une paire l’éveille : +25 % à chaque fois.)' : ''}</p><div class="choix4">
-        <button ${sOk ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'surcharge'))"><span class="be">⚡</span><b>Surcharge</b><small>${sOk ? 'Elle tire trois fois ce tour, puis il faut 3 tours de recharge.' : `En recharge : encore ${t.surchP - D.tour} tour(s).`}</small></button>
-        <button ${eOk ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'etoile'))"><span class="be">★</span><b>Étoile</b><small>${eOk ? `+25 % pour toujours (${t.et || 0}/${DEF4.etoilesMax}).` : 'Deux étoiles au plus.'}</small></button></div><div class="choixh"><button onclick="fermer()">Annuler</button></div>`); }
+    if (t.v === un.v) { const cout = coutNiv4(t), niv = `<b>Force ${fmt4(puissance4(D, c, t))} → ${fmt4(puissance4(D, c, { ...t, niv:t.niv + 1 }))}</b>${t.niv + 1 === DEF4.nivVoie ? '<br>🔱 Au niveau 4 : tu choisis sa voie, et elle gagne son pouvoir (✨ Salve).' : ''}${eveilDe4({ niv:t.niv + 1 }) > eveilDe4(t) ? '<br>🌟 Elle s’éveille : +25 % de plus !' : ''}`;
+      if (t.niv < DEF4.nivVoie) return confirme(`⬆ ${SORTES4[t.v].n} niveau ${t.niv + 1} ?`, `${niv}<br><b>Coût : ${cout} PC.</b>`, () => { const d = un; sel = []; agit(() => batir4(D, d, c)); });
+      const sOk = surchargePrete4(D, t), eOk = (t.et || 0) < DEF4.etoilesMax, d = un;
+      return fenetre(`<h2>${SORTES4[t.v].e} ${SORTES4[t.v].n} niveau ${t.niv} : un dé de ${t.v}</h2><div class="choix4">
+        <button ${D.pc >= cout ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>batir4(D, D.des[${d.i}], ${c}))"><span class="be">⬆</span><b>Niveau ${t.niv + 1} (${cout} PC)</b><small>${niv}</small></button>
+        <button ${sOk && D.pc >= DEF4.coutBatir ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'surcharge'))"><span class="be">⚡</span><b>Surcharge (${DEF4.coutBatir} PC)</b><small>${sOk ? 'Elle tire trois fois ce tour, puis 3 tours de recharge.' : `En recharge : encore ${t.surchP - D.tour} tour(s).`}</small></button>
+        <button ${eOk && D.pc >= DEF4.coutBatir ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'etoile'))"><span class="be">★</span><b>Étoile (${DEF4.coutBatir} PC)</b><small>${eOk ? `+25 % pour toujours (${t.et || 0}/${DEF4.etoilesMax}).` : 'Deux étoiles au plus.'}</small></button></div><p class="doux">Tu as ${D.pc} PC.</p><div class="choixh"><button onclick="fermer()">Annuler</button></div>`); }
     dis(`Ce dé de ${un.v} ne va pas sur cette ${SORTES4[t.v].n.toLowerCase()} (elle monte avec un ${t.v}).`, true); return rendu(); }
   if (t) return ficheT(c);
   dis('Choisis d’abord un dé.'); rendu();
@@ -581,8 +631,8 @@ function toucheChemin(r, col) {
   if (T || N) { fenetre(`${T ? `<h2>${TUILES4[T.k].e} ${TUILES4[T.k].n}${groupe4(D, r, col) ? ` · ${TUILES4[T.k].groupe.n}` : ''}</h2><p>${TUILES4[T.k].d}</p>${groupe4(D, r, col) ? `<p>✨ ${TUILES4[T.k].groupe.d}</p>` : ''}` : ''}${N ? `<h2>☁ Nuage toxique</h2><p>Encore ${N.t} tour(s) : ${fmt4(N.pw)} dégâts (+ 4 % de sa vie) à chaque monstre qui y passe, et il ressort Empoisonné ☠ (Fumant 🔥 + nuage = un nouveau nuage).</p>` : ''}<div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`); }
 }
 function posePont(r, col, dir) { placeT = null; agit(() => poserTuile4(D, 'pont', r, col, dir)); }
-const confirme = (titre, txt, f) => { window.__ok = () => { fermer(); f(); }; fenetre(`<h2>${titre}</h2><p>${txt}</p><div class="choixh"><button onclick="fermer();annule()">Annuler</button><button class="or" onclick="__ok()">✔ Valider</button></div>`); };
-function confVendre() { if (!sel.length) return; const ds = sel.slice(); confirme(`◆ Vendre ${ds.length} dé${ds.length > 1 ? 's' : ''} ?`, `+${ds.length} PC (8 au plus).`, () => { sel = []; agit(() => vendre4(D, ds)); son('vendre'); }); }
+const confirme = (titre, txt, f, plus) => { window.__ok = () => { fermer(); f(); }; fenetre(`<h2>${titre}</h2><p>${txt}</p><div class="choixh"><button onclick="fermer();annule()">Annuler</button>${plus || ''}<button class="or" onclick="__ok()">✔ Valider</button></div>`); };
+function confVendre() { if (!sel.length) return; const ds = sel.slice(); confirme(`◆ Vendre ${ds.length} dé${ds.length > 1 ? 's' : ''} ?`, `+${ds.length} PC (${DEF4.pcMax} au plus ; tu en as ${D.pc}).`, () => { sel = []; agit(() => vendre4(D, ds)); son('vendre'); }); }
 function relance() { const e = relancer4(D, sel); sel = []; son('relance'); dis(e || 'Relancé.', !!e); rendu(); }
 function confFin() { if (anim) return; if (!lances4(D)) return dis('Lance d’abord tes dés 🎲.', true), rendu();
   const n = libres4(D).length; if (n) return confirme('Fin du tour ?', `${n} dé${n > 1 ? 's' : ''} pas utilisé${n > 1 ? 's' : ''} : vendu${n > 1 ? 's' : ''} pour +${n} PC.${!D.ordre ? '<br>Tu n’as pas donné d’ordre ce tour.' : ''}`, finTour);
@@ -590,7 +640,7 @@ function confFin() { if (anim) return; if (!lances4(D)) return dis('Lance d’ab
   finTour(); }
 function finTour() { sel = []; selTour = -1; mode = null; const v0 = D.vague;
   D.fx = []; finTour4(D); const fx = D.fx.slice(); D.fx = [];
-  dis(`Tour ${D.tour} : lance tes dés 🎲. Les coups annoncés sont en rouge.`); joue(fx, () => { rendu(); if (D.vague !== v0 && !D.fini) annonceVague(); }); }
+  dis(`Tour ${D.tour} : lance tes dés 🎲. Les coups annoncés sont en rouge.`); joue(fx, () => { notePoint4(); rendu(); if (D.vague !== v0 && !D.fini) annonceVague(); }); }
 // une action du joueur : on la fait, on rejoue ses effets sur l'écran d'avant, puis on redessine
 function agit(f) { D.fx = []; const e = f(); const fx = D.fx.slice(); D.fx = []; if (e) { dis(e, true); son('erreur'); return rendu(); } dis(''); joue(fx, rendu); }
 
@@ -621,11 +671,16 @@ function carteGo(i) { const C = CARTES4[D.cartes[i]];
   if (C.tour) { mode = { k:'carteTour', i }; dis('Touche la tour qui monte.'); return rendu(); }
   confirme(`${C.e} ${C.n} ?`, C.d, () => agit(() => carte4(D, i))); }
 // 30/11 (l'utilisateur : « si je ne veux pas utiliser mes pouvoirs, elles les utilisent toutes ») : toucher le ✨ d'une tour met son pouvoir EN RÉSERVE (🔒) ; le ☰ peut tout garder
-function gardePouv(c) { const t = D.rempart[c]; if (!t) return; t.garde = !t.garde; dis(t.garde ? `🔒 Pouvoir de ${SORTES4[t.v].n.toLowerCase()} en réserve : il reste prêt et ne part pas. Touche 🔒 pour le relâcher.` : `✨ Pouvoir de ${SORTES4[t.v].n.toLowerCase()} relâché : il partira tout seul à la fin du tour.`); rendu(); }
-function gardeTout() { D.gardeTout = !D.gardeTout; fermer(); dis(D.gardeTout ? '🔒 Tous les pouvoirs sont en réserve : aucun ne part tant que tu ne les relâches pas (☰).' : '✨ Les pouvoirs partent de nouveau tout seuls (sauf ceux marqués 🔒).'); rendu(); }
-function menu4() { fenetre(`<h2>☰ Défense v4 (essai)</h2><div class="menuDL"><button onclick="gardeTout()">${D.gardeTout ? '✨ Relâcher tous les pouvoirs' : '🔒 Mettre tous les pouvoirs en réserve'}</button><button onclick="fermer();roue()">🎡 La roue des éléments</button><button onclick="fermer();journal()">📜 Le journal</button><button onclick="fermer();reliquesV()">🏺 Mes reliques (${D.reliques.length})</button><button onclick="fermer();localStorage.removeItem(TUTO4);tuto()">🐱 Revoir l’explication de Moustache</button><button onclick="fermer();confirme('✕ Abandonner ?','La partie est perdue.',()=>{localStorage.removeItem(CLE4);D=null;location.href='defense.html'})">✕ Abandonner</button><button onclick="fermer()">Reprendre</button></div>`); }
+function gardePouv(c) { const t = D.rempart[c]; if (!t) return; t.garde = !t.garde; dis(t.garde ? `🔒 Pouvoir de ${SORTES4[t.v].n.toLowerCase()} en réserve : la Salve le laisse prêt. Touche 🔒 pour le relâcher.` : `✨ Pouvoir de ${SORTES4[t.v].n.toLowerCase()} relâché : il partira à ta prochaine ✨ Salve.`); rendu(); }
+// ✨ LA SALVE (lot A, décision de l'utilisateur) : un toucher lance tous les pouvoirs prêts, chacun sur sa meilleure cible ; ceux en réserve 🔒 attendent
+function salve() { if (anim || !D || D.fini) return; const L = salvePrets4(D);
+  if (!L.length) { const res = D.rempart.filter(t => pouvoirPret4(D, t) && (t.garde || D.gardeTout)).length, prets = D.rempart.filter(t => pouvoirPret4(D, t)).length;
+    dis(prets ? (res ? `Tes pouvoirs prêts sont en réserve 🔒 (touche 🔒 sur la tour pour les relâcher).` : 'Tes pouvoirs prêts n’ont pas de cible pour l’instant : ils attendent.') : D.rempart.some(t => t && t.niv >= DEF4.nivVoie) ? 'Aucun pouvoir prêt : ils se rechargent (le chiffre sur la tour).' : 'Une tour gagne son pouvoir au niveau 4.', true); return rendu(); }
+  son('ultime'); agit(() => salve4(D)); }
+function gardeTout() { D.gardeTout = !D.gardeTout; fermer(); dis(D.gardeTout ? '🔒 Tous les pouvoirs sont en réserve : la Salve n’en lance aucun tant que tu ne les relâches pas (☰).' : '✨ La Salve lance de nouveau tous les pouvoirs prêts (sauf ceux marqués 🔒).'); rendu(); }
+function menu4() { fenetre(`<h2>☰ La Défense de la porte</h2><div class="menuDL"><button onclick="fermer();regles()">📜 Les règles</button><button onclick="gardeTout()">${D.gardeTout ? '✨ Relâcher tous les pouvoirs' : '🔒 Mettre tous les pouvoirs en réserve'}</button><button onclick="fermer();roue()">🎡 La roue des éléments</button><button onclick="fermer();journal()">📜 Le journal</button><button onclick="fermer();reliquesV()">🏺 Mes reliques (${D.reliques.length})</button><button onclick="fermer();localStorage.removeItem(TUTO4);tuto()">🐱 Revoir l’explication de Moustache</button><button onclick="fermer();confirme('✕ Abandonner ?','La partie est perdue.',()=>{if(!D.entr)localStorage.removeItem(CLE4);D=null;location.href='defense.html'})">✕ Abandonner</button><button onclick="fermer();location.href='defense.html'">⌂ Quitter (ta partie est gardée)</button><button onclick="fermer()">Reprendre</button></div>`); }
 function journal() { fenetre(`<h2>📜 Journal</h2><div class="journal">${D.log.map(x => `<div>${x}</div>`).join('')}</div><div class="choixh"><button class="or" onclick="fermer()">Fermer</button></div>`); }
-function reliquesV() { fenetre(`<h2>🏺 Reliques</h2>${D.reliques.length ? D.reliques.map(k => `<p>${RELIQUES4[k].e} <b>${RELIQUES4[k].n}</b> : ${RELIQUES4[k].d}</p>`).join('') : '<p class="doux">Une relique tombe au chef de vague (cadre violet, vague 3) et à chaque boss.</p>'}<div class="choixh"><button class="or" onclick="fermer()">Fermer</button></div>`); }
+function reliquesV() { fenetre(`<h2>🏺 Reliques</h2>${D.reliques.length ? D.reliques.map(k => `<p>${RELIQUES4[k].e} <b>${RELIQUES4[k].n}</b> : ${RELIQUES4[k].d}</p>`).join('') : '<p class="doux">Une relique tombe à chaque boss (toutes les 3 vagues), avec une carte.</p>'}<div class="choixh"><button class="or" onclick="fermer()">Fermer</button></div>`); }
 function roue() {
   fenetre(`<h2>🎡 La roue des éléments</h2><div class="roueC">❄ ➜ ♨ ➜ 💧 ➜ ⚡ ➜ 🔥 ➜ ☁ ➜ ☠ ➜ 💎 ➜ ❄</div>
   <p class="doux">Chaque tour a un élément : ❄ givre (dé 1), ☠ poison (2), 🔥 canon (4), ⚡ foudre (5). Un élément laisse un ÉTAT (pastille sur le monstre). Un élément sur le BON état = une RÉACTION, qui laisse l’état de la suivante.</p>
@@ -634,14 +689,39 @@ function roue() {
   <p class="doux">🏹 Archers et 🗼 grande tour sont neutres : ils consomment un état pour un gros coup. Plusieurs réactions dans le même tour = la CHAÎNE (×2, ×3… +20 % à chaque cran). Les 4 réactions sans tour vide entre elles = 🎡 la roue a tourné (+2 PC, +2 jauge). Les tours d’un chemin tirent de la rangée du haut vers celle du bas.</p>
   <div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`);
 }
+// 📜 LES RÈGLES (lot A) : la fenêtre ❓ / ☰, et la page des règles (defense-v4.html?regles=1, ouverte par le ❓ du configurateur)
+function regles(page) {
+  const h = `<h2>📜 La Défense de la porte</h2>
+  <p>Les monstres descendent les 3 chemins vers la porte. À la fin de chaque tour, <b>tes tours tirent</b> (rangée du haut d’abord), puis <b>les monstres avancent</b>. Celui qui sort du chemin frappe la porte. Six vagues, puis le Titan ; ou ♾ sans fin.</p>
+  <p><b>Ton tour :</b> 🎲 lance 5 dés (2 relances). Chaque dé est habillé de sa tour.</p>
+  <ul style="padding-left:1.1em;margin:.3em 0">
+  <li><b>Bâtir</b> (1 PC) : un dé, puis une case verte : ${Object.entries(SORTES4).map(([v, S]) => `${S.e} ${v} ${S.n.toLowerCase()}`).join(' · ')}.</li>
+  <li><b>Monter, sans maximum</b> : un dé de sa face sur la tour = +1 niveau. Le prix monte doucement : 1 PC pour monter une tour de niveau 1 ou 2, 2 PC de 3 à 5, 3 PC de 6 à 8… Tous les 5 niveaux à partir du 10e, la tour <b>s’éveille</b> (🌟 +25 %, cumulés).</li>
+  <li><b>🎲🎲 La paire</b> : deux dés pareils brillent en violet et la tour de leur face s’allume ; touche-la : <b>+2 niveaux pour le prix d’un</b>.</li>
+  <li><b>🔱 Au niveau 4</b> : la tour choisit sa voie (définitif) et gagne son <b>pouvoir</b>. Un dé de sa face peut aussi faire une ⚡ <b>Surcharge</b> (3 tirs ce tour, puis 3 tours de recharge) ou une ★ <b>étoile</b> (+25 %, 2 au plus).</li>
+  <li><b>✨ La Salve</b> : un toucher lance tous les pouvoirs prêts, chacun sur sa meilleure cible (puis ${DEF4.recharge} tours de recharge). Un pouvoir sans cible ne part pas ; touche le ✨ d’une tour pour le garder en réserve 🔒.</li>
+  <li><b>🔗 Fusion</b> : deux tours pareilles du même niveau, <b>n’importe où</b> sur le rempart : appuie longtemps sur l’une, lâche-la sur l’autre (gratuit) : une seule tour, un niveau de plus.</li>
+  <li><b>Déplacer / échanger</b> (glisser) : le 1er du tour gratuit, ensuite ${DEF4.coutDeplace} PC. <b>Convertir</b> (${DEF4.coutConv || 2} PC), <b>démolir</b> (+1 PC) : dans la fiche de la tour.</li>
+  <li><b>📣 Un ordre par tour</b> : celui de ton héros est gratuit (un tour sur trois), les autres coûtent ${DEF4.coutOrdre} PC.</li>
+  <li><b>◆ PC</b> : ${DEF4.pcDepart} au départ, +${DEF4.pcTour} par tour, +1 par dé vendu (les dés pas utilisés sont vendus à la fin du tour), +1 tous les ${DEF4.killsPC} monstres abattus, les parades, la roue ; ${DEF4.pcMax} au plus.</li></ul>
+  <p><b>🎡 La roue des éléments</b> : ❄ Gelé + 🔥 = ♨ Vapeur → 💧 Mouillé + ⚡ = Électrocution → 🔥 Fumant + ☠ = Nuage toxique → ☠ Empoisonné + ❄ = Cristaux → ❄ Gelé… Les réactions retirent un % de la vie en plus du tir ; plusieurs dans le même tour = la <b>chaîne</b>.</p>
+  <p><b>👊 Les coups annoncés</b> : le monstre qui frappe une tour, saute, appelle des renforts ou fonce. Au-dessus de lui : <b>🛡 paré</b> (ta fin de tour le gèle ❄ ou l’électrocute ⚡ : il rate) ou <b>⚠ il frappera</b>. Déplacer la tour visée sur un autre chemin pare aussi.</p>
+  <p><b>👑 Les boss : toutes les 3 vagues</b> (en 6 vagues : un boss à la vague 3, le Titan à la 6). S’il touche la porte, elle tombe. Chaque boss vaincu donne une relique et une carte ; en sans fin, un point de sauvegarde 💾.</p>
+  <p><b>♾ Sans fin</b> : les monstres grandissent à chaque vague ; dès la 20e, chacun a une capacité ; dès la 25e, <b>le Fléau</b> ☄ arrive à chaque vague (+30 % par vague) : il faut tout ce que tu as pour l’abattre.</p>
+  <p><b>🗓️ Le défi du jour</b> : les mêmes vagues et les mêmes dés pour tous ; ★ la victoire, ★ la porte à 15 PV ou plus, ★ le défi : <b>${defiDuJour4().n}</b>. Un score, comparé avec tes amis.</p>
+  <p class="doux">Tous les dégâts (tours, pouvoirs, réactions, ordres, Ultime) grandissent avec la partie, comme la vie des monstres. Règle d’or : une résistance bloque l’<b>effet</b> d’un élément, jamais les dégâts.</p>`;
+  if (page) { app.innerHTML = `<div style="padding:48px 4px 6px">${h}<div class="choixh"><button class="or" onclick="history.length > 1 ? history.back() : location.href='defense.html'">‹ Retour</button><button onclick="roue()">🎡 La roue</button></div></div>`; try { GM.retour('defense.html', 'La Défense'); } catch (e) {} return; }
+  fenetre(h + '<div class="choixh"><button onclick="fermer();roue()">🎡 La roue</button><button class="or" onclick="fermer()">Compris</button></div>');
+}
 function annonceVague() { const f = D.log.find(x => x.startsWith('🌊')); if (!f) return; son('vague'); setTimeout(() => gros(f.replace(/ · .*/, '')), 200);
+  const b = D.monstres.find(m => MONSTRES4[m.t].boss && m.row === 0); if (b && !D.entr) setTimeout(() => { if (!fen.innerHTML) fenetre(`<h2>👑 Un boss arrive !</h2><div class="moIntro">${IMG_D[b.t] ? `<img src="${IMG_D[b.t]}" alt="">` : `<span class="fe">${MONSTRES4[b.t].e}</span>`}<div><b>${MONSTRES4[b.t].n}</b> · ❤ ${fmt4(b.pv)}<br><small>${MONSTRES4[b.t].d}</small></div></div><p class="doux">S’il touche la porte, elle tombe. Vaincu : une relique et une carte.</p><div class="choixh"><button class="or" onclick="fermer()">À la porte !</button></div>`); }, 1700);
   const me = METEO4[D.meteo], ms = METEO4[D.meteoSuiv]; if (me) setTimeout(() => { dis(`${me.e} ${me.n} : ${me.etat ? me.d.replace(/ \(.*?\)/, '') : 'aucun effet'}${ms ? ` · prochaine vague : ${ms.e} ${ms.n}` : ''}.`); rendu(); }, 300); }
 
 // ---------------------------------------------------------------- les choix en attente : spécialisation, relique (+ carte), tuile
 function suiteFile() {
   if (!D || D.fini || anim || fen.innerHTML || placeT) return; const f = D.file[0]; if (!f) return;
   if (f.type === 'spec') { const t = D.rempart[f.c]; if (!t || t.id !== f.tid) { D.file.shift(); return suiteFile(); } const S = SPECS4[t.v];
-    son('rune'); return fenetre(`<h2>🔱 ${SORTES4[t.v].e} ${SORTES4[t.v].n} niveau 4</h2><p class="doux">Choisis sa voie. C’est définitif. Son pouvoir « ${POUV4[t.v].n} » partira tout seul dès le prochain tour.</p><div class="choix4">${['a', 'b'].map(v => `<button onclick="fen.innerHTML='';choisirSpec4(D,'${v}');rendu()"><span class="be">🔱</span><b>${S[v].n}</b><small>${S[v].d}</small></button>`).join('')}</div>`); }
+    son('rune'); return fenetre(`<h2>🔱 ${SORTES4[t.v].e} ${SORTES4[t.v].n} niveau ${t.niv}</h2><p class="doux">Choisis sa voie. C’est définitif. Son pouvoir « ${POUV4[t.v].n} » sera prêt au prochain tour : il part avec ta ✨ Salve.</p><div class="choix4">${['a', 'b'].map(v => `<button onclick="fen.innerHTML='';choisirSpec4(D,'${v}');rendu()"><span class="be">🔱</span><b>${S[v].n}</b><small>${S[v].d}</small></button>`).join('')}</div>`); }
   if (f.type === 'relique') { son('coffre'); if (f.boss) { document.body.classList.add('ralenti'); setTimeout(() => document.body.classList.remove('ralenti'), 2400); }
     return fenetre(`<h2>🏺 ${f.boss ? `${MONSTRES4[f.boss].n} vaincu !` : 'Le chef de vague tombe !'}</h2><p class="doux">Choisis une relique (elle change une règle pour toute la partie)${f.carte && D.cartes.length < 3 ? ' ; une carte tombe aussi dans ta main' : ''}.</p><div class="choix4">${f.opts.map(k => `<button onclick="fen.innerHTML='';choisirRelique4(D,'${k}');rendu()"><span class="be">${RELIQUES4[k].e}</span><b>${RELIQUES4[k].n}</b><small>${RELIQUES4[k].d}</small></button>`).join('')}</div>`); }
   if (f.type === 'tuile') { const cases = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) if (placeTuileOk4(D, r, c)) cases.push(1); if (!cases.length) { passerTuile4(D); return suiteFile(); }
@@ -657,10 +737,15 @@ function fxA(cls, x, y, ms, txt, css) { if (txt && /reacL|paradeL|dgN|pcF/.test(
 function arcEclair(a, b) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'fxA eclair'); s.style.cssText = 'left:0;top:0;width:100vw;height:100vh;position:fixed';
   const pts = [a]; for (let i = 1; i < 5; i++) pts.push([a[0] + (b[0] - a[0]) * i / 5 + (Math.random() - .5) * 18, a[1] + (b[1] - a[1]) * i / 5 + (Math.random() - .5) * 18]); pts.push(b);
   s.innerHTML = `<polyline points="${pts.map(p => p.join(',')).join(' ')}"/>`; document.body.appendChild(s); setTimeout(() => s.remove(), 380); }
+// LOT A : le MOMENT FORT (la chute d'un boss) : la scène s'arrête, son portrait en grand
+function momentFort(img, e, titre, sous) { const n = document.createElement('div'); n.className = 'momentF';
+  n.innerHTML = `${img ? `<img src="${img}" alt="">` : `<span class="fe">${e}</span>`}<b>${titre}</b>${sous ? `<small>${sous}</small>` : ''}`; document.body.appendChild(n);
+  document.body.classList.add('ralenti'); setTimeout(() => document.body.classList.remove('ralenti'), 2400); setTimeout(() => n.remove(), 2700);
+  son('victoire'); if (navigator.vibrate) try { navigator.vibrate([60, 60, 120]); } catch (er) {} }
 function joue(fx, fin) {
   if (!fx.length || CALME) return fin();
   anim = true; let t = 0; const n = fx.length, pas = n > 140 ? .45 : n > 70 ? .7 : 1;
-  const at = (ms, f) => setTimeout(() => { try { f(); } catch (e) {} }, t), wait = ms => { t += ms * pas; };
+  const at = (ms, f) => setTimeout(() => { try { f(); } catch (e) {} }, t), wait = ms => { t += ms * pas; }, waitFixe = ms => { t += ms; };
   for (const f of fx) {
     const m = f.id != null ? elM(f.id) : null, pm = m ? centre(m) : null;
     if (f.t === 'tir') { const to = elT(f.c); if (to && pm) { const p0 = centre(to); at(0, () => { vol(p0[0], p0[1], pm[0], pm[1], 180, COUL4[f.v] || COUL4[6]); to.classList.add('tire'); if (!f.pouv) son('tir'); }); wait(f.pouv ? 40 : 110); } }
@@ -670,7 +755,13 @@ function joue(fx, fin) {
     else if (f.t === 'lacet') { if (pm) at(0, () => fxA('reacL', pm[0], pm[1] - 22, 1100, '🌀 tourne en rond', '--rc:#e8b96a;font-size:.8em')); wait(60); }
     else if (f.t === 'pasReac') { if (pm) at(0, () => fxA('reacL', pm[0], pm[1] - 30, 1500, f.txt, '--rc:#8a7ec4;font-size:.7em')); wait(160); }
     else if (f.t === 'resiste') { if (pm) at(0, () => fxA('reacL', pm[0], pm[1] - 22, 900, `${f.e} résiste`, '--rc:#6d6690;font-size:.75em')); wait(40); }
-    else if (f.t === 'mort') { if (m) at(0, () => { m.classList.add('meurt'); son('tombe'); }); if (f.boss) { at(0, () => { document.body.classList.add('ralenti'); fxA('ralentiV', 0, 0, 2500); gros('🏆 Le boss tombe !', '#ffd76b'); son('victoire'); }); wait(1600); at(0, () => document.body.classList.remove('ralenti')); } wait(60); }
+    else if (f.t === 'mort') { if (m) at(0, () => { m.classList.add('meurt'); son('tombe'); });
+      // LOT A (l'utilisateur : « jamais vu le ralenti ») : le coup qui tue un boss ARRÊTE la scène 2,6 s : flash, son portrait qui tourne et s'éteint, en grand
+      if (f.boss) { const B = MONSTRES4[f.mt] || {}; at(0, () => momentFort(IMG_D[f.mt], B.e || '🏆', B.fleau ? '☄ LE FLÉAU EST ABATTU !' : `💥 ${B.n || 'Le boss'} tombe !`, B.fleau ? 'Il reviendra plus fort à la prochaine vague…' : 'Une relique t’attend.')); waitFixe(2700); } wait(60); }
+    else if (f.t === 'eveil') { const to = elT(f.c); at(0, () => { gros(`🌟 Éveil ! (+25 %)`, '#ffd76b'); son('rune'); if (to) to.classList.add('tire'); if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (e) {} }); waitFixe(900); }
+    else if (f.t === 'paire') { const to = elT(f.c); if (to) at(0, () => { fxA('reacL', centre(to)[0], centre(to)[1] - 20, 1200, '🎲🎲 +2 niveaux', '--rc:#c084fc;font-size:1.1em'); son('rune'); }); wait(350); }
+    else if (f.t === 'fusion') { const to = elT(f.c); if (to) at(0, () => { fxA('reacL', centre(to)[0], centre(to)[1] - 20, 1200, '🔗 Fusion !', '--rc:#7dffb0;font-size:1.1em'); son('rune'); }); wait(350); }
+    else if (f.t === 'salve') { at(0, () => { gros(`✨ Salve ! ${f.n} pouvoir${f.n > 1 ? 's' : ''}`, '#ffd76b'); }); waitFixe(500); }
     else if (f.t === 'reaction') { const R = REACT4[f.k], cl = { vapeur:'#bfe0ff', electro:'#8ad8ff', nuage:'#7dff6a', cristaux:'#9fd8ff' }[f.k];
       at(0, () => { if (pm) { if (f.k === 'cristaux') for (let i = 0; i < 9; i++) { const e = fxA('reacF cristaux', pm[0], pm[1], 700); const a = i / 9 * 6.28; e.animate([{ transform:'translate(-50%,-50%) scale(1)' }, { transform:`translate(${Math.cos(a) * 50 - 6}px, ${Math.sin(a) * 50 - 6}px) rotate(200deg) scale(.4)`, opacity:0 }], { duration:650 }); }
           else fxA('reacF ' + f.k, pm[0], pm[1], 1000); fxA('reacL', pm[0], pm[1] - 26, 1300, `💥 ${R.e} ${R.n} !${f.faible ? ' ×2' : ''}`, `--rc:${cl};font-size:1.25em`); }
@@ -693,44 +784,62 @@ function joue(fx, fin) {
   setTimeout(() => { anim = false; fin(); }, t + 250);
 }
 
-// ---------------------------------------------------------------- la fin
+// ---------------------------------------------------------------- la fin (LOT A : tous les branchements de la Défense d'avant)
 function finPartie() {
-  if (!D || !D.fini || fen.innerHTML.includes('finV4')) return; const g = D.fini === 'gagne', s = D.stats, sc = score4(D);
-  try { const r = JSON.parse(localStorage.getItem(REC4) || '[]'); r.unshift({ h:D.heros, gagne:g, sf:D.sansFin, vague:D.vague, score:sc, d:Date.now() }); localStorage.setItem(REC4, JSON.stringify(r.slice(0, 40)));
-    if (D.sansFin) { const b = JSON.parse(localStorage.getItem(SF4) || '{}'); if ((b.vague || 0) < D.vague) localStorage.setItem(SF4, JSON.stringify({ vague:D.vague, h:D.heros })); } } catch (e) {}
-  try { localStorage.removeItem(CLE4); } catch (e) {}
+  if (!D || !D.fini || fen.innerHTML.includes('finV4')) return; const g = D.fini === 'gagne', s = D.stats, sc = score4(D), prem = !D.enregistre;
+  let jourNouveau = false, e = [false, false, false];
+  if (prem && !D.entr) { D.enregistre = true;
+    try { const r = JSON.parse(localStorage.getItem(REC_D) || '[]'); r.push({ heros:D.heros, av:D.av || null, gagne:g, porte:D.porte, score:g ? sc : 0, vague:D.vague, v4:true, quand:new Date().toISOString() }); localStorage.setItem(REC_D, JSON.stringify(r.slice(-50))); } catch (x) {}
+    try { const r = JSON.parse(localStorage.getItem(REC4) || '[]'); r.unshift({ h:D.heros, gagne:g, sf:D.sansFin, vague:D.vague, score:sc, d:Date.now() }); localStorage.setItem(REC4, JSON.stringify(r.slice(0, 40))); } catch (x) {}
+    if (D.sansFin) { try { const b = JSON.parse(localStorage.getItem(SF_D) || '{}'); if ((b.vague || 0) < D.vague) localStorage.setItem(SF_D, JSON.stringify({ vague:D.vague, heros:D.heros })); } catch (x) {}
+      try { const P = lesPoints4(), L = P[cleH()]; if (L) { L.forEach(x => { if (x.vague <= D.vague) x.maxV = Math.max(x.maxV || 0, D.vague); }); localStorage.setItem(CLE_POINTS4, JSON.stringify(P)); } } catch (x) {} }
+    // la récompense de FIN (le Titan, comme un boss) : × le palier, × 2 pour le coffre du jour (paliers.js)
+    if (g && D.gain && !D.sansFin && typeof guildeEvt === 'function' && typeof Paliers !== 'undefined') try { guildeEvt('boss', 1, Object.assign({ heros:D.av || D.heros, voie:D.heros }, Paliers.info(D.gain, true))); } catch (x) {}
+    if (typeof guildeEvt === 'function') try { guildeEvt('defense4', 1); } catch (x) {} // une partie jouée (le bingo du mois : « Joue 2 parties de la Défense »)
+    if (typeof guildeJournal === 'function') try { guildeJournal(D.sansFin ? 'defense-sansfin' : 'defense', { heros:D.heros, resultat:D.fini, vague:D.vague, score:sc, stats:s, resume:{ vague:D.vague, porte:D.porte, porteMax:D.porteMax, score:sc, palier:D.palier || null, jour:D.jourD || null }, journal:(D.jc && D.jc.length ? D.jc : [...D.log].reverse()) }); } catch (x) {}
+  }
+  if (!D.sansFin && !D.entr) { e = etoiles4(D); if (g) { try { const E = JSON.parse(localStorage.getItem(ETO_CLE) || '{}'), n = e.filter(Boolean).length; if (!E[jourCle()] || E[jourCle()] < n) { E[jourCle()] = n; localStorage.setItem(ETO_CLE, JSON.stringify(E)); } } catch (x) {} } }
+  if (prem && D.jourD) { if (typeof amisJourGarde === 'function') try { jourNouveau = amisJourGarde('defense', D.jourD, sc, e.filter(Boolean).length); } catch (x) {}
+    try { const J = JSON.parse(localStorage.getItem(JOUR_CLE_D) || '{}'), x = J[D.jourD] || { best:0, essais:0, e:0 }; x.essais++; if (sc > x.best) x.best = sc; x.e = Math.max(x.e || 0, e.filter(Boolean).length); J[D.jourD] = x; Object.keys(J).sort().slice(0, -14).forEach(k => delete J[k]); localStorage.setItem(JOUR_CLE_D, JSON.stringify(J)); } catch (x) {} }
+  try { if (!D.entr) localStorage.removeItem(CLE4); } catch (x) {}
   son(g ? 'victoire' : 'defaite');
+  const pts = !g && D.sansFin ? (lesPoints4()[cleH()] || []) : [];
   fen.innerHTML = `<div class="fenetre finV4"><div><h2>${g ? '🏆 La porte a tenu !' : D.sansFin ? `♾ Tenu jusqu’à la vague ${D.vague}` : '💥 La porte est tombée…'}</h2>
-    <p>Score <b style="color:var(--or)">${sc}</b> · porte ${D.porte}/${D.porteMax}</p>
+    <p>Score <b style="color:var(--or)">${sc}</b> · porte ${D.porte}/${D.porteMax} · monstres abattus ${D.kills}</p>
+    ${!D.sansFin && !D.entr ? `<div class="etoiles">${e.map(x => `<span class="${x ? 'on' : ''}">★</span>`).join('')}</div><p class="doux" style="text-align:center;font-size:.85em">★ la victoire · ★ la porte à 15 PV ou plus · ★ le défi du jour : ${defiDuJour4().n}</p>` : ''}
+    ${D.gain && typeof Paliers !== 'undefined' && !D.sansFin ? Paliers.texteFin(D.gain) : ''}
+    ${D.jourD ? `<p style="text-align:center">🗓️ Défi du jour · <b>score ${sc}</b>${jourNouveau ? ' · meilleur score du jour !' : ''}</p>${typeof amisJourListe === 'function' ? amisJourListe('defense', D.jourD) : ''}` : ''}
     <div class="stat4"><span>♨ Vapeurs <b>${s.reactions.vapeur}</b></span><span>⚡ Électrocutions <b>${s.reactions.electro}</b></span><span>☁ Nuages <b>${s.reactions.nuage}</b></span><span>💎 Cristaux <b>${s.reactions.cristaux}</b></span>
-      <span>🔗 Chaîne max <b>×${s.chaineMax}</b></span><span>🎡 Roues <b>${s.roues}</b></span><span>🛡 Parades <b>${s.parades}</b></span><span>👊 Coups subis <b>${s.rates}</b></span><span>✖ Feux croisés <b>${s.feuCroise}</b></span><span>✨ Pouvoirs <b>${s.pouvoirs}</b></span></div>
-    <p class="doux">C’est un ESSAI : dis à Claude ce qui t’a plu ou pas (la roue, les coups annoncés, les ordres, les tuiles). Le journal de la partie est dans ☰.</p>
-    <div class="choixh"><button onclick="fen.innerHTML='';journal()">📜 Journal</button><button onclick="location.href='defense.html'">🏰 La Défense</button><button class="or" onclick="fen.innerHTML='';demarre('${D.av ? 'av:' + D.av : D.heros}', ${D.sansFin})">↻ Rejouer</button></div></div></div>`;
-  if (typeof guildeEvt === 'function') try { guildeEvt('defense4', 1); } catch (e) {} // 30/11 : compte pour le calendrier et le bingo du mois (pas d'XP : c'est un essai)
-  if (typeof guildeJournal === 'function') try { guildeJournal('defense-v4', { heros:D.heros, resultat:D.fini, vague:D.vague, score:sc, stats:s, journal:(D.jc && D.jc.length ? D.jc : [...D.log].reverse()) }); } catch (e) {}
+      <span>🔗 Chaîne max <b>×${s.chaineMax}</b></span><span>🎡 Roues <b>${s.roues}</b></span><span>🛡 Parades <b>${s.parades}</b></span><span>👊 Coups subis <b>${s.rates}</b></span><span>✖ Feux croisés <b>${s.feuCroise}</b></span><span>✨ Salves <b>${s.salves || 0}</b></span><span>🎲🎲 Paires <b>${s.paires || 0}</b></span><span>🔗 Fusions <b>${s.fusions || 0}</b></span></div>
+    ${pts.length ? `<p><b>💾 Repartir d’un point de sauvegarde</b></p><div class="pointsS">${pts.map(x => `<div><button class="go" onclick="location.href='defense-v4.html?point=${encodeURIComponent(cleH())}|${x.id}'">▶ Repartir de la vague ${x.repart || x.vague + 1}<small>boss de la vague ${x.vague} vaincu · porte ${x.porte}/${x.porteMax}</small></button></div>`).join('')}</div>` : ''}
+    <div class="corbin">Moustache : « ${g ? 'Pas mal. La porte est encore là, mon coussin aussi. Tout le monde est content.' : 'Bon. On reconstruit la porte et on recommence ? Moi, je ne porte rien. Je suis un chat.'} »</div>
+    <div class="choixh"><button onclick="fen.innerHTML='';journal()">📜 Journal</button><button onclick="location.href='defense.html'">🏰 La Défense</button>${D.jourD || D.entr ? '' : `<button class="or" onclick="fen.innerHTML='';demarre('${cleH()}', ${D.sansFin}, { palier:${D.palier || 0} })">↻ Rejouer</button>`}</div></div></div>`;
 }
 
 // ---------------------------------------------------------------- le tutoriel de Moustache (la 1re fois) : des bulles, une par une
 const TUTO_B = [
-  'Miaou ! Bienvenue dans la <b>Défense v4</b>, version d’essai. Ici, on ne tape pas juste plus fort : on prépare des <b>combos</b>.',
-  'Chaque tour a un <b>élément</b> : ❄ givre (dé 1), ☠ poison (2), 🔥 canon (4), ⚡ foudre (5). Un élément laisse un <b>état</b> sur le monstre : la petite pastille en bas de son portrait.',
-  'Un élément sur le BON état, c’est une <b>réaction</b> : ❄ Gelé + 🔥 feu = <b>♨ Vapeur</b> ! Elle explose autour… et laisse tout le monde 💧 Mouillé.',
-  '💧 Mouillé + ⚡ foudre = <b>Électrocution</b> (la décharge saute de monstre en monstre) → 🔥 Fumant. 🔥 + ☠ = <b>Nuage toxique</b> → ☠ Empoisonné. ☠ + ❄ = <b>Cristaux</b> → ❄ Gelé… et la roue recommence !',
-  'Sur un chemin, les tours tirent de la rangée du HAUT vers celle du BAS. Givre devant, canon au milieu, foudre derrière : trois réactions dans le même tour. La <b>chaîne</b> monte à chaque réaction.',
-  'Astuce : touche un dé. Chaque monstre te dit ce que cet élément lui ferait (« ⚡ = Électrocution »).',
-  'Les gros monstres <b>annoncent leur coup</b> (l’icône rouge, la tour visée en rouge). Gèle-les ❄, électrocute-les ⚡, ou déplace la tour visée : <b>🛡 Parade !</b>',
-  'Chaque dé est habillé de sa tour : tu vois tout de suite à quoi il sert. Au niveau 4, ta tour choisit sa <b>voie</b> ; ensuite une <b>paire</b> de dés de sa face la monte aux niveaux 5, 6 et 7.',
-  'Les pouvoirs de tes tours partent <b>tout seuls</b> au niveau 4. Toi, tu donnes <b>un ordre</b> par tour, au-dessus des dés : celui de ton héros est gratuit, les autres coûtent 1 PC (touche ◆ PC pour voir d’où viennent tes PC). Au pied de chaque chemin : ⚔ ta force et ❤ la vie des monstres. Bonne garde !' ];
+  'Miaou ! Bienvenue à la <b>Défense de la porte</b>. Ici, on ne tape pas juste plus fort : on prépare des <b>combos</b>.',
+  'Chaque dé est habillé de sa tour : ❄ givre (1), ☠ poison (2), 🏹 archers (3), 💣 canon (4), ⚡ foudre (5), 🗼 grande tour (6). Un dé sur une case verte = une tour ; un dé sur une tour de sa face = <b>+1 niveau</b>. Pas de niveau maximum : elle monte toujours.',
+  '<b>Deux dés pareils brillent en violet</b> ? C’est une <b>paire</b> : la tour de leur face s’allume, touche-la : <b>+2 niveaux</b> pour le prix d’un seul.',
+  'Chaque tour a un <b>élément</b>. Un élément laisse un <b>état</b> sur le monstre (la pastille de son portrait). Le bon élément sur le bon état = une <b>réaction</b> : ❄ Gelé + 🔥 = <b>♨ Vapeur</b>, 💧 + ⚡ = <b>Électrocution</b>, 🔥 + ☠ = <b>Nuage toxique</b>, ☠ + ❄ = <b>Cristaux</b>… et la roue recommence.',
+  'Les gros monstres <b>annoncent leur coup</b> (l’icône rouge). Au-dessus d’eux, je te dis ce qui va se passer : <b>🛡 paré</b> (ta fin de tour le gèle ou l’électrocute) ou <b>⚠ il frappera</b> (déplace la tour visée, ou prépare ❄ / ⚡).',
+  'Au niveau 4, une tour choisit sa <b>voie</b> et gagne un <b>pouvoir</b>. Quand ils sont prêts, touche <b>✨ Salve</b> (au-dessus des dés) : tous partent d’un coup, chacun sur sa meilleure cible. Un ✨ touché sur une tour le garde en réserve 🔒.',
+  'Deux tours pareilles du même niveau <b>fusionnent</b>, même loin l’une de l’autre : appuie longtemps sur l’une et lâche-la sur l’autre.',
+  'Un <b>boss toutes les 3 vagues</b> ; s’il touche la porte, elle tombe. Au pied de chaque chemin : ⚔ ta force et ❤ la vie des monstres (vert = le premier tombe). Un ordre par tour au-dessus des dés. Bonne garde !' ];
 function tuto(i) {
   if (localStorage.getItem(TUTO4) && i == null) return; i = i || 0; const b = document.getElementById('bulle4'); if (b) b.remove();
-  if (i >= TUTO_B.length) { try { localStorage.setItem(TUTO4, '1'); } catch (e) {} return; }
+  if (i >= TUTO_B.length) { try { localStorage.setItem(TUTO4, '1'); } catch (e) {} if (D && D.entr && typeof Entrainement !== 'undefined') { let p = false; try { p = Entrainement.termine('defense'); } catch (e) {} dis(p ? '🎓 Entraînement réussi : +100 XP ! Continue la partie, ou quitte avec ☰.' : '🎓 Entraînement fini : continue la partie, ou quitte avec ☰.'); rendu(); } return; }
   document.body.insertAdjacentHTML('beforeend', `<div class="bulle4" id="bulle4"><img src="ui/moustache.webp" alt="Moustache"><div><p>${TUTO_B[i]}</p><div class="bas4"><small>${i + 1}/${TUTO_B.length}</small><span>${i === 0 ? '<button class="passe" onclick="tuto(99)">Passer</button>' : ''}<button onclick="tuto(${i + 1})">${i === TUTO_B.length - 1 ? 'Compris !' : '›'}</button></span></div></div></div>`);
   son('miaou');
 }
 
 // ---------------------------------------------------------------- le départ
 try { GM.musique('duel'); GM.bouton(); } catch (e) {}
-if (Q.get('h')) { const g = enCours(); if (g && Q.get('reprendre') === '1') reprend(); else demarre(Q.get('h'), Q.get('sf') === '1'); }
+if (Q.get('regles') === '1') { app.innerHTML = ''; regles(true); }
+else if (Q.get('point')) { const [k, id] = Q.get('point').split('|'); repartPoint(k, id); }
+else if (Q.get('reprendre') === '1' && enCours()) reprend();
+else if (Q.get('entrainement') === '1') demarre(Q.get('h') || 'maelle', false, { entr:true });
+else if (Q.get('h')) demarre(Q.get('h'), Q.get('sf') === '1', { jour:Q.get('jour') === '1', palier:Q.get('p') });
 else accueil();
 </script>
 </body>

@@ -15,8 +15,8 @@ const MENU_ENVIE = (() => {
 const ENV_J = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
 const envJourLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const envJourUTC = () => new Date().toISOString().slice(0, 10);
-// 22/11 (testeurs) : les noms des défis du jour de la Défense (même liste et même calcul que defense-moteur.js, DEFIS_D)
-const ENV_DEFIS_D = ['Gagner avec 4 tours au plus en même temps', 'Bâtir au moins 4 sortes de tours différentes', 'Poser au moins 4 pièges', 'Aucun dégât pendant la dernière vague', 'Lancer au moins 3 pouvoirs de tour']; // 27/11 : remise à jour sur DEFIS_D
+// 22/11 (testeurs) : les noms des défis du jour de la Défense (même liste et même calcul que defense-v4-moteur.js, DEFIS4 : lot A du 30/11)
+const ENV_DEFIS_D = ['Faire 5 parades', 'Faire tourner la roue des éléments une fois', 'Une chaîne de réactions ×4 ou plus', 'Gagner avec 5 tours au plus en même temps', 'Lancer au moins 3 Salves']; // 30/11 (lot A) : remise à jour sur DEFIS4
 const envDefiD = () => { const d = new Date(); return ENV_DEFIS_D[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % ENV_DEFIS_D.length]; };
 const envIleDuJour = () => ['brulees', 'givre', 'abime'][Math.floor(Date.now() / 864e5) % 3];
 
