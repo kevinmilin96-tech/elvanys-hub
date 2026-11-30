@@ -1,5 +1,9 @@
 [
 {
+"v": "20261130-113202",
+"m": "Défense v4 : le niveau et la force des tours ne se chevauchent plus"
+},
+{
 "v": "20261130-094901",
 "m": "🧪 Défense v4 : gros chiffres, dégâts qui montent toute la partie, dés habillés, ordres au choix, fiche complète des tours, spécialisation jusqu'au niveau 7, et beaucoup de corrections"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261129-090052",
 "m": "Le Forgeron a un point rouge quand son magasin du jour est nouveau ou qu'une forge est possible."
-},
-{
-"v": "20261129-085732",
-"m": "La Défense de la porte a son entraînement avec Moustache ; dans le Rempart, Moustache explique chaque nouveauté au bon moment, et tu peux glisser une tour pour la déplacer ou l'échanger."
 }
 ]

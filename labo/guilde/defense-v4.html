@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-094901"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-113202"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -281,6 +281,8 @@
   .de.habille.sel { transform:translateY(-6px); box-shadow:0 0 10px var(--or), 0 0 0 2px var(--or); }
   .ordres4 button.ordreB { border-color:var(--or); color:#ffe9b0; } .ordres4 button.ligne1 { font-size:.74em; padding:5px 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .ordres4 button.ligne1 b { display:inline; font-size:1.2em; }
   .plateauD .rc .pw { z-index:3; top:auto; bottom:1px; right:2px; font-size:.64em; background:#000b; border-radius:6px; padding:0 3px; white-space:nowrap; }
+  /* 30/11 (l'utilisateur : « au-dessus de 1 000, la force se mélange avec le niveau ») : la sorte + le niveau en haut à gauche, la force centrée en bas */
+  .plateauD .rc .sorte { top:1px; bottom:auto; } .plateauD .rc .pw { left:50%; right:auto; transform:translateX(-50%); bottom:1px; font-size:.7em; }
   .plateauD .mo .pv { position:absolute; bottom:-8px; left:50%; transform:translateX(-50%); z-index:2; background:#000d; border-radius:6px; padding:0 3px; white-space:nowrap; font-size:1.05em; line-height:1.25; }
   .plateauD .mo .etat4 { bottom:auto; top:-8px; left:-8px; }
   .listeO { display:grid; gap:6px; margin:8px 0; } .listeO button { display:grid; grid-template-columns:auto 1fr auto; column-gap:8px; align-items:center; text-align:left; background:#120f1f; color:#fff; border:2px solid #3e3370; border-radius:12px; padding:6px 9px; }
