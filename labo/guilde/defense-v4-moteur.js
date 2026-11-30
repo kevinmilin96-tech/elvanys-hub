@@ -224,7 +224,7 @@ const CARTES4 = {
 
 // ---------------------------------------------------------------- LOT C : le terrain (une tuile de chemin parmi 3 entre deux vagues)
 const TUILES4 = {
-  marais:{ e:'🟦', i:'💧', n:'Marais', d:'Le monstre qui y entre devient Mouillé 💧 (s’il n’a pas déjà un état : le marais n’efface jamais le tien).', groupe:{ n:'Tourbière', d:'3 marais qui se touchent : en plus, ils ralentissent (un pas de moins).' } },
+  marais:{ e:'🟦', i:'💧', n:'Marais', d:'Chaque monstre qui s’y trouve devient Mouillé 💧, à chaque tour, dès qu’il n’a pas d’autre état (le marais n’efface jamais le tien : un monstre gelé reste gelé). Les volants passent au-dessus.', groupe:{ n:'Tourbière', d:'3 marais qui se touchent : en plus, ils ralentissent (un pas de moins).' } },
   lac:{ e:'🧊', i:'❄', n:'Lac gelé', d:'Le monstre qui y entre prend du givre (gel… ou cristaux).', groupe:{ n:'Glacier', d:'3 lacs qui se touchent : le gel dure un tour de plus.' } },
   foret:{ e:'🌲', i:'🌲', n:'Forêt', d:'Le feu qui touche un monstre dans la forêt l’embrase : toute la case prend feu, +50 %.', groupe:{ n:'Forêt ancienne', d:'3 forêts qui se touchent : l’incendie fait deux fois plus mal.' } },
   lacet:{ e:'🌀', i:'🌀', n:'Lacet', d:'Le chemin fait une boucle sur cette case. Un monstre qui y ARRIVE s’arrête net et tourne en rond pendant TOUT le tour suivant (un tour de marche perdu = un tour de tirs de plus). Posé sous un monstre : il tourne dès le prochain tour. Deux lacets au plus par monstre ; les boss et le Fléau passent.', groupe:{ n:'Labyrinthe', d:'3 lacets qui se touchent : il y tourne un tour de plus.' } },
@@ -589,6 +589,12 @@ function avance4(D) {
   }
   // les états s'usent
   D.monstres.forEach(m => { if (m.etat) { m.etatT = (m.etatT || 1) - 1; if (m.etatT <= 0) { m.etat = null; m.dotF = 0; m.dotP = 0; } } });
+  // 30/11 (l'utilisateur : « l'état mouillé ne marche pas, j'ai des monstres sur les marais ») : le marais mouille À CHAQUE TOUR tout monstre
+  // qui se tient dessus (même arrêté, gelé au pas, pris dans un lacet), dès qu'il n'a plus d'état ; sinon on DIT pourquoi il ne prend pas
+  D.monstres.forEach(m => { const T = D.terrain[cleT4(m.row, m.col)]; if (!T || T.k !== 'marais' || m.sous || MONSTRES4[m.t].vol || MONSTRES4[m.t].fleau) return;
+    if (m.immun === 'eau') return fx4(D, { t:'pasReac', id:m.id, txt:'💧 immunisé à l’eau' });
+    if (!m.etat) { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); }
+    else if (m.etat !== 'mouille') fx4(D, { t:'pasReac', id:m.id, txt:`💧 le marais ne prend pas : déjà ${ETATS4[m.etat].e} ${ETATS4[m.etat].n}` }); });
   for (const k of Object.keys(D.nuages)) if (--D.nuages[k].t <= 0) delete D.nuages[k];
 }
 
