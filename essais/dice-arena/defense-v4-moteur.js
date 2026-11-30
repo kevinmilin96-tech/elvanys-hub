@@ -12,7 +12,7 @@
 // Moteur sans dessin : sert à l'écran defense-v4.html et au simulateur ~/perso/dice-arena/outils/simuler-defense-v4.mjs. Utilise donnees.js (HEROS).
 // Tous les noms finissent par 4 (ou commencent par V4) pour ne jamais se mélanger avec la Défense actuelle.
 
-const DEF4 = { porte:20, pcDepart:4, pcTour:2, pcMax:10, relances:2, jaugeMax:8, chemin:4, nivVoie:4, nivPente:1.2, coutPas:3, killsPC:2, coutBatir:1, coutDeplace:1, coutOrdre:1, recharge:3, surcharge:3, ordreH:3,
+const DEF4 = { porte:20, pcDepart:4, pcTour:2, pcMax:10, relances:2, jaugeMax:8, chemin:4, nivVoie:4, nivPente:1.2, coutPas:5, killsPC:2, coutBatir:1, coutDeplace:1, coutOrdre:1, recharge:3, surcharge:3, ordreH:3,
   etatT:2, etoilesMax:2, etoile:.25, ech:100, vieK:20, chaine:.2, chaineMax:5, reliquesMax:6, sfPorte:0, sfEch:1.15, sfVie:.22, sfVieMax:1e9, sfBoss:3, sfFleauPente:1.3, sfDur:20, sfFleau:25, armure:.3 };
 // =============================================================================================== LE TABLEAU DE RÉFÉRENCE (30/11, décision de l'utilisateur)
 // UNE SEULE ÉCHELLE pour la vie des monstres ET pour TOUS les dégâts du joueur (tours, pouvoirs, réactions, ordres, Ultime, cartes, nuages) :
@@ -28,7 +28,7 @@ const BASE_NIV4 = [0, 10, 18, 30, 48, 70, 100, 140];     // niveaux 1 à 7 ; ens
 // Un dé de sa face = +1 niveau ; une PAIRE de dés de sa face = +2 niveaux d'un coup (pour le prix d'un seul) ; au niveau 4 elle choisit sa voie et gagne son pouvoir ;
 // tous les 5 niveaux à partir du 10e, elle s'ÉVEILLE (🌟 +25 % cumulés). Le prix d'un niveau monte doucement : 1 PC aux niveaux 1-2, 2 PC du 3 au 5, 3 PC du 6 au 8…
 const baseNiv4 = n => { n = Math.max(1, n | 0); return n < BASE_NIV4.length ? BASE_NIV4[n] : BASE_NIV4[BASE_NIV4.length - 1] * Math.pow(DEF4.nivPente, n - BASE_NIV4.length + 1); };
-const coutNiv4 = t => DEF4.coutBatir + Math.floor(((t && t.niv) || 0) / DEF4.coutPas);
+const coutNiv4 = t => DEF4.coutBatir + Math.floor(Math.max(0, ((t && t.niv) || 0)) / DEF4.coutPas); // 30/11 (l'utilisateur) : 1 PC jusqu'au niveau 4 (passer au 5), puis +1 PC tous les 5 niveaux
 const eveilDe4 = t => t && t.niv >= 10 ? Math.floor(t.niv / 5) - 1 : 0;
 const NIV_ATTENDU4 = v => v < 6 ? [1, 2, 3, 4, 5, 6][v] : 6 + Math.round((v - 5) * 1.5); // lot A : mesuré chez le bon joueur (sans plafond, les niveaux continuent en sans fin)
 const MUL_MOYEN4 = .83;                                  // la moyenne des 6 sortes de tours
