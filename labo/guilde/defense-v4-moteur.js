@@ -542,6 +542,18 @@ function tirePouvoir4(D, c) {
     if (fait) { t.pretT = D.tour + recharge4(D); D.stats.pouvoirs++; fx4(D, { t:'pouvoir', c, v:t.v }); log4(D, `✨ Pouvoir de ${SORTES4[t.v].n.toLowerCase()} : ${POUV4[t.v].n}.`); }
     return fait;
 }
+// 30/11 soir (l'utilisateur : menu en demi-cercle sur la tour) : lancer UN seul pouvoir, même s'il est en réserve 🔒
+function pouvoirSeul4(D, c) { const t = D.rempart[c]; if (D.fini) return 'Partie finie.'; if (!t) return 'Pas de tour ici.';
+  if (!pouvoirPret4(D, t)) return t.niv < DEF4.nivVoie ? 'Une tour gagne son pouvoir au niveau 4.' : `Pouvoir en recharge : encore ${t.pretT - D.tour} tour(s).`;
+  if (!aCible4(D, c, t)) return 'Pas de cible pour ce pouvoir maintenant : il attend.';
+  fx4(D, { t:'salve', n:1 }); if (!tirePouvoir4(D, c)) return 'Pas de cible pour ce pouvoir maintenant : il attend.'; }
+// ce qui peut faire MONTER une tour maintenant (la flèche verte ⬆) : un dé de sa face, une paire, une fusion, une voie à choisir
+function ameliorations4(D, c) { const t = D.rempart[c], r = { de:null, paire:null, fusion:-1, voie:false }; if (!t || D.fini) return r;
+  r.voie = D.file.some(f => f.type === 'spec' && f.tid === t.id);
+  if (lances4(D)) { r.de = libres4(D).find(d => !d.gele && d.v === t.v && D.pc >= coutNiv4(t)) || null;
+    const P = paires4(D).find(x => x.v === t.v); if (P && D.pc >= coutNiv4(t)) r.paire = P; }
+  r.fusion = D.rempart.findIndex((x, k) => x && k !== c && x.v === t.v && x.niv === t.niv);
+  r.ok = !!(r.de || r.paire || r.fusion >= 0 || r.voie); return r; }
 function salve4(D) {
   if (D.fini) return 'Partie finie.'; const L = salvePrets4(D); if (!L.length) return 'Aucun pouvoir prêt avec une cible.';
   fx4(D, { t:'salve', n:L.length }); let n = 0; for (const c of L) { if (D.fini) break; if (tirePouvoir4(D, c)) n++; }

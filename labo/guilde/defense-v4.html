@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-150507"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-151424"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -312,6 +312,25 @@
   @keyframes momentF { 0% { background-color:#fff; opacity:1; } 8% { background-color:transparent; } 85% { opacity:1; } 100% { opacity:0; } }
   @keyframes momentI { 0% { transform:scale(1.6); } 25% { transform:scale(1) rotate(-6deg); } 70% { transform:scale(.95) rotate(4deg); filter:grayscale(1) brightness(.6); } 100% { transform:scale(.2) rotate(30deg); opacity:0; } }
   @keyframes momentT { 0% { transform:scale(.3); opacity:0; } 20% { transform:scale(1.25); opacity:1; } 40% { transform:scale(1); } 100% { opacity:1; } }
+  /* 30/11 soir (l'utilisateur : « on touche une tour et un demi-cercle s'ouvre autour d'elle avec 3-4 icônes ; une petite flèche verte quand elle peut monter ») */
+  .rc .fleche4 { position:absolute; right:-8px; top:24%; z-index:5; min-width:19px; height:19px; padding:0 3px; border-radius:10px; background:radial-gradient(circle at 40% 30%, #9dffc0, #1fa85a 70%); border:1px solid #eafff2; color:#fff; font:bold 11px/17px Georgia; text-align:center; text-shadow:0 1px 1px #0a4a24; box-shadow:0 0 8px #3ddc84; pointer-events:none; animation:fleche4 1.3s ease-in-out infinite; }
+  .rc .fleche4 small { font-size:9px; margin-left:1px; } @keyframes fleche4 { 50% { transform:translateY(-3px); box-shadow:0 0 13px #3ddc84; } }
+  .plateauD .rc .pouv4 { left:-8px; top:24%; } .rc .sorte i { font-style:normal; font-size:.75em; margin-left:1px; }
+  .rad4 { position:fixed; inset:0; z-index:20; background:radial-gradient(circle at var(--rx) var(--ry), transparent 0 46px, #0007 120px); animation:rad4F .18s ease-out; }
+  @keyframes rad4F { from { opacity:0; } }
+  .rad4 .anneau { position:fixed; border-radius:50%; border:2px dashed #f3c96b99; transform:translate(-50%, -50%); pointer-events:none; animation:rad4A .2s ease-out; }
+  @keyframes rad4A { from { transform:translate(-50%, -50%) scale(.4); opacity:0; } }
+  .rad4 .ib { position:fixed; width:50px; height:50px; margin:-25px 0 0 -25px; border-radius:50%; padding:0; background:radial-gradient(circle at 40% 30%, #40377a, #15112a 75%); border:2px solid #f3c96b; color:#fff; font-size:21px; line-height:1; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 9px #000d, inset 0 0 7px #f3c96b55; transition:left .2s cubic-bezier(.3,1.4,.6,1), top .2s cubic-bezier(.3,1.4,.6,1), transform .15s, opacity .15s; }
+  .rad4 .ib.loin { opacity:0; transform:scale(.3); }
+  .rad4 .ib i { position:absolute; left:50%; bottom:-9px; transform:translateX(-50%); font:bold 9.5px Georgia; font-style:normal; white-space:nowrap; color:#2b1d0a; background:#f3c96b; border-radius:7px; padding:0 4px; box-shadow:0 1px 3px #000; }
+  .rad4 .ib.vert { border-color:#7dffb0; box-shadow:0 0 10px #3ddc84, inset 0 0 7px #3ddc8466; } .rad4 .ib.vert i { background:#3ddc84; color:#06301a; }
+  .rad4 .ib.info { border-color:#9fd8ff; } .rad4 .ib.info i { background:#9fd8ff; color:#0a2236; }
+  .rad4 .ib.on { transform:scale(1.14); box-shadow:0 0 0 3px #fff, 0 0 16px #f3c96b; }
+  .rad4 .ib.dbl { font-size:14px; letter-spacing:-3px; }
+  .rad4 .info4 { position:fixed; z-index:21; width:min(300px, 92vw); background:#1e1838f7; border:2px solid var(--or); border-radius:14px; padding:8px 11px; box-shadow:0 6px 20px #000c; font-size:.86em; line-height:1.35; animation:rad4F .15s ease-out; }
+  .rad4 .info4 h3 { margin:0 0 3px; color:var(--or); font-size:1.05em; } .rad4 .info4 p { margin:2px 0; } .rad4 .info4 .cout4 { color:#ffe9b0; }
+  .rad4 .info4 .bt4 { display:flex; gap:6px; justify-content:flex-end; margin-top:6px; } .rad4 .info4 button { border-radius:10px; padding:5px 11px; border:1px solid #4b4580; background:#120f1f; color:#fff; }
+  .rad4 .info4 button.or { background:var(--or); color:#2b1d0a; border-color:var(--or); font-weight:bold; } .rad4 .info4 button:disabled { opacity:.4; }
 </style>
 </head>
 <body>
@@ -326,7 +345,7 @@
 <script>window.AMIS_SANS_BOUTON = true; /* lot A : le défi du jour se compare entre amis */</script>
 <script src="amis.js?v=94f2300cdd"></script>
 <script src="entrainement.js?v=824e2ffe6e"></script>
-<script src="defense-v4-moteur.js?v=13dab8b053"></script>
+<script src="defense-v4-moteur.js?v=4a80cd96c8"></script>
 <script>
 // =============================================================================================== LA DÉFENSE DE LA PORTE · l'ÉCRAN (v4 du 29-30/11, devenue « la » Défense au lot A du 30/11)
 // On y arrive par le configurateur de la Défense (defense.html : 6 vagues, Défi du jour, Sans fin ; l'ancienne Défense est gardée de côté là-bas),
@@ -410,8 +429,8 @@ function tourHTML(t, c) {
   const pDe = !mode && selTour < 0 && (sel.length === 0 || (sel.length === 2 && sel[0].v === sel[1].v && sel[0].v === t.v)) && PAIRES.some(P => P.v === t.v) && D.pc >= coutNiv4(t);
   const ts = selTour >= 0 ? D.rempart[selTour] : null, fus = ts && selTour !== c && ts.v === t.v && ts.niv === t.niv;
   const pr = t.niv >= DEF4.nivVoie ? ((t.pretT || 0) <= D.tour ? ((t.garde || D.gardeTout) ? `<span class="pouv4 garde" onclick="event.stopPropagation();gardePouv(${c})">🔒</span>` : `<span class="pouv4 pret" onclick="event.stopPropagation();gardePouv(${c})">✨</span>`) : `<span class="pouv4">${t.pretT - D.tour}</span>`) : '';
-  const S = specDe4(t), ev = eveilDe4(t);
-  return `<div data-tour="1" class="rc ${pDe ? 'paireT' : ''} ${ok || fus ? 'ok4' : ''} ${mode && mode.k === 'deplace' ? 'dep4' : ''} ${selTour === c ? 'sel' : ''} ${vise ? 'vise4' : pareT ? 'pare4' : ''} ${t.surchT === D.tour ? 'surch' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"><img class="canon" src="tours/canon-${D.heros}-${Math.min(3, t.niv)}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${Math.min(3, t.niv)}.webp?v=2'" alt=""><span class="sorte">${SORTES4[t.v].e}<small>${t.niv}</small></span>${t.et ? `<span class="et4">${'★'.repeat(t.et)}</span>` : ''}${ev ? `<span class="eveil4">🌟${ev}</span>` : ''}${S ? `<span class="spec4">🔱</span>` : ''}${pDe ? '<span class="paireB">+2</span>' : ''}${pr}<span class="pw">${fmt4(puissance4(D, c, t))}</span></div>`;
+  const S = specDe4(t), ev = eveilDe4(t), A = ameliorations4(D, c), fl = A.ok ? `<span class="fleche4">⬆${A.paire ? '<small>+2</small>' : ''}</span>` : '';
+  return `<div data-tour="1" class="rc ${pDe ? 'paireT' : ''} ${ok || fus ? 'ok4' : ''} ${mode && mode.k === 'deplace' ? 'dep4' : ''} ${selTour === c ? 'sel' : ''} ${vise ? 'vise4' : pareT ? 'pare4' : ''} ${t.surchT === D.tour ? 'surch' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"><img class="canon" src="tours/canon-${D.heros}-${Math.min(3, t.niv)}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${Math.min(3, t.niv)}.webp?v=2'" alt=""><span class="sorte">${SORTES4[t.v].e}<small>${t.niv}</small>${S ? '<i>🔱</i>' : ''}</span>${t.et ? `<span class="et4">${'★'.repeat(t.et)}</span>` : ''}${ev ? `<span class="eveil4">🌟${ev}</span>` : ''}${fl}${pr}<span class="pw">${fmt4(puissance4(D, c, t))}</span></div>`;
 }
 function caseHTML(r, col) {
   const T = D.terrain[cleT4(r, col)], N = D.nuages[cleT4(r, col)], pl = placeT && placeTuileOk4(D, r, col);
@@ -424,7 +443,7 @@ function bandeHTML() {
   return `<div class="bandeV4" onclick="ficheMeteo()"><span class="meteoT">${me.e} ${me.n}</span>${ms ? `<span class="meteoS">→ ${ms.e}</span>` : ''}<span class="roueM" onclick="event.stopPropagation();roue()">${ROUE4.map(k => `<span class="${D.roue.includes(k) ? 'on' : ''}">${REACT4[k].e}</span>`).join('')}</span>${P.tour && P.tour.length ? `<span>⏭ ${P.tour.map(ic).join('')}</span>` : ''}<span class="rel">${D.reliques.map(k => RELIQUES4[k].e).join('')}</span></div>`;
 }
 function rendu() {
-  if (!D) return accueil();
+  if (!D) return accueil(); fermeRad();
   try { GM.retour(null); } catch (e) {}
   const H = HEROS4[D.heros], ultOk = ultimePret4(D), lan = lances4(D);
   try { PAR = D.fini ? {} : predParades4(D); } catch (e) { PAR = {}; } PAIRES = D.fini ? [] : paires4(D);
@@ -605,7 +624,7 @@ function toucheCase(c) {
     if (ta && ta.v === t.v && ta.niv === t.niv) return confirme('🔗 Fusionner ?', `Les deux tours pareilles (${SORTES4[t.v].e} ${SORTES4[t.v].n.toLowerCase()}, niveau ${t.niv}) deviennent une seule tour niveau ${t.niv + 1}, ici (gratuit). Force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, niv:t.niv + 1 }))}</b>. L’autre case se libère.`, () => agit(() => fusion4(D, a, c)));
     dis('Fusion : il faut une tour pareille, du même niveau.', true); return rendu(); }
   // LA PAIRE (lot A) : deux dés pareils dans la main, une tour de leur face allumée : un toucher suffit
-  const P = (sel.length === 0 || (sel.length === 2 && sel[0].v === sel[1].v)) && t && lances4(D) ? PAIRES.find(x => x.v === t.v) : null;
+  const P = sel.length === 2 && sel[0].v === sel[1].v && t && lances4(D) ? PAIRES.find(x => x.v === t.v) : null;
   if (P) { const ds = sel.length === 2 ? sel.slice() : P.des, cout = coutNiv4(t);
     return confirme(`🎲🎲 Paire de ${t.v} : +2 niveaux ?`, `${SORTES4[t.v].e} ${SORTES4[t.v].n} niveau ${t.niv} → <b>${t.niv + 2}</b>.<br>Force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, niv:t.niv + 2 }))}</b>.${t.niv < DEF4.nivVoie && t.niv + 2 >= DEF4.nivVoie ? '<br>🔱 Au niveau 4 : tu choisis sa voie, et elle gagne son pouvoir (✨ Salve).' : ''}${eveilDe4({ niv:t.niv + 2 }) > eveilDe4(t) ? '<br>🌟 Elle s’éveille : +25 % de plus !' : ''}<br>Les deux dés de ${t.v} sont utilisés. <b>Coût : ${cout} PC</b> (le prix d’un seul niveau ; tu en as ${D.pc}).`,
       () => { sel = []; agit(() => paire4(D, ds, c)); }, t ? `<button onclick="fermer();ficheT(${c})">Sa fiche</button>` : ''); }
@@ -619,7 +638,7 @@ function toucheCase(c) {
         <button ${sOk && D.pc >= DEF4.coutBatir ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'surcharge'))"><span class="be">⚡</span><b>Surcharge (${DEF4.coutBatir} PC)</b><small>${sOk ? 'Elle tire trois fois ce tour, puis 3 tours de recharge.' : `En recharge : encore ${t.surchP - D.tour} tour(s).`}</small></button>
         <button ${eOk && D.pc >= DEF4.coutBatir ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'etoile'))"><span class="be">★</span><b>Étoile (${DEF4.coutBatir} PC)</b><small>${eOk ? `+25 % pour toujours (${t.et || 0}/${DEF4.etoilesMax}).` : 'Deux étoiles au plus.'}</small></button></div><p class="doux">Tu as ${D.pc} PC.</p><div class="choixh"><button onclick="fermer()">Annuler</button></div>`); }
     dis(`Ce dé de ${un.v} ne va pas sur cette ${SORTES4[t.v].n.toLowerCase()} (elle monte avec un ${t.v}).`, true); return rendu(); }
-  if (t) return ficheT(c);
+  if (t) return ouvreRad(c);
   dis('Choisis d’abord un dé.'); rendu();
 }
 function toucheChemin(r, col) {
@@ -643,6 +662,82 @@ function finTour() { sel = []; selTour = -1; mode = null; const v0 = D.vague;
   dis(`Tour ${D.tour} : lance tes dés 🎲. Les coups annoncés sont en rouge.`); joue(fx, () => { notePoint4(); rendu(); if (D.vague !== v0 && !D.fini) annonceVague(); }); }
 // une action du joueur : on la fait, on rejoue ses effets sur l'écran d'avant, puis on redessine
 function agit(f) { D.fx = []; const e = f(); const fx = D.fx.slice(); D.fx = []; if (e) { dis(e, true); son('erreur'); return rendu(); } dis(''); joue(fx, rendu); }
+
+// ---------------------------------------------------------------- 30/11 soir : LE MENU EN DEMI-CERCLE d'une tour (idée de l'utilisateur, « comme dans certains jeux »)
+// Un toucher sur une tour (sans dé choisi) ouvre un arc d'icônes autour d'elle : SEULEMENT ce qu'on peut faire maintenant (4 au plus) + ⓘ la fiche complète.
+// Un toucher sur une icône : une bulle dit ce qu'elle fait et ce qu'elle coûte, puis ✔ Valider. Toucher ailleurs ferme le menu.
+// Les gestes d'avant restent : glisser une tour, toucher un dé puis une tour, deux dés pareils puis une tour.
+let RAD = null;
+function fermeRad() { const e = document.getElementById('rad4'); if (e) e.remove(); RAD = null; }
+function actionsTour4(c) {
+  const t = D.rempart[c], A = ameliorations4(D, c), L = [], cd = coutDeplace4(D), cv = DEF4.coutConv || 2;
+  if (A.voie) L.push({ k:'voie', e:'🔱', tag:'voie', vert:1 });
+  if (A.paire) L.push({ k:'paire', e:'🎲🎲', tag:'+2', vert:1, dbl:1 });
+  if (A.de) L.push({ k:'monte', e:'⬆', tag:`+1 · ${coutNiv4(t)} PC`, vert:1 });
+  if (A.fusion >= 0) L.push({ k:'fusion', e:'🔗', tag:'+1', vert:1 });
+  if (pouvoirPret4(D, t)) L.push({ k:'pouv', e:t.garde || D.gardeTout ? '🔒' : '✨', tag:t.garde || D.gardeTout ? 'réserve' : 'prêt' });
+  if (D.pc >= cd) L.push({ k:'dep', e:'🧭', tag:cd ? cd + ' PC' : 'gratuit' });
+  if (D.pc >= cv) L.push({ k:'conv', e:'🔄', tag:cv + ' PC' });
+  L.push({ k:'demol', e:'🔨', tag:'+1 PC' });
+  return [...L.slice(0, 4), { k:'info', e:'ⓘ', tag:'fiche', info:1 }];
+}
+function ouvreRad(c) {
+  if (anim || !D || D.fini || !D.rempart[c]) return; fermeRad(); sel = []; selTour = -1;
+  const el = elT(c); if (!el) return; const [cx, cy] = centre(el), W = innerWidth, H = innerHeight, R = 74, L = actionsTour4(c), n = L.length;
+  // vers le haut, sauf s'il n'y a pas la place (alors vers le bas) ; pour une tour du bord, l'arc glisse un peu vers le milieu pour rester dans l'écran
+  const haut = cy - R - 40 > 8, base = haut ? -90 : 90, ax = Math.max(R + 28, Math.min(W - R - 28, cx));
+  const span = Math.min(160, (n - 1) * 44), pos = L.map((a, i) => { const ang = (base + (haut ? 1 : -1) * (-span / 2 + (n > 1 ? span * i / (n - 1) : 0))) * Math.PI / 180;
+    return [Math.max(28, Math.min(W - 28, ax + R * Math.cos(ang))), Math.max(30, Math.min(H - 30, cy + R * Math.sin(ang)))]; });
+  RAD = { c, L, haut, cx, cy, R };
+  const d = document.createElement('div'); d.id = 'rad4'; d.className = 'rad4'; d.style.setProperty('--rx', cx + 'px'); d.style.setProperty('--ry', cy + 'px');
+  d.onclick = e => { if (e.target === d) fermeRad(); };
+  d.innerHTML = `<div class="anneau" style="left:${cx}px;top:${cy}px;width:${R * 2}px;height:${R * 2}px"></div>` + L.map((a, i) => `<button class="ib loin ${a.vert ? 'vert' : ''} ${a.info ? 'info' : ''} ${a.dbl ? 'dbl' : ''}" data-k="${a.k}" style="left:${cx}px;top:${cy}px" onclick="radChoix('${a.k}')">${a.e}<i>${a.tag}</i></button>`).join('');
+  document.body.appendChild(d); son('choisir');
+  requestAnimationFrame(() => requestAnimationFrame(() => d.querySelectorAll('.ib').forEach((b, i) => { b.classList.remove('loin'); b.style.left = pos[i][0] + 'px'; b.style.top = pos[i][1] + 'px'; })));
+}
+// la bulle d'une icône : ce qu'elle fait, ce qu'elle coûte, et ✔ Valider
+function radChoix(k) {
+  if (!RAD || !D) return; const c = RAD.c, t = D.rempart[c]; if (!t) return fermeRad();
+  if (k === 'info') { fermeRad(); return ficheT(c); }
+  const d = document.getElementById('rad4'); d.querySelectorAll('.ib').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const A = ameliorations4(D, c), S = SORTES4[t.v], nom = S.n.toLowerCase(), F = n => fmt4(puissance4(D, c, { ...t, niv:n })), cout = coutNiv4(t), pcT = `tu en as ${D.pc}`;
+  const notes = n => `${t.niv < DEF4.nivVoie && n >= DEF4.nivVoie ? '<p>🔱 Au niveau 4 : elle choisit sa voie et gagne son pouvoir.</p>' : ''}${eveilDe4({ niv:n }) > eveilDe4(t) ? '<p>🌟 Elle s’éveille : +25 % de plus !</p>' : ''}`;
+  let h = '', ok = null, lib = '✔ Valider', plus = '';
+  if (k === 'monte') { const de = A.de;
+    h = `<h3>⬆ Monter au niveau ${t.niv + 1}</h3><p>Force ${F(t.niv)} → <b>${F(t.niv + 1)}</b></p>${notes(t.niv + 1)}<p class="cout4">Un dé de ${t.v} de ta main · <b>${cout}&nbsp;PC</b> (${pcT}).</p>${t.niv >= DEF4.nivVoie ? '<p class="doux">⚡ Surcharge ou ★ étoile : touche le dé, puis la tour.</p>' : ''}`;
+    ok = () => { sel = []; agit(() => batir4(D, de, c)); }; }
+  else if (k === 'paire') { const P = A.paire;
+    h = `<h3>🎲🎲 Paire de ${t.v} : +2 niveaux</h3><p>Niveau ${t.niv} → <b>${t.niv + 2}</b> · force ${F(t.niv)} → <b>${F(t.niv + 2)}</b></p>${notes(t.niv + 2)}<p class="cout4">Les deux dés de ${t.v} · <b>${cout}&nbsp;PC</b>, le prix d’un seul niveau (${pcT}).</p>`;
+    ok = () => { sel = []; agit(() => paire4(D, P.des, c)); }; }
+  else if (k === 'fusion') { const autres = D.rempart.map((x, i) => x && i !== c && x.v === t.v && x.niv === t.niv ? i : -1).filter(i => i >= 0);
+    h = `<h3>🔗 Fusionner</h3><p>Avec ${autres.length > 1 ? `une des ${autres.length} autres ${nom}s` : `l’autre ${nom}`} niveau ${t.niv} : une seule tour <b>niveau ${t.niv + 1}</b>, ici. Force ${F(t.niv)} → <b>${F(t.niv + 1)}</b>.</p>${notes(t.niv + 1)}<p class="cout4">Gratuit. L’autre case se libère.</p>`;
+    ok = autres.length === 1 ? () => agit(() => fusion4(D, autres[0], c)) : () => { selTour = c; dis(`Touche la ${nom} niveau ${t.niv} qui fusionne avec celle-ci.`); rendu(); };
+    if (autres.length > 1) lib = '✔ Choisir l’autre'; }
+  else if (k === 'voie') { const Sp = SPECS4[t.v];
+    h = `<h3>🔱 Choisir sa voie</h3><p>${Sp.a.n} ou ${Sp.b.n} : c’est définitif. Son pouvoir « ${POUV4[t.v].n} » partira avec la ✨ Salve.</p><p class="cout4">Gratuit.</p>`;
+    ok = () => { fermer(); }; }
+  else if (k === 'pouv') { const P = POUV4[t.v], g = t.garde || D.gardeTout, cible = aCible4(D, c, t);
+    h = `<h3>✨ ${P.n}</h3><p>${P.d}</p><p>${g ? '🔒 En réserve : la Salve le laisse prêt.' : 'Prêt : il partira à ta prochaine ✨ Salve.'} Tu peux aussi le lancer tout seul maintenant${cible ? '' : ' <span class="doux">(pas de cible pour l’instant)</span>'}.</p><p class="cout4">Gratuit · puis ${recharge4(D)} tours de recharge.</p>`;
+    lib = '✨ Lancer seul'; ok = cible ? () => { son('ultime'); agit(() => pouvoirSeul4(D, c)); } : null;
+    plus = D.gardeTout ? '' : `<button onclick="fermeRad();gardePouv(${c})">${g ? '✨ Relâcher' : '🔒 En réserve'}</button>`; }
+  else if (k === 'dep') { const cd = coutDeplace4(D);
+    h = `<h3>🧭 Déplacer</h3><p>Touche ensuite une case du rempart : vide = elle y va ; une autre tour = elles s’échangent.${D.monstres.some(m => m.intent && m.intent.c === c) ? ' 🛡 Si elle quitte son chemin, le coup annoncé tombe dans le vide.' : ''}</p><p class="cout4">${cd ? `<b>${cd}&nbsp;PC</b> (${pcT})` : 'Gratuit (le 1er déplacement du tour)'}.</p>`;
+    ok = () => { mode = { k:'deplace', c }; dis(`Touche la case où la poser (${cd ? cd + ' PC' : 'gratuit'}).`); rendu(); }; }
+  else if (k === 'conv') { const cv = DEF4.coutConv || 2;
+    h = `<h3>🔄 Convertir</h3><p>Elle devient une autre sorte et garde son niveau${t.niv > 4 ? ' (ramené à 4)' : ''} ; elle perd sa voie et ses étoiles.</p><p class="cout4"><b>${cv}&nbsp;PC</b> (${pcT}). Tu choisis la sorte juste après.</p>`;
+    lib = '✔ Choisir la sorte'; ok = () => choixConvertir(c); }
+  else if (k === 'demol') {
+    h = `<h3>🔨 Démolir</h3><p>${S.e} ${S.n} niveau ${t.niv} disparaît, sa case se libère. Ses niveaux${t.spec ? ', sa voie' : ''} et ses étoiles sont perdus.</p><p class="cout4">Tu récupères <b>1&nbsp;PC</b>.</p>`;
+    ok = () => agit(() => demolir4(D, c)); }
+  window.__radOk = () => { fermeRad(); if (ok) ok(); };
+  let b = d.querySelector('.info4'); if (b) b.remove();
+  d.insertAdjacentHTML('beforeend', `<div class="info4" onclick="event.stopPropagation()">${h}<div class="bt4"><button onclick="fermeRad()">Annuler</button>${plus}<button class="or" ${ok ? '' : 'disabled'} onclick="__radOk()">${lib}</button></div></div>`);
+  b = d.querySelector('.info4'); const W = innerWidth, Hh = innerHeight, bw = b.offsetWidth, bh = b.offsetHeight;
+  const ys = [...d.querySelectorAll('.ib')].map(x => parseFloat(x.style.top)), haut = Math.min(RAD.cy - RAD.R, ...ys) - 34, bas = Math.max(RAD.cy + RAD.R, ...ys) + 34;
+  let top = RAD.haut ? haut - bh : bas; if (top < 6) top = RAD.haut ? bas : haut - bh; if (top + bh > Hh - 6) top = Math.max(6, Hh - 6 - bh);
+  b.style.left = Math.max(6, Math.min(W - bw - 6, RAD.cx - bw / 2)) + 'px'; b.style.top = Math.max(6, top) + 'px';
+  son('choisir');
+}
 
 // ---------------------------------------------------------------- les fiches
 function ficheM(id) {
@@ -697,11 +792,12 @@ function regles(page) {
   <ul style="padding-left:1.1em;margin:.3em 0">
   <li><b>Bâtir</b> (1 PC) : un dé, puis une case verte : ${Object.entries(SORTES4).map(([v, S]) => `${S.e} ${v} ${S.n.toLowerCase()}`).join(' · ')}.</li>
   <li><b>Monter, sans maximum</b> : un dé de sa face sur la tour = +1 niveau. Le prix monte doucement : 1 PC pour monter une tour de niveau 1 ou 2, 2 PC de 3 à 5, 3 PC de 6 à 8… Tous les 5 niveaux à partir du 10e, la tour <b>s’éveille</b> (🌟 +25 %, cumulés).</li>
-  <li><b>🎲🎲 La paire</b> : deux dés pareils brillent en violet et la tour de leur face s’allume ; touche-la : <b>+2 niveaux pour le prix d’un</b>.</li>
+  <li><b>Touche une tour</b> : un <b>demi-cercle d’icônes</b> s’ouvre autour d’elle, seulement ce que tu peux faire maintenant (⬆ monter, 🎲🎲 paire, 🔗 fusionner, ✨ pouvoir, 🧭 déplacer…) ; touche une icône : elle dit ce qu’elle fait et ce qu’elle coûte, puis ✔ Valider. ⓘ = sa fiche complète. Une <b>flèche verte ⬆</b> sur une tour = elle peut monter maintenant.</li>
+  <li><b>🎲🎲 La paire</b> : deux dés pareils brillent en violet et la tour de leur face s’allume ; touche-la, puis 🎲🎲 : <b>+2 niveaux pour le prix d’un</b>.</li>
   <li><b>🔱 Au niveau 4</b> : la tour choisit sa voie (définitif) et gagne son <b>pouvoir</b>. Un dé de sa face peut aussi faire une ⚡ <b>Surcharge</b> (3 tirs ce tour, puis 3 tours de recharge) ou une ★ <b>étoile</b> (+25 %, 2 au plus).</li>
   <li><b>✨ La Salve</b> : un toucher lance tous les pouvoirs prêts, chacun sur sa meilleure cible (puis ${DEF4.recharge} tours de recharge). Un pouvoir sans cible ne part pas ; touche le ✨ d’une tour pour le garder en réserve 🔒.</li>
   <li><b>🔗 Fusion</b> : deux tours pareilles du même niveau, <b>n’importe où</b> sur le rempart : appuie longtemps sur l’une, lâche-la sur l’autre (gratuit) : une seule tour, un niveau de plus.</li>
-  <li><b>Déplacer / échanger</b> (glisser) : le 1er du tour gratuit, ensuite ${DEF4.coutDeplace} PC. <b>Convertir</b> (${DEF4.coutConv || 2} PC), <b>démolir</b> (+1 PC) : dans la fiche de la tour.</li>
+  <li><b>Déplacer / échanger</b> (glisser) : le 1er du tour gratuit, ensuite ${DEF4.coutDeplace} PC. <b>Convertir</b> (${DEF4.coutConv || 2} PC), <b>démolir</b> (+1 PC) : dans le demi-cercle ou la fiche de la tour.</li>
   <li><b>📣 Un ordre par tour</b> : celui de ton héros est gratuit (un tour sur trois), les autres coûtent ${DEF4.coutOrdre} PC.</li>
   <li><b>◆ PC</b> : ${DEF4.pcDepart} au départ, +${DEF4.pcTour} par tour, +1 par dé vendu (les dés pas utilisés sont vendus à la fin du tour), +1 tous les ${DEF4.killsPC} monstres abattus, les parades, la roue ; ${DEF4.pcMax} au plus.</li></ul>
   <p><b>🎡 La roue des éléments</b> : ❄ Gelé + 🔥 = ♨ Vapeur → 💧 Mouillé + ⚡ = Électrocution → 🔥 Fumant + ☠ = Nuage toxique → ☠ Empoisonné + ❄ = Cristaux → ❄ Gelé… Les réactions retirent un % de la vie en plus du tir ; plusieurs dans le même tour = la <b>chaîne</b>.</p>
@@ -820,7 +916,8 @@ function finPartie() {
 const TUTO_B = [
   'Miaou ! Bienvenue à la <b>Défense de la porte</b>. Ici, on ne tape pas juste plus fort : on prépare des <b>combos</b>.',
   'Chaque dé est habillé de sa tour : ❄ givre (1), ☠ poison (2), 🏹 archers (3), 💣 canon (4), ⚡ foudre (5), 🗼 grande tour (6). Un dé sur une case verte = une tour ; un dé sur une tour de sa face = <b>+1 niveau</b>. Pas de niveau maximum : elle monte toujours.',
-  '<b>Deux dés pareils brillent en violet</b> ? C’est une <b>paire</b> : la tour de leur face s’allume, touche-la : <b>+2 niveaux</b> pour le prix d’un seul.',
+  '<b>Touche une tour</b> : un <b>demi-cercle d’icônes</b> s’ouvre autour d’elle, avec seulement ce que tu peux faire maintenant. Touche une icône : je te dis ce qu’elle fait et ce qu’elle coûte, puis ✔ Valider. ⓘ, c’est sa fiche complète. Une <b>petite flèche verte ⬆</b> sur une tour ? Elle peut monter tout de suite.',
+  '<b>Deux dés pareils brillent en violet</b> ? C’est une <b>paire</b> : la tour de leur face s’allume, touche-la puis 🎲🎲 : <b>+2 niveaux</b> pour le prix d’un seul.',
   'Chaque tour a un <b>élément</b>. Un élément laisse un <b>état</b> sur le monstre (la pastille de son portrait). Le bon élément sur le bon état = une <b>réaction</b> : ❄ Gelé + 🔥 = <b>♨ Vapeur</b>, 💧 + ⚡ = <b>Électrocution</b>, 🔥 + ☠ = <b>Nuage toxique</b>, ☠ + ❄ = <b>Cristaux</b>… et la roue recommence.',
   'Les gros monstres <b>annoncent leur coup</b> (l’icône rouge). Au-dessus d’eux, je te dis ce qui va se passer : <b>🛡 paré</b> (ta fin de tour le gèle ou l’électrocute) ou <b>⚠ il frappera</b> (déplace la tour visée, ou prépare ❄ / ⚡).',
   'Au niveau 4, une tour choisit sa <b>voie</b> et gagne un <b>pouvoir</b>. Quand ils sont prêts, touche <b>✨ Salve</b> (au-dessus des dés) : tous partent d’un coup, chacun sur sa meilleure cible. Un ✨ touché sur une tour le garde en réserve 🔒.',

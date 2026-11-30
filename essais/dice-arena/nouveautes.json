@@ -1,5 +1,9 @@
 [
 {
+"v": "20261130-151424",
+"m": "Défense : touche une tour, un demi-cercle d'icônes s'ouvre ; une flèche verte montre les tours qu'on peut améliorer"
+},
+{
 "v": "20261130-150507",
 "m": "La nouvelle Défense de la porte : niveaux sans limite, paires de dés qui brillent, Salve, fusion à distance, boss toutes les 3 vagues, parades prévues (l'ancienne reste disponible)"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261129-181008",
 "m": "Les paliers arrivent aussi dans le Rempart, les Expéditions, la Tour et la Chasse ; le Parangon devient la Constellation ; nouvelles quêtes de la semaine à changer une fois ; renouveler la boutique du Forgeron ; et plein de nouvelles images (paliers, cartes du Rempart, objets des Chroniques)."
-},
-{
-"v": "20261129-144126",
-"m": "Crypte, Descente, Fosse et Défense : choisis ton palier ! Les monstres ne suivent plus ton héros, les récompenses grandissent avec le palier, et ta première victoire du jour dans chaque mode rapporte le double."
 }
 ]
