@@ -122,7 +122,7 @@ function parcoursHTML() {
   return `<h2 id="parcours">📊 Mon parcours</h2>
     ${(j => j ? `<p class="aide" style="text-align:center">🗓️ Jours joués : <b>${j}</b>${+localStorage.getItem('guilde-jours-prochain') ? ` · prochain cadeau de fidélité à <b>${localStorage.getItem('guilde-jours-prochain')}</b> jours` : ''}</p>` : '')(+localStorage.getItem('guilde-jours-joues') || 0)}
     ${(() => { if (typeof parTotal !== 'function' || typeof PAR_LIGNES === 'undefined') return ''; const t = parTotal(), C = parCrans(); if (!t) return ''; // 29/11 soir : le Parangon commun au compte
-      return `<p class="aide" style="text-align:center">✦ <b>La Constellation</b> : ${t} étoile${t > 1 ? 's' : ''} (${PAR_LIGNES.filter(L => C[L.k]).map(L => `${L.e} ${L.n} ${C[L.k]}`).join(' · ')}), pour tous tes héros · <a href="pouvoirs.html?retour=profil.html" style="color:#f3c96b">voir</a></p>`; })()}
+      return `<p class="aide" style="text-align:center">✦ <a href="constellation.html#ciel" style="color:inherit"><b>La Constellation</b> ›</a> : ${t} étoile${t > 1 ? 's' : ''} (${PAR_LIGNES.filter(L => C[L.k]).map(L => `${L.e} ${L.n} ${C[L.k]}`).join(' · ')}), pour tous tes héros · <a href="pouvoirs.html?retour=profil.html" style="color:#f3c96b">voir</a></p>`; })()}
     <div class="parc-total"><div><b>${L.length}</b><small>parties</small></div><div><b>${v}</b><small>victoires</small></div><div><b>${p}</b><small>défaites</small></div><div><b>${v + p ? Math.round(100 * v / (v + p)) : 0} %</b><small>réussite</small></div></div>
     ${lignes || '<p class="aide">Pas encore de partie finie : elles arrivent ici, mode par mode.</p>'}
     <p class="aide">Touche un mode pour relire le journal de chaque partie (et le copier pour Claude). Le carnet garde les 60 dernières parties.</p>`;
@@ -166,6 +166,7 @@ function dessine() {
   ${tropheesHTML()}
   <a class="lien" href="mes-heros.html">🏰 Mes héros : niveaux, rangs et équipement ›</a>
   <a class="lien" href="pouvoirs.html?retour=profil.html">🃏 Les pouvoirs des héros ›</a>
+  <a class="lien" href="constellation.html?retour=profil.html#savoir">✦ La Constellation et 📚 le Savoir de la Garde ›</a>
   <a class="lien" href="pantheon.html">🏛 Le Panthéon : Tableau d’honneur et récompenses ›</a>`;
 }
 // ------------------------------------------------------------------ l'atelier du profil

@@ -303,6 +303,14 @@
   .ordresL button b { color:var(--or); } .ordresL button:disabled { opacity:.45; } .ordresL button .e { font-size:22px; flex:none; } .ordresL button .c { margin-left:auto; color:#ffe9b0; white-space:nowrap; font-size:.85em; }
   .salveFx { position:absolute; inset:0; pointer-events:none; z-index:12; background:radial-gradient(circle at 50% 80%, #ffd76b66, transparent 60%); animation:salveF .7s ease-out forwards; } @keyframes salveF { to { opacity:0; } }
   .gains td { padding:1px 6px; } .gains td:last-child { text-align:right; color:#ffe9b0; white-space:nowrap; }
+  /* 📚 lot C (30/11) : le Savoir de la Garde */
+  .case.orR { border:2px dashed #f3c96b !important; box-shadow:inset 0 0 10px #f3c96b55; } .case.orR::after { content:'★'; position:absolute; right:2px; top:0; color:#f3c96b; font-size:.7em; pointer-events:none; }
+  .case.geanteR { z-index:3; } .case.geanteR .tour img.tr { transform:scale(1.4); filter:drop-shadow(0 0 8px #ffd76b) drop-shadow(0 0 3px #fff); } .case.geanteR::before { content:'🏰'; position:absolute; top:-10px; right:-4px; z-index:5; font-size:1em; }
+  .case.geantePartR { background:linear-gradient(160deg, #8a6234aa, #3a2a12aa); border:2px solid #f3c96b; display:flex; align-items:center; justify-content:center; font-size:1.4em; }
+  #sgBarR { position:absolute; left:4px; right:4px; top:4px; z-index:30; display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:center; padding:5px 6px; border-radius:12px; background:#1c1838e8; border:1px solid #f3c96b99; font:13px Georgia, serif; color:#f1ecff; }
+  #sgBarR:empty { display:none; } #sgBarR button { font:bold .95em Georgia, serif; border:0; border-radius:9px; padding:5px 8px; background:#f3c96b; color:#2b1d0a; cursor:pointer; } #sgBarR button.v { background:#2a2346; color:#c9c1ea; border:1px solid #4b4580; }
+  #sgBarR .t { flex:1 1 100%; text-align:center; } #sgBarR button.fou { background:radial-gradient(circle at 30% 30%, #fff6d6, #f3c96b 50%, #c8902f); animation:sgFouR 1.2s ease-in-out infinite; } @keyframes sgFouR { 50% { transform:rotate(-6deg) scale(1.06); } }
+  .de.dore { box-shadow:0 0 0 2px #fff6d6, 0 0 14px #f3c96b !important; } .de.dore::after { content:'🌟'; position:absolute; top:-6px; right:-6px; font-size:.8em; }
 </style>
 </head>
 <body>
@@ -315,6 +323,7 @@
 <script src="heros-etoiles.js?v=f00310dfea"></script>
 <script src="paliers.js?v=78fb34a624"></script>
 <script src="donnees.js?v=911da28260"></script>
+<script src="savoir-garde.js"></script>
 <script src="rempart-moteur.js?v=0ba667e9e6"></script>
 <script src="configurateur.js?v=14f1ab9eb2"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
@@ -384,11 +393,16 @@ const caseXY = i => ({ x:xPx(i % P.NC), y:G.FH + (P.NR - 1 - Math.floor(i / P.NC
 // ---------------------------------------------------------------- l'écran de jeu
 function demarre(niveau, k, heroique, pal, sf) {
   CFG.ferme(); cleH = k; const v = haVoie(k), info = haInfo(k);
+  // 📚 lot C : LE SAVOIR DE LA GARDE (jamais au défi du jour : chances égales) ; en sans fin, choisir sa vague de départ si on a des départs avancés
+  const SV = typeof SAVOIR !== 'undefined' ? SAVOIR.effets('rempart', !!(sf && sf.defi)) : null;
+  if (sf && !sf.defi && !sf.depart && !sf.avanceChoisi && SV && SV.departs.length) return SAVOIR.choix('♾ Où commencer ?', '📚 Le Savoir de la Garde : tu peux sauter des vagues. Les vagues sautées ne rapportent pas de savoir.',
+    [{ v:1, e:'🌊', n:'Vague 1', d:'depuis le début' }, ...SV.departs.map(x => { const B = SAVOIR.DEPARTS.rempart[x]; return { v:x, e:'🚩', n:`Vague ${x}`, d:`${B.tours} tours · ${B.niveaux} niveaux · ${B.energie} ◆` }; })],
+    x => demarre(niveau, k, heroique, pal, Object.assign({}, sf, { avance:x && x > 1 ? x : null, avanceChoisi:true })));
   let f = 1; try { f = typeof forceSuiveuse === 'function' ? forceSuiveuse(info ? info.id : v) : 1; } catch (e) {}
   // 29/11 (lot 3b) : le PALIER choisi règle les monstres ; ton héros garde sa force (tes tours frappent plus fort), les monstres ne le suivent plus
   const avecP = typeof Paliers !== 'undefined'; pal = avecP ? +(pal || Paliers.choisi('rempart')) : 0;
-  if (sf) { pal = 0; const J = sf.defi ? P.defiDuJour() : null; S = P.nouvelleSansFin(v, { force:f, graine:J ? J.graine : undefined, defi:J, depart:sf.depart || null }); } // 30/11 (lot B) : le sans fin et le défi du jour
-  else S = P.nouvelle(v, niveau, { force:f, heroique:!!heroique, palierK:pal || undefined }); S.av = info ? info.id : null; S.palK = pal; if (avecP && !sf) S.gain = Paliers.debut('rempart', pal); sel = null; pause = false; finMontree = false; msgT = '';
+  if (sf) { pal = 0; const J = sf.defi ? P.defiDuJour() : null; S = P.nouvelleSansFin(v, { force:f, graine:J ? J.graine : undefined, defi:J, depart:sf.depart || null, savoir:SV, avance:sf.avance || null, budget:sf.avance ? SAVOIR.DEPARTS.rempart[sf.avance] : null }); } // 30/11 (lot B) : le sans fin et le défi du jour
+  else S = P.nouvelle(v, niveau, { force:f, heroique:!!heroique, palierK:pal || undefined, savoir:SV }); S.av = info ? info.id : null; S.palK = pal; if (avecP && !sf) S.gain = Paliers.debut('rempart', pal); sel = null; pause = false; finMontree = false; msgT = '';
   app.classList.add('jeu');
   const M2 = S.L.monde === 2;
   app.innerHTML = `<div id="haut"><button onclick="quitter()">‹</button><div class="t"><b>${sf ? (sf.defi ? '🗓️ ' : '♾ ') + S.L.n : `${heroique ? "👑 " : ""}${niveau}. ${S.L.n}`}</b><div class="prog" id="progB"><i id="prog" style="width:0"></i></div></div>
@@ -553,9 +567,9 @@ function dessineBas() {
     if (d.or) return `<button class="de plein or ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''}" onclick="choisitDe(${k})">🌟<small>or</small></button>`;
     const pr = D.filter(x => !x.or && x.v === d.v).length > 1; // 29/11 soir : deux dés pareils = une paire possible, on la montre
     const part = pr && sel && sel.t === 'de' && sel.k !== k && S.des[sel.k] && S.des[sel.k].v === d.v; // le dé à toucher ensuite
-    return `<button class="de plein ${S.effets.or > 0 ? 'or' : ''} ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''} ${pr ? 'pairOk' : ''} ${part ? 'partenaire' : ''}" onclick="choisitDe(${k})"><img class="fond" src="${FACE(S.heros, d.v)}" alt=""><img class="tdi" src="tours/${TOUR_IMG[d.v]}.webp?v=2" alt="${P.SORTES[d.v].n}"><small>${P.SORTES[d.v].e}</small>${pr ? '<i class="prB">✨</i>' : ''}</button>`; }).join('');
+    return `<button class="de plein ${d.dore ? 'dore' : ''} ${S.effets.or > 0 ? 'or' : ''} ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''} ${pr ? 'pairOk' : ''} ${part ? 'partenaire' : ''}" onclick="choisitDe(${k})"><img class="fond" src="${FACE(S.heros, d.v)}" alt=""><img class="tdi" src="tours/${TOUR_IMG[d.v]}.webp?v=2" alt="${P.SORTES[d.v].n}"><small>${P.SORTES[d.v].e}</small>${pr ? '<i class="prB">✨</i>' : ''}</button>`; }).join('');
   if (!S.paires && !S.astPaire && P.paires(S).length && S.cases.some(t => t && t.v === P.paires(S)[0].v)) { S.astPaire = 1; banniere('🎲🎲 Une paire : +2 niveaux !', true); dis('🎲🎲 Deux dés pareils brillent en violet, et les tours de leur face s’allument : touche la flèche ⬆+2 d’une tour, elle monte de DEUX niveaux pour le prix d’un.'); }
-  const sigD = JSON.stringify([sel, D.map(d => d.id), S.energie < P.PRIX_DE, S.effets.or > 0]), de = document.getElementById('des');
+  const sigD = JSON.stringify([sel, D.map(d => d.id + (d.dore ? 'd' : '') + d.v), S.energie < P.PRIX_DE, S.effets.or > 0]), de = document.getElementById('des');
   if (de.dataset.sig !== sigD) { de.dataset.sig = sigD; de.innerHTML = so + '<div class="prochain" id="prochain"></div>'; }
   D.forEach(d => { d.neuf = false; });
   document.getElementById('prochain').textContent = D.length >= P.R.desMax ? 'réserve pleine' : `🎲 dans ${Math.ceil(S.deT)} s`;
@@ -667,6 +681,9 @@ function toucheVoie(c) { if (sel && sel.t === 'ordre') { ordreSurChemin(c); retu
 let geste = 0; const marqueGeste = () => { geste = Date.now(); }; const gesteRecent = () => Date.now() - geste < 600;
 function toucheCase(i) { if (gesteRecent()) return;
   if (!S || S.fini) return; const t = S.cases[i]; let e = null;
+  if (S.prep) { if (!t) return choixSorteR(`🚩 Bâtir ici (${S.prep.tours} tour${S.prep.tours > 1 ? 's' : ''} du budget)`, v => { const e2 = P.prepBatir(S, v, i); if (e2) dis(e2, true); else son('tour-batir'); rafraichit(); });
+    if (!t.v) return; const n = S.prep.niveaux; return SAVOIR.choix(`⬆ ${P.SORTES[t.v].e} ${P.SORTES[t.v].n} niveau ${t.niv}`, `Il te reste ${n} niveaux à placer.`, [1, 5, 10, 25].filter(x => x <= n).map(x => ({ v:x, e:'⬆', n:`+${x}`, d:`niveau ${t.niv + x}` })), x => { if (x) { P.prepMonte(S, i, x); son('tour-fusion'); rafraichit(); } }, { non:'Annuler' }); }
+  if (S.veteransA > 0 && !t && !sel) { pause = true; return choixSorteR(`🎖 Tour de vétérans (${S.veteransA})`, v => { pause = false; dernier = performance.now(); const e2 = P.poseVeteran(S, v, i); if (e2) dis(e2, true); else son('tour-batir'); rafraichit(); }); }
   if (sel && (sel.t === 'bowling' || sel.t === 'ordre')) { toucheVoie(i % P.NC); return; }
   if (sel && sel.t === 'fusion') { if (i === sel.i) { sel = null; dis(''); rafraichit(); return; } const e2 = P.fusionner(S, i, sel.i); if (e2) { dis(e2, true); return; } sel = null; son('tour-fusion'); banniere('🔗 Fusion !', true); dis(''); joueFx(); rafraichit(); return; }
   if (sel && sel.t === 'achat') { if (t) { e = 'Cette case est prise : choisis une case verte.'; } else { e = P.batir(S, sel.v, i); if (!e) { son('tour-batir'); dis(''); if (S.energie < P.prixDe(S, sel.v)) sel = null; } } }
@@ -743,7 +760,28 @@ function regles() {
   <li>Toucher une tour : sa fiche (déplacer 1 ◆, démolir). Toucher un monstre : ce qui le contre.</li></ul>
   <h2>Les tours</h2><ul class="liste">${Object.values(P.SORTES).map(x => `<li>${x.e} <b>${x.n}</b> (${x.prix} ◆) : ${x.d}</li>`).join('')}<li>🔮 <b>${P.PUITS.n}</b> (${P.PUITS.prix} ◆) : ${P.PUITS.d}</li></ul>`);
 }
-const rafraichit = () => { majPlateau(); dessineBas(); };
+const rafraichit = () => { majPlateau(); dessineBas(); majSavoir(); };
+// ---------------------------------------------------------------- 📚 LE SAVOIR DE LA GARDE (lot C, 30/11) : la barre, les choix, le dé fou
+function majSavoir() { if (!S) return; const pl = document.getElementById('plateau'); if (!pl) return; let b = document.getElementById('sgBarR'); if (!b) { b = document.createElement('div'); b.id = 'sgBarR'; pl.appendChild(b); }
+  S.cases.forEach((t, i) => { const el = document.getElementById('case' + i); if (!el) return; el.classList.toggle('orR', P.caseOr(S, i)); el.classList.toggle('geanteR', !!(t && t.geante)); el.classList.toggle('geantePartR', i === S.geanteCase); if (i === S.geanteCase && !el.innerHTML) el.innerHTML = '🏰'; });
+  if (S.fini || !S.savoir || !S.savoir.actif) { b.innerHTML = ''; return; } const L = [];
+  if (S.prep) L.push(`<span class="t">🚩 Départ à la vague ${(S.vDepart || 0) + 1} : <b>${S.prep.tours}</b> tours et <b>${S.prep.niveaux}</b> niveaux à placer (le temps est arrêté). Touche une case vide pour bâtir, une tour pour la monter.</span><button onclick="lanceDepartR()">▶ Lancer la vague</button>`);
+  else { if (S.veteransA > 0) L.push(`<span class="t">🎖 ${S.veteransA} tour${S.veteransA > 1 ? 's' : ''} de vétérans offerte${S.veteransA > 1 ? 's' : ''} : touche une case vide.</span>`);
+    if (S.choixMeteo) L.push(`<span>🌦 Vague ${P.numVague(S, S.choixMeteo.iv)} (${Math.ceil(S.choixMeteo.t)} s) :</span>${S.choixMeteo.opts.map(k => `<button onclick="meteoR('${k}')">${P.METEO[k] ? P.METEO[k].e : '☀'}</button>`).join('')}`);
+    if (S.choixPari) L.push(`<span>🐱 Pari « aucun monstre au rempart » (+${P.svR(S, 'pariGain')} ◆) ?</span><button onclick="pariR(true)">Oui</button><button class="v" onclick="pariR(false)">Non</button>`);
+    if (S.pari) L.push('<span>🐱 Pari en cours</span>');
+    if (P.deFouPret(S)) L.push('<button class="fou" onclick="deFouR()">🤪 Dé fou</button>');
+    if (S.faces > 0) L.push(`<button ${sel && sel.t === 'de' ? '' : 'class="v"'} onclick="faceR()">🎯 Face (${S.faces})</button>`); }
+  const h = nbsp(L.join('')); if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; } }
+function choixSorteR(titre, cb) { SAVOIR.choix(titre, '', S.L.sortes.map(v => ({ v, e:P.SORTES[v].e, n:P.SORTES[v].n, img:`tours/${TOUR_IMG[v]}.webp?v=2` })), v => { if (v) cb(v); }, { non:'Annuler' }); }
+function lanceDepartR() { if (!S || !S.prep) return; P.prepFin(S); son('vague'); banniere(`🚩 Vague ${(S.vDepart || 0) + 1} !`); rafraichit(); }
+function meteoR(k) { const e = P.choisirMeteo(S, k); if (e) dis(e, true); else { son('choisir'); banniere(`🌦 Prochaine vague : ${P.METEO[k].e} ${P.METEO[k].n}`, true); } rafraichit(); }
+function pariR(oui) { P.parier(S, oui); if (oui) { son('miaou'); banniere('🐱 Pari tenu !', true); } rafraichit(); }
+function deFouR() { if (!S || !P.deFouPret(S)) return; const face = 1 + Math.floor(Math.random() * 6); pause = true; SAVOIR.lanceDeFou(face, () => { pause = false; dernier = performance.now(); const e = P.deFou(S, face); if (e) dis(e, true); joueFx(); rafraichit(); }); }
+function faceR() { if (!sel || sel.t !== 'de' || !S.des[sel.k]) return dis('🎯 Touche d’abord un dé, puis 🎯 Face.', true); const k = sel.k, d = S.des[k];
+  pause = true; SAVOIR.choix(`🎯 Face au choix (${S.faces})`, `Ce dé de ${d.v} devient…`, S.L.sortes.filter(v => v !== d.v).map(v => ({ v, e:P.SORTES[v].e, n:`${v} · ${P.SORTES[v].n}`, img:`tours/${TOUR_IMG[v]}.webp?v=2` })), v => { pause = false; dernier = performance.now(); if (!v) return; const e = P.changeFace(S, k, v); sel = null; dis(e || `🎯 Le dé est devenu un ${v}.`, !!e); son('choisir'); rafraichit(); }, { non:'Annuler' }); }
+const posMR = id => { const m = S && S.monstres.find(x => x.id === id), pl = document.getElementById('plateau'); if (!m || !pl) return null; const r = pl.getBoundingClientRect(); return { x:r.left + xPx(m.c), y:r.top + yPx(Math.min(m.y, P.HAUT)) }; };
+const posCR = i => { const pl = document.getElementById('plateau'), p = caseXY(i); if (!pl) return null; const r = pl.getBoundingClientRect(); return { x:r.left + p.x, y:r.top + p.y }; };
 // ---------------------------------------------------------------- les animations (événements du moteur)
 function projectile(i, id, v) {
   const pl = document.getElementById('plateau'), el = document.getElementById('m' + id); if (!pl || !el) return;
@@ -771,6 +809,18 @@ function joueFx() {
     if (f.t === 'roue') { banniere('🎡 La roue a tourné ! +5 ◆ et +2 jauge'); son('victoire'); const r = document.getElementById('roueB'); if (r) { r.classList.remove('tourne'); void r.offsetWidth; r.classList.add('tourne'); } try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch (e) {} continue; }
     if (f.t === 'salve') { const pl = document.getElementById('plateau'), z = document.createElement('div'); z.className = 'salveFx'; pl.appendChild(z); setTimeout(() => z.remove(), 720); f.L.forEach((i, j) => setTimeout(() => { const p = caseXY(i); boom(p.x, p.y - 12, '✨'); anneau(p.x, p.y, '#ffd76b', 1.4); }, j * 110)); continue; }
     if (f.t === 'pouvoir') { const p = caseXY(f.i); boom(p.x, p.y - 12, P.SORTES[f.v].e); continue; }
+    // 📚 lot C : le Savoir de la Garde
+    if (f.t === 'deborde') { const q = posMR(f.id); if (performance.now() - (window.__debT || 0) > 900) { window.__debT = performance.now(); SAVOIR.bulle('⚗ Ça déborde !', '#7dffb0'); } if (q) { const pl = document.getElementById('plateau'), r = pl.getBoundingClientRect(); boom(q.x - r.left, q.y - r.top - 20, '🫕' + P.REACT[f.k].e); } continue; }
+    if (f.t === 'geante') { banniere('🏰 LA TOUR GÉANTE !'); son('victoire'); continue; }
+    if (f.t === 'pied') { const a = posCR(f.i), q = posMR(f.id); if (a && q) { SAVOIR.vole('🦶', a, q, 420, 46); setTimeout(() => { const pl = document.getElementById('plateau'); if (pl) { pl.classList.remove('secousse'); void pl.offsetWidth; pl.classList.add('secousse'); } son('porte-frappee'); }, 420); } continue; }
+    if (f.t === 'mini') { const q = posMR(f.id); if (q) SAVOIR.vole('🏹', { x:q.x + (Math.random() - .5) * 120, y:-20 }, q, 380, 28); continue; }
+    if (f.t === 'boulet') { const q = posMR(f.id); if (q) { SAVOIR.vole('🐱', { x:-40, y:innerHeight * .25 }, q, 650, 56); setTimeout(() => banniere('🐱 MIAOUUUU !', true), 640); } continue; }
+    if (f.t === 'envers' || f.t === 'danse') { continue; }
+    if (f.t === 'trampo') { SAVOIR.bulle('🤸 Boing !', '#ffb36a'); continue; }
+    if (f.t === 'pari') { banniere(f.ok ? `🐱 Pari gagné ! +${f.n} ◆` : '🐱 Pari perdu…', true); continue; }
+    if (f.t === 'brise') { SAVOIR.bulle('💥 Brise-Fléau !', '#ffb36a'); continue; }
+    if (f.t === 'defou') { continue; }
+    if (f.t === 'choixMeteo' || f.t === 'choixPari') { son('miaou'); continue; }
     if (f.t === 'ordre') { const O = P.ORDRES[f.k], pl = document.getElementById('plateau'); if (O.col) { const z = document.createElement('div'); z.className = 'souffle'; z.style.left = (xPx(f.c) - G.cw * .45) + 'px'; z.style.width = (G.cw * .9) + 'px'; z.style.height = (G.H - G.RH) + 'px'; pl.appendChild(z); setTimeout(() => z.remove(), 800); boom(xPx(f.c), (G.H - G.RH) * .4, O.e); }
       else pl.animate([{ filter:'brightness(1.4)' }, { filter:'none' }], { duration:450 }); continue; }
     if (f.t === 'bonus') { son('pioche'); continue; } if (f.t === 'bonusPerdu') { dis('🎁 Le bonus de la vague est parti… (touche-le plus vite la prochaine fois)'); continue; }
@@ -951,6 +1001,7 @@ const pairePour = t => t && t.v ? P.paires(S).find(p => p.v === t.v) : null;
 function actionsTour(i) {
   const t = S.cases[i], L = [];
   if (t.puits) return [...(S.energie >= 1 ? [{ k:'dep', e:'↔', tag:'1 ◆' }] : []), { k:'demol', e:'🔨', tag:`+${P.rendDemolir(t)} ◆` }, { k:'info', e:'ⓘ', tag:'fiche', info:1 }];
+  if (P.geantesDe(S, i).length) L.push({ k:'geante', e:'🏰', tag:'géante !', vert:1 });
   if (t.niv >= P.R.nivMax && !t.spe) L.push({ k:'spe', e:'🔱', tag:'voie', vert:1 });
   const pa = pairePour(t); if (pa && S.energie >= P.coutDe(t)) L.push({ k:'paire', e:'🎲🎲', tag:'+2', vert:1, dbl:1 });
   if (deMonte(t) >= 0 && S.energie >= P.coutDe(t)) L.push({ k:'monte', e:'⬆', tag:'+1' + (P.coutDe(t) ? ` · ${P.coutDe(t)} ◆` : ''), vert:1 });
@@ -1015,6 +1066,8 @@ function radChoix(k) {
     ok = () => { const e = P.monterEnergie(S, i, true); if (e) return dis(e, true); son('tour-fusion'); }; }
   else if (k === 'dep') { h = `<h3>↔ Déplacer</h3><p>Touche ensuite une case libre. (Astuce : tu peux aussi la faire glisser du doigt ; sur une tour pareille, elles fusionnent.)</p><p class="cout4"><b>1&nbsp;◆</b> (${eT}).</p>`;
     ok = () => deplace(i); }
+  else if (k === 'geante') { const G2 = P.geantesDe(S, i); h = `<h3>🏰 La tour géante</h3><p>${P.nomTour(t)} et sa voisine fusionnent en une <b>tour géante sur 2 cases</b> : elle tire sur <b>3 chemins</b> à la fois et, toutes les 6 secondes, écrase un monstre d’un grand coup de pied.</p><p class="cout4">📚 Le Savoir de la Garde · une seule fois par partie.</p>`;
+    lib = '🏰 Dresser la géante'; ok = () => { const b2 = G2.sort((x, y) => S.cases[y].niv - S.cases[x].niv)[0]; const e = P.geante(S, i, b2); if (e) return dis(e, true); son('victoire'); }; }
   else if (k === 'demol') { h = `<h3>🔨 Démolir</h3><p>${P.nomTour(t)} disparaît, sa case se libère.</p><p class="cout4">Tu récupères <b>${P.rendDemolir(t)}&nbsp;◆</b>.</p>`;
     ok = () => { P.demolir(S, i); son('vendre'); }; }
   window.__radOk = () => { fermeRad(); if (ok) ok(); joueFx(); rafraichit(); };
@@ -1080,6 +1133,8 @@ function fin() {
   if (g) { if (n < P.NIVEAUX.length && d.max < n + 1) d.max = n + 1;
     const h = ORDRE_HEROS[n]; if (h && !d.heros.includes(h)) { d.heros.push(h); nouvHeros.push(h); } }
   ecrire(d);
+  // 📚 lot C : les points du Savoir de la Garde (grosses vagues tenues, chefs et boss, victoire)
+  let SG = null; try { if (typeof SAVOIR !== 'undefined') SG = SAVOIR.gain({ mode:'rempart', vagues:S.grosses.filter(k => S.vStat[k] && S.vStat[k].fait).length, boss:(S.bossDus || 0) - (S.fleaux || 0), fleaux:S.fleaux || 0, gagne:g, sansFin:false }); } catch (x) {}
   // 29/11 (lot 3b) : × le palier, coffre du jour (1re victoire du jour) et rendements doux, comme les autres modes de récolte
   const GI = S.gain && typeof Paliers !== 'undefined' ? Paliers.info(S.gain, g) : { mult:1 }; if (GI.mult && GI.mult !== 1) { GL.push([`× ${String(Math.round(GI.mult * 100) / 100).replace('.', ',')} (palier, coffre du jour)`, Math.max(1, Math.round(xp * GI.mult)) - xp, Math.round(or * GI.mult) - or]); xp = Math.max(1, Math.round(xp * GI.mult)); or = Math.round(or * GI.mult); }
   try { if (typeof gagneXP === 'function') gagneXP(xp, g ? `Rempart des runes · niveau ${n}` : 'Rempart des runes'); } catch (x) {}
@@ -1103,6 +1158,7 @@ function fin() {
     ${g ? '<p class="doux">★ la victoire · ★★ le rempart à 45 % ou plus · ★★★ à 75 % ou plus.</p>' : '<p class="doux">Astuce : touche un monstre pour savoir ce qui le contre.</p>'}
     ${nouvHeros.map(h => `<p>🎉 <b>${HEROS[h].nom}</b> te rejoint au Rempart${h === 'zephine' && !zOk() ? ' (après le tutoriel du Duel)' : ''} !</p>`).join('')}
     ${g && n === 5 ? '<p>👑 Le premier monde est sauvé ! 🏴‍☠️ <b>La côte des pirates s’ouvre</b> : des voiles noires approchent…</p><p style="display:flex;gap:8px;align-items:center"><img src="portraits/r2-grisebarbe.webp?v=1" alt="" style="width:56px;height:56px;border-radius:50%;border:2px solid #f3c96b;flex:none"><span>Le capitaine Grisebarbe a jeté l’ancre au large… et sous ses navires, quelque chose de bien plus grand remue.</span></p>' : ''}${g && n === 10 ? '<p>🐙 <b>Le Kraken replonge pour de bon</b>, et le capitaine Grisebarbe s’enfuit ! Tu es le <b>Fléau des pirates</b>.</p>' : ''}
+    ${typeof SAVOIR !== 'undefined' ? SAVOIR.finHTML(SG, false) : ''}
     <div class="bts"><button onclick="rejouer()">↺ Rejouer</button>${suiv ? `<button class="go" onclick="suivant()">Niveau ${n + 1} ›</button>` : ''}<button onclick="fen.innerHTML='';accueil()">Retour</button></div>`);
   finHTML = fen.querySelector('.fenetre > div').innerHTML.replace(/^<button class="x"[^>]*>✕<\/button>/, '');
 }
@@ -1124,6 +1180,7 @@ function finSF() {
   if (S.defiJour) { J = lireJour(); et = P.etoilesSF(S); const nv = Math.max(0, et - (J.payees || 0)); if (nv) { xp += 15 * nv; or += 10 * nv; GL.push([`${nv} étoile${nv > 1 ? 's' : ''} du défi du jour`, 15 * nv, 10 * nv]); }
     J.best = Math.max(J.best || 0, vt); J.et = Math.max(J.et || 0, et); J.payees = Math.max(J.payees || 0, et); try { localStorage.setItem(CLE_JOUR, JSON.stringify(J)); } catch (e) {} }
   ecrire(d);
+  let SG = null; try { if (typeof SAVOIR !== 'undefined' && !S.defiJour) SG = SAVOIR.gain({ mode:'rempart', vagues:neuves, boss:(S.bossDus || 0) - (S.fleaux || 0), fleaux:S.fleaux || 0, gagne:false, sansFin:true, vagueMax:vt, intacte25:vt >= 25 && !S.touche25 }); } catch (x) {}
   try { if (typeof gagneXP === 'function') gagneXP(xp, S.defiJour ? 'Rempart des runes · défi du jour' : 'Rempart des runes · sans fin'); } catch (x) {}
   try { if (or && typeof donneRessources === 'function') donneRessources(or, 0); } catch (x) {}
   try { if (neuves && typeof guildeEvt === 'function') guildeEvt('rempart', 1, { heros:S.av || S.heros, voie:S.heros }); } catch (x) {}
@@ -1137,6 +1194,7 @@ function finSF() {
     <p>Monstres abattus : ${S.kills} · Fléaux abattus : ${S.fleaux || 0} · reliques : ${S.amelio.filter(k => P.AMELIO[k].relique).map(k => P.AMELIO[k].e).join(' ') || 'aucune'}</p>
     <p>✨ +${xp} XP de la Guilde${or ? ` · 🪙 +${or} d’or` : ''}</p>${tableGains(GL)}
     <p class="doux">🎡 ${S.reactions || 0} réactions · roue ${S.roues || 0} fois · chaîne max ×${S.chaineMaxP || 0} · ✨ ${S.salves || 0} Salves · 🎲🎲 ${S.paires || 0} paires · 🔗 ${S.fusions || 0} fusions</p>
+    ${typeof SAVOIR !== 'undefined' ? SAVOIR.finHTML(SG, !!S.defiJour) : ''}
     ${!S.defiJour && pts.length ? `<p>🚩 Tes points de sauvegarde : ${pts.map((p, j) => `<button onclick="fen.innerHTML='';repartPoint(${j})">Repartir de la vague ${p.vague}</button>`).join(' ')}</p>` : ''}
     <div class="bts"><button onclick="fen.innerHTML='';${S.defiJour ? `demarreSF(cleH, { defi:true })` : `demarreSF(cleH)`}">↺ Rejouer</button><button onclick="fen.innerHTML='';accueil()">Retour</button></div>`);
   finHTML = fen.querySelector('.fenetre > div').innerHTML.replace(/^<button class="x"[^>]*>✕<\/button>/, '');
