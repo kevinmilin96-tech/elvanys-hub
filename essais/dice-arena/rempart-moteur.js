@@ -1100,6 +1100,8 @@ MONSTRES.capitaine = { n:'Capitaine Grisebarbe', e:'🏴‍☠️', pv:100, vit:
 MONSTRES.golemroi = { n:'Golem ancien', e:'🗿', pv:140, vit:.15, dg:10, boss:true, chef:true, antiPoison:true, d:'Un chef de pierre, très lent et très solide ; le poison ne prend pas. Abattu, il laisse une RELIQUE.', contre:'Le canon 💣, la grande tour 🗼, et la vapeur ♨ (givre puis canon).' };
 MONSTRES.fleau = { n:'Le Fléau', e:'☄', pv:420, vit:.14, dg:10, boss:true, chef:true, fleau:true, d:'Il revient à chaque vague après la 25e, plus fort à chaque fois. Il n’est pas invincible : la roue, la Salve et tes plus grosses tours le font tomber.', contre:'Tout ce que tu as : la chaîne de réactions, la Salve, l’Ultime.' };
 const CHEF_M = { 1:'roitroll', 2:'capitaine' };
+// 30/11 (lot B) : avec la roue, la Salve, les paires et le bonus, le débutant gagnait 100 % du premier monde : niveaux 3 à 5 plus solides (×LOTB_M1)
+const LOTB_M1 = { 3:1.6, 4:1.8, 5:1.9 }; Object.keys(LOTB_M1).forEach(n => { NIVEAUX[n - 1].f *= LOTB_M1[n]; });
 
 // ---------------------------------------------------------------- ♾ LE SANS FIN (vagues fabriquées au fur et à mesure)
 // La vie des monstres monte de SF.vie par vague, TOUS tes dégâts de SF.ech (S.ech) : le rapport grandit doucement, ce sont les NIVEAUX des tours qui suivent.
