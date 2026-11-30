@@ -252,7 +252,7 @@ function nouvelleDefense4(heros, rng, sansFin) {
   if (D.heros === 'aldric') { D.porte += 2; D.porteMax += 2; }
   apparitions4(D); debutTour4(D); return D;
 }
-const log4 = (D, t) => { D.log.unshift(t); if (D.log.length > 150) D.log.length = 150; };
+const log4 = (D, t) => { D.log.unshift(t); if (D.log.length > 150) D.log.length = 150; (D.jc = D.jc || []).push(t); if (D.jc.length > 4000) D.jc.splice(0, D.jc.length - 4000); }; // 30/11 : D.jc = journal complet, dans l'ordre, pour le carnet
 const fx4 = (D, e) => { D.fx.push(e); };
 const col4 = c => c % 3, rang4 = c => Math.floor(c / 3);
 const voisins4 = c => [c - 3, c + 3, col4(c) > 0 ? c - 1 : -1, col4(c) < 2 ? c + 1 : -1].filter(x => x >= 0 && x < 9);

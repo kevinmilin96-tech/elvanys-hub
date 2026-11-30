@@ -159,7 +159,7 @@ function nouvelleDefense(heros, rng, diff, pal) { // pal (29/11, lot 3a) = { k:p
   if (pal) palierDefense(D, pal.B, pal.k);
   apparitionsD(D); debutTourD(D); return D;
 }
-const logD = (D, t) => { D.log.unshift(t); if (D.log.length > 120) D.log.length = 120; };
+const logD = (D, t) => { D.log.unshift(t); if (D.log.length > 120) D.log.length = 120; (D.jc = D.jc || []).push(t); if (D.jc.length > 4000) D.jc.splice(0, D.jc.length - 4000); }; // 30/11 : D.jc = journal complet pour le carnet
 const fxD = (D, e) => { D.fx.push(e); };
 function lanceD(D, d) { d.v = 1 + Math.floor(D.rng() * 6); }
 function debutTourD(D) {

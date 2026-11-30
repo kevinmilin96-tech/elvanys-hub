@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-120239"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-121650"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -207,13 +207,13 @@
 <div id="fen"></div>
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="cartes.js?v=68497176d5"></script>
-<script src="musique.js?v=770d391164"></script>
+<script src="musique.js?v=4d612e4ce3"></script>
 <script src="rang.js?v=df9dd7a307"></script>
 <script src="heros-etoiles.js?v=f00310dfea"></script>
 <script src="paliers.js?v=78fb34a624"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="attente.js?v=4d257f32f6"></script>
-<script src="defense-moteur.js?v=312b994ead"></script>
+<script src="defense-moteur.js?v=f967d8b588"></script>
 <script src="configurateur.js?v=102a6ee4f3"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script src="succes.js?v=3d51d9abc3"></script>
@@ -868,7 +868,7 @@ function animeSorte(v, x0, y0, x1, y1, ms, max5, couleur) {
 }
 function fin() {
   if (fen.innerHTML) return;
-  if (!D.journalEnvoye && typeof guildeJournal === 'function') { D.journalEnvoye = true; guildeJournal(D.sansFin ? 'defense-sansfin' : 'defense', { heros:D.heros, resultat:D.fini, journal:[...(D.log || [])].reverse(), resume:{ difficulte:diffD(D), evolutions:D.evos || 0, vague:D.vague, porte:D.porte, porteMax:D.porteMax, score:typeof scoreD === 'function' ? scoreD(D) : null } }); } // 15/11 soir : carnet des parties
+  if (!D.journalEnvoye && typeof guildeJournal === 'function') { D.journalEnvoye = true; guildeJournal(D.sansFin ? 'defense-sansfin' : 'defense', { heros:D.heros, resultat:D.fini, journal:(D.jc && D.jc.length ? D.jc : [...(D.log || [])].reverse()), resume:{ difficulte:diffD(D), evolutions:D.evos || 0, vague:D.vague, porte:D.porte, porteMax:D.porteMax, score:typeof scoreD === 'function' ? scoreD(D) : null } }); } // 15/11 soir : carnet des parties
   const g = D.fini === 'gagne', sc = scoreD(D), r = lesRecords();
   if (D.sansFin && !D.enregistre) { try { const sf = JSON.parse(localStorage.getItem('guilde-defense-sansfin') || '{}'); if ((D.vague || 0) > (sf.vague || 0)) localStorage.setItem('guilde-defense-sansfin', JSON.stringify({ vague:D.vague, heros:D.heros })); } catch (e) {} }
   if (!D.enregistre && D.sansFin) majPointsMax();
