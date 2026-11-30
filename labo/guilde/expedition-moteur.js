@@ -335,7 +335,7 @@ function joueEscale(X, R) {
     const nm = id => nomU[id] || (id === 'capitaine' ? HEROS[X.heros].nom : '?'); let lig = null; const fin = () => { if (lig && lig.length > 1) X.journal.push('   ' + lig[0] + ' ' + lig.slice(1).join(' · ')); };
     ev.forEach(e => {
       if (e.t === 'round') { fin(); lig = [`R${e.n} :`]; return; } if (!lig) return;
-      if (e.t === 'coup') lig.push(`${nm(e.src)}${e.de ? ' 🎲' + e.de : ''} → ${nm(e.id)} −${e.dg || 0}${e.v <= 0 ? ' 💀' : ''}`);
+      if (e.t === 'coup') lig.push(`${nm(e.src)}${e.de ? ' 🎲' + e.de : ''} → ${nm(e.id)} −${e.dg || 0}${Array.isArray(e.de) && e.txt ? ' (' + e.txt + ')' : / ma[iî]tre|sûr/.test(e.txt || '') ? ' (' + e.txt + ')' : ''}${e.v <= 0 ? ' 💀' : ''}`); // 30/11 : le détail du coup du capitaine (Frappe, coup de maître…) dans le journal
       else if (e.t === 'soin') lig.push(`✚ ${nm(e.id)} +${e.n}`);
       else if (e.t === 'esquive') lig.push(`${nm(e.id)} esquive`);
       else if (e.t === 'epines' || e.t === 'poison') lig.push(`${e.t === 'poison' ? '☠' : '🌵'} ${nm(e.id)} −${e.n}`);
