@@ -343,7 +343,7 @@ function resoutIntentions4(D) {
 // ---------------------------------------------------------------- la puissance d'une tour
 function puissance4(D, c, t) {
   const n = BASE_NIV4[Math.max(1, Math.min(DEF4.nivSpec, t.niv))];
-  let mul = SORTES4[t.v].mul * (1 + DEF4.etoile * (t.et || 0)) * (1 + (t.tmp || 0));
+  let mul = SORTES4[t.v].mul * (1 + DEF4.etoile * (t.et || 0)) * (1 + (t.tmp || 0)) * Math.pow(EVEIL4, t.eveil || 0);
   // les passifs des héros : en POURCENTAGE (ils suivent l'échelle, comme tout le reste)
   if (D.heros === 'maelle' && t.v >= 4) mul *= 1.2;
   if (D.heros === 'oria' && rang4(c) === 2) mul *= 1.25;
@@ -684,10 +684,16 @@ function maxi4(D, d, c, k) {
 }
 // 30/11 : LA SPÉCIALISATION CONTINUE après le niveau 4 (l'utilisateur : « elle fait 100, si j'ai des monstres à 1 000 PV je fais comment ? ») :
 // niveaux 5, 6, 7 de la voie choisie, chacun avec une PAIRE de dés de sa face (1 PC).
-const paireSpecOk4 = (D, ds, t) => !!t && ds.length === 2 && ds.every(d => okDe4(D, d) && d.v === t.v) && !!t.spec && t.niv >= DEF4.nivMax && t.niv < DEF4.nivSpec;
+// 30/11 (l'utilisateur : « je ne peux pas faire autant de dégâts que je veux en sans fin ? ») : en SANS FIN, après le niveau 7, chaque paire = un ÉVEIL (+25 % cumulés, coût qui monte)
+const EVEIL4 = 1.25, eveilPossible4 = (D, t) => !!(D && D.sansFin && t && t.spec && t.niv >= DEF4.nivSpec), coutEveil4 = t => DEF4.coutBatir + (t.eveil || 0);
+const paireSpecOk4 = (D, ds, t) => !!t && ds.length === 2 && ds.every(d => okDe4(D, d) && d.v === t.v) && !!t.spec && t.niv >= DEF4.nivMax && (t.niv < DEF4.nivSpec || eveilPossible4(D, t));
 function paireSpec4(D, ds, c) {
   const t = D.rempart[c]; if (!t) return 'Choisis une tour.';
-  if (!t.spec) return 'Choisis d’abord sa voie (au niveau 4).'; if (t.niv >= DEF4.nivSpec) return `Niveau ${DEF4.nivSpec} : le maximum.`;
+  if (!t.spec) return 'Choisis d’abord sa voie (au niveau 4).';
+  if (t.niv >= DEF4.nivSpec) { if (!eveilPossible4(D, t)) return `Niveau ${DEF4.nivSpec} : le maximum (l’Éveil n’existe qu’en sans fin).`;
+    if (!paireSpecOk4(D, ds, t)) return `Il faut une paire de dés de ${t.v} (deux dés).`; const cout = coutEveil4(t); if (D.pc < cout) return `L’Éveil coûte ${cout} PC.`;
+    gainPC4(D, -cout, `Éveil ${(t.eveil || 0) + 1}`); ds.forEach(d => { d.pose = true; }); t.eveil = (t.eveil || 0) + 1;
+    log4(D, `🌟 ${SORTES4[t.v].n} : Éveil ${t.eveil} (×${Math.pow(EVEIL4, t.eveil).toFixed(2).replace('.', ',')} dégâts).`); fx4(D, { t:'monte', c }); fx4(D, { t:'spec', c }); return; }
   if (!paireSpecOk4(D, ds, t)) return `Il faut une paire de dés de ${t.v} (deux dés).`;
   if (D.pc < DEF4.coutBatir) return `Il faut ${DEF4.coutBatir} PC.`;
   gainPC4(D, -DEF4.coutBatir, `${specDe4(t).n} niveau ${t.niv + 1}`); ds.forEach(d => { d.pose = true; }); t.niv++; D.stats.specNiv = (D.stats.specNiv || 0) + 1;

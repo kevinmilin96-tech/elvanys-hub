@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-114427"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-115340"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -295,6 +295,7 @@
   .bandeV4 .meteoT { color:#ffe9b0; } .bandeV4 .meteoS { color:var(--doux); font-size:.9em; }
   .ftNiv.large { flex-wrap:wrap; } .ftN.spec { background:rgba(192,132,252,.15); }
   .rc.paire4 { border-color:#c084fc !important; box-shadow:inset 0 0 12px #c084fc88, 0 0 10px #c084fc; }
+  .rc .eveil4 { position:absolute; top:-6px; right:-4px; z-index:4; font-size:.62em; font-weight:bold; color:#fff3b0; background:#5a3a00e6; border:1px solid #ffd76b; border-radius:8px; padding:0 3px; box-shadow:0 0 6px #ffd76b88; }
 </style>
 </head>
 <body>
@@ -304,7 +305,7 @@
 <script src="donnees.js?v=911da28260"></script>
 <script src="rang.js?v=df9dd7a307"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
-<script src="defense-v4-moteur.js?v=7b7f29f9e0"></script>
+<script src="defense-v4-moteur.js?v=5d64ab0616"></script>
 <script>
 // =============================================================================================== LA DÉFENSE v4 (ESSAI) · l'ÉCRAN (29-30/11)
 // Case essai à côté de defense.html (qui ne change pas). On y arrive par le configurateur de la Défense (« 🧪 Défense v4 (essai) »),
@@ -369,7 +370,7 @@ function tourHTML(t, c) {
   const fus = selTour >= 0 && selTour !== c && voisins4(selTour).includes(c) && D.rempart[selTour] && D.rempart[selTour].v === t.v && D.rempart[selTour].niv === t.niv && t.niv < DEF4.nivMax;
   const pr = t.niv >= DEF4.nivMax ? ((t.pretT || 0) <= D.tour ? '<span class="pouv4 pret">✨</span>' : `<span class="pouv4">${t.pretT - D.tour}</span>`) : '';
   const S = specDe4(t);
-  return `<div data-tour="1" class="rc ${paire ? 'paire4' : ''} ${mx ? 'maxi4' : ok || fus ? 'ok4' : ''} ${mode && mode.k === 'deplace' ? 'dep4' : ''} ${selTour === c ? 'sel' : ''} ${vise ? 'vise4' : ''} ${t.surchT === D.tour ? 'surch' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"><img class="canon" src="tours/canon-${D.heros}-${Math.min(3, t.niv)}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${Math.min(3, t.niv)}.webp?v=2'" alt=""><span class="sorte">${SORTES4[t.v].e}<small>${t.niv}</small></span>${t.et ? `<span class="et4">${'★'.repeat(t.et)}</span>` : ''}${S ? `<span class="spec4">🔱</span>` : ''}${pr}<span class="pw">${fmt4(puissance4(D, c, t))}</span></div>`;
+  return `<div data-tour="1" class="rc ${paire ? 'paire4' : ''} ${mx ? 'maxi4' : ok || fus ? 'ok4' : ''} ${mode && mode.k === 'deplace' ? 'dep4' : ''} ${selTour === c ? 'sel' : ''} ${vise ? 'vise4' : ''} ${t.surchT === D.tour ? 'surch' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"><img class="canon" src="tours/canon-${D.heros}-${Math.min(3, t.niv)}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${Math.min(3, t.niv)}.webp?v=2'" alt=""><span class="sorte">${SORTES4[t.v].e}<small>${t.niv}</small></span>${t.et ? `<span class="et4">${'★'.repeat(t.et)}</span>` : ''}${t.eveil ? `<span class="eveil4">🌟${t.eveil}</span>` : ''}${S ? `<span class="spec4">🔱</span>` : ''}${pr}<span class="pw">${fmt4(puissance4(D, c, t))}</span></div>`;
 }
 function caseHTML(r, col) {
   const T = D.terrain[cleT4(r, col)], N = D.nuages[cleT4(r, col)], pl = placeT && placeTuileOk4(D, r, col);
@@ -557,12 +558,13 @@ function toucheCase(c) {
   if (selTour >= 0 && t && selTour !== c && voisins4(selTour).includes(c)) { const a = selTour; selTour = -1; const ta = D.rempart[a];
     if (ta.v === t.v && ta.niv === t.niv && t.niv < DEF4.nivMax) return confirme('🔗 Fusionner ?', `Les deux ${SORTES4[t.v].n.toLowerCase()}s niveau ${t.niv} deviennent une seule tour niveau ${t.niv + 1} (gratuit).`, () => agit(() => fusion4(D, a, c))); }
   if (t && sel.length === 2 && paireSpecOk4(D, sel, t)) { const ds = sel.slice(), Sp = specDe4(t);
+    if (t.niv >= DEF4.nivSpec) return confirme(`🌟 Éveil ${(t.eveil || 0) + 1} ?`, `${SORTES4[t.v].e} ${SORTES4[t.v].n} : force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, eveil:(t.eveil || 0) + 1 }))}</b> (+25 %, et ça se cumule).<br>La paire de dés de ${t.v} est utilisée. <b>Coût : ${coutEveil4(t)} PC</b> (un de plus à chaque Éveil).`, () => { sel = []; agit(() => paireSpec4(D, ds, c)); });
     return confirme(`🔱 ${Sp.n} niveau ${t.niv + 1} ?`, `${SORTES4[t.v].e} ${SORTES4[t.v].n} : force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, niv:t.niv + 1 }))}</b>.<br>La paire de dés de ${t.v} est utilisée. <b>Coût : ${DEF4.coutBatir} PC.</b>`, () => { sel = []; agit(() => paireSpec4(D, ds, c)); }); }
   if (un && !un.gele && lances4(D)) {
     if (!t) return confirme(`${SORTES4[un.v].e} Bâtir ${SORTES4[un.v].n.toLowerCase()} ?`, `${SORTES4[un.v].d}<br><b>Coût : ${DEF4.coutBatir} PC.</b>`, () => { const d = un; sel = []; agit(() => batir4(D, d, c)); });
     if (t.v === un.v && t.niv < DEF4.nivMax) return confirme(`⬆ ${SORTES4[t.v].n} niveau ${t.niv + 1} ?`, `Force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, niv:t.niv + 1 }))}</b>.${t.niv + 1 >= DEF4.nivMax ? '<br>🔱 Au niveau 4 : tu choisis sa spécialisation, et son pouvoir partira tout seul.' : ''}<br><b>Coût : ${DEF4.coutBatir} PC.</b>`, () => { const d = un; sel = []; agit(() => batir4(D, d, c)); });
     if (t.v === un.v) { const sOk = surchargePrete4(D, t), eOk = (t.et || 0) < DEF4.etoilesMax, d = un;
-      return fenetre(`<h2>${SORTES4[t.v].e} Tour au maximum</h2><p class="doux">Ce dé de ${t.v} peut (1 PC) :${t.spec && t.niv < DEF4.nivSpec ? ` <br>🔱 (Avec une <b>paire</b> de ${t.v}, elle monterait au niveau ${t.niv + 1} de sa voie.)` : ''}</p><div class="choix4">
+      return fenetre(`<h2>${SORTES4[t.v].e} Tour au maximum</h2><p class="doux">Ce dé de ${t.v} peut (1 PC) :${t.spec && t.niv < DEF4.nivSpec ? ` <br>🔱 (Avec une <b>paire</b> de ${t.v}, elle monterait au niveau ${t.niv + 1} de sa voie.)` : eveilPossible4(D, t) ? ` <br>🌟 (Avec une <b>paire</b> de ${t.v} : Éveil ${(t.eveil || 0) + 1}, +25 % de dégâts cumulés, ${coutEveil4(t)} PC.)` : t.spec && t.niv >= DEF4.nivSpec ? ' <br>(Niveau 7 : le maximum de cette partie. En sans fin, une paire l’éveille : +25 % à chaque fois.)' : ''}</p><div class="choix4">
         <button ${sOk ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'surcharge'))"><span class="be">⚡</span><b>Surcharge</b><small>${sOk ? 'Elle tire trois fois ce tour, puis il faut 3 tours de recharge.' : `En recharge : encore ${t.surchP - D.tour} tour(s).`}</small></button>
         <button ${eOk ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'etoile'))"><span class="be">★</span><b>Étoile</b><small>${eOk ? `+25 % pour toujours (${t.et || 0}/${DEF4.etoilesMax}).` : 'Deux étoiles au plus.'}</small></button></div><div class="choixh"><button onclick="fermer()">Annuler</button></div>`); }
     dis(`Ce dé de ${un.v} ne va pas sur cette ${SORTES4[t.v].n.toLowerCase()} (elle monte avec un ${t.v}).`, true); return rendu(); }

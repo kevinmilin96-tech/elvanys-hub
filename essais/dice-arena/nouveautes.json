@@ -1,5 +1,9 @@
 [
 {
+"v": "20261130-115340",
+"m": "Défense v4 sans fin : l'Éveil, tes tours au niveau 7 continuent de monter avec une paire de dés"
+},
+{
 "v": "20261130-114427",
 "m": "Défense v4 : convertir une tour en une autre sorte, et deux ordres de plus (Miasme ☠, Orage ⛈)"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261129-090844",
 "m": "Équipement : le +N d'une pièce achetée reste à la pièce ; ta case garde seulement ce que tu as amélioré."
-},
-{
-"v": "20261129-090303",
-"m": "Le Forgeron a sa quête chaque semaine, et parfois une quête du jour."
 }
 ]
