@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-194833"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-200251"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -802,7 +802,7 @@
 // Si le téléphone a gardé une ancienne page en mémoire, elle se recharge toute seule sur la nouvelle.
 // 14/11 : l'Odyssée sans fin a ses propres emplacements (odyssee.js lit SANSFIN)
 const SANSFIN = new URLSearchParams(location.search).get('sansfin') === '1', ROUTE_TITAN = new URLSearchParams(location.search).get('route') === '1', EPREUVE_PAGE = new URLSearchParams(location.search).get('epreuve') === '1', ODY_PAGE = EPREUVE_PAGE ? 'epreuves.html' : 'odyssee.html' + (SANSFIN ? '?sansfin=1' : ROUTE_TITAN ? '?route=1' : '');
-const VERSION = '20261130-194833';
+const VERSION = '20261130-200251';
 fetch('version.txt?t=' + Date.now(), { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if (v && v !== VERSION && !sessionStorage.getItem('recharge-' + v)) { sessionStorage.setItem('recharge-' + v, '1'); { const q = new URLSearchParams(location.search); q.set('v', v); location.replace('duel.html?' + q); } }
@@ -1939,7 +1939,7 @@ function annuler() { sel = []; ciblage = null; attaquant = null; rendu(); }
 // 29/11 soir : le petit menu ☰ de la barre du bas (paramètres, règles, journal, équipe)
 function menuBas(ev) { if (ev) ev.stopPropagation(); let m = document.getElementById('menuBas'); if (m) { m.remove(); return; }
   m = document.createElement('div'); m.id = 'menuBas';
-  m.innerHTML = `<button onclick="menuBasFerme();GM.parametres()">⚙️ Paramètres</button><button onclick="menuBasFerme();regles()">❓ Les règles</button><button onclick="menuBasFerme();voirJournal()">📜 Le journal</button>${S && S.coop ? '<button onclick="menuBasFerme();voirEquipe()">👥 L’équipe</button>' : ''}`;
+  m.innerHTML = `<button onclick="menuBasFerme();GM.parametres()">⚙️ Paramètres</button><button onclick="menuBasFerme();regles()">❓ Les règles</button><button onclick="menuBasFerme();voirJournal()">📜 Le journal</button>${S && S.J && !S.coop ? `<button onclick="menuBasFerme();fichePouvoirs(S.J)">🦸 Pouvoirs de ${S.J.nom}</button>` : ''}${S && S.O && !S.coop && HEROS[S.O.id] && HEROS[S.O.id].garde ? `<button onclick="menuBasFerme();fichePouvoirs(S.O)">👹 Pouvoirs de ${S.O.nom}</button>` : ''}${S && S.coop ? '<button onclick="menuBasFerme();voirEquipe()">👥 L’équipe</button>' : ''}`;
   document.body.appendChild(m); setTimeout(() => document.addEventListener('click', menuBasFerme, { once:true }), 0); }
 function menuBasFerme() { const m = document.getElementById('menuBas'); if (m) m.remove(); }
 function placeAnnul() { const a = document.querySelector('.annulB'), bas = document.querySelector('.bas'), f = bas && bas.querySelector('.b2');
@@ -2346,6 +2346,16 @@ function mullToucher(i) {
 function mullValide() {
   const n = mullSel.length; echangeMain(S.J, mullSel); mullSel = []; S.mullFait = true; log(`↺ ${S.J.nom} change ${n} carte${n > 1 ? 's' : ''} de sa main de départ.`);
   fermer(); son('melange'); rendu();
+}
+// 30/11 (l'utilisateur, duel éclair : « les pouvoirs d'Oria consultables, pour chaque héros joué ») : la fiche des pouvoirs d'un héros, depuis le menu ☰
+function fichePouvoirs(J) {
+  const h = hDe(J), autre = J === S.J ? S.O : S.J, voit = autre && !S.coop && HEROS[autre.id] && HEROS[autre.id].garde;
+  fenetre(`<h2>${J === S.J ? '🦸' : '👹'} ${J.nom}${h.titre ? ', ' + h.titre : ''}</h2>
+  <p><b>👁 Passif</b> (toujours actif) : ${h.passif || '—'}</p>
+  <p><b>🛡 Garde · ${h.garde.n}</b> (${h.garde.txt}) : ${h.garde.d}</p>
+  <p><b>✨ Pouvoir · ${h.pouvoir.n}</b> (${h.pouvoir.txt}) : ${h.pouvoir.d}</p>
+  <p><b>🌟 Ultime · ${h.ultime.n}</b> (jauge pleine, ${h.ultime.txt}, 3 PC) : ${h.ultime.d}</p>
+  <div class="choixh"><button onclick="fermer()">OK</button>${voit ? `<button onclick="fichePouvoirs(${J === S.J ? 'S.O' : 'S.J'})">${J === S.J ? '👹' : '🦸'} Pouvoirs de ${autre.nom}</button>` : ''}</div>`);
 }
 function regles(court) {
   if (court) return rappelDebut();
@@ -2953,6 +2963,6 @@ document.addEventListener('pointerdown', () => { if (fxOn && !(S && S.tuto)) fxV
 <script src="enigme.js?v=79f3bdd306"></script>
 <script src="configurateur.js?v=14f1ab9eb2"></script>
 <script src="defis-jour.js?v=7524fb7576"></script>
-<script src="duel-config.js?v=16220b18af"></script>
+<script src="duel-config.js?v=22b18ec926"></script>
 </body>
 </html>

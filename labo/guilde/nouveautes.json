@@ -1,5 +1,9 @@
 [
 {
+"v": "20261130-200251",
+"m": "Duel : les pouvoirs de ton héros et de l’adversaire dans le menu ☰ ; Forgeron et Pouvoirs : tous les héros visibles sans glisser"
+},
+{
 "v": "20261130-194833",
 "m": "Expéditions : l’écran de fin s’affiche de nouveau après le boss (on restait bloqué)"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261129-223624",
 "m": "Les panoplies des paliers et leurs marques (onglet 🛡 Panoplies chez le Forgeron), les Gardiens du palier dans l'Odyssée, et la Défense sans fin rééquilibrée"
-},
-{
-"v": "20261129-192104",
-"m": "Défense de la porte : les cases de piège sont en orange, et les épines retirent une part de la vie du monstre"
 }
 ]

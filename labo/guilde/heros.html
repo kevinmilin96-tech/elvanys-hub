@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-194833"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-200251"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -73,7 +73,7 @@
   details summary { color:var(--or); font-weight:bold; cursor:pointer; }
   details li { margin:.3em 0; font-size:.92em; }
   /* ---------- 12/11 nuit : la fiche en LIVRE OUVERT (provisoire en code, en attendant l'image « livre ») + bande de portraits à cadenas ---------- */
-  .bande { display:flex; gap:10px; overflow-x:auto; padding:10px 4px 12px; margin:6px 0 4px; scrollbar-width:none; }
+  .bande { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 8px; /* 30/11 : sur plusieurs lignes */ padding:10px 4px 12px; margin:6px 0 4px; scrollbar-width:none; }
   .bande::-webkit-scrollbar { display:none; }
   .bande button { flex:none; position:relative; width:64px; padding:0; border:0; background:none; color:var(--texte); font:inherit; font-size:.72em; cursor:pointer; }
   .bande img { width:64px; height:64px; border-radius:50%; object-fit:cover; display:block; border:2px solid #ffffff33; box-shadow:0 3px 8px #000a; filter:saturate(.7) brightness(.8); transition:all .25s; }
