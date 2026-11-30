@@ -485,8 +485,8 @@ function ordresHTML() {
   const h = ORDRE_HEROS4[D.heros], Oh = ORDRES4[h], pret = D.ordres.includes(h), fait = D.ordre ? ORDRES4[D.ordre] : null;
   const nS = salvePrets4(D).length;
   return `<div class="ordres4">
-    <button class="ligne1 oheros ${D.ordre === h ? 'fait' : ''}" ${D.ordre || !pret ? 'disabled' : ''} onclick="ficheOrdre('${h}')"><b>${Oh.e}</b> ${Oh.n} · ${pret ? 'gratuit' : `dans ${D.ordreH - D.tour} t.`}</button>
-    <button class="ligne1 ordreB ${D.ordre && D.ordre !== h ? 'fait' : ''}" ${D.ordre ? 'disabled' : ''} onclick="listeOrdres()">${fait && !fait.heros ? `<b>${fait.e}</b> ${fait.n} ✔` : `<b>📣</b> Ordres · ${DEF4.coutOrdre} PC`}</button>
+    <button class="ligne1 oheros ${D.ordre === h ? 'fait' : ''}" ${D.ordre || !pret ? 'disabled' : ''} onclick="ficheOrdre('${h}')"><b>${Oh.e}</b> ${Oh.n} · ${D.ordre === h ? 'fait ✔' : pret ? 'gratuit' : `dans ${D.ordreH - D.tour} t.`}</button>
+    <button class="ligne1 ordreB ${D.ordre && D.ordre !== h ? 'fait' : ''}" ${D.ordre ? 'disabled' : ''} onclick="listeOrdres()">${fait && !fait.heros ? `<b>${fait.e}</b> ${fait.n} ✔` : `${D.ordre ? '<b>📣</b> 1 ordre par tour : au prochain' : `<b>📣</b> Ordres · ${DEF4.coutOrdre} PC`}`}</button>
     <button class="ligne1 salveB ${nS ? 'pret' : ''}" onclick="salve()"><b>✨</b> Salve (${nS})</button></div>`;
 }
 function listeOrdres() {
