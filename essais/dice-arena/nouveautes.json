@@ -1,5 +1,9 @@
 [
 {
+"v": "20261130-161803",
+"m": "Défense : le défi « chaîne ×4 » dit clairement qu'il faut 4 réactions dans le même tour"
+},
+{
 "v": "20261130-161640",
 "m": "Défense : copier le journal d'un toucher, et l'écran de fin dit quelle étoile manque"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261129-191517",
 "m": "Défense de la porte : on voit maintenant la boue, les épines et la barricade agir, et le tutoriel les explique"
-},
-{
-"v": "20261129-190240",
-"m": "Puissance en grands chiffres, les Runes noires annoncées après le palier V, et l'équipement plafonné selon ton palier"
 }
 ]

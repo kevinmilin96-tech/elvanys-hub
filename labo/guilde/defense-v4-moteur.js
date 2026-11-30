@@ -909,7 +909,7 @@ const score4 = D => D.porte * 10 + D.kills + D.stats.parades * 5 + D.stats.roues
 const DEFIS4 = [
   { id:'parades', n:'Faire 5 parades', ok:D => D.stats.parades >= 5 },
   { id:'roue', n:'Faire tourner la roue des éléments une fois', ok:D => D.stats.roues >= 1 },
-  { id:'chaine', n:'Une chaîne de réactions ×4 ou plus', ok:D => D.stats.chaineMax >= 4 },
+  { id:'chaine', n:'4 réactions dans le MÊME tour (chaîne ×4)', ok:D => D.stats.chaineMax >= 4 },
   { id:'tours5', n:'Gagner avec 5 tours au plus en même temps', ok:D => (D.maxTours || 0) <= 5 },
   { id:'salves', n:'Lancer au moins 3 Salves', ok:D => (D.stats.salves || 0) >= 3 } ];
 function defiDuJour4(date) { const d = date || new Date(), j = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return DEFIS4[j % DEFIS4.length]; }
