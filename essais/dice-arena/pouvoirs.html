@@ -13,7 +13,7 @@
   main { max-width:620px; margin:0 auto; padding:12px 10px 60px; }
   .haut { display:flex; align-items:center; gap:8px; } .haut a { color:var(--doux); text-decoration:none; background:#221d42; border:1px solid #4b4580; border-radius:20px; padding:6px 12px; font-size:.9em; }
   h1 { flex:1; margin:0; text-align:center; color:var(--or); font-size:1.25em; }
-  .bande { display:flex; gap:8px; overflow-x:auto; padding:10px 2px; scrollbar-width:none; } .bande::-webkit-scrollbar { display:none; }
+  .bande { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 6px; /* 30/11 : sur plusieurs lignes */ padding:10px 2px; scrollbar-width:none; } .bande::-webkit-scrollbar { display:none; }
   .bande button { flex:none; width:68px; background:none; border:0; color:var(--doux); font:inherit; font-size:.72em; cursor:pointer; padding:0; }
   .bande img { width:56px; height:56px; border-radius:50%; object-fit:cover; display:block; margin:0 auto 2px; box-shadow:0 0 0 2px #4b4580; }
   .bande button.on img { box-shadow:0 0 0 3px var(--or), 0 0 14px var(--or); } .bande button.on { color:var(--or); font-weight:bold; }
