@@ -314,7 +314,7 @@ const BINGO_DEFIS = [
   ['od3', 'odyssee', 'Bats 3 boss dans l’Odyssée', 'boss', 3, 'odyssee'], ['od8', 'odyssee', 'Bats 8 élites dans l’Odyssée', 'elite', 8, 'odyssee'], ['et4', 'odyssee', 'Descends à l’étage 4 de l’Odyssée sans fin', 'etage_atteint', 4, null, 'max'],
   ['ex10', 'expedition', 'Gagne 10 escales d’Expédition', 'escale', 10, null], ['ti2', 'expedition', 'Bats 2 fois le boss d’une Expédition', 'titan', 2, null],
   ['dv30', 'defense', 'Tiens 30 vagues dans la Défense de la porte', 'defense_vague', 30, null], ['dvb', 'defense', 'Gagne une Défense de la porte à un palier', 'boss', 1, 'defense'],
-  ['d4', 'defense4', 'Joue 2 parties de la Défense v4 (essai)', 'defense4', 2, null],
+  ['d4', 'defense', 'Joue 2 parties de la Défense de la porte', 'defense4', 2, null], // 30/11 (lot A) : la v4 est devenue « la » Défense (l'événement garde son nom)
   ['re5', 'rempart', 'Gagne 5 niveaux du Rempart des runes', 'rempart', 5, null],
   ['fo1', 'fosse', 'Abats le boss de la Fosse aux Runes', 'boss', 1, 'fosse'], ['fo5', 'fosse', 'Fais tomber 50 monstres dans la Fosse aux Runes', 'salle', 5, 'fosse'],
   ['ch1', 'chroniques', 'Gagne un scénario des Chroniques', 'boss', 1, 'chroniques'],
@@ -328,7 +328,7 @@ const BINGO_DEFIS = [
   ['pa5', 'palier', 'Gagne 5 parties au palier II ou plus', 'palier_gagne', 5, null],
   ['bu15', 'guilde', 'Ramasse le butin de la Guilde 15 fois', 'butin', 15, null],
 ];
-const BINGO_VA = { crypte:'crypte.html', descente:'crypte.html#descente', odyssee:'menu.html#odyssee', expedition:'expedition-v4.html', defense:'defense.html', defense4:'defense-v4.html', rempart:'rempart.html',
+const BINGO_VA = { crypte:'crypte.html', descente:'crypte.html#descente', odyssee:'menu.html#odyssee', expedition:'expedition-v4.html', defense:'defense.html', defense4:'defense.html', rempart:'rempart.html',
   fosse:'fosse.html', chroniques:'chroniques.html', duel:'duel.html?ordi=1', epreuves:'epreuves.html', invasion:'menu.html#invasion', forgeron:'forge.html', enigme:'duel.html?enigme=1', flash:'crypte.html#flash', amis:'menu.html?amis=1', palier:'crypte.html', guilde:'menu.html' };
 const BINGO_LIGNES = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15], [0, 4, 8, 12], [1, 5, 9, 13], [2, 6, 10, 14], [3, 7, 11, 15], [0, 5, 10, 15], [3, 6, 9, 12]];
 const BINGO_LIGNE = { xp:80, or:200, pou:100, eclats:5 }, BINGO_GRILLE = { eclats:30, or:1000, pou:500 };
@@ -350,7 +350,7 @@ const bingoDef = id => BINGO_DEFIS.find(d => d[0] === id);
 function modeIci() {
   if (typeof location === 'undefined') return ''; const p = (location.pathname.split('/').pop() || '').replace('.html', '');
   if (p === 'crypte') return typeof DR !== 'undefined' && DR ? 'descente' : 'crypte';
-  if (p.startsWith('fosse')) return 'fosse'; if (p === 'defense-v4') return 'defense4'; if (p.startsWith('defense')) return 'defense';
+  if (p.startsWith('fosse')) return 'fosse'; if (p.startsWith('defense')) return 'defense'; // 30/11 (lot A) : defense-v4.html = la Défense
   if (p.startsWith('expedition')) return 'expedition'; if (p.startsWith('chroniques')) return 'chroniques'; if (p === 'campement') return 'invasion';
   if (p === 'duel') { try { if (typeof S !== 'undefined' && S) { if (S.coop) return 'invasion'; if (S.ody) return typeof run !== 'undefined' && run && run.epreuve ? 'epreuves' : 'odyssee'; } } catch (e) {} return 'duel'; }
   return p;

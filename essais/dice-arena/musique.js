@@ -453,7 +453,7 @@ const Carnet = (() => {
 
 // 18/11 : les entraînements guidés de Moustache (un par mode ; null = pas encore fait). Ordre choisi avec l'utilisateur.
 const ENTRAINEMENTS = [['duel', 'Le Duel (le tutoriel)', 'duel.html?tuto=1'], ['expedition', 'Les Expéditions', 'expedition.html?entrainement=1'], ['chroniques', 'Les Chroniques', 'chroniques.html?entrainement=1'], ['odyssee', 'L’Odyssée', null],
-  ['crypte', 'La Crypte aux Sceaux', null], ['descente', 'La Descente', null], ['invasion', 'L’Invasion', null], ['defense', 'La Défense de la porte', 'defense.html?entrainement=1'], ['fosse', 'La Fosse aux Runes', null]];
+  ['crypte', 'La Crypte aux Sceaux', null], ['descente', 'La Descente', null], ['invasion', 'L’Invasion', null], ['defense', 'La Défense de la porte', 'defense-v4.html?entrainement=1'], ['fosse', 'La Fosse aux Runes', null]];
 
 // 21/11 (l'utilisateur : « on garde la croix et on supprime le bouton Fermer ; s'il n'y a pas de croix, on en met une ») : pour TOUTES les fenêtres du jeu,
 // une croix ✕ en haut à droite (elle ferme comme un toucher à côté de la fenêtre), et les boutons qui disent seulement « Fermer » disparaissent.

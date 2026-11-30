@@ -391,7 +391,7 @@ function meurt4(D, m) {
   const M = MONSTRES4[m.t];
   D.monstres = D.monstres.filter(x => x !== m); D.kills++; gagneJauge4(D, 1);
   if (++D.killsPC >= DEF4.killsPC) { D.killsPC = 0; gainPC4(D, 1, `${DEF4.killsPC} monstres abattus`); }
-  fx4(D, { t:'mort', id:m.id, boss:!!M.boss });
+  fx4(D, { t:'mort', id:m.id, boss:!!M.boss, mt:m.t });
   // ✖ FEU CROISÉ : trois tours différentes ont touché le même monstre ce tour
   if ((m.tireurs || []).length >= 3 && m.tirT === D.tour) { D.stats.feuCroise++; gagneJauge4(D, 1); log4(D, `✖ Feu croisé sur ${M.n} (${m.tireurs.length} tours) : +1 à la jauge.`); fx4(D, { t:'feuCroise', id:m.id, n:m.tireurs.length }); }
   if (m.etat === 'gele' && D.reliques.includes('eclatGivre')) D.monstres.filter(x => x.col === m.col && Math.abs(x.row - m.row) <= 1).forEach(x => element4(D, x, 'givre', 0, null, 3));

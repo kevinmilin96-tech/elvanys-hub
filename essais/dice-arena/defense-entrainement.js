@@ -1,4 +1,6 @@
-// =============================================================================================== L'ENTRAÎNEMENT DE LA DÉFENSE DE LA PORTE (29/11, moteur commun : entrainement.js)
+// =============================================================================================== L'ENTRAÎNEMENT DE L'ANCIENNE DÉFENSE DE LA PORTE (29/11, moteur commun : entrainement.js)
+// LOT A (30/11) : la Défense est devenue la v4 ; son entraînement = defense-v4.html?entrainement=1 (une partie guidée par les bulles de Moustache).
+// Cet entraînement-ci reste pour l'ANCIENNE Défense (defense.html?entrainement=1) ; la proposition de la 1re visite mène au nouveau.
 // Demande de l'utilisateur (29/11) : « tu rajoutes toutes ces mécaniques au tuto ? ». defense.html?entrainement=1, ou ⚙️ → Les entraînements de Moustache.
 // Trois tours joués en vrai avec Maëlle, les dés IMPOSÉS : lancer, une face = une sorte de tour, bâtir, monter de niveau, les dégâts prévus (orange → vert),
 // vendre, relancer, la Tour-rune (une paire), le glisser-déposer (fusion ; déplacer et échanger expliqués), les étoiles et le POUVOIR à 5 ★,
@@ -119,8 +121,8 @@ function proposeEntrD() {
   if (D || Entrainement.fait()[ENTR_D] || localStorage.getItem('guilde-def-entr-propose') || /entrainement=1/.test(location.search)) return;
   try { localStorage.setItem('guilde-def-entr-propose', '1'); } catch (e) {}
   fenetre(`<div style="text-align:center"><img src="ui/moustache.webp?v=1" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #f3c96b"></div><h2>Première défense ?</h2>
-    <p><b>Moustache :</b> « On garde la porte ensemble trois tours ? Six minutes, et tu sais tout : bâtir, monter, fusionner, les Tours-runes, les pouvoirs et l’Ultime. »</p>
-    <div class="choixh"><button class="or" onclick="fermer();entrainementDefense()">🎓 L’entraînement (6 min)</button><button onclick="fermer()">Passer</button></div>`);
+    <p><b>Moustache :</b> « On garde la porte ensemble ? Je t’explique tout pendant la partie, bulle par bulle : les dés habillés, la paire, la roue des éléments, les coups annoncés, la Salve. »</p>
+    <div class="choixh"><button class="or" onclick="fermer();location.href='defense-v4.html?entrainement=1'">🎓 L’entraînement</button><button onclick="fermer()">Passer</button></div>`);
 }
 { const _ac = accueil; accueil = function () { const x = _ac.apply(this, arguments); proposeEntrD(); return x; }; }
 if (/entrainement=1/.test(location.search)) setTimeout(() => { history.replaceState(null, '', location.pathname); entrainementDefense(); }, 300);
