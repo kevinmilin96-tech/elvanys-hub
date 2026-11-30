@@ -805,7 +805,7 @@ function prochaines4(D) {
 // ⚔ / ❤ AU PIED DE CHAQUE CHEMIN (repris de la Défense actuelle) : la force des tours du chemin au prochain tir (tous bonus, réactions comprises)
 // et la vie des monstres du chemin. Calculé sur des copies de la partie : l'une normale (qui tombe ?), l'autre où les monstres ne tombent jamais (la force entière).
 function prevision4(D) {
-  const copie = pv => { const { rng, fx, ...r } = D; const E = JSON.parse(JSON.stringify(r)); E.rng = () => .5; E.fx = []; E.log = []; E.file = []; E.fini = null; E.pcT = []; if (pv) E.monstres.forEach(m => { m.pv = m.pvMax = pv; }); return E; };
+  const copie = pv => { const { rng, fx, ...r } = D; const E = JSON.parse(JSON.stringify(r)); E.rng = () => .5; E.fx = []; E.log = []; E.file = []; E.fini = null; E.pcT = []; if (pv) E.monstres.forEach(m => { m.pv = pv; }); return E; }; // la vie maximale reste la vraie : les réactions en % de la vie restent justes
   const res = [0, 1, 2].map(col => { const ms = D.monstres.filter(m => m.col === col); const t = tete4(D, col);
     return { n:ms.length, pv:ms.reduce((a, m) => a + Math.max(0, m.pv), 0), dg:0, force:0, tete:false, tombent:0, teteId:t ? t.id : null }; });
   const id0 = DID4;
