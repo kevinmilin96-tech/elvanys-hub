@@ -434,7 +434,7 @@ function carteVoyage(choisir) {
       const fait = X.route[k], vue = k <= ici + 1 || X.carteVue || k === X.carte.length - 1;
       return `<div class="etape4 ${k < ici ? 'passe' : k === ici ? 'ici' : ''}"><span class="num">${k + 1}</span>${opts.map((o, i) => {
         const pris = fait && fait === o || (fait && fait.n === o.n && fait.type === o.type), clic = peut && k === ici;
-        return `<button class="esc4 ${pris ? 'pris' : ''} ${fait && !pris ? 'non' : ''}" ${clic ? `onclick="fermer();choisitEscale(X, ${i});sauve();reprendre()"` : 'disabled'}><b>${vue ? jet4(o.type, o.e) : jet4('brume', '❔')}</b><small>${vue ? o.n : 'dans la brume'}</small><i>${vue ? type[o.type] : ''}</i></button>`; }).join('')}</div>`; }).join('')}</div>
+        return `<button class="esc4 ${pris ? 'pris' : ''} ${fait && !pris ? 'non' : ''}" ${clic ? `onclick="fermer();choisitEscale(X, ${i});sauve();reprendre()"` : 'disabled'}><b>${vue ? jet4(o.type, o.e) : jet4('brume', '❔')}</b><small>${vue ? o.n : 'dans la brume'}</small><i>${vue ? type[o.type] : ''}</i>${vue ? `<em class="desc4">${descEsc4(o)}</em>` : ''}</button>`; }).join('')}</div>`; }).join('')}</div>
     ${peut ? '<p class="doux" style="text-align:center">👆 Touche ta prochaine escale.</p>' : '<div class="choixh"><button onclick="fermer()">Fermer</button></div>'}`); return; }
   // 19/11 : la nouvelle carte. Un POINT DE CHOIX = une rangée d'escales sans combat (au choix) ; une SUITE = une rangée de combats enchaînés
   // (obligatoires, toujours visibles) ; le boss au bout. La brume garde le mystère des points de choix après le prochain.
@@ -449,9 +449,14 @@ function carteVoyage(choisir) {
     const vue = k <= prochainChoix || X.carteVue || k < ici;
     return `<div class="etape4 ${k < ici ? 'passe' : k === ici ? 'ici' : ''}"><span class="num">${jet4('choix', '🧭')}</span>${opts.map((o, i) => {
       const pris = fait && (fait === o || (fait.n === o.n && fait.type === o.type)), clic = peut && k === ici;
-      return `<button class="esc4 ${pris ? 'pris' : ''} ${fait && !pris ? 'non' : ''}" ${clic ? `onclick="fermer();choisitEscale(X, ${i});sauve();reprendre()"` : 'disabled'}><b>${vue ? jet4(o.type, o.e) : jet4('brume', '❔')}</b><small>${vue ? o.n : 'dans la brume'}</small><i>${vue ? type[o.type] : ''}</i></button>`; }).join('')}</div>`; }).join('');
+      return `<button class="esc4 ${pris ? 'pris' : ''} ${fait && !pris ? 'non' : ''}" ${clic ? `onclick="fermer();choisitEscale(X, ${i});sauve();reprendre()"` : 'disabled'}><b>${vue ? jet4(o.type, o.e) : jet4('brume', '❔')}</b><small>${vue ? o.n : 'dans la brume'}</small><i>${vue ? type[o.type] : ''}</i>${vue ? `<em class="desc4">${descEsc4(o)}</em>` : ''}</button>`; }).join('')}</div>`; }).join('');
   fenetre(`<h2>🗺 La carte du voyage</h2><p class="doux" style="text-align:center;margin:0 0 6px">🧭 point de choix (sans combat) · ⚔ suite de combats obligatoire, finie par une 💀 élite · 👑 le boss</p><div class="carte4l">${html}</div>
   ${peut ? '<p class="doux" style="text-align:center">👆 Touche ta prochaine escale.</p>' : '<div class="choixh"><button onclick="fermer()">Fermer</button></div>'}`); }
+// 30/11 (l'utilisateur : « une petite description avant de cliquer sur un évènement ») : ce qu'on trouvera à l'escale, sur la carte
+function descEsc4(o) {
+  if (o.type === 'evenement') { const ev = EVENEMENTS_V4[o.ev]; return ev ? ev.choix.map(c => c.t).join(' ou ') : ''; }
+  return { tresor:'Le coffre doré, la caisse d’armes ou la carte ancienne', port:'Réparer la coque ou recruter à la taverne', forge:'Lame ou armure pour ton capitaine (contre de l’or)' }[o.type] || '';
+}
 function infoRegle() { fenetre(`<h2>${REGLES_V4[X.regle].e} ${REGLES_V4[X.regle].n}</h2><p>${REGLES_V4[X.regle].d}</p><h2>${BOSS_V4[X.boss].e} ${BOSS_V4[X.boss].n}</h2><p>${BOSS_V4[X.boss].d}</p>${X.asc ? `<p class="doux">⛰ Ascension ${X.asc} : ${ASC_V4.slice(1, X.asc + 1).join(' · ')}.</p>` : ''}<div class="choixh"><button onclick="fermer()">OK</button></div>`); }
 // les escales sans combat : une page de récit à choix
 function escaleCalme() { const s = escaleSansCombat(X);
