@@ -12,8 +12,8 @@
 // Moteur sans dessin : sert à l'écran defense-v4.html et au simulateur ~/perso/dice-arena/outils/simuler-defense-v4.mjs. Utilise donnees.js (HEROS).
 // Tous les noms finissent par 4 (ou commencent par V4) pour ne jamais se mélanger avec la Défense actuelle.
 
-const DEF4 = { porte:20, pcDepart:4, pcTour:2, pcMax:10, relances:2, jaugeMax:8, chemin:4, nivMax:4, nivSpec:7, killsPC:2, coutBatir:1, coutDeplace:1, coutOrdre:1, recharge:3, surcharge:3, ordreH:3,
-  etatT:2, etoilesMax:2, etoile:.25, ech:100, vieK:10, chaine:.2, chaineMax:5, reliquesMax:6, sfPorte:2, sfEch:1.15, sfVie:.10, sfVieMax:3.2, sfBoss:5, sfDur:20, sfFleau:25, armure:.3 };
+const DEF4 = { porte:20, pcDepart:4, pcTour:2, pcMax:10, relances:2, jaugeMax:8, chemin:4, nivVoie:4, nivPente:1.2, coutPas:3, killsPC:2, coutBatir:1, coutDeplace:1, coutOrdre:1, recharge:3, surcharge:3, ordreH:3,
+  etatT:2, etoilesMax:2, etoile:.25, ech:100, vieK:20, chaine:.2, chaineMax:5, reliquesMax:6, sfPorte:0, sfEch:1.15, sfVie:.22, sfVieMax:1e9, sfBoss:3, sfFleauPente:1.3, sfDur:20, sfFleau:25, armure:.3 };
 // =============================================================================================== LE TABLEAU DE RÉFÉRENCE (30/11, décision de l'utilisateur)
 // UNE SEULE ÉCHELLE pour la vie des monstres ET pour TOUS les dégâts du joueur (tours, pouvoirs, réactions, ordres, Ultime, cartes, nuages) :
 //   ech4(D)   = DEF4.ech (×100 : de GROS chiffres) × PAL4 (l'échelle de la vague, qui monte pour tout le monde) ;
@@ -23,8 +23,14 @@ const DEF4 = { porte:20, pcDepart:4, pcTour:2, pcMax:10, relances:2, jaugeMax:8,
 // Le simulateur vérifie vague par vague que (vie d'un monstre ordinaire) / (tir moyen d'une tour au niveau attendu) reste entre 1 et 40.
 const PAL4 = [1, 1.25, 1.55, 1.9, 2.35, 2.9];           // vagues 1 à 6 ; en sans fin : × DEF4.sfEch par vague
 let RAMPE4 = [1, 2, 3.4, 5.5, 8.5, 12];                 // la vie des monstres, en plus (vagues 1 à 6)
-const BASE_NIV4 = [0, 10, 18, 30, 48, 70, 100, 140];     // niveaux 1 à 4, puis 5 à 7 = la spécialisation qui continue (une PAIRE de dés de sa face)
-const NIV_ATTENDU4 = v => v < 6 ? [1, 2, 2, 3, 4, 4][v] : v < 10 ? 5 : v < 15 ? 6 : 7;
+const BASE_NIV4 = [0, 10, 18, 30, 48, 70, 100, 140];     // niveaux 1 à 7 ; ensuite +20 % par niveau (DEF4.nivPente) : PAS DE NIVEAU MAXIMUM (lot A, 30/11)
+// LOT A (30/11, l'utilisateur : « plus on l'augmente, plus on fait de dégâts, c'est normal ») : une tour monte TOUJOURS.
+// Un dé de sa face = +1 niveau ; une PAIRE de dés de sa face = +2 niveaux d'un coup (pour le prix d'un seul) ; au niveau 4 elle choisit sa voie et gagne son pouvoir ;
+// tous les 5 niveaux à partir du 10e, elle s'ÉVEILLE (🌟 +25 % cumulés). Le prix d'un niveau monte doucement : 1 PC aux niveaux 1-2, 2 PC du 3 au 5, 3 PC du 6 au 8…
+const baseNiv4 = n => { n = Math.max(1, n | 0); return n < BASE_NIV4.length ? BASE_NIV4[n] : BASE_NIV4[BASE_NIV4.length - 1] * Math.pow(DEF4.nivPente, n - BASE_NIV4.length + 1); };
+const coutNiv4 = t => DEF4.coutBatir + Math.floor(((t && t.niv) || 0) / DEF4.coutPas);
+const eveilDe4 = t => t && t.niv >= 10 ? Math.floor(t.niv / 5) - 1 : 0;
+const NIV_ATTENDU4 = v => v < 6 ? [1, 2, 3, 4, 5, 6][v] : 6 + Math.round((v - 5) * 1.5); // lot A : mesuré chez le bon joueur (sans plafond, les niveaux continuent en sans fin)
 const MUL_MOYEN4 = .83;                                  // la moyenne des 6 sortes de tours
 const palier4 = v => v < PAL4.length ? PAL4[v] : PAL4[PAL4.length - 1] * Math.pow(DEF4.sfEch, v - PAL4.length + 1);
 const vagueE4 = D => Math.min(D.vague, D.sansFin ? 999 : PAL4.length - 1);
@@ -32,7 +38,7 @@ const ech4 = (D, v) => DEF4.ech * palier4(v == null ? vagueE4(D) : v);
 const rampeV4 = v => v < RAMPE4.length ? RAMPE4[v] : RAMPE4[RAMPE4.length - 1] * Math.min(DEF4.sfVieMax, Math.pow(1 + DEF4.sfVie, v - RAMPE4.length + 1));
 // la vie d'un monstre « ordinaire » (facteur 10) et le tir moyen attendu, à la vague v : les deux colonnes du tableau
 const pvStd4 = (D, v) => { v = v == null ? vagueE4(D) : v; return Math.round(10 * DEF4.vieK * ech4(D, v) * rampeV4(v)); };
-const tirRef4 = (D, niv, v) => Math.round(BASE_NIV4[niv || 1] * MUL_MOYEN4 * ech4(D, v));
+const tirRef4 = (D, niv, v) => Math.round(baseNiv4(niv || 1) * MUL_MOYEN4 * ech4(D, v));
 // les grands nombres en court : 950 · 8 450 · 12 k · 1,5 M (espaces insécables)
 function fmt4(n) { n = Math.round(n || 0); const a = Math.abs(n);
   if (a < 10000) return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
@@ -121,8 +127,9 @@ const MONSTRES4 = {
   roios:{ n:'Roi des Os', e:'👑', pv:30, vit:1, lent:2, dg:99, boss:true, releve:true, d:'Le boss : annonce des renforts (deux squelettes sur les autres chemins).' },
   roihiver:{ n:'Roi de l’Hiver', e:'❄', pv:34, vit:1, lent:2, dg:99, boss:true, blizzard:true, d:'Le boss : son blizzard gèle un de tes dés chaque tour et GÈLE tous les monstres de son chemin (le feu adore ça).' } };
 // SANS FIN (30/11) : l'ennemi final, inévitable (comme la Mort de Vampire Survivors) : il arrive à la vague 25 et grossit à chaque vague
-MONSTRES4.fleau = { n:'Le Fléau', e:'☄', pv:30, vit:1, dg:999, boss:true, fleau:true, d:'L’ennemi final du sans fin. Aucun état ne prend sur lui, rien ne le ralentit, et il grossit de 60 % à chaque vague. S’il touche la porte, elle tombe. Il faut l’abattre avant, avec tout ce que tu as.' };
-const fleauMul4 = D => Math.pow(1.6, Math.max(0, D.vague - (DEF4.sfFleau - 1)));
+MONSTRES4.fleau = { n:'Le Fléau', e:'☄', pv:30, vit:1, dg:999, boss:true, fleau:true, d:'L’ennemi final du sans fin. Aucun état ne prend sur lui, rien ne le ralentit, et il grossit de 30 % à chaque vague. S’il touche la porte, elle tombe. Il faut l’abattre avant, avec tout ce que tu as.' };
+// LOT A (30/11) : le Fléau n'est plus un mur (+30 % par vague au lieu de +60 %) ; le Savoir de la Garde (lot C) pourra encore l'affaiblir (D.savoir.fleau)
+const fleauMul4 = D => Math.pow(DEF4.sfFleauPente, Math.max(0, D.vague - (DEF4.sfFleau - 1))) * ((D.savoir && D.savoir.fleau) || 1);
 // à partir de la vague 20 : chaque monstre arrive avec UNE capacité (tirée au hasard)
 const CAPAS4 = { blinde:{ e:'🛡', n:'Blindé', d:'retire 30 % des tirs (comme un porte-bouclier)' }, regen:{ e:'✚', n:'Régénère', d:'reprend 6 % de sa vie chaque tour (sauf empoisonné)' },
   rapide:{ e:'💨', n:'Rapide', d:'avance d’une case de plus' }, immun:{ e:'🚫', n:'Immunisé', d:'un élément ne lui fait pas d’état' } };
@@ -132,12 +139,12 @@ const ELITE4 = { pv:1.8, dg:1.3 };
 const VAGUES4 = [
   [['gobelin'], ['gobelin', 'gobelin'], ['gobelin'], ['sanglier']],
   [['gobelin', 'gobelin'], ['sanglier'], ['chauve', 'rat'], ['sanglier', 'rat']],
-  [['chauve', 'chauve'], ['bouclier', 'feufollet'], ['sanglier!', 'chauve'], ['bouclier', 'feufollet']],
+  [['chauve', 'chauve'], ['bouclier', 'feufollet'], ['BOSS3', 'chauve'], ['bouclier', 'feufollet']],   // LOT A : un BOSS toutes les 3 vagues (tiré au début : Colosse, Roi des Os ou Roi de l'Hiver)
   [['sanglier', 'mineur'], ['bouclier', 'chaman', 'gobelin'], ['sanglier', 'mineur'], ['chauve', 'rat', 'bouclier*']],
   [['troll', 'bouclier'], ['spectre', 'chauve', 'sanglier'], ['bouclier', 'chaman', 'gobelin'], ['troll', 'spectre', 'chauve*']],
   [['titan', 'gobelin'], ['etendard', 'chauve'], ['golem', 'gobelin'], ['spectre', 'bouclier*']] ];
 const POOL_SF4 = { gobelin:3, sanglier:3, bouclier:3, chauve:3, rat:2, feufollet:2, mineur:2, chaman:2, troll:2, spectre:2, etendard:1.5, golem:1 };
-const typeV4 = x => String(x).replace(/[*!]/g, '');
+const typeV4 = (x, D) => { const t = String(x).replace(/[*!]/g, ''); return t === 'BOSS3' ? (D && D.boss3) || 'roios' : t; };
 
 // ---------------------------------------------------------------- les coups annoncés (Into the Breach)
 const INTENTS4 = {
@@ -183,7 +190,7 @@ function inutileOrdre4(D, k, cible) {
   if (k === 'averse' && !vis.some(m => !m.etat && m.immun !== 'eau')) return 'tous les monstres ont déjà un état';
   if (k === 'relance' && (!lances4(D) || !libres4(D).some(d => !d.gele))) return 'plus aucun dé à relancer';
   if ((k === 'manoeuvre' || k === 'cor') && !tours) return 'aucune tour';
-  if (k === 'forge' && !D.rempart.some(t => t && t.niv < DEF4.nivMax)) return 'aucune tour qui peut monter';
+  if (k === 'forge' && !D.rempart.some(Boolean)) return 'aucune tour';
   if (k === 'vue' && ![6, 7, 8].some(c => D.rempart[c])) return 'aucune tour sur la dernière rangée';
   if (k === 'benir' && D.porte >= D.porteMax && !vis.some(m => m.elite || MONSTRES4[m.t].boss)) return 'porte pleine, ni élite ni boss';
   if (k === 'porte' && D.porte >= D.porteMax && !vis.some(m => m.row >= 2)) return 'porte pleine et aucun monstre près d’elle';
@@ -243,13 +250,18 @@ const METEO4 = {
 let DID4 = 0;
 function melange4(a, rng) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const tire4 = (D, a) => a[Math.floor(D.rng() * a.length)];
-function nouvelleDefense4(heros, rng, sansFin) {
-  rng = rng || Math.random;
+// opts (lot A) : { savoir:{ degats, fleau, porte, pc } } = le crochet du SAVOIR DE LA GARDE (lot C, bonus permanents) ; { mon } = × la vie des monstres (le palier)
+function nouvelleDefense4(heros, rng, sansFin, opts) {
+  rng = rng || Math.random; opts = opts || {};
   const D = { v4:true, heros: HEROS4[heros] ? heros : 'maelle', rng, sansFin:!!sansFin, porte:DEF4.porte, porteMax:DEF4.porte, pc:DEF4.pcDepart, des:[], relance:0, lanceT:0,
     rempart:Array(9).fill(null), monstres:[], vague:0, pas:0, tour:0, jauge:0, kills:0, killsPC:0, log:[], fx:[], fini:null,
     terrain:{}, nuages:{}, reliques:[], cartes:[], ordres:[], ordre:null, chaine:0, roue:[], file:[], meteo:'clair', parades:0, serie:0,
     deplace:false, stats:{ reactions:{ vapeur:0, electro:0, nuage:0, cristaux:0 }, chaineMax:0, roues:0, parades:0, rates:0, feuCroise:0, series:0, pouvoirs:0, ordres:0, specs:0, tuiles:0 } };
   if (D.heros === 'aldric') { D.porte += 2; D.porteMax += 2; }
+  D.boss3 = tire4(D, ['colosse', 'roios', 'roihiver']);                       // le boss de la vague 3 (le Titan garde la vague 6)
+  D.savoir = Object.assign({ degats:1, fleau:1, porte:0, pc:0 }, opts.savoir || {});
+  if (D.savoir.porte) { D.porte += D.savoir.porte; D.porteMax += D.savoir.porte; } if (D.savoir.pc) D.pc += D.savoir.pc;
+  D.mon = opts.mon || 1;                                                       // le palier : × la vie des monstres
   apparitions4(D); debutTour4(D); return D;
 }
 const log4 = (D, t) => { D.log.unshift(t); if (D.log.length > 150) D.log.length = 150; (D.jc = D.jc || []).push(t); if (D.jc.length > 4000) D.jc.splice(0, D.jc.length - 4000); }; // 30/11 : D.jc = journal complet, dans l'ordre, pour le carnet
@@ -342,8 +354,8 @@ function resoutIntentions4(D) {
 
 // ---------------------------------------------------------------- la puissance d'une tour
 function puissance4(D, c, t) {
-  const n = BASE_NIV4[Math.max(1, Math.min(DEF4.nivSpec, t.niv))];
-  let mul = SORTES4[t.v].mul * (1 + DEF4.etoile * (t.et || 0)) * (1 + (t.tmp || 0)) * Math.pow(EVEIL4, t.eveil || 0);
+  const n = baseNiv4(t.niv);
+  let mul = SORTES4[t.v].mul * (1 + DEF4.etoile * (t.et || 0)) * (1 + (t.tmp || 0)) * Math.pow(EVEIL4, eveilDe4(t)) * ((D.savoir && D.savoir.degats) || 1);
   // les passifs des héros : en POURCENTAGE (ils suivent l'échelle, comme tout le reste)
   if (D.heros === 'maelle' && t.v >= 4) mul *= 1.2;
   if (D.heros === 'oria' && rang4(c) === 2) mul *= 1.25;
@@ -386,6 +398,8 @@ function meurt4(D, m) {
   if (m.etat === 'empoisonne' && aSpec4(D, 'peste')) { const o = D.monstres.filter(x => !MONSTRES4[x.t].antiPoison).sort((a, b) => (Math.abs(a.row - m.row) + Math.abs(a.col - m.col)) - (Math.abs(b.row - m.row) + Math.abs(b.col - m.col)))[0];
     if (o) { element4(D, o, 'poison', m.dotP || 5, null, 3); fx4(D, { t:'peste', de:m.id, id:o.id }); } }
   log4(D, `${M.e} ${M.n} tombe.`);
+  if (M.boss && D.sansFin && !M.fleau) D.pointSauv = D.vague + (D.pas ? 1 : 0);
+  if (M.fleau) { D.stats.fleaux = (D.stats.fleaux || 0) + 1; log4(D, '☄ LE FLÉAU EST ABATTU !'); fx4(D, { t:'fleauTombe', id:m.id }); }
   if ((M.boss && !M.fleau) || m.chef) { const o = tirageReliques4(D); log4(D, M.boss ? `🏆 ${M.n} est vaincu !` : '👑 Le chef de vague tombe !');
     if (o.length) D.file.push({ type:'relique', opts:o, carte:true, boss:M.boss ? m.t : null, chef:!M.boss }); else if (D.cartes.length < 3) D.cartes.push(tire4(D, Object.keys(CARTES4))); }
   verifieFin4(D);
@@ -507,11 +521,14 @@ function tireTour4(D, c) {
     frappe4(D, c, t, m, pwT);
   }
 }
-// les POUVOIRS partent seuls à la fin du tour (tour au niveau 4, rechargé), sur la meilleure cible
-function pouvoirsAuto4(D) {
-  for (let c = 0; c < 9; c++) {
-    const t = D.rempart[c]; if (!t || t.niv < DEF4.nivMax || (t.pretT || 0) > D.tour || D.fini) continue;
-    if (t.garde || D.gardeTout) continue; // 30/11 (l'utilisateur) : un pouvoir mis EN RÉSERVE (🔒) ne part pas, il reste prêt
+// LOT A (30/11, décision de l'utilisateur) : LA SALVE. Les pouvoirs ne partent plus tout seuls : un toucher sur « ✨ Salve (N) » lance
+// tous les pouvoirs PRÊTS (tour au niveau 4 ou plus, rechargée), chacun sur sa meilleure cible ; ceux mis en réserve 🔒 attendent ;
+// un pouvoir sans cible ne part pas (il reste prêt).
+const aCible4 = (D, c, t) => { const col = col4(c), du = D.monstres.filter(m => m.col === col && !m.sous).length; return t.v === 4 ? D.monstres.length > 0 : t.v === 5 ? D.monstres.some(m => !m.sous) : du > 0; };
+const pouvoirPret4 = (D, t) => !!t && t.niv >= DEF4.nivVoie && (t.pretT || 0) <= D.tour;
+const salvePrets4 = D => D.fini ? [] : D.rempart.map((t, c) => pouvoirPret4(D, t) && !t.garde && !D.gardeTout && aCible4(D, c, t) ? c : -1).filter(c => c >= 0);
+function tirePouvoir4(D, c) {
+    const t = D.rempart[c]; if (!t || D.fini) return false;
     const col = col4(c), pw = puissance4(D, c, t), duChemin = D.monstres.filter(m => m.col === col && !m.sous);
     let fait = false;
     if (t.v === 1 && duChemin.length) { duChemin.forEach(m => frappe4(D, c, t, m, pw, { pouv:true })); fait = true; }
@@ -523,13 +540,16 @@ function pouvoirsAuto4(D) {
     else if (t.v === 5 && D.monstres.some(m => !m.sous)) { fx4(D, { t:'tempete' }); [...D.monstres].filter(m => !m.sous).forEach(m => frappe4(D, c, t, m, pw, { pouv:true })); fait = true; }
     else if (t.v === 6 && duChemin.length) { duChemin.forEach(m => frappe4(D, c, t, m, pw * 2.5, { pouv:true })); fait = true; }
     if (fait) { t.pretT = D.tour + recharge4(D); D.stats.pouvoirs++; fx4(D, { t:'pouvoir', c, v:t.v }); log4(D, `✨ Pouvoir de ${SORTES4[t.v].n.toLowerCase()} : ${POUV4[t.v].n}.`); }
-  }
+    return fait;
+}
+function salve4(D) {
+  if (D.fini) return 'Partie finie.'; const L = salvePrets4(D); if (!L.length) return 'Aucun pouvoir prêt avec une cible.';
+  fx4(D, { t:'salve', n:L.length }); let n = 0; for (const c of L) { if (D.fini) break; if (tirePouvoir4(D, c)) n++; }
+  D.stats.salves = (D.stats.salves || 0) + 1; log4(D, `✨ Salve : ${n} pouvoir${n > 1 ? 's' : ''}.`);
 }
 function tirsTours4(D) {
   D.monstres.forEach(m => { m.reculeG = false; m.fuite = false; m.tireurs = []; });
   for (const r of [0, 1, 2]) for (const col of [0, 1, 2]) { if (D.fini) return; tireTour4(D, r * 3 + col); }
-  if (D.fini) return;
-  pouvoirsAuto4(D);
 }
 function tirs4(D) {
   tirsTours4(D); if (D.fini) return;
@@ -608,8 +628,7 @@ function vagueSansFin4(D) {
     const pElite = Math.min(.2, .06 + .01 * (v - 6)), nb = () => 1 + (D.rng() < Math.min(.9, .5 + .04 * (v - 6)) ? 1 : 0) + (D.rng() < Math.min(.6, .03 * (v - 6)) ? 1 : 0) + (v >= 16 && D.rng() < .3 ? 1 : 0); // monte en douceur après la 6e vague
     const plus = v >= DEF4.sfDur - 1 ? 1 : 0; // vague 20 et plus : un monstre de plus à chaque arrivée
     const base = [0, 1, 2, 3].map(() => Array.from({ length:nb() + plus }, () => tirage() + (D.rng() < pElite ? '*' : '')));
-    if ((v + 1) % DEF4.sfBoss === 0) base[0] = [bossSF4(v), ...base[0].slice(0, 2)];   // un boss à mécanique toutes les 5 vagues
-    if ((v + 1) % DEF4.sfBoss === 3) base[2][0] = typeV4(base[2][0]) + '!';
+    if ((v + 1) % DEF4.sfBoss === 0) base[0] = [bossSF4(v), ...base[0].slice(0, 2)];   // LOT A : un boss à mécanique toutes les 3 vagues
     if (v >= DEF4.sfFleau - 1) base[1] = ['fleau', ...base[1]];                          // vague 25 et plus : le Fléau
     D.vaguesSF[v] = base;
   }
@@ -618,7 +637,7 @@ function vagueSansFin4(D) {
 function ajouteMonstre4(D, t, col, elite, chef) {
   const M = MONSTRES4[t];
   // la vie : facteur du monstre × le tableau de référence (un boss = 3 à 4 monstres ordinaires)
-  const pv = Math.round(M.pv / 10 * pvStd4(D) * (M.boss ? (DEF4.bossMul || 1) : 1) * (elite || chef ? ELITE4.pv : 1) * (M.fleau ? fleauMul4(D) : 1));
+  const pv = Math.round(M.pv / 10 * pvStd4(D) * (D.mon || 1) * (M.boss ? (DEF4.bossMul || 1) : 1) * (elite || chef ? ELITE4.pv : 1) * (M.fleau ? fleauMul4(D) : 1));
   const m = { id:++DID4, t, pv:Math.max(1, pv), pvMax:Math.max(1, pv), col, row:0, etat:null, etatT:0 };
   if (M.sous) m.sous = true;
   if (elite || chef) { m.elite = true; m.dg = Math.round(M.dg * ELITE4.dg);
@@ -637,14 +656,19 @@ function apparitions4(D) {
     // IDÉE DE CLAUDE : la météo de la vague (à partir de la 2e)
     D.meteo = D.vague === 0 ? 'clair' : D.meteoSuiv || tire4(D, ['clair', 'clair', 'pluie', 'froid', 'canicule']);
     D.meteoSuiv = tire4(D, ['clair', 'clair', 'pluie', 'froid', 'canicule']); // la météo de la vague SUIVANTE, annoncée d'avance
-    const b = V.flat().map(typeV4).find(t => MONSTRES4[t].boss);
+    const b = V.flat().map(x => typeV4(x, D)).find(t => MONSTRES4[t].boss);
     log4(D, `🌊 Vague ${D.vague + 1}${D.sansFin ? '' : ` sur ${VAGUES4.length}`}${b ? ` : ${MONSTRES4[b].n} !` : ''} · ${METEO4[D.meteo].e} ${METEO4[D.meteo].n}`);
     fx4(D, { t:'vague', n:D.vague + 1, boss:b || null, meteo:D.meteo });
   }
   const cols = melange4([0, 1, 2], D.rng);
-  (V[D.pas] || []).forEach((x, i) => { const t = typeV4(x); ajouteMonstre4(D, t, cols[i % 3], String(x).endsWith('*') && !MONSTRES4[t].boss, String(x).endsWith('!')); });
+  (V[D.pas] || []).forEach((x, i) => { const t = typeV4(x, D); ajouteMonstre4(D, t, cols[i % 3], String(x).endsWith('*') && !MONSTRES4[t].boss, String(x).endsWith('!')); });
   D.pas++;
-  if (D.pas >= V.length) { D.vague++; D.pas = 0; if (D.sansFin && D.vague > VAGUES4.length) D.porte = Math.min(D.porteMax, D.porte + DEF4.sfPorte); /* sans fin : la porte reprend un peu à chaque vague (la fin vient de la vie des monstres, pas de l'usure) */ if (D.vague < VAGUES4.length || D.sansFin) D.file.push({ type:'tuile', opts:tirageTuiles4(D) }); }
+  if (D.pas >= V.length) { D.vague++; D.pas = 0; vagueTenue4(D); if (D.sansFin && D.vague > VAGUES4.length) D.porte = Math.min(D.porteMax, D.porte + DEF4.sfPorte); /* sans fin : la porte reprend un peu à chaque vague (la fin vient de la vie des monstres, pas de l'usure) */ if (D.vague < VAGUES4.length || D.sansFin) D.file.push({ type:'tuile', opts:tirageTuiles4(D) }); }
+}
+// une vague entièrement arrivée = une « vague tenue » pour les quêtes, le bingo et le calendrier (rang.js), × le palier (paliers.js)
+function vagueTenue4(D) {
+  if (D.entr || typeof guildeEvt !== 'function' || D.vague <= (D.xpDes || 0)) return; D.xpDes = D.vague;
+  try { guildeEvt('defense_vague', 1, Object.assign({ heros:D.av || D.heros, voie:D.heros }, D.gain && typeof Paliers !== 'undefined' ? Paliers.info(D.gain, false) : {})); } catch (e) {}
 }
 function verifieFin4(D) {
   if (D.fini) return;
@@ -659,6 +683,7 @@ function finTour4(D) {
   tirs4(D); if (D.fini) return;
   avance4(D); if (D.fini) return;
   if (!D.reactT) D.roue = []; // la série de la roue se casse sur un tour sans réaction
+  D.maxTours = Math.max(D.maxTours || 0, D.rempart.filter(Boolean).length);
   apparitions4(D); verifieFin4(D); if (D.fini) return;
   debutTour4(D);
 }
@@ -668,44 +693,43 @@ const okDe4 = (D, d) => !D.fini && lances4(D) && d && !d.pose && !d.gele;
 function batir4(D, d, c) {
   if (!okDe4(D, d)) return d && d.gele ? 'Ce dé est gelé : il ne sert qu’à être vendu.' : 'Choisis un dé.';
   const t = D.rempart[c];
-  if (D.pc < DEF4.coutBatir) return `Bâtir coûte ${DEF4.coutBatir} PC (vends un dé).`;
   if (t && t.v !== d.v) return `Cette ${SORTES4[t.v].n.toLowerCase()} monte avec un dé de ${t.v}.`;
-  if (t && t.niv >= DEF4.nivMax) return 'Tour au maximum : ce dé fait une Surcharge ou une étoile.';
-  gainPC4(D, -DEF4.coutBatir, t ? `monter ${SORTES4[t.v].n.toLowerCase()}` : `bâtir ${SORTES4[d.v].n.toLowerCase()}`); d.pose = true;
+  const cout = t ? coutNiv4(t) : DEF4.coutBatir;
+  if (D.pc < cout) return `${t ? 'Monter' : 'Bâtir'} coûte ${cout} PC (vends un dé).`;
+  gainPC4(D, -cout, t ? `monter ${SORTES4[t.v].n.toLowerCase()}` : `bâtir ${SORTES4[d.v].n.toLowerCase()}`); d.pose = true;
   if (!t) { D.rempart[c] = { id:++DID4, v:d.v, niv:1, tmp:0, et:0 }; log4(D, `${SORTES4[d.v].e} ${SORTES4[d.v].n} bâtie.`); fx4(D, { t:'batit', c }); return; }
   monte4(D, c);
 }
-function monte4(D, c) { const t = D.rempart[c]; if (!t || t.niv >= DEF4.nivMax) return false; t.niv++; log4(D, `${SORTES4[t.v].e} ${SORTES4[t.v].n} : niveau ${t.niv}.`); fx4(D, { t:'monte', c });
+// une tour monte d'un niveau (sans plafond) ; au niveau 4 : sa voie et son pouvoir ; aux niveaux 10, 15, 20… : un ÉVEIL (moment fort)
+function monte4(D, c, n) { const t = D.rempart[c]; if (!t) return false; n = n || 1; const e0 = eveilDe4(t); t.niv += n;
+  log4(D, `${SORTES4[t.v].e} ${SORTES4[t.v].n} : niveau ${t.niv}.`); fx4(D, { t:'monte', c, n });
   if (D.heros === 'gorm') voisins4(c).forEach(x => { if (D.rempart[x]) D.rempart[x].tmp += .25; });
-  if (t.niv >= DEF4.nivMax && !t.spec) { D.file.unshift({ type:'spec', c, tid:t.id }); t.pretT = D.tour + 1; }
+  if (t.niv >= DEF4.nivVoie && !t.spec && !D.file.some(f => f.type === 'spec' && f.tid === t.id)) { D.file.unshift({ type:'spec', c, tid:t.id }); if (!t.pretT) t.pretT = D.tour + 1; }
+  if (eveilDe4(t) > e0) { log4(D, `🌟 ${SORTES4[t.v].n} s’éveille (niveau ${t.niv}) : +25 % de dégâts, cumulés.`); fx4(D, { t:'eveil', c, n:eveilDe4(t) }); }
   return true; }
-// un dé de sa face sur une tour au niveau 4 : SURCHARGE (3 tirs ce tour, puis 3 tours de recharge) ou une ÉTOILE (2 au plus, +25 % chacune)
+// un dé de sa face sur une tour au niveau 4 ou plus peut AUSSI faire une SURCHARGE (3 tirs ce tour, puis 3 tours de recharge) ou une ÉTOILE (2 au plus, +25 % chacune)
 function maxi4(D, d, c, k) {
   if (!okDe4(D, d)) return 'Choisis un dé.'; const t = D.rempart[c];
-  if (!t || t.v !== d.v || t.niv < DEF4.nivMax) return 'Il faut une tour au niveau 4 de la même face.';
+  if (!t || t.v !== d.v || t.niv < DEF4.nivVoie) return 'Il faut une tour au niveau 4 (ou plus) de la même face.';
   if (D.pc < DEF4.coutBatir) return `Il faut ${DEF4.coutBatir} PC.`;
   if (k === 'surcharge') { if ((t.surchP || 0) > D.tour) return `Surcharge en recharge (encore ${t.surchP - D.tour} tour${t.surchP - D.tour > 1 ? 's' : ''}).`; t.surchT = D.tour; t.surchP = D.tour + DEF4.surcharge + 1; log4(D, `⚡ Surcharge : ${SORTES4[t.v].n.toLowerCase()} tire trois fois ce tour.`); }
   else if (k === 'etoile') { if ((t.et || 0) >= DEF4.etoilesMax) return 'Deux étoiles au plus.'; t.et = (t.et || 0) + 1; log4(D, `★ ${SORTES4[t.v].n} : étoile ${t.et}.`); }
   else return 'Choix inconnu.';
   gainPC4(D, -DEF4.coutBatir, k === 'surcharge' ? 'Surcharge' : 'étoile'); d.pose = true; fx4(D, { t:'monte', c });
 }
-// 30/11 : LA SPÉCIALISATION CONTINUE après le niveau 4 (l'utilisateur : « elle fait 100, si j'ai des monstres à 1 000 PV je fais comment ? ») :
-// niveaux 5, 6, 7 de la voie choisie, chacun avec une PAIRE de dés de sa face (1 PC).
-// 30/11 (l'utilisateur : « je ne peux pas faire autant de dégâts que je veux en sans fin ? ») : en SANS FIN, après le niveau 7, chaque paire = un ÉVEIL (+25 % cumulés, coût qui monte)
-const EVEIL4 = 1.25, eveilPossible4 = (D, t) => !!(D && D.sansFin && t && t.spec && t.niv >= DEF4.nivSpec), coutEveil4 = t => DEF4.coutBatir + (t.eveil || 0);
-const paireSpecOk4 = (D, ds, t) => !!t && ds.length === 2 && ds.every(d => okDe4(D, d) && d.v === t.v) && !!t.spec && t.niv >= DEF4.nivMax && (t.niv < DEF4.nivSpec || eveilPossible4(D, t));
-function paireSpec4(D, ds, c) {
+// LOT A (30/11, l'utilisateur : « la paire de dés n'est pas claire, cachée ») : LA PAIRE, SIMPLE : deux dés pareils = +2 niveaux d'un coup
+// sur une tour de leur face, pour le prix d'UN niveau. À l'écran, les deux dés brillent ensemble et les tours qu'ils peuvent monter s'allument.
+const EVEIL4 = 1.25;
+const paireOk4 = (D, ds, t) => !!t && ds.length === 2 && ds[0] !== ds[1] && ds.every(d => okDe4(D, d) && d.v === t.v);
+// les paires de la main : { v, des:[d, d] } (deux dés libres, pas gelés, de la même face)
+function paires4(D) { if (!lances4(D)) return []; const par = {}; libres4(D).filter(d => !d.gele).forEach(d => { (par[d.v] = par[d.v] || []).push(d); });
+  return Object.keys(par).filter(v => par[v].length >= 2).map(v => ({ v:+v, des:par[v].slice(0, 2) })); }
+function paire4(D, ds, c) {
   const t = D.rempart[c]; if (!t) return 'Choisis une tour.';
-  if (!t.spec) return 'Choisis d’abord sa voie (au niveau 4).';
-  if (t.niv >= DEF4.nivSpec) { if (!eveilPossible4(D, t)) return `Niveau ${DEF4.nivSpec} : le maximum (l’Éveil n’existe qu’en sans fin).`;
-    if (!paireSpecOk4(D, ds, t)) return `Il faut une paire de dés de ${t.v} (deux dés).`; const cout = coutEveil4(t); if (D.pc < cout) return `L’Éveil coûte ${cout} PC.`;
-    gainPC4(D, -cout, `Éveil ${(t.eveil || 0) + 1}`); ds.forEach(d => { d.pose = true; }); t.eveil = (t.eveil || 0) + 1;
-    log4(D, `🌟 ${SORTES4[t.v].n} : Éveil ${t.eveil} (×${Math.pow(EVEIL4, t.eveil).toFixed(2).replace('.', ',')} dégâts).`); fx4(D, { t:'monte', c }); fx4(D, { t:'spec', c }); return; }
-  if (!paireSpecOk4(D, ds, t)) return `Il faut une paire de dés de ${t.v} (deux dés).`;
-  if (D.pc < DEF4.coutBatir) return `Il faut ${DEF4.coutBatir} PC.`;
-  gainPC4(D, -DEF4.coutBatir, `${specDe4(t).n} niveau ${t.niv + 1}`); ds.forEach(d => { d.pose = true; }); t.niv++; D.stats.specNiv = (D.stats.specNiv || 0) + 1;
-  log4(D, `🔱 ${SORTES4[t.v].n} · ${specDe4(t).n} : niveau ${t.niv}.`); fx4(D, { t:'monte', c }); fx4(D, { t:'spec', c });
-  if (D.heros === 'gorm') voisins4(c).forEach(x => { if (D.rempart[x]) D.rempart[x].tmp += .25; });
+  if (!paireOk4(D, ds, t)) return `Il faut deux dés de ${t.v} (une paire).`;
+  const cout = coutNiv4(t); if (D.pc < cout) return `La paire coûte ${cout} PC (un seul niveau payé pour deux) : tu en as ${D.pc}.`;
+  gainPC4(D, -cout, `paire sur ${SORTES4[t.v].n.toLowerCase()}`); ds.forEach(d => { d.pose = true; }); D.stats.paires = (D.stats.paires || 0) + 1;
+  log4(D, `🎲🎲 Paire de ${t.v} : ${SORTES4[t.v].n.toLowerCase()} monte de 2 niveaux.`); fx4(D, { t:'paire', c }); monte4(D, c, 2);
 }
 // 30/11 (l'utilisateur : « la vague est en canicule, la prochaine sera du froid : je voudrais convertir mes tours poison ») :
 // CONVERTIR une tour en une autre sorte : elle garde son NIVEAU (au plus 4), perd sa voie et ses étoiles ; coût DEF4.coutConv PC
@@ -714,13 +738,15 @@ function convertir4(D, c, v) { const t = D.rempart[c], cout = DEF4.coutConv || 2
   D.pc -= cout; const avant = SORTES4[t.v].n; t.v = v; t.niv = Math.min(t.niv, 4); t.spec = null; t.et = 0; t.pretT = 0; t.surchP = 0;
   log4(D, `🔄 ${avant} convertie en ${SORTES4[v].n} niveau ${t.niv} (−${cout} PC).`); fx4(D, { t:'batit', c }); }
 function demolir4(D, c) { const t = D.rempart[c]; if (!t || D.fini) return 'Pas de tour ici.'; D.rempart[c] = null; gainPC4(D, 1, 'tour démolie'); log4(D, `🔨 ${SORTES4[t.v].n} démolie (+1 PC).`); fx4(D, { t:'batit', c }); }
-const surchargePrete4 = (D, t) => !!t && t.niv >= DEF4.nivMax && (t.surchP || 0) <= D.tour;
+const surchargePrete4 = (D, t) => !!t && t.niv >= DEF4.nivVoie && (t.surchP || 0) <= D.tour;
 function vendre4(D, ds) { if (!ds.length || ds.some(d => d.pose) || !lances4(D)) return 'Choisis des dés.'; ds.forEach(d => { d.pose = true; }); const g = gainPC4(D, ds.length, `${ds.length} dé${ds.length > 1 ? 's' : ''} vendu${ds.length > 1 ? 's' : ''}`); log4(D, `◆ Vente : +${g} PC${g < ds.length ? ` (${DEF4.pcMax} au plus)` : ''}.`); }
 function relancer4(D, ds) { if (!D.relance) return 'Plus de relance ce tour.'; if (!ds.length || ds.some(d => d.pose || d.gele)) return 'Choisis des dés libres (pas gelés).'; ds.forEach(d => { d.v = 1 + Math.floor(D.rng() * 6); }); D.relance--; }
+// LOT A (30/11, l'utilisateur) : la FUSION de deux tours pareilles du même niveau, PAS FORCÉMENT VOISINES (gratuit) : celle qu'on lâche disparaît, l'autre monte d'un niveau
 function fusion4(D, a, b) {
   const ta = D.rempart[a], tb = D.rempart[b];
-  if (!ta || !tb || !voisins4(a).includes(b) || ta.v !== tb.v || ta.niv !== tb.niv || tb.niv >= DEF4.nivMax) return 'Il faut deux tours voisines pareilles, du même niveau.';
-  D.rempart[a] = null; tb.et = Math.max(ta.et || 0, tb.et || 0); fx4(D, { t:'fusion', c:b }); monte4(D, b);
+  if (!ta || !tb || a === b || ta.v !== tb.v || ta.niv !== tb.niv) return 'Il faut deux tours pareilles, du même niveau.';
+  D.rempart[a] = null; tb.et = Math.max(ta.et || 0, tb.et || 0); if (!tb.spec && ta.spec) tb.spec = ta.spec; D.stats.fusions = (D.stats.fusions || 0) + 1;
+  fx4(D, { t:'fusion', c:b, de:a }); monte4(D, b);
 }
 const coutDeplace4 = D => D.deplace === false || (D.mod && D.mod.manoeuvre) ? 0 : DEF4.coutDeplace;
 function deplacer4(D, a, b) {
@@ -734,7 +760,7 @@ function ordre4(D, k, cible) {
   if (D.fini) return 'Partie finie.'; if (D.ordre) return 'Un seul ordre par tour.'; if (!D.ordres.includes(k)) return 'Cet ordre n’est pas proposé ce tour.';
   const O = ORDRES4[k];
   if (O.col && !(cible >= 0 && cible <= 2)) return 'Choisis un chemin.';
-  if (O.tour && !(D.rempart[cible] && D.rempart[cible].niv < DEF4.nivMax)) return 'Choisis une tour qui peut monter.';
+  if (O.tour && !D.rempart[cible]) return 'Choisis une tour.';
   const inu = inutileOrdre4(D, k, O.col ? cible : null); if (inu) return `${O.n} ne servirait à rien : ${inu}.`;
   const cout = coutOrdre4(D, k); if (D.pc < cout) return `Un ordre coûte ${cout} PC : tu en as ${D.pc}.`;
   if (cout) gainPC4(D, -cout, `ordre ${O.n}`);
@@ -779,7 +805,7 @@ function ultime4(D) {
 function carte4(D, i, cible) {
   const k = D.cartes[i]; if (!k || D.fini) return 'Pas de carte ici.'; const C = CARTES4[k], pm = puissanceMoy4(D);
   if (C.col && !(cible >= 0 && cible <= 2)) return 'Choisis un chemin.';
-  if (C.tour && !(D.rempart[cible] && D.rempart[cible].niv < DEF4.nivMax)) return 'Choisis une tour qui peut monter.';
+  if (C.tour && !D.rempart[cible]) return 'Choisis une tour.';
   D.cartes.splice(i, 1);
   if (k === 'pluie') D.monstres.forEach(m => { if (m.etat !== 'gele') { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } });
   else if (k === 'hiver') D.monstres.filter(m => m.col === cible).forEach(m => element4(D, m, 'givre', pm));
@@ -826,16 +852,26 @@ function prochaines4(D) {
   const V = D.vague < VAGUES4.length ? VAGUES4[D.vague] : vagueSansFin4(D);
   return { tour:V[D.pas] || [], reste:V.slice(D.pas + 1).flat(), vague:D.vague + 1 };
 }
+// une COPIE légère de la partie pour prévoir (sans le journal, qui peut être long)
+function copie4(D) { const { rng, fx, jc, log, file, ...r } = D; const E = JSON.parse(JSON.stringify(r)); E.rng = () => .5; E.fx = []; E.log = []; E.file = []; E.fini = null; E.pcT = []; return E; }
+// LOT A : la PRÉDICTION DES PARADES : on joue la fin du tour (tirs, brûlure, poison, nuages) sur une copie, puis on regarde chaque coup annoncé :
+// { id → { tombe:true } | { pare:'⚡ étourdi' } | { frappe:true } }
+function predParades4(D) {
+  const res = {}, ms = D.monstres.filter(m => m.intent); if (!ms.length) return res; const id0 = DID4;
+  try { const E = copie4(D); tirs4(E); const par = {}; E.monstres.forEach(m => { par[m.id] = m; });
+    ms.forEach(m => { const x = par[m.id]; if (!x) { res[m.id] = { tombe:true }; return; } const p = pare4(E, x); res[m.id] = p ? { pare:p } : { frappe:true }; }); } catch (e) {}
+  DID4 = id0; return res;
+}
 // ⚔ / ❤ AU PIED DE CHAQUE CHEMIN (repris de la Défense actuelle) : la force des tours du chemin au prochain tir (tous bonus, réactions comprises)
 // et la vie des monstres du chemin. Calculé sur des copies de la partie : l'une normale (qui tombe ?), l'autre où les monstres ne tombent jamais (la force entière).
 function prevision4(D) {
-  const copie = pv => { const { rng, fx, ...r } = D; const E = JSON.parse(JSON.stringify(r)); E.rng = () => .5; E.fx = []; E.log = []; E.file = []; E.fini = null; E.pcT = []; if (pv) E.monstres.forEach(m => { m.pv = pv; }); return E; }; // la vie maximale reste la vraie : les réactions en % de la vie restent justes
+  const copie = pv => { const E = copie4(D); E.rng = () => .5; E.fx = []; E.log = []; E.file = []; E.fini = null; E.pcT = []; if (pv) E.monstres.forEach(m => { m.pv = pv; }); return E; }; // la vie maximale reste la vraie : les réactions en % de la vie restent justes
   const res = [0, 1, 2].map(col => { const ms = D.monstres.filter(m => m.col === col); const t = tete4(D, col);
     return { n:ms.length, pv:ms.reduce((a, m) => a + Math.max(0, m.pv), 0), dg:0, force:0, tete:false, tombent:0, teteId:t ? t.id : null }; });
   const id0 = DID4;
-  try { const E = copie(); tirsTours4(E); const apres = {}; E.monstres.forEach(m => { apres[m.id] = m; });
+  try { const E = copie(); tirs4(E); const apres = {}; E.monstres.forEach(m => { apres[m.id] = m; });
     D.monstres.forEach(m => { const r = res[m.col], x = apres[m.id]; r.dg += Math.max(0, m.pv - (x ? Math.max(0, x.pv) : 0)); if (!x) { r.tombent++; if (m.id === r.teteId) r.tete = true; } }); } catch (e) {}
-  try { const F = copie(1e15), col = {}; F.monstres.forEach(m => { col[m.id] = m.col; }); tirsTours4(F); F.fx.forEach(x => { if (x.t === 'touche' && col[x.id] != null) res[col[x.id]].force += x.n || 0; }); } catch (e) {}
+  try { const F = copie(1e15), col = {}; F.monstres.forEach(m => { col[m.id] = m.col; }); tirs4(F); F.fx.forEach(x => { if (x.t === 'touche' && col[x.id] != null) res[col[x.id]].force += x.n || 0; }); } catch (e) {}
   // sans monstre sur le chemin : la force « à vide » de ses tours
   res.forEach((r, col) => { if (!r.n) r.force = [0, 1, 2].map(k => k * 3 + col).reduce((a, c) => a + (D.rempart[c] ? puissance4(D, c, D.rempart[c]) * (D.rempart[c].v === 3 ? 2 : 1) : 0), 0); else r.force = Math.max(r.force, r.dg); });
   DID4 = id0; return res;
@@ -852,3 +888,17 @@ function aveugles4(D, col) {
   return L;
 }
 const score4 = D => D.porte * 10 + D.kills + D.stats.parades * 5 + D.stats.roues * 20 + D.stats.chaineMax * 3;
+
+// ---------------------------------------------------------------- LOT A : LE DÉFI DU JOUR (le même pour tout le monde ce jour-là : graine de la date)
+// ★ la victoire · ★ la porte à 15 PV ou plus · ★ le défi du jour. (Liste recopiée dans menu-envie.js, ENV_DEFIS_D : même ordre, même calcul.)
+const DEFIS4 = [
+  { id:'parades', n:'Faire 5 parades', ok:D => D.stats.parades >= 5 },
+  { id:'roue', n:'Faire tourner la roue des éléments une fois', ok:D => D.stats.roues >= 1 },
+  { id:'chaine', n:'Une chaîne de réactions ×4 ou plus', ok:D => D.stats.chaineMax >= 4 },
+  { id:'tours5', n:'Gagner avec 5 tours au plus en même temps', ok:D => (D.maxTours || 0) <= 5 },
+  { id:'salves', n:'Lancer au moins 3 Salves', ok:D => (D.stats.salves || 0) >= 3 } ];
+function defiDuJour4(date) { const d = date || new Date(), j = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); return DEFIS4[j % DEFIS4.length]; }
+function etoiles4(D, date) { if (D.fini !== 'gagne') return [false, false, false]; return [true, D.porte >= 15, defiDuJour4(date).ok(D)]; }
+// un tirage qui se garde dans la partie (H = { s } est sauvegardé avec elle : la reprise continue le même tirage)
+function rngJour4(H) { return () => { let t = (H.s = (H.s + 0x6D2B79F5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function graineJour4(j) { let h = 2166136261; for (const c of 'defense4-' + j) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h | 0; }
