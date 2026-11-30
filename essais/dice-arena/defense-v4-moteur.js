@@ -235,7 +235,7 @@ const TUILES4 = {
   lac:{ e:'🧊', i:'❄', n:'Lac gelé', d:'Le monstre qui y entre prend du givre (gel… ou cristaux).', groupe:{ n:'Glacier', d:'3 lacs qui se touchent : le gel dure un tour de plus.' } },
   foret:{ e:'🌲', i:'🌲', n:'Forêt', d:'Le feu qui touche un monstre dans la forêt l’embrase : toute la case prend feu, +50 %.', groupe:{ n:'Forêt ancienne', d:'3 forêts qui se touchent : l’incendie fait deux fois plus mal.' } },
   lacet:{ e:'🌀', i:'🌀', n:'Lacet', d:'Le chemin fait une boucle sur cette case. Un monstre qui y ARRIVE s’arrête net et tourne en rond pendant TOUT le tour suivant (un tour de marche perdu = un tour de tirs de plus). Posé sous un monstre : il tourne dès le prochain tour. Deux lacets au plus par monstre ; les boss et le Fléau passent.', groupe:{ n:'Labyrinthe', d:'3 lacets qui se touchent : il y tourne un tour de plus.' } },
-  pont:{ e:'🌉', i:'↔', n:'Passerelle', dir:true, d:'Le monstre qui y entre passe sur le chemin voisin (tu choisis le côté) : amène-les sur tes meilleures tours.', groupe:null },
+  pont:{ e:'🌉', i:'↔', n:'Passerelle', dir:true, d:'Le monstre qui y entre (ou qui se trouve dessus quand tu la poses) passe sur le chemin voisin (tu choisis le côté) : amène-les sur tes meilleures tours. Les boss et les volants (chauve-souris) ne la prennent pas.', groupe:null },
   autel:{ e:'⛩', i:'✨', n:'Autel', d:'Les tours de ce chemin tirent +15 %.', groupe:{ n:'Sanctuaire', d:'3 autels qui se touchent : +40 %.' } } };
 const cleT4 = (r, col) => r + ',' + col;
 
@@ -591,13 +591,14 @@ function pas4(D, m) { // un pas ; renvoie true s'il s'arrête
   const M = MONSTRES4[m.t]; m.row++;
   if (m.sous && m.row >= 2) { m.sous = false; fx4(D, { t:'surgit', id:m.id }); return true; }
   if (m.row >= DEF4.chemin) { frappePorte4(D, m); return true; }
-  if (m.sous || M.vol) return false;
+  if (m.sous) return false;
+  if (M.vol) { if (D.terrain[cleT4(m.row, m.col)]) fx4(D, { t:'pasReac', id:m.id, txt:'🦇 vole au-dessus de la tuile' }); return false; }
   const T = D.terrain[cleT4(m.row, m.col)]; if (!T) return false;
   const g = groupe4(D, m.row, m.col);
   if (T.k === 'marais') { if (!m.etat && m.immun !== 'eau') { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } if (g) return true; }
   else if (T.k === 'lac') element4(D, m, 'givre', puissanceMoy4(D), null, 2);
   else if (T.k === 'lacet' && !M.boss && (m.lacetN || 0) < 2) { m.lacetN = (m.lacetN || 0) + 1; m.lacet = 1 + (g ? 1 : 0); fx4(D, { t:'lacet', id:m.id }); return true; }
-  else if (T.k === 'pont' && !M.boss) { const nc = m.col + (T.dir || 1); if (nc >= 0 && nc <= 2 && !m.pontT) { m.col = nc; m.pontT = D.tour; fx4(D, { t:'pont', id:m.id }); } }
+  else if (T.k === 'pont' && !M.boss) { const nc = m.col + (T.dir || 1); if (nc >= 0 && nc <= 2 && m.pontT !== D.tour) { m.col = nc; m.pontT = D.tour; fx4(D, { t:'pont', id:m.id }); } }
   return false;
 }
 // la force moyenne des tours (au moins celle d'une tour niveau 1 : un ordre fait toujours des dégâts, même sans tour)
@@ -848,7 +849,9 @@ function poserTuile4(D, k, r, col, dir) {
   // posée SOUS des monstres : le lacet les fait tourner dès le prochain tour, le marais les mouille (sans effacer un état)
   D.monstres.filter(m => m.row === r && m.col === col && !m.sous && !MONSTRES4[m.t].vol).forEach(m => { const M = MONSTRES4[m.t];
     if (k === 'lacet' && !M.boss && (m.lacetN || 0) < 2) { m.lacetN = (m.lacetN || 0) + 1; m.lacet = 1 + (g ? 1 : 0); fx4(D, { t:'lacet', id:m.id }); }
-    if (k === 'marais' && !m.etat && m.immun !== 'eau' && !M.fleau) { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } });
+    if (k === 'marais' && !m.etat && m.immun !== 'eau' && !M.fleau) { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); }
+    if (k === 'pont' && !M.boss) { const T = D.terrain[cleT4(r, col)], nc = m.col + ((T && T.dir) || 1); if (nc >= 0 && nc <= 2) { m.col = nc; m.pontT = D.tour; fx4(D, { t:'pont', id:m.id }); } } });
+  D.monstres.filter(m => m.row === r && m.col === col && MONSTRES4[m.t].vol).forEach(m => fx4(D, { t:'pasReac', id:m.id, txt:'🦇 vole au-dessus des tuiles' }));
 }
 function passerTuile4(D) { const f = D.file[0]; if (f && f.type === 'tuile') D.file.shift(); }
 // 3 tuiles pareilles qui se touchent = un groupe (bonus)
