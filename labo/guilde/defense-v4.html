@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-151424"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-161309"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -274,6 +274,9 @@
   .pcF { position:fixed; z-index:34; pointer-events:none; transform:translate(-50%, 0); font:bold 13px Georgia; color:#9fe7ff; text-shadow:0 0 4px #000; white-space:nowrap; background:#0a1a2acc; border:1px solid #4aa3ff; border-radius:8px; padding:0 5px; animation:monteN 1.4s ease-out forwards; }
   .pcF.moins { color:#ffc0b0; border-color:#c0504a; } .pcF.plein { color:#c9c1ea; border-color:#6d6690; }
   .pcB { cursor:pointer; border:1px solid #4aa3ff88 !important; }
+  .de.habille.sel { transform:translateY(-12px) scale(1.06); outline:3px solid #ffd76b; outline-offset:1px; box-shadow:0 0 16px #ffd76b, 0 6px 10px #000a; z-index:3; } .de.sel::after { content:'✔'; position:absolute; right:-6px; top:-8px; width:20px; height:20px; border-radius:50%; background:#2f9e4f; color:#fff; font:bold 13px/20px sans-serif; text-align:center; box-shadow:0 1px 3px #000; z-index:4; }
+  .venteD { display:flex; gap:12px; justify-content:center; margin:6px 0 12px; } .venteD .de { position:relative; width:58px; height:58px; cursor:default; } /* 30/11 : la vente montre les dés vendus */
+  .mo .nomBoss { position:absolute; left:50%; bottom:-14px; transform:translateX(-50%); z-index:6; white-space:nowrap; font:bold 9px Georgia; color:#ffd76b; background:#2a1405e6; border:1px solid #ffd76b; border-radius:7px; padding:0 4px; pointer-events:none; } /* 30/11 : le nom du boss sous son portrait (Colosse ≠ Titan) */
   .de.habille { background:linear-gradient(160deg, var(--d1), var(--d2)); border-color:var(--d3); padding:2px; overflow:visible; }
   .de.habille img.tdi { position:absolute; inset:7% 7% 14% 7%; width:86%; height:79%; object-fit:contain; filter:drop-shadow(0 2px 2px #000a); }
   .de.habille .pips { position:absolute; left:-5px; top:-6px; width:20px; height:20px; border-radius:6px; background:#fff; box-shadow:0 1px 3px #000; padding:1px; }
@@ -336,7 +339,7 @@
 <body>
 <div id="app"></div>
 <div id="fen"></div>
-<script src="musique.js?v=5ade4c470c"></script>
+<script src="musique.js?v=13b9d888ed"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="rang.js?v=50fb172e98"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
@@ -345,7 +348,7 @@
 <script>window.AMIS_SANS_BOUTON = true; /* lot A : le défi du jour se compare entre amis */</script>
 <script src="amis.js?v=94f2300cdd"></script>
 <script src="entrainement.js?v=824e2ffe6e"></script>
-<script src="defense-v4-moteur.js?v=4a80cd96c8"></script>
+<script src="defense-v4-moteur.js?v=4aba846535"></script>
 <script>
 // =============================================================================================== LA DÉFENSE DE LA PORTE · l'ÉCRAN (v4 du 29-30/11, devenue « la » Défense au lot A du 30/11)
 // On y arrive par le configurateur de la Défense (defense.html : 6 vagues, Défi du jour, Sans fin ; l'ancienne Défense est gardée de côté là-bas),
@@ -418,11 +421,11 @@ function monstreHTML(m) {
   // LOT A : la PRÉDICTION DE LA PARADE sur le coup annoncé (la fin du tour jouée sur une copie)
   const pp = m.intent && PAR[m.id]; if (!pred && pp) pred = pp.pare ? `<span class="pred4 pare">🛡 paré : ${pp.pare}</span>` : pp.tombe ? '<span class="pred4 pare">✖ il tombera avant</span>' : '<span class="pred4 frappe">⚠ il frappera</span>';
   const E = m.etat ? ETATS4[m.etat] : null;
-  return `<div class="mo ${M.boss ? 'boss' : ''} ${M.fleau ? 'fleau' : ''} ${m.elite ? 'elite' : ''} ${m.chef ? 'chef4' : ''} ${m.etat ? 'e-' + m.etat : ''} ${m.inv ? 'invisible' : ''} ${m.sous ? 'sous' : ''}" data-m="${m.id}" onclick="ficheM(${m.id});event.stopPropagation()">${IMG_D[m.t] ? `<img class="e" src="${IMG_D[m.t]}" alt="">` : `<span class="e">${M.e}</span>`}<span class="pv">${fmt4(m.pv)}</span>${m.capa ? `<span class="capa4">${CAPAS4[m.capa].e}</span>` : ''}${m.lacet > 0 ? '<span class="lacet4">🌀</span>' : ''}${E ? `<span class="etat4" style="--ec:${E.c}">${E.e}</span>` : ''}${m.intent ? `<span class="int4 ${pp && !pp.frappe ? 'ok' : ''}">${INTENTS4[m.intent.k].e}</span>` : ''}${m.elite && m.immun ? `<span class="immun4">🚫${ELEMS4[m.immun].e}</span>` : ''}${pred}</div>`;
+  return `<div class="mo ${M.boss ? 'boss' : ''} ${M.fleau ? 'fleau' : ''} ${m.elite ? 'elite' : ''} ${m.chef ? 'chef4' : ''} ${m.etat ? 'e-' + m.etat : ''} ${m.inv ? 'invisible' : ''} ${m.sous ? 'sous' : ''}" data-m="${m.id}" onclick="ficheM(${m.id});event.stopPropagation()">${M.boss ? `<span class="nomBoss">👑 ${M.n.split(' ')[0] === 'Roi' ? M.n : M.n.split(' ')[0]}</span>` : ''}${IMG_D[m.t] ? `<img class="e" src="${IMG_D[m.t]}" alt="">` : `<span class="e">${M.e}</span>`}<span class="pv">${fmt4(m.pv)}</span>${m.capa ? `<span class="capa4">${CAPAS4[m.capa].e}</span>` : ''}${m.lacet > 0 ? '<span class="lacet4">🌀</span>' : ''}${E ? `<span class="etat4" style="--ec:${E.c}">${E.e}</span>` : ''}${m.intent ? `<span class="int4 ${pp && !pp.frappe ? 'ok' : ''}">${INTENTS4[m.intent.k].e}</span>` : ''}${m.elite && m.immun ? `<span class="immun4">🚫${ELEMS4[m.immun].e}</span>` : ''}${pred}</div>`;
 }
 function tourHTML(t, c) {
   const un = sel.length === 1 ? sel[0] : null, viseM = D.monstres.filter(m => m.intent && m.intent.c === c && (m.intent.k === 'frappe' || m.intent.k === 'fond')), vise = viseM.some(m => !PAR[m.id] || PAR[m.id].frappe), pareT = viseM.length && !vise;
-  if (!t) { const ok = un && lances4(D) && !un.gele && D.pc >= DEF4.coutBatir && !mode; const dep = mode && mode.k === 'deplace';
+  if (!t) { const paireV = sel.length === 2 && sel[0].v === sel[1].v && !sel.some(d => d.gele) && lances4(D); const ok = (un || paireV) && lances4(D) && !(un && un.gele) && D.pc >= DEF4.coutBatir && !mode; const dep = mode && mode.k === 'deplace';
     return `<div class="rc vide ${ok ? 'ok4' : ''} ${dep ? 'dep4' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"></div>`; }
   const ok = un && lances4(D) && !un.gele && un.v === t.v && D.pc >= Math.min(coutNiv4(t), DEF4.coutBatir) && !mode;
   // LOT A : une PAIRE dans la main (deux dés pareils) allume les tours de sa face : un toucher suffit
@@ -484,8 +487,8 @@ function ordresHTML() {
   const h = ORDRE_HEROS4[D.heros], Oh = ORDRES4[h], pret = D.ordres.includes(h), fait = D.ordre ? ORDRES4[D.ordre] : null;
   const nS = salvePrets4(D).length;
   return `<div class="ordres4">
-    <button class="ligne1 oheros ${D.ordre === h ? 'fait' : ''}" ${D.ordre || !pret ? 'disabled' : ''} onclick="ficheOrdre('${h}')"><b>${Oh.e}</b> ${Oh.n} · ${pret ? 'gratuit' : `dans ${D.ordreH - D.tour} t.`}</button>
-    <button class="ligne1 ordreB ${D.ordre && D.ordre !== h ? 'fait' : ''}" ${D.ordre ? 'disabled' : ''} onclick="listeOrdres()">${fait && !fait.heros ? `<b>${fait.e}</b> ${fait.n} ✔` : `<b>📣</b> Ordres · ${DEF4.coutOrdre} PC`}</button>
+    <button class="ligne1 oheros ${D.ordre === h ? 'fait' : ''}" ${D.ordre || !pret ? 'disabled' : ''} onclick="ficheOrdre('${h}')"><b>${Oh.e}</b> ${Oh.n} · ${D.ordre === h ? 'fait ✔' : pret ? 'gratuit' : `dans ${D.ordreH - D.tour} t.`}</button>
+    <button class="ligne1 ordreB ${D.ordre && D.ordre !== h ? 'fait' : ''}" ${D.ordre ? 'disabled' : ''} onclick="listeOrdres()">${fait && !fait.heros ? `<b>${fait.e}</b> ${fait.n} ✔` : `${D.ordre ? '<b>📣</b> 1 ordre par tour : au prochain' : `<b>📣</b> Ordres · ${DEF4.coutOrdre} PC`}`}</button>
     <button class="ligne1 salveB ${nS ? 'pret' : ''}" onclick="salve()"><b>✨</b> Salve (${nS})</button></div>`;
 }
 function listeOrdres() {
@@ -610,7 +613,7 @@ function toucheDe(i) { const d = D.des[i]; if (anim || !d || d.pose) return; mod
   if (sel.includes(d)) sel = sel.filter(x => x !== d); else sel.push(d); son('choisir');
   if (sel.length === 1) { const el = elDe(sel[0]); dis(sel[0].gele ? '🧊 Dé gelé : il ne sert qu’à être vendu.' : el ? `${ELEMS4[el].e} ${SORTES4[sel[0].v].n} : regarde ce qu’il ferait à chaque monstre, puis touche une case.` : `${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} : neutre, elle consomme un état pour un coup plus fort.`); }
   else if (sel.length === 2 && sel[0].v === sel[1].v) { const ok = D.rempart.some(t => paireOk4(D, sel, t));
-    dis(ok ? `🎲🎲 Une paire de ${sel[0].v} : touche une ${SORTES4[sel[0].v].n.toLowerCase()} (cadre violet) : +2 niveaux pour le prix d’un. Ou Vendre / Relancer.` : `Une paire de ${sel[0].v} : elle montera de 2 niveaux une ${SORTES4[sel[0].v].n.toLowerCase()} (bâtis-en une d’abord). Sinon : Vendre ou Relancer.`); }
+    dis(ok ? `🎲🎲 Une paire de ${sel[0].v} : touche une ${SORTES4[sel[0].v].n.toLowerCase()} (cadre violet) : +2 niveaux pour le prix d’un. Ou Vendre / Relancer.` : `🎲🎲 Une paire de ${sel[0].v} : touche une case libre (verte) : ${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} bâtie directement au niveau 2. Ou Vendre / Relancer.`); }
   else dis(sel.length ? `${sel.length} dés : Vendre ou Relancer.` : ''); rendu(); }
 function annule() { sel = []; selTour = -1; mode = null; placeT = null; dis(''); rendu(); }
 function toucheCase(c) {
@@ -628,6 +631,10 @@ function toucheCase(c) {
   if (P) { const ds = sel.length === 2 ? sel.slice() : P.des, cout = coutNiv4(t);
     return confirme(`🎲🎲 Paire de ${t.v} : +2 niveaux ?`, `${SORTES4[t.v].e} ${SORTES4[t.v].n} niveau ${t.niv} → <b>${t.niv + 2}</b>.<br>Force ${fmt4(puissance4(D, c, t))} → <b>${fmt4(puissance4(D, c, { ...t, niv:t.niv + 2 }))}</b>.${t.niv < DEF4.nivVoie && t.niv + 2 >= DEF4.nivVoie ? '<br>🔱 Au niveau 4 : tu choisis sa voie, et elle gagne son pouvoir (✨ Salve).' : ''}${eveilDe4({ niv:t.niv + 2 }) > eveilDe4(t) ? '<br>🌟 Elle s’éveille : +25 % de plus !' : ''}<br>Les deux dés de ${t.v} sont utilisés. <b>Coût : ${cout} PC</b> (le prix d’un seul niveau ; tu en as ${D.pc}).`,
       () => { sel = []; agit(() => paire4(D, ds, c)); }, t ? `<button onclick="fermer();ficheT(${c})">Sa fiche</button>` : ''); }
+  // 30/11 (l'utilisateur : « j'ai sélectionné la paire, je ne peux mettre la tour nulle part ») : une PAIRE sur une case VIDE bâtit la tour directement au niveau 2
+  if (!t && sel.length === 2 && sel[0].v === sel[1].v && !sel.some(d => d.gele) && lances4(D)) { const ds = sel.slice(), v = ds[0].v;
+    return confirme(`🎲🎲 ${SORTES4[v].e} ${SORTES4[v].n} au niveau 2 ?`, `${SORTES4[v].e} Une paire de ${v} : la tour est bâtie directement au <b>niveau 2</b>, pour le prix d’une seule tour.<br><b>Coût : ${DEF4.coutBatir} PC.</b>`,
+      () => { sel = []; agit(() => { const e = batir4(D, ds[0], c); if (e) return e; const nt = D.rempart[c]; if (nt) { nt.niv = 2; ds[1].pose = true; log4(D, `🎲🎲 Paire de ${v} : ${SORTES4[v].n} au niveau 2 d’un coup.`); } }); }); }
   if (un && !un.gele && lances4(D)) {
     if (!t) return confirme(`${SORTES4[un.v].e} Bâtir ${SORTES4[un.v].n.toLowerCase()} ?`, `${SORTES4[un.v].d}<br><b>Coût : ${DEF4.coutBatir} PC.</b>`, () => { const d = un; sel = []; agit(() => batir4(D, d, c)); });
     if (t.v === un.v) { const cout = coutNiv4(t), niv = `<b>Force ${fmt4(puissance4(D, c, t))} → ${fmt4(puissance4(D, c, { ...t, niv:t.niv + 1 }))}</b>${t.niv + 1 === DEF4.nivVoie ? '<br>🔱 Au niveau 4 : tu choisis sa voie, et elle gagne son pouvoir (✨ Salve).' : ''}${eveilDe4({ niv:t.niv + 1 }) > eveilDe4(t) ? '<br>🌟 Elle s’éveille : +25 % de plus !' : ''}`;
@@ -651,7 +658,7 @@ function toucheChemin(r, col) {
 }
 function posePont(r, col, dir) { placeT = null; agit(() => poserTuile4(D, 'pont', r, col, dir)); }
 const confirme = (titre, txt, f, plus) => { window.__ok = () => { fermer(); f(); }; fenetre(`<h2>${titre}</h2><p>${txt}</p><div class="choixh"><button onclick="fermer();annule()">Annuler</button>${plus || ''}<button class="or" onclick="__ok()">✔ Valider</button></div>`); };
-function confVendre() { if (!sel.length) return; const ds = sel.slice(); confirme(`◆ Vendre ${ds.length} dé${ds.length > 1 ? 's' : ''} ?`, `+${ds.length} PC (${DEF4.pcMax} au plus ; tu en as ${D.pc}).`, () => { sel = []; agit(() => vendre4(D, ds)); son('vendre'); }); }
+function confVendre() { if (!sel.length) return; const ds = sel.slice(); confirme(`◆ Vendre ${ds.length} dé${ds.length > 1 ? 's' : ''} ?`, `<div class="venteD">${ds.map(d => { const c = DE_COUL4[d.v]; return `<div class="de habille" style="--d1:${c[0]};--d2:${c[1]};--d3:${c[2]}"><img class="tdi" src="tours/${DE_IMG4[d.v]}.webp?v=2" alt=""><span class="pips"><img src="${FACE(D.heros, d.v)}" alt="${d.v}"></span><span class="nomD">${SORTES4[d.v].e} ${DE_NOM4[d.v]}</span></div>`; }).join('')}</div>Tu vends : <b>${ds.map(d => `${SORTES4[d.v].e} ${DE_NOM4[d.v]} (${d.v})`).join(', ')}</b>.<br>+${ds.length} PC (${DEF4.pcMax} au plus ; tu en as ${D.pc}).`, () => { sel = []; agit(() => vendre4(D, ds)); son('vendre'); }); }
 function relance() { const e = relancer4(D, sel); sel = []; son('relance'); dis(e || 'Relancé.', !!e); rendu(); }
 function confFin() { if (anim) return; if (!lances4(D)) return dis('Lance d’abord tes dés 🎲.', true), rendu();
   const n = libres4(D).length; if (n) return confirme('Fin du tour ?', `${n} dé${n > 1 ? 's' : ''} pas utilisé${n > 1 ? 's' : ''} : vendu${n > 1 ? 's' : ''} pour +${n} PC.${!D.ordre ? '<br>Tu n’as pas donné d’ordre ce tour.' : ''}`, finTour);
