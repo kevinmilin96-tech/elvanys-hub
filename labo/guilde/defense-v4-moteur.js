@@ -153,6 +153,9 @@ const ORDRES4 = {
   gel:{ e:'🌬', n:'Vent glacé', col:true, offensif:true, d:'Chaque monstre du chemin choisi prend un coup de givre tout de suite (la moitié de la force moyenne de tes tours), puis le givre : il gèle… ou éclate en 💎 cristaux s’il est empoisonné.' },
   averse:{ e:'🌧', n:'Averse', d:'Les monstres SANS état deviennent Mouillés 💧 tout de suite (ceux qui ont déjà un état le gardent). Prépare ⚡ l’électrocution.' },
   braises:{ e:'🔥', n:'Braises', col:true, offensif:true, d:'Chaque monstre du chemin choisi prend un coup de feu tout de suite (60 % de la force moyenne de tes tours), puis le feu : il devient Fumant… ou ♨ Vapeur s’il est gelé.' },
+  // 30/11 (l'utilisateur : « je peux mettre du feu, de la glace, de l'eau, mais pas du poison ») : les deux éléments qui manquaient
+  miasme:{ e:'☠', n:'Miasme', col:true, offensif:true, d:'Chaque monstre du chemin choisi prend un coup de poison tout de suite (40 % de la force moyenne de tes tours), puis le poison : il est Empoisonné… ou ☁ nuage toxique s’il est Fumant.' },
+  orage:{ e:'⛈', n:'Orage', col:true, offensif:true, d:'Chaque monstre du chemin choisi prend un coup de foudre tout de suite (50 % de la force moyenne de tes tours) : ⚡ électrocution s’il est Mouillé.' },
   porte:{ e:'🛡', n:'Renforcer la porte', d:'La porte reprend 2 PV, et elle ne prend que la moitié des coups ce tour.' },
   relance:{ e:'🎲', n:'Relance de plus', d:'+2 relances ce tour.' },
   manoeuvre:{ e:'🧭', n:'Manœuvre', d:'Déplacer tes tours ne coûte rien ce tour.' },
@@ -163,7 +166,7 @@ const ORDRES4 = {
   lianes:{ e:'🌿', n:'Lianes', heros:'pip', col:true, d:'Les monstres du chemin choisi restent sur place au prochain pas (sauf les élites et les boss).' },
   vue:{ e:'🔭', n:'Longue-vue', heros:'oria', d:'Les tours de la dernière rangée (contre la porte) tirent +80 % ce tour.' },
   souffle:{ e:'💨', n:'Souffle', heros:'zephine', col:true, d:'Les monstres du chemin choisi reculent d’une case (sauf les élites et les boss).' } };
-const ORDRES_COMMUNS4 = ['concentre', 'gel', 'braises', 'averse', 'porte', 'relance', 'manoeuvre'];
+const ORDRES_COMMUNS4 = ['concentre', 'gel', 'braises', 'miasme', 'orage', 'averse', 'porte', 'relance', 'manoeuvre'];
 // 30/11 (l'utilisateur : ordres « tirés au hasard, toujours pareils, inutiles au mauvais moment ») : on CHOISIT son ordre dans la liste complète.
 // Un ordre commun coûte 1 PC ; l'ordre propre du héros est gratuit (un tour sur trois). Un ordre qui ne servirait à rien est grisé, avec la raison.
 const coutOrdre4 = (D, k) => ORDRES4[k] && ORDRES4[k].heros ? 0 : DEF4.coutOrdre;
@@ -691,6 +694,12 @@ function paireSpec4(D, ds, c) {
   log4(D, `🔱 ${SORTES4[t.v].n} · ${specDe4(t).n} : niveau ${t.niv}.`); fx4(D, { t:'monte', c }); fx4(D, { t:'spec', c });
   if (D.heros === 'gorm') voisins4(c).forEach(x => { if (D.rempart[x]) D.rempart[x].tmp += .25; });
 }
+// 30/11 (l'utilisateur : « la vague est en canicule, la prochaine sera du froid : je voudrais convertir mes tours poison ») :
+// CONVERTIR une tour en une autre sorte : elle garde son NIVEAU (au plus 4), perd sa voie et ses étoiles ; coût DEF4.coutConv PC
+function convertir4(D, c, v) { const t = D.rempart[c], cout = DEF4.coutConv || 2;
+  if (!t || D.fini) return 'Pas de tour ici.'; if (!SORTES4[v] || v === t.v) return 'Choisis une autre sorte.'; if (D.pc < cout) return `Convertir coûte ${cout} PC.`;
+  D.pc -= cout; const avant = SORTES4[t.v].n; t.v = v; t.niv = Math.min(t.niv, 4); t.spec = null; t.et = 0; t.pretT = 0; t.surchP = 0;
+  log4(D, `🔄 ${avant} convertie en ${SORTES4[v].n} niveau ${t.niv} (−${cout} PC).`); fx4(D, { t:'batit', c }); }
 function demolir4(D, c) { const t = D.rempart[c]; if (!t || D.fini) return 'Pas de tour ici.'; D.rempart[c] = null; gainPC4(D, 1, 'tour démolie'); log4(D, `🔨 ${SORTES4[t.v].n} démolie (+1 PC).`); fx4(D, { t:'batit', c }); }
 const surchargePrete4 = (D, t) => !!t && t.niv >= DEF4.nivMax && (t.surchP || 0) <= D.tour;
 function vendre4(D, ds) { if (!ds.length || ds.some(d => d.pose) || !lances4(D)) return 'Choisis des dés.'; ds.forEach(d => { d.pose = true; }); const g = gainPC4(D, ds.length, `${ds.length} dé${ds.length > 1 ? 's' : ''} vendu${ds.length > 1 ? 's' : ''}`); log4(D, `◆ Vente : +${g} PC${g < ds.length ? ` (${DEF4.pcMax} au plus)` : ''}.`); }
@@ -726,6 +735,8 @@ function ordre4(D, k, cible) {
   else if (k === 'gel') offensif('givre', .5);
   else if (k === 'averse') D.monstres.forEach(m => { if (!m.etat && m.immun !== 'eau' && !m.sous && !MONSTRES4[m.t].fleau) { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } });
   else if (k === 'braises') offensif('feu', .6);
+  else if (k === 'miasme') offensif('poison', .4);
+  else if (k === 'orage') offensif('foudre', .5);
   else if (k === 'porte') { D.mod.porte = true; D.porte = Math.min(D.porteMax, D.porte + 2); }
   else if (k === 'relance') D.relance += 2;
   else if (k === 'manoeuvre') D.mod.manoeuvre = true;

@@ -1,5 +1,9 @@
 [
 {
+"v": "20261130-114427",
+"m": "Défense v4 : convertir une tour en une autre sorte, et deux ordres de plus (Miasme ☠, Orage ⛈)"
+},
+{
 "v": "20261130-113202",
 "m": "Défense v4 : le niveau et la force des tours ne se chevauchent plus"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261129-090303",
 "m": "Le Forgeron a sa quête chaque semaine, et parfois une quête du jour."
-},
-{
-"v": "20261129-090052",
-"m": "Le Forgeron a un point rouge quand son magasin du jour est nouveau ou qu'une forge est possible."
 }
 ]
