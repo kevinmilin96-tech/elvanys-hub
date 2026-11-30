@@ -118,7 +118,7 @@ function effets(mode, egal) {
 function chemins(r, nc) { if (nc === 3) return [[], [1], [0, 2], [0, 1, 2]][r] || []; return [[], [2], [0, 4], [0, 2, 4]][r] || []; }
 
 // ------------------------------------------------------------------ les POINTS d'une partie
-// info : { mode, egal, vagues (tenues, sans compter les vagues sautées), boss (hors Fléau), fleaux, gagne, sansFin, vagueMax (sans fin), intacte25 }
+// info : { mode, egal, vagues (tenues, sans compter les vagues sautées), boss (hors Fléau), fleaux, gagne, sansFin, vagueMax (sans fin), depart (vague de départ − 1), intacte25 }
 function gain(info) {
   if (!info || info.egal) return null; rattrapage();
   const d = lire(), L = [], add = (t, n) => { if (n > 0) L.push([t, n]); };
@@ -127,7 +127,8 @@ function gain(info) {
   add(`${info.fleaux} Fléau${info.fleaux > 1 ? 'x' : ''} abattu${info.fleaux > 1 ? 's' : ''}`, (info.fleaux | 0) * BAREME.fleau);
   if (info.gagne) add('Partie gagnée', BAREME.victoire);
   let record = false;
-  if (info.sansFin && info.vagueMax) { const av = d.rec[info.mode] | 0; if (info.vagueMax > av) { add(`Nouveau record de vague (${av} → ${info.vagueMax})`, (info.vagueMax - av) * BAREME.record); d.rec[info.mode] = info.vagueMax; record = true; } }
+  // le record compte à partir de la vague de départ (un départ avancé ne paie pas les vagues sautées)
+  if (info.sansFin && info.vagueMax) { const av = d.rec[info.mode] | 0, base = Math.max(av, info.depart | 0); if (info.vagueMax > av) { d.rec[info.mode] = info.vagueMax; record = true; if (info.vagueMax > base) add(`Nouveau record de vague (${av} → ${info.vagueMax})`, (info.vagueMax - base) * BAREME.record); } }
   const n = L.reduce((t, l) => t + l[1], 0); d.gagne += n;
   if (n) { d.hist.unshift({ q:Date.now(), m:info.mode, n, t:L.map(l => l[0]).join(' · ') }); d.hist = d.hist.slice(0, 20); }
   ecrire(d);

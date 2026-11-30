@@ -963,7 +963,7 @@ function finPartie() {
   try { if (!D.entr) localStorage.removeItem(CLE4); } catch (x) {}
   // 📚 lot C : les points du Savoir de la Garde (une fois par partie ; rien au défi du jour ni à l'entraînement)
   const egal = !!(D.jourD || D.entr); if (prem && !egal && typeof SAVOIR !== 'undefined' && !D.savoirG) { const dep = D.vDepart || 0, vt = Math.max(0, D.vague - dep), boss = Math.max(0, (D.stats.boss || 0));
-    try { D.savoirG = SAVOIR.gain({ mode:'defense', vagues:vt, boss, fleaux:D.stats.fleaux || 0, gagne:g, sansFin:D.sansFin, vagueMax:D.sansFin ? D.vague : 0, intacte25:D.sansFin && D.vague >= 25 && !D.porteTouchee }); } catch (x) {} }
+    try { D.savoirG = SAVOIR.gain({ mode:'defense', vagues:vt, boss, fleaux:D.stats.fleaux || 0, gagne:g, sansFin:D.sansFin, vagueMax:D.sansFin ? D.vague : 0, depart:dep, intacte25:D.sansFin && D.vague >= 25 && !D.porteTouchee }); } catch (x) {} }
   son(g ? 'victoire' : 'defaite');
   const pts = !g && D.sansFin ? (lesPoints4()[cleH()] || []) : [];
   fen.innerHTML = `<div class="fenetre finV4"><div><h2>${g ? '🏆 La porte a tenu !' : D.sansFin ? `♾ Tenu jusqu’à la vague ${D.vague}` : '💥 La porte est tombée…'}</h2>

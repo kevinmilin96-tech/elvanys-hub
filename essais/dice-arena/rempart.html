@@ -1180,7 +1180,7 @@ function finSF() {
   if (S.defiJour) { J = lireJour(); et = P.etoilesSF(S); const nv = Math.max(0, et - (J.payees || 0)); if (nv) { xp += 15 * nv; or += 10 * nv; GL.push([`${nv} étoile${nv > 1 ? 's' : ''} du défi du jour`, 15 * nv, 10 * nv]); }
     J.best = Math.max(J.best || 0, vt); J.et = Math.max(J.et || 0, et); J.payees = Math.max(J.payees || 0, et); try { localStorage.setItem(CLE_JOUR, JSON.stringify(J)); } catch (e) {} }
   ecrire(d);
-  let SG = null; try { if (typeof SAVOIR !== 'undefined' && !S.defiJour) SG = SAVOIR.gain({ mode:'rempart', vagues:neuves, boss:(S.bossDus || 0) - (S.fleaux || 0), fleaux:S.fleaux || 0, gagne:false, sansFin:true, vagueMax:vt, intacte25:vt >= 25 && !S.touche25 }); } catch (x) {}
+  let SG = null; try { if (typeof SAVOIR !== 'undefined' && !S.defiJour) SG = SAVOIR.gain({ mode:'rempart', vagues:neuves, boss:(S.bossDus || 0) - (S.fleaux || 0), fleaux:S.fleaux || 0, gagne:false, sansFin:true, vagueMax:vt, depart:dep, intacte25:vt >= 25 && !S.touche25 }); } catch (x) {}
   try { if (typeof gagneXP === 'function') gagneXP(xp, S.defiJour ? 'Rempart des runes · défi du jour' : 'Rempart des runes · sans fin'); } catch (x) {}
   try { if (or && typeof donneRessources === 'function') donneRessources(or, 0); } catch (x) {}
   try { if (neuves && typeof guildeEvt === 'function') guildeEvt('rempart', 1, { heros:S.av || S.heros, voie:S.heros }); } catch (x) {}
