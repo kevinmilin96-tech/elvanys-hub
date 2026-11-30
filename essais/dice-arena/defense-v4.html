@@ -275,6 +275,7 @@
   .pcF.moins { color:#ffc0b0; border-color:#c0504a; } .pcF.plein { color:#c9c1ea; border-color:#6d6690; }
   .pcB { cursor:pointer; border:1px solid #4aa3ff88 !important; }
   .de.habille.sel { transform:translateY(-12px) scale(1.06); outline:3px solid #ffd76b; outline-offset:1px; box-shadow:0 0 16px #ffd76b, 0 6px 10px #000a; z-index:3; } .de.sel::after { content:'✔'; position:absolute; right:-6px; top:-8px; width:20px; height:20px; border-radius:50%; background:#2f9e4f; color:#fff; font:bold 13px/20px sans-serif; text-align:center; box-shadow:0 1px 3px #000; z-index:4; }
+  .venteD { display:flex; gap:12px; justify-content:center; margin:6px 0 12px; } .venteD .de { position:relative; width:58px; height:58px; cursor:default; } /* 30/11 : la vente montre les dés vendus */
   .de.habille { background:linear-gradient(160deg, var(--d1), var(--d2)); border-color:var(--d3); padding:2px; overflow:visible; }
   .de.habille img.tdi { position:absolute; inset:7% 7% 14% 7%; width:86%; height:79%; object-fit:contain; filter:drop-shadow(0 2px 2px #000a); }
   .de.habille .pips { position:absolute; left:-5px; top:-6px; width:20px; height:20px; border-radius:6px; background:#fff; box-shadow:0 1px 3px #000; padding:1px; }
@@ -656,7 +657,7 @@ function toucheChemin(r, col) {
 }
 function posePont(r, col, dir) { placeT = null; agit(() => poserTuile4(D, 'pont', r, col, dir)); }
 const confirme = (titre, txt, f, plus) => { window.__ok = () => { fermer(); f(); }; fenetre(`<h2>${titre}</h2><p>${txt}</p><div class="choixh"><button onclick="fermer();annule()">Annuler</button>${plus || ''}<button class="or" onclick="__ok()">✔ Valider</button></div>`); };
-function confVendre() { if (!sel.length) return; const ds = sel.slice(); confirme(`◆ Vendre ${ds.length} dé${ds.length > 1 ? 's' : ''} ?`, `+${ds.length} PC (${DEF4.pcMax} au plus ; tu en as ${D.pc}).`, () => { sel = []; agit(() => vendre4(D, ds)); son('vendre'); }); }
+function confVendre() { if (!sel.length) return; const ds = sel.slice(); confirme(`◆ Vendre ${ds.length} dé${ds.length > 1 ? 's' : ''} ?`, `<div class="venteD">${ds.map(d => { const c = DE_COUL4[d.v]; return `<div class="de habille" style="--d1:${c[0]};--d2:${c[1]};--d3:${c[2]}"><img class="tdi" src="tours/${DE_IMG4[d.v]}.webp?v=2" alt=""><span class="pips"><img src="${FACE(D.heros, d.v)}" alt="${d.v}"></span><span class="nomD">${SORTES4[d.v].e} ${DE_NOM4[d.v]}</span></div>`; }).join('')}</div>Tu vends : <b>${ds.map(d => `${SORTES4[d.v].e} ${DE_NOM4[d.v]} (${d.v})`).join(', ')}</b>.<br>+${ds.length} PC (${DEF4.pcMax} au plus ; tu en as ${D.pc}).`, () => { sel = []; agit(() => vendre4(D, ds)); son('vendre'); }); }
 function relance() { const e = relancer4(D, sel); sel = []; son('relance'); dis(e || 'Relancé.', !!e); rendu(); }
 function confFin() { if (anim) return; if (!lances4(D)) return dis('Lance d’abord tes dés 🎲.', true), rendu();
   const n = libres4(D).length; if (n) return confirme('Fin du tour ?', `${n} dé${n > 1 ? 's' : ''} pas utilisé${n > 1 ? 's' : ''} : vendu${n > 1 ? 's' : ''} pour +${n} PC.${!D.ordre ? '<br>Tu n’as pas donné d’ordre ce tour.' : ''}`, finTour);
