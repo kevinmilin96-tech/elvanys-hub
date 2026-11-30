@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261130-115340"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261130-120057"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -228,6 +228,7 @@
   .rc.vise4 { box-shadow:0 0 0 3px #ff3a2a, 0 0 14px #ff3a2a !important; } .rc.vise4::before { content:'👊'; position:absolute; top:-10px; left:-6px; z-index:5; font-size:15px; text-shadow:0 0 5px #ff3a2a; }
   .rc .spec4 { position:absolute; top:-6px; right:-4px; z-index:4; font-size:.7em; background:#3a1a6acc; border:1px solid #c084fc; border-radius:7px; padding:0 3px; color:#f0e0ff; }
   .rc .pouv4 { position:absolute; top:2px; left:2px; z-index:4; min-width:16px; height:16px; border-radius:8px; background:#2a2448; border:1px solid #8a7ec4; color:#c9c1ea; font:bold 9px/14px Georgia; text-align:center; }
+  .rc .pouv4.garde { background:#3a2a10; border-color:#f3c96b; color:#f3c96b; cursor:pointer; } .rc .pouv4.pret { cursor:pointer; }
   .rc .pouv4.pret { background:radial-gradient(circle, #fff7c0, #f3c96b 60%); color:#2b1d0a; border-color:#fff; animation:pulseP 1.1s infinite; }
   .rc .et4 { position:absolute; top:1px; left:50%; transform:translateX(-50%); color:#f5c451; font-size:.62em; text-shadow:0 0 3px #000; }
   .rc.ok4 { border-color:var(--ok) !important; box-shadow:inset 0 0 10px #7dffb066; } .rc.maxi4 { border-color:#ffd76b !important; box-shadow:inset 0 0 10px #ffd76b66; }
@@ -305,7 +306,7 @@
 <script src="donnees.js?v=911da28260"></script>
 <script src="rang.js?v=df9dd7a307"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
-<script src="defense-v4-moteur.js?v=5d64ab0616"></script>
+<script src="defense-v4-moteur.js?v=4ae0609d0c"></script>
 <script>
 // =============================================================================================== LA DÉFENSE v4 (ESSAI) · l'ÉCRAN (29-30/11)
 // Case essai à côté de defense.html (qui ne change pas). On y arrive par le configurateur de la Défense (« 🧪 Défense v4 (essai) »),
@@ -368,7 +369,7 @@ function tourHTML(t, c) {
     return `<div class="rc vide ${ok ? 'ok4' : ''} ${dep ? 'dep4' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"></div>`; }
   const ok = un && lances4(D) && !un.gele && un.v === t.v && D.pc >= DEF4.coutBatir && !mode, mx = ok && t.niv >= DEF4.nivMax, paire = !mode && sel.length === 2 && lances4(D) && paireSpecOk4(D, sel, t) && D.pc >= DEF4.coutBatir;
   const fus = selTour >= 0 && selTour !== c && voisins4(selTour).includes(c) && D.rempart[selTour] && D.rempart[selTour].v === t.v && D.rempart[selTour].niv === t.niv && t.niv < DEF4.nivMax;
-  const pr = t.niv >= DEF4.nivMax ? ((t.pretT || 0) <= D.tour ? '<span class="pouv4 pret">✨</span>' : `<span class="pouv4">${t.pretT - D.tour}</span>`) : '';
+  const pr = t.niv >= DEF4.nivMax ? ((t.pretT || 0) <= D.tour ? ((t.garde || D.gardeTout) ? `<span class="pouv4 garde" onclick="event.stopPropagation();gardePouv(${c})">🔒</span>` : `<span class="pouv4 pret" onclick="event.stopPropagation();gardePouv(${c})">✨</span>`) : `<span class="pouv4">${t.pretT - D.tour}</span>`) : '';
   const S = specDe4(t);
   return `<div data-tour="1" class="rc ${paire ? 'paire4' : ''} ${mx ? 'maxi4' : ok || fus ? 'ok4' : ''} ${mode && mode.k === 'deplace' ? 'dep4' : ''} ${selTour === c ? 'sel' : ''} ${vise ? 'vise4' : ''} ${t.surchT === D.tour ? 'surch' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"><img class="canon" src="tours/canon-${D.heros}-${Math.min(3, t.niv)}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${Math.min(3, t.niv)}.webp?v=2'" alt=""><span class="sorte">${SORTES4[t.v].e}<small>${t.niv}</small></span>${t.et ? `<span class="et4">${'★'.repeat(t.et)}</span>` : ''}${t.eveil ? `<span class="eveil4">🌟${t.eveil}</span>` : ''}${S ? `<span class="spec4">🔱</span>` : ''}${pr}<span class="pw">${fmt4(puissance4(D, c, t))}</span></div>`;
 }
@@ -473,7 +474,7 @@ function ficheT(c) {
     <p class="doux">Ils montent avec la vague (comme la vie des monstres) : la tour ne « décroche » jamais. Les niveaux 5 à 7 viennent de sa spécialisation, avec une PAIRE de dés de ${t.v}.</p>
     <p>🎲 Ici, ${deIci}.</p>
     ${Sp ? `<p>🔱 <b>${Sp.n}</b> : ${Sp.d}</p>` : `<p class="doux">🔱 Au niveau 4, tu choisis sa voie (définitif) : ${SPECS4[t.v].a.n} ou ${SPECS4[t.v].b.n}.</p>`}
-    <div class="ftPouv">✨ Pouvoir (niveau 4, part tout seul à la fin du tour, puis ${recharge4(D)} tours de recharge) : <b>${P.n}</b> — ${P.d} ${t.niv >= DEF4.nivMax ? ((t.pretT || 0) <= D.tour ? '<b style="color:var(--ok)">Prêt : il partira à la fin du tour.</b>' : `Recharge : ${t.pretT - D.tour} tour(s).`) : '<i>(pas encore)</i>'}</div>
+    <div class="ftPouv">✨ Pouvoir (niveau 4, part tout seul à la fin du tour, puis ${recharge4(D)} tours de recharge ; touche le ✨ de la tour pour le garder en réserve 🔒) : <b>${P.n}</b> — ${P.d} ${t.niv >= DEF4.nivMax ? ((t.pretT || 0) <= D.tour ? '<b style="color:var(--ok)">Prêt : il partira à la fin du tour.</b>' : `Recharge : ${t.pretT - D.tour} tour(s).`) : '<i>(pas encore)</i>'}</div>
     ${t.niv >= DEF4.nivMax ? `<p>⚡ Surcharge : ${surchargePrete4(D, t) ? 'prête (un dé de ' + t.v + ')' : `encore ${t.surchP - D.tour} tour(s)`} · ★ étoiles : ${t.et || 0}/${DEF4.etoilesMax} (+${Math.round(DEF4.etoile * 100)} % chacune).</p>` : ''}
     ${vis.length ? `<p style="color:#ffb0a0">👊 Visée par ${vis.map(m => MONSTRES4[m.t].n).join(', ')} : déplace-la sur un autre chemin, ou gèle / électrocute le monstre.</p>` : ''}
     <p class="doux" style="font-size:.85em">↔ <b>Appuie longtemps sur la tour et fais-la glisser</b> : sur une case vide = déplacer ; sur une tour pareille du même niveau qui la touche = fusionner ; sur une autre tour = échanger. Le 1er déplacement du tour est gratuit${D.deplace ? ' (déjà fait ce tour)' : ''}, ensuite ${DEF4.coutDeplace}&nbsp;PC.</p></div>
@@ -619,7 +620,10 @@ function carteGo(i) { const C = CARTES4[D.cartes[i]];
   if (C.col) return fenetre(`<h2>${C.e} ${C.n}</h2><p>${C.d}</p><div class="chemins3">${[0, 1, 2].map(c => `<button onclick="fermer();agit(()=>carte4(D,${i},${c}))">Chemin ${c + 1}</button>`).join('')}</div>`);
   if (C.tour) { mode = { k:'carteTour', i }; dis('Touche la tour qui monte.'); return rendu(); }
   confirme(`${C.e} ${C.n} ?`, C.d, () => agit(() => carte4(D, i))); }
-function menu4() { fenetre(`<h2>☰ Défense v4 (essai)</h2><div class="menuDL"><button onclick="fermer();roue()">🎡 La roue des éléments</button><button onclick="fermer();journal()">📜 Le journal</button><button onclick="fermer();reliquesV()">🏺 Mes reliques (${D.reliques.length})</button><button onclick="fermer();localStorage.removeItem(TUTO4);tuto()">🐱 Revoir l’explication de Moustache</button><button onclick="fermer();confirme('✕ Abandonner ?','La partie est perdue.',()=>{localStorage.removeItem(CLE4);D=null;location.href='defense.html'})">✕ Abandonner</button><button onclick="fermer()">Reprendre</button></div>`); }
+// 30/11 (l'utilisateur : « si je ne veux pas utiliser mes pouvoirs, elles les utilisent toutes ») : toucher le ✨ d'une tour met son pouvoir EN RÉSERVE (🔒) ; le ☰ peut tout garder
+function gardePouv(c) { const t = D.rempart[c]; if (!t) return; t.garde = !t.garde; dis(t.garde ? `🔒 Pouvoir de ${SORTES4[t.v].n.toLowerCase()} en réserve : il reste prêt et ne part pas. Touche 🔒 pour le relâcher.` : `✨ Pouvoir de ${SORTES4[t.v].n.toLowerCase()} relâché : il partira tout seul à la fin du tour.`); rendu(); }
+function gardeTout() { D.gardeTout = !D.gardeTout; fermer(); dis(D.gardeTout ? '🔒 Tous les pouvoirs sont en réserve : aucun ne part tant que tu ne les relâches pas (☰).' : '✨ Les pouvoirs partent de nouveau tout seuls (sauf ceux marqués 🔒).'); rendu(); }
+function menu4() { fenetre(`<h2>☰ Défense v4 (essai)</h2><div class="menuDL"><button onclick="gardeTout()">${D.gardeTout ? '✨ Relâcher tous les pouvoirs' : '🔒 Mettre tous les pouvoirs en réserve'}</button><button onclick="fermer();roue()">🎡 La roue des éléments</button><button onclick="fermer();journal()">📜 Le journal</button><button onclick="fermer();reliquesV()">🏺 Mes reliques (${D.reliques.length})</button><button onclick="fermer();localStorage.removeItem(TUTO4);tuto()">🐱 Revoir l’explication de Moustache</button><button onclick="fermer();confirme('✕ Abandonner ?','La partie est perdue.',()=>{localStorage.removeItem(CLE4);D=null;location.href='defense.html'})">✕ Abandonner</button><button onclick="fermer()">Reprendre</button></div>`); }
 function journal() { fenetre(`<h2>📜 Journal</h2><div class="journal">${D.log.map(x => `<div>${x}</div>`).join('')}</div><div class="choixh"><button class="or" onclick="fermer()">Fermer</button></div>`); }
 function reliquesV() { fenetre(`<h2>🏺 Reliques</h2>${D.reliques.length ? D.reliques.map(k => `<p>${RELIQUES4[k].e} <b>${RELIQUES4[k].n}</b> : ${RELIQUES4[k].d}</p>`).join('') : '<p class="doux">Une relique tombe au chef de vague (cadre violet, vague 3) et à chaque boss.</p>'}<div class="choixh"><button class="or" onclick="fermer()">Fermer</button></div>`); }
 function roue() {

@@ -1,5 +1,9 @@
 [
 {
+"v": "20261130-120057",
+"m": "Défense v4 : tu peux garder les pouvoirs des tours en réserve (touche le ✨, ou tout garder dans ☰)"
+},
+{
 "v": "20261130-115340",
 "m": "Défense v4 sans fin : l'Éveil, tes tours au niveau 7 continuent de monter avec une paire de dés"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261129-100354",
 "m": "Défense de la porte : entraînement réparé, dégâts prévus en force entière, bandeau du haut rangé (menu ☰). Le Parangon des pouvoirs quand tout est à 10/10, et les échanges de ressources chez le Forgeron."
-},
-{
-"v": "20261129-090844",
-"m": "Équipement : le +N d'une pièce achetée reste à la pièce ; ta case garde seulement ce que tu as amélioré."
 }
 ]

@@ -511,6 +511,7 @@ function tireTour4(D, c) {
 function pouvoirsAuto4(D) {
   for (let c = 0; c < 9; c++) {
     const t = D.rempart[c]; if (!t || t.niv < DEF4.nivMax || (t.pretT || 0) > D.tour || D.fini) continue;
+    if (t.garde || D.gardeTout) continue; // 30/11 (l'utilisateur) : un pouvoir mis EN RÉSERVE (🔒) ne part pas, il reste prêt
     const col = col4(c), pw = puissance4(D, c, t), duChemin = D.monstres.filter(m => m.col === col && !m.sous);
     let fait = false;
     if (t.v === 1 && duChemin.length) { duChemin.forEach(m => frappe4(D, c, t, m, pw, { pouv:true })); fait = true; }
