@@ -308,7 +308,7 @@ async function partir() {
       if (sp[0]) { sp[0].textContent = '⚔ ' + x.a; if (x.a > a0) sp[0].classList.add('monte'); } if (sp[1]) { sp[1].textContent = '❤ ' + x.v; if (x.v > v0) sp[1].classList.add('monte'); }
       if (b) b.dataset.max = x.v; if (x.o || x.sur) el.insertAdjacentHTML('beforeend', `<span class="ordre">🎲${x.sur ? ' coup sûr' : ''}</span>`); }); await dodo(500); continue; }
     if (e.t === 'round') { jl(`— Round ${e.n}`); await dodo(250); continue; }
-    if (e.t === 'coup') { if (e.de) await deU(e.src, e.de); await coupFx(e); await dodo(260); jl(`${noms[e.src]} 🎲${Array.isArray(e.de) ? e.de.join('·') : e.de} → ${noms[e.id]} : ${e.dg > 0 ? e.dg : 'raté'}${e.txt ? ' (' + e.txt + ')' : Array.isArray(e.de) ? '' : ' (coup normal)'}`); await dodo(150); continue; }
+    if (e.t === 'coup') { if (e.de) await deU(e.src, e.de); if (/coup de maître/.test(e.txt || '')) { const m = /\+(\d+)\)/.exec(e.txt.split('coup de maître')[1] || ''); flotteU(e.src, `🎯 Coup de maître${m ? ' +' + m[1] : ''} !`, 'sv'); GM.son('choisir'); await dodo(700); } /* 30/11 : on ne voyait pas le Coup de maître */ await coupFx(e); await dodo(260); jl(`${noms[e.src]} 🎲${Array.isArray(e.de) ? e.de.join('·') : e.de} → ${noms[e.id]} : ${e.dg > 0 ? e.dg : 'raté'}${e.txt ? ' (' + e.txt + ')' : Array.isArray(e.de) ? '' : ' (coup normal)'}`); await dodo(150); continue; }
     if (e.t === 'esquive') { if (e.de) await deU(e.src, e.de); await anim(e.src, 'frappe', 220); await anim(e.id, 'esq', 300); jl(`${noms[e.id]} esquive (Ombre).`); continue; }
     if (e.t === 'soin') { flotteU(e.id, '+' + e.n, 'sv'); GM.son('soin'); const el = elU(e.id); if (el) { fxPose(...centre(el), 'soin', 80, 600); const s = el.querySelector('.av span:last-child'); if (s) vieU(e.id, Math.max(0, +s.textContent.replace(/\D/g, '')) + e.n); } await dodo(220); continue; }
     if (e.t === 'epines') { vieU(e.id, e.v); flotteU(e.id, '−' + e.n); jl(`${noms[e.id]} se pique aux Épines (−${e.n}).`); await dodo(150); continue; }
@@ -428,13 +428,13 @@ const JET4 = { monstres:'monstres', elite:'elite', fantome:'rival', evenement:'e
 const jet4 = (t, e) => JET4[t] ? `<img class="jet4" src="ui/voyage/jeton-${JET4[t]}.webp?v=1" alt="${e || ''}">` : (e || '');
 function carteVoyage(choisir) {
   const ici = X.escale, peut = choisir && doitChoisir(X);
-  const type = { monstres:'⚔ monstres', elite:'💀 élite', fantome:'👻 navire rival', evenement:'❔ événement', tresor:'💎 trésor', port:'🏝 port franc', boss:'👑 boss' };
+  const type = { monstres:'⚔ monstres', elite:'💀 élite', fantome:'👻 navire rival', evenement:'❔ événement', tresor:'💎 trésor', port:'🏝 port franc', forge:'⚒ améliorer le capitaine', boss:'👑 boss' }; // 30/11 : la forge affichait « undefined »
   if (!X.carte4b) { // voyage commencé avant le 19/11 : l'ancienne carte (6 étapes au choix)
     fenetre(`<h2>🗺 La carte du voyage</h2><div class="carte4l">${X.carte.map((opts, k) => {
       const fait = X.route[k], vue = k <= ici + 1 || X.carteVue || k === X.carte.length - 1;
       return `<div class="etape4 ${k < ici ? 'passe' : k === ici ? 'ici' : ''}"><span class="num">${k + 1}</span>${opts.map((o, i) => {
         const pris = fait && fait === o || (fait && fait.n === o.n && fait.type === o.type), clic = peut && k === ici;
-        return `<button class="esc4 ${pris ? 'pris' : ''} ${fait && !pris ? 'non' : ''}" ${clic ? `onclick="fermer();choisitEscale(X, ${i});sauve();reprendre()"` : 'disabled'}><b>${vue ? jet4(o.type, o.e) : jet4('brume', '❔')}</b><small>${vue ? o.n : 'dans la brume'}</small><i>${vue ? type[o.type] : ''}</i></button>`; }).join('')}</div>`; }).join('')}</div>
+        return `<button class="esc4 ${pris ? 'pris' : ''} ${fait && !pris ? 'non' : ''}" ${clic ? `onclick="fermer();choisitEscale(X, ${i});sauve();reprendre()"` : 'disabled'}><b>${vue ? jet4(o.type, o.e) : jet4('brume', '❔')}</b><small>${vue ? o.n : 'dans la brume'}</small><i>${vue ? type[o.type] : ''}</i>${vue ? `<em class="desc4">${descEsc4(o)}</em>` : ''}</button>`; }).join('')}</div>`; }).join('')}</div>
     ${peut ? '<p class="doux" style="text-align:center">👆 Touche ta prochaine escale.</p>' : '<div class="choixh"><button onclick="fermer()">Fermer</button></div>'}`); return; }
   // 19/11 : la nouvelle carte. Un POINT DE CHOIX = une rangée d'escales sans combat (au choix) ; une SUITE = une rangée de combats enchaînés
   // (obligatoires, toujours visibles) ; le boss au bout. La brume garde le mystère des points de choix après le prochain.
@@ -449,9 +449,14 @@ function carteVoyage(choisir) {
     const vue = k <= prochainChoix || X.carteVue || k < ici;
     return `<div class="etape4 ${k < ici ? 'passe' : k === ici ? 'ici' : ''}"><span class="num">${jet4('choix', '🧭')}</span>${opts.map((o, i) => {
       const pris = fait && (fait === o || (fait.n === o.n && fait.type === o.type)), clic = peut && k === ici;
-      return `<button class="esc4 ${pris ? 'pris' : ''} ${fait && !pris ? 'non' : ''}" ${clic ? `onclick="fermer();choisitEscale(X, ${i});sauve();reprendre()"` : 'disabled'}><b>${vue ? jet4(o.type, o.e) : jet4('brume', '❔')}</b><small>${vue ? o.n : 'dans la brume'}</small><i>${vue ? type[o.type] : ''}</i></button>`; }).join('')}</div>`; }).join('');
+      return `<button class="esc4 ${pris ? 'pris' : ''} ${fait && !pris ? 'non' : ''}" ${clic ? `onclick="fermer();choisitEscale(X, ${i});sauve();reprendre()"` : 'disabled'}><b>${vue ? jet4(o.type, o.e) : jet4('brume', '❔')}</b><small>${vue ? o.n : 'dans la brume'}</small><i>${vue ? type[o.type] : ''}</i>${vue ? `<em class="desc4">${descEsc4(o)}</em>` : ''}</button>`; }).join('')}</div>`; }).join('');
   fenetre(`<h2>🗺 La carte du voyage</h2><p class="doux" style="text-align:center;margin:0 0 6px">🧭 point de choix (sans combat) · ⚔ suite de combats obligatoire, finie par une 💀 élite · 👑 le boss</p><div class="carte4l">${html}</div>
   ${peut ? '<p class="doux" style="text-align:center">👆 Touche ta prochaine escale.</p>' : '<div class="choixh"><button onclick="fermer()">Fermer</button></div>'}`); }
+// 30/11 (l'utilisateur : « une petite description avant de cliquer sur un évènement ») : ce qu'on trouvera à l'escale, sur la carte
+function descEsc4(o) {
+  if (o.type === 'evenement') { const ev = EVENEMENTS_V4[o.ev]; return ev ? ev.choix.map(c => c.t).join(' ou ') : ''; }
+  return { tresor:'Le coffre doré, la caisse d’armes ou la carte ancienne', port:'Réparer la coque ou recruter à la taverne', forge:'Lame ou armure pour ton capitaine (contre de l’or)' }[o.type] || '';
+}
 function infoRegle() { fenetre(`<h2>${REGLES_V4[X.regle].e} ${REGLES_V4[X.regle].n}</h2><p>${REGLES_V4[X.regle].d}</p><h2>${BOSS_V4[X.boss].e} ${BOSS_V4[X.boss].n}</h2><p>${BOSS_V4[X.boss].d}</p>${X.asc ? `<p class="doux">⛰ Ascension ${X.asc} : ${ASC_V4.slice(1, X.asc + 1).join(' · ')}.</p>` : ''}<div class="choixh"><button onclick="fermer()">OK</button></div>`); }
 // les escales sans combat : une page de récit à choix
 function escaleCalme() { const s = escaleSansCombat(X);

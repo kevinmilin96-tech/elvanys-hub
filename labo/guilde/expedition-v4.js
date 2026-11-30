@@ -224,6 +224,9 @@ function nouveauVoyage(heros, opts) {
     // 2 FAMILLES par voyage (toutes leurs recrues) : moins de sortes donc plus de fusions, et les bonus de famille restent possibles
     const fams = [...new Set(d.map(k => RECRUES[k].fam).filter(f => f && d.some(k => RECRUES[k].fam === f && RECRUES[k].t === 1)))], choisies = [];
     for (let i = 0; i < 2 && fams.length; i++) choisies.push(fams.splice(Math.floor(R2() * fams.length), 1)[0]);
+    // 30/11 (l'utilisateur : « jamais un seul tireur, que des mêlées ») : Garde + Clairière n'ont aucun tireur ; une des 2 familles en a toujours un
+    const aTireur = f => d.some(k => RECRUES[k].fam === f && RECRUES[k].role === 'tireur');
+    if (choisies.length === 2 && !choisies.some(aTireur)) { const t = fams.filter(aTireur); if (t.length) choisies[1] = t[Math.floor(R2() * t.length)]; }
     X.sortes = d.filter(k => choisies.includes(RECRUES[k].fam)); X.familles = choisies;
     if (globalThis.SORTES_SIX) { X.sortes = []; X.familles = null; const prend = l => { if (l.length) X.sortes.push(l.splice(Math.floor(R2() * l.length), 1)[0]); };
       [['rempart'], ['lame'], ['tireur', 'soutien']].forEach(roles => prend(d.filter(k => RECRUES[k].t === 1 && roles.includes(RECRUES[k].role) && !X.sortes.includes(k))));
