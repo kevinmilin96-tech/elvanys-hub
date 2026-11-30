@@ -170,6 +170,7 @@ const GM = (() => {
     precharge(...cles) { cles.forEach(k => SONS[k] && tampon(SONS[k])); },
     musique(cle) { voulu = cle; pile = []; if (cur && cur.cle === cle && !cur.a.paused) return; joueVoulu(); },
     ambiance(cle) { ambVoulue = cle || null; if (!ambVoulue) { eteins(amb, 1.2); amb = null; return; } joueVoulu(); },
+    etouffe(on) { if (cur) fondu(cur, cur.vol * volM() * (on ? .35 : 1), .25); }, // 30/11 (Rempart, lot B) : le son étouffé pendant le ralenti
     temporaire(cle) { if (voulu === cle) return; pile.push(voulu); voulu = cle; joueVoulu(); },
     retour() { if (!pile.length) return; voulu = pile.pop(); if (!voulu) { eteins(cur, 1.2); cur = null; return; } joueVoulu(); },
     jingle(cle) { voulu = null; pile = []; eteins(cur, .8); cur = null; eteins(amb, .8); amb = null; ambVoulue = null;

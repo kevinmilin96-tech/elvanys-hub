@@ -254,6 +254,55 @@
   .vagueK { position:absolute; left:0; right:0; top:0; height:0; z-index:6; pointer-events:none; background:linear-gradient(180deg, #1b6fa8ee, #2b8fc4aa 70%, #2b8fc400); animation:vagueK 2.4s ease-out forwards; } @keyframes vagueK { 40% { height:32%; } 100% { height:22%; opacity:.6; } }
   .mo.brumeC { opacity:0 !important; } .mo .x.sg { font-size:15px; }
   .mesC { font:inherit; font-size:.5em; margin-top:6px; background:#3a2f12; color:#ffe9b0; border:2px solid #f3c96b; border-radius:12px; padding:5px 12px; cursor:pointer; }
+  /* 30/11 (LOT B, le Rempart enrichi) : le menu en demi-cercle (comme la Défense), le ralenti, la roue, la Salve, les ordres, le bonus */
+  .rad4 { position:fixed; inset:0; z-index:40; background:radial-gradient(circle at var(--rx) var(--ry), transparent 0 46px, #0a1a3a66 120px); animation:rad4F .18s ease-out; }
+  @keyframes rad4F { from { opacity:0; } }
+  .rad4 .anneau { position:fixed; border-radius:50%; border:2px dashed #f3c96b99; transform:translate(-50%, -50%); pointer-events:none; animation:rad4A .2s ease-out; background:none; box-shadow:none; }
+  @keyframes rad4A { from { transform:translate(-50%, -50%) scale(.4); opacity:0; } }
+  .rad4 .ib { position:fixed; width:50px; height:50px; margin:-25px 0 0 -25px; border-radius:50%; padding:0; background:radial-gradient(circle at 40% 30%, #40377a, #15112a 75%); border:2px solid #f3c96b; color:#fff; font-size:21px; line-height:1; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 9px #000d, inset 0 0 7px #f3c96b55; transition:left .2s cubic-bezier(.3,1.4,.6,1), top .2s cubic-bezier(.3,1.4,.6,1), transform .15s, opacity .15s; }
+  .rad4 .ib.loin { opacity:0; transform:scale(.3); }
+  .rad4 .ib i { position:absolute; left:50%; bottom:-9px; transform:translateX(-50%); font:bold 9.5px Georgia; font-style:normal; white-space:nowrap; color:#2b1d0a; background:#f3c96b; border-radius:7px; padding:0 4px; box-shadow:0 1px 3px #000; }
+  .rad4 .ib.vert { border-color:#7dffb0; box-shadow:0 0 10px #3ddc84, inset 0 0 7px #3ddc8466; } .rad4 .ib.vert i { background:#3ddc84; color:#06301a; }
+  .rad4 .ib.info { border-color:#9fd8ff; } .rad4 .ib.info i { background:#9fd8ff; color:#0a2236; }
+  .rad4 .ib.on { transform:scale(1.14); box-shadow:0 0 0 3px #fff, 0 0 16px #f3c96b; } .rad4 .ib.dbl { font-size:14px; letter-spacing:-3px; }
+  .rad4 .info4 { position:fixed; z-index:41; width:min(300px, 92vw); background:#1e1838f7; border:2px solid var(--or); border-radius:14px; padding:8px 11px; box-shadow:0 6px 20px #000c; font-size:.86em; line-height:1.35; animation:rad4F .15s ease-out; color:#fff; }
+  .rad4 .info4 h3 { margin:0 0 3px; color:var(--or); font-size:1.05em; } .rad4 .info4 p { margin:2px 0; } .rad4 .info4 .cout4 { color:#ffe9b0; } .rad4 .info4 .doux { opacity:.75; }
+  .rad4 .info4 .bt4 { display:flex; gap:6px; justify-content:flex-end; margin-top:6px; flex-wrap:wrap; } .rad4 .info4 button { border-radius:10px; padding:5px 11px; border:1px solid #4b4580; background:#120f1f; color:#fff; }
+  .rad4 .info4 button.or { background:var(--or); color:#2b1d0a; border-color:var(--or); font-weight:bold; } .rad4 .info4 button:disabled { opacity:.4; }
+  .rad4 .lent4 { position:fixed; left:50%; top:52px; transform:translateX(-50%); background:#0c2246dd; color:#bfe0ff; border:1px solid #6ab8ff; border-radius:10px; padding:2px 9px; font:bold 11px Georgia; pointer-events:none; }
+  body.ralenti #plateau { filter:saturate(.75) hue-rotate(-12deg) brightness(.92); } body.ralenti #plateau::after { content:''; position:absolute; inset:0; background:#2a5cff1f; pointer-events:none; z-index:30; }
+  /* la flèche verte : une amélioration est possible (dé, paire, fusion, voie) */
+  .case .flv { position:absolute; right:-7px; top:-6px; min-width:24px; height:22px; border-radius:11px; border:2px solid #eafff1; background:#2f9e44; color:#fff; font-weight:bold; font-size:12px; padding:0 3px; z-index:3; box-shadow:0 0 8px #3ddc84; animation:flv 1s ease-in-out infinite; }
+  .case .flv.p2 { background:#7b3fe4; box-shadow:0 0 10px #c084fc; } @keyframes flv { 50% { transform:translateY(-3px); } }
+  .case.pairT .tour { filter:drop-shadow(0 0 8px #c084fc) drop-shadow(0 0 3px #fff); } .case.pairT { outline:2px solid #c084fc; outline-offset:-2px; border-radius:10px; }
+  .case .eveilB { position:absolute; left:-4px; top:-6px; font-size:12px; filter:drop-shadow(0 0 4px #ffd76b); } .case .resB { position:absolute; left:-6px; bottom:-4px; font-size:14px; }
+  /* les états sur les monstres, l'annonce de la réaction, les nuages */
+  .mo .et { position:absolute; left:-7px; top:-6px; font-size:13px; width:19px; height:19px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#000b; border:1px solid var(--ec, #fff); box-shadow:0 0 6px var(--ec, #fff); }
+  .mo .et:empty { display:none; } .mo .pr { position:absolute; top:-22px; left:50%; transform:translateX(-50%); white-space:nowrap; font:bold 10px Georgia; background:#1e1838ee; border:1px solid #f3c96b; color:#ffe9b0; border-radius:7px; padding:0 4px; pointer-events:none; }
+  .mo .pr:empty { display:none; } .mo .pr.reac { background:#4a1d84; border-color:#ffd76b; color:#fff; animation:pulse .7s infinite; }
+  .nuageT { position:absolute; transform:translate(-50%, -50%); border-radius:50%; background:radial-gradient(circle, #7dff6a99, #3a9a2a55 55%, transparent 72%); pointer-events:none; z-index:4; animation:nuageT 1.6s ease-in-out infinite alternate; }
+  @keyframes nuageT { to { transform:translate(-50%, -50%) scale(1.12); opacity:.75; } }
+  .reacFx { position:absolute; transform:translate(-50%, -50%); pointer-events:none; z-index:12; font-size:34px; animation:reacFx .8s ease-out forwards; filter:drop-shadow(0 0 10px #fff); }
+  @keyframes reacFx { 0% { transform:translate(-50%, -50%) scale(.3); opacity:0; } 25% { transform:translate(-50%, -50%) scale(1.5); opacity:1; } 100% { transform:translate(-50%, -70%) scale(1.1); opacity:0; } }
+  .reacN { position:absolute; transform:translate(-50%, -50%); pointer-events:none; z-index:13; font:900 15px Georgia; color:#fff; -webkit-text-stroke:1px #000; text-shadow:0 0 6px var(--rc, #ffd76b); white-space:nowrap; animation:reacN 1s ease-out forwards; }
+  @keyframes reacN { from { transform:translate(-50%, -50%) scale(1.4); } to { transform:translate(-50%, -200%) scale(1); opacity:0; } }
+  .zoneR { position:absolute; transform:translate(-50%, -50%); border-radius:50%; pointer-events:none; z-index:11; animation:zoneR .55s ease-out forwards; }
+  @keyframes zoneR { from { transform:translate(-50%, -50%) scale(.2); opacity:.95; } to { transform:translate(-50%, -50%) scale(1); opacity:0; } }
+  #roueB { position:absolute; left:4px; top:4px; z-index:31; display:flex; gap:2px; align-items:center; background:#0008; border-radius:12px; padding:2px 5px; font-size:13px; pointer-events:auto; }
+  #roueB span { opacity:.3; filter:grayscale(1); } #roueB span.on { opacity:1; filter:none; } #roueB b { color:#ffd76b; font:bold 12px Georgia; margin-left:3px; } #roueB .met { opacity:1; filter:none; margin-right:3px; }
+  #roueB.tourne { animation:roueT .8s ease-out; } @keyframes roueT { 50% { transform:scale(1.4) rotate(12deg); box-shadow:0 0 18px #ffd76b; } }
+  #chaineB { position:absolute; right:6px; top:36px; z-index:31; font:900 22px Georgia; color:#ffd76b; -webkit-text-stroke:1px #4a1d00; text-shadow:0 0 10px #ff8a2a; pointer-events:none; }
+  #chaineB.pop { animation:chaineP .35s ease-out; } @keyframes chaineP { from { transform:scale(1.8); } }
+  #bonusB { position:absolute; left:50%; top:30px; transform:translateX(-50%); z-index:32; display:flex; gap:5px; background:#120e22e6; border:2px solid #f3c96b; border-radius:14px; padding:4px 6px 7px; box-shadow:0 4px 12px #000a; animation:rad4F .25s ease-out; }
+  #bonusB button { border:2px solid #7dffb0; background:#173b22; color:#fff; border-radius:10px; padding:3px 6px; font:bold 11px Georgia; min-width:62px; } #bonusB button big { display:block; font-size:17px; }
+  #bonusB i { position:absolute; left:8px; right:8px; bottom:2px; height:3px; background:#f3c96b; border-radius:2px; transform-origin:left; }
+  #salveB, #ordreB { border-radius:12px !important; padding:3px 7px !important; font-weight:bold; }
+  #salveB.pret { background:linear-gradient(180deg, #ffd76b, #c8902a) !important; color:#2b1d0a !important; border-color:#fff !important; animation:pulse 1s infinite; }
+  #ordreB.cd { opacity:.5; }
+  .ordresL button { display:flex; gap:8px; align-items:center; width:100%; text-align:left; margin:4px 0; padding:6px 8px; border-radius:10px; border:1px solid #4b4580; background:#120f1f; color:#fff; }
+  .ordresL button b { color:var(--or); } .ordresL button:disabled { opacity:.45; } .ordresL button .e { font-size:22px; flex:none; } .ordresL button .c { margin-left:auto; color:#ffe9b0; white-space:nowrap; font-size:.85em; }
+  .salveFx { position:absolute; inset:0; pointer-events:none; z-index:12; background:radial-gradient(circle at 50% 80%, #ffd76b66, transparent 60%); animation:salveF .7s ease-out forwards; } @keyframes salveF { to { opacity:0; } }
+  .gains td { padding:1px 6px; } .gains td:last-child { text-align:right; color:#ffe9b0; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -333,16 +382,17 @@ const COLX = [.125, .31, .5, .685, .865];
 const xPx = c => (P.NC === 5 ? COLX[c] : (c + .5) / P.NC) * G.W;
 const caseXY = i => ({ x:xPx(i % P.NC), y:G.FH + (P.NR - 1 - Math.floor(i / P.NC) + .5) * G.ch });
 // ---------------------------------------------------------------- l'écran de jeu
-function demarre(niveau, k, heroique, pal) {
+function demarre(niveau, k, heroique, pal, sf) {
   CFG.ferme(); cleH = k; const v = haVoie(k), info = haInfo(k);
   let f = 1; try { f = typeof forceSuiveuse === 'function' ? forceSuiveuse(info ? info.id : v) : 1; } catch (e) {}
   // 29/11 (lot 3b) : le PALIER choisi règle les monstres ; ton héros garde sa force (tes tours frappent plus fort), les monstres ne le suivent plus
   const avecP = typeof Paliers !== 'undefined'; pal = avecP ? +(pal || Paliers.choisi('rempart')) : 0;
-  S = P.nouvelle(v, niveau, { force:f, heroique:!!heroique, palierK:pal || undefined }); S.av = info ? info.id : null; S.palK = pal; if (avecP) S.gain = Paliers.debut('rempart', pal); sel = null; pause = false; finMontree = false; msgT = '';
+  if (sf) { pal = 0; const J = sf.defi ? P.defiDuJour() : null; S = P.nouvelleSansFin(v, { force:f, graine:J ? J.graine : undefined, defi:J, depart:sf.depart || null }); } // 30/11 (lot B) : le sans fin et le défi du jour
+  else S = P.nouvelle(v, niveau, { force:f, heroique:!!heroique, palierK:pal || undefined }); S.av = info ? info.id : null; S.palK = pal; if (avecP && !sf) S.gain = Paliers.debut('rempart', pal); sel = null; pause = false; finMontree = false; msgT = '';
   app.classList.add('jeu');
   const M2 = S.L.monde === 2;
-  app.innerHTML = `<div id="haut"><button onclick="quitter()">‹</button><div class="t"><b>${heroique ? "👑 " : ""}${niveau}. ${S.L.n}</b><div class="prog" id="progB"><i id="prog" style="width:0"></i></div></div>
-    <button id="appel" onclick="appel()" style="display:none"></button><button id="pause" onclick="basculePause()">⏸</button><button onclick="regles()">❓</button></div>
+  app.innerHTML = `<div id="haut"><button onclick="quitter()">‹</button><div class="t"><b>${sf ? (sf.defi ? '🗓️ ' : '♾ ') + S.L.n : `${heroique ? "👑 " : ""}${niveau}. ${S.L.n}`}</b><div class="prog" id="progB"><i id="prog" style="width:0"></i></div></div>
+    <button id="appel" onclick="appel()" style="display:none"></button><button id="salveB" onclick="lanceSalve()">✨</button><button id="ordreB" onclick="fenOrdres()">📯</button><button id="pause" onclick="basculePause()">⏸</button><button onclick="regles()">❓</button></div>
     <div id="plateau" class="${M2 ? 'monde2' : ''}"></div>
     <div id="bas"><div class="l1"><div class="energie" id="energie"></div><div class="boutique" id="boutique"></div></div>
       <div class="l2"><div class="des" id="des"></div><button class="bowling" id="bowl" onclick="choisitBowling()" ${S.L.bowling ? '' : 'style="display:none"'}>🎳</button>
@@ -352,10 +402,14 @@ function demarre(niveau, k, heroique, pal) {
   try { const ro = new ResizeObserver(() => { const pl = document.getElementById('plateau'); if (S && pl && G && (Math.abs(pl.clientHeight - G.H) > 2 || Math.abs(pl.clientWidth - G.W) > 2)) { geometrie(); dessinePlateau(); } }); ro.observe(document.getElementById('plateau')); } catch (e) {}
   try { GM.musique('duel'); } catch (e) {}
   const d = lire(); d.parties++; ecrire(d);
-  const intro = () => fenetre(`<h2>${heroique ? "👑 Héroïque · " : "🏰 "}Niveau ${niveau} · ${S.L.n}</h2>${heroique ? "<p><b>Mode Héroïque</b> : monstres 80 % plus solides, une grosse vague de plus, et la difficulté ne baisse jamais. Bonne chance !</p>" : ""}<div class="mous"><img src="ui/moustache.webp" alt=""><div><p>${S.L.debloque}</p>
+  const intro = sf ? () => { const Dj = S.defiJour ? P.DEFIS_JOUR[S.defiJour.k] : null; fenetre(`<h2>${Dj ? '🗓️ Le défi du jour' : '♾ Sans fin'}</h2><div class="mous"><img src="ui/moustache.webp" alt=""><div>
+      <p>Les vagues ne s’arrêtent jamais${S.vDepart ? ` : tu repars de la <b>vague ${S.vDepart}</b> avec tes tours` : ''}. Toutes les tours, le puits, la paire, la roue, la Salve et les ordres.</p>
+      <p>Un <b>boss toutes les 3 vagues</b> : abattu, il laisse une <b>relique</b>${Dj ? '' : ' et un 🚩 point de sauvegarde (3 par héros)'}. Les monstres grandissent à chaque vague, tes dégâts aussi (un peu moins vite : monte tes tours !). Dès la vague 25, <b>le Fléau</b> ☄ revient à chaque vague, plus fort : il n’est pas invincible.</p>
+      ${Dj ? `<p>⭐ Le même tirage pour tout le monde aujourd’hui. ★ 8 vagues · ★★ 15 vagues · ★★★ <b>${Dj.n}</b> : ${Dj.d}</p>` : ''}</div></div>
+      <div class="bts"><button class="go" onclick="fermer();lanceGuide()">C’est parti !</button></div>`); } : () => fenetre(`<h2>${heroique ? "👑 Héroïque · " : "🏰 "}Niveau ${niveau} · ${S.L.n}</h2>${heroique ? "<p><b>Mode Héroïque</b> : monstres 80 % plus solides, une grosse vague de plus, et la difficulté ne baisse jamais. Bonne chance !</p>" : ""}<div class="mous"><img src="ui/moustache.webp" alt=""><div><p>${S.L.debloque}</p>
     <p class="doux">Le rempart a ${S.rempartMax} PV. ${niveau === 5 ? 'Au bout : le Titan de feu.' : niveau === 10 ? 'Au bout : le Kraken.' : 'Tiens jusqu’à la dernière vague 🚩.'}${S.decor.length ? ` Piège du décor : ${S.decor.map(x => P.DECOR[x.k].e + ' ' + P.DECOR[x.k].n).join(', ')} (bouton à droite du plateau).` : ''}</p></div></div>
     <p class="doux">🛡 ${info ? haEsc(info.nom) + ' · voie de ' + HEROS[v].nom : HEROS[v].nom} : ${P.HEROS_R[v].passif}</p>
-    ${P.CONSEILS[niveau] ? `<p class="doux">🐱 ${P.CONSEILS[niveau].h.includes(v) ? 'Bon choix : ' : 'Conseil : '}${nbsp(P.CONSEILS[niveau].t)}</p>` : ''}
+    ${S.chefV != null ? `<p class="doux">👑 Au milieu du niveau, un <b>chef</b> : abats-le pour gagner une <b>relique</b> au choix suivant.</p>` : ''}${P.CONSEILS[niveau] ? `<p class="doux">🐱 ${P.CONSEILS[niveau].h.includes(v) ? 'Bon choix : ' : 'Conseil : '}${nbsp(P.CONSEILS[niveau].t)}</p>` : ''}
     <div class="bts"><button class="go" onclick="fermer();if(!presentePuits())lanceGuide()">C’est parti !</button></div>`);
   intro();
   cancelAnimationFrame(boucle); dernier = performance.now(); accu = 0; boucle = requestAnimationFrame(tic);
@@ -363,7 +417,8 @@ function demarre(niveau, k, heroique, pal) {
 const GUIDE = [
   ['#boutique', 'Bienvenue au <b>Rempart des runes</b> ! Touche une tour ici (son prix en ◆ est dessous), puis une case verte d’un chemin : elle est bâtie.'],
   ['#energie', 'Ton <b>énergie ◆</b> : elle monte toute seule, et +1 à chaque monstre abattu.'],
-  ['#des', 'Toutes les 8 secondes, un <b>dé</b> roule. Les tours qu’il peut monter montrent un <b>⬆+1</b> vert : touche-le, la tour monte d’un niveau. Tu gardes 3 dés au plus.'],
+  ['#des', 'Toutes les 8 secondes, un <b>dé</b> roule. Les tours qu’il peut monter montrent une <b>flèche verte ⬆</b> : touche-la, la tour monte d’un niveau (pas de maximum !). Deux dés pareils = une <b>paire</b> : +2 niveaux. Tu gardes 3 dés au plus.'],
+  ['#salveB', 'La <b>✨ Salve</b> : un toucher lance tous les pouvoirs prêts de tes tours. Et <b>📯</b> à côté : les ordres de ton héros.'],
   ['#plateau', 'Une tour mal placée ? <b>Appuie longtemps</b> dessus et fais-la <b>glisser</b> : sur une case libre, elle y va ; sur une autre tour, elles échangent (1 ◆).'],
   ['#hu', 'Ton héros : chaque monstre abattu remplit sa jauge. Pleine, touche son portrait pour l’<b>Ultime</b>.'],
   ['#rempart', 'Le <b>rempart</b> : chaque monstre qui le touche lui fait perdre des PV. S’il tombe, c’est perdu. Miaou, courage !'],
@@ -398,7 +453,7 @@ const SIG = [];
 const TOUR_IMG = { 1:'rempart3-givre', 2:'rempart3-poison', 3:'rempart3-archers', 4:'rempart3-canon', 5:'rempart3-foudre', 6:'rempart3-grande' };
 // 28/11 (l'utilisateur : « chercher quelle tour sélectionner en même temps, c'est trop stressant ») : une tour qu'un dé de la réserve peut monter
 // montre « ⬆+1 » ; un toucher dessus la monte, sans choisir le dé. Le ✦ du pouvoir se lance aussi d'un toucher, sans ouvrir la fiche.
-const deMonte = t => !t || t.puits || t.rune || (t.niv >= P.R.nivMax && t.et >= P.R.etoileMax) ? -1 : (k => k >= 0 ? k : S.effets.or > 0 && S.des.length ? 0 : S.des.findIndex(d => d.or))(S.des.findIndex(d => d.v === t.v));
+const deMonte = t => !t || t.puits || t.rune ? -1 : (k => k >= 0 ? k : S.effets.or > 0 && S.des.length ? 0 : S.des.findIndex(d => d.or))(S.des.findIndex(d => d.v === t.v));
 function monteParDe(i) { marqueGeste(); if (!S || S.fini || pause || fen.innerHTML) return; const k = deMonte(S.cases[i]); if (k < 0) return;
   const e = P.poserDe(S, k, i); if (e) { dis(e, true); return; } sel = null; son('tour-fusion'); dis(''); astucePouvoir(i); rafraichit(); }
 function pouvoirDirect(i) { marqueGeste(); if (!S || S.fini || pause || fen.innerHTML) return; const e = P.pouvoir(S, i); if (e) { dis(e, true); return; } son('ultime'); banniere('✦ ' + P.POUVOIRS[S.cases[i].v].n); rafraichit(); }
@@ -415,27 +470,28 @@ function htmlCase(t, i) {
   if (!t) return '';
   if (t.puits) return `<div class="tour">${S.heros === 'pip' ? hbImg(i) : ''}<img class="pu" src="decor/obj-puits-runes.webp?v=1" alt=""></div>`; // 27/11 : image reçue
   if (t.rune) return `<div class="tour"><div class="runeT"><img src="${FACE(S.heros, t.paire)}" alt=""></div><span class="so">${P.EFFET_PAIRE[t.paire].e}<small>${t.rv}</small></span></div>`;
-  const n = Math.min(3, t.niv), hb = P.bonusHeros(S, t) && S.heros !== 'aldric' ? hbImg(i) : '';
-  const TI = TOUR_IMG[t.v], TE = t.evo && imgPrete(`tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=1`, () => S && rafraichit()); return `<div class="tour">${hb}${TI ? `<img class="tr" src="${TE ? `tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=1` : `tours/${TI}.webp?v=2`}" alt="">` : `<img class="canon" src="tours/canon-${S.heros}-${n}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${n}.webp?v=2'" alt="">`}${t.evo ? '<span class="evoB">⭐</span>' : ''}${t.noye > 0 ? '<span class="noyeI">🌊</span>' : ''}${t.assomme > 0 ? '<span class="assI">🦑</span>' : ''}${t.reforge > 0 ? `<span class="rfg">⚒ ${Math.ceil(t.reforge)}</span>` : ''}<span class="so n${Math.min(4, t.niv)}">${P.SORTES[t.v].e} <b>${t.niv}</b>${t.et ? `<i class="ets">★${t.et}</i>` : ''}</span>${deMonte(t) >= 0 ? `<button class="plus1" onpointerdown="event.stopPropagation();event.preventDefault();monteParDe(${i})">⬆+1</button>` : ''}${P.pouvoirPret(t) ? `<button class="pw" onpointerdown="event.stopPropagation();event.preventDefault();pouvoirDirect(${i})">✦</button>` : t.niv >= P.R.nivMax ? (t.spe ? `<span class="spe ok">${t.spe.toUpperCase()}</span>` : '<span class="spe">!</span>') : ''}</div>`;
+  const n = Math.min(3, t.niv), hb = '', fl = flecheDe(t, i), ev = P.eveil(t); // 30/11 (lot B) : le portrait du héros sur les tours est retiré
+  const TI = TOUR_IMG[t.v], TE = t.evo && imgPrete(`tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=1`, () => S && rafraichit()); return `<div class="tour">${hb}${TI ? `<img class="tr" src="${TE ? `tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=1` : `tours/${TI}.webp?v=2`}" alt="">` : `<img class="canon" src="tours/canon-${S.heros}-${n}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${n}.webp?v=2'" alt="">`}${t.evo ? '<span class="evoB">⭐</span>' : ''}${t.noye > 0 ? '<span class="noyeI">🌊</span>' : ''}${t.assomme > 0 ? '<span class="assI">🦑</span>' : ''}${t.reforge > 0 ? `<span class="rfg">⚒ ${Math.ceil(t.reforge)}</span>` : ''}<span class="so n${Math.min(4, t.niv)}">${P.SORTES[t.v].e} <b>${t.niv}</b>${t.et ? `<i class="ets">★${t.et}</i>` : ''}</span>${ev ? `<span class="eveilB">🌟${ev > 1 ? ev : ''}</span>` : ''}${fl ? `<button class="flv ${fl.p2 ? 'p2' : ''}" onpointerdown="event.stopPropagation();event.preventDefault();flecheV(${i})">${fl.txt}</button>` : ''}${P.pouvoirPret(t) ? `<span class="resB">${S.reserve[t.v] ? '🔒' : '✨'}</span>` : t.niv >= P.R.nivMax && t.spe ? `<span class="spe ok">${t.spe.toUpperCase()}</span>` : ''}</div>`;
 }
 function caseOk(i) {
   if (!sel) return false; const t = S.cases[i];
   if (sel.t === 'achat' || sel.t === 'deplace') return !t && !(S.L.pontons || []).includes(i);
-  if (sel.t === 'de') { const d = S.des[sel.k]; return !!(d && t && !t.puits && !t.rune && (t.v === d.v || d.or || S.effets.or > 0) && !(t.niv >= 4 && t.et >= 5)); }
-  if (sel.t === 'paire') { const d = S.des[sel.k1]; return !!d && (!t || (t.rune && t.paire === d.v && t.rv < P.R.runeMax)); }
+  if (sel.t === 'de') { const d = S.des[sel.k]; return !!(d && t && !t.puits && !t.rune && (t.v === d.v || d.or || S.effets.or > 0)); }
+  if (sel.t === 'paire') { const d = S.des[sel.k1]; return !!d && !!t && t.v === d.v; }
+  if (sel.t === 'fusion') { return P.fusionsDe(S, sel.i).includes(i); }
   return false;
 }
 function majPlateau(tout) {
   if (!S || !G) return;
   for (let i = 0; i < S.cases.length; i++) {
     const t = S.cases[i], el = document.getElementById('case' + i); if (!el) continue;
-    const sig = t ? `${t.noye > 0 ? 'N' : ''}${t.assomme > 0 ? 'A' : ''}${t.evo ? 'E' : ''}${t.id}|${t.v}|${t.reforge > 0 ? Math.ceil(t.reforge) : 0}|${t.niv}|${t.et}|${t.rv}|${P.pouvoirPret(t)}|${t.spe || ''}|${deMonte(t) >= 0}` : '';
+    const fl = t && t.v ? flecheDe(t, i) : null, sig = t ? `${fl ? fl.txt : ''}${S.reserve[t.v] ? 'R' : ''}${t.noye > 0 ? 'N' : ''}${t.assomme > 0 ? 'A' : ''}${t.evo ? 'E' : ''}${t.id}|${t.v}|${t.reforge > 0 ? Math.ceil(t.reforge) : 0}|${t.niv}|${t.et}|${t.rv}|${P.pouvoirPret(t)}|${t.spe || ''}|${deMonte(t) >= 0}` : '';
     if (tout || SIG[i] !== sig) { const avant = SIG[i]; el.innerHTML = htmlCase(t, i); SIG[i] = sig;
       // 27/11 (l'utilisateur : « un impact sur le sol avec de la poussière ») : une tour posée TOMBE sur sa case et soulève de la poussière ; une tour qui monte saute
       if (!tout && t && avant !== undefined) poseEffet(el, !avant || avant.split('|')[0] !== String(t.id) ? 'pose' : 'monte'); }
     const pon = (S.L.pontons || []).includes(i); el.classList.toggle('ponton', pon && !t);
     el.classList.toggle('mareeA', !!S.mareeProchaine && i < P.NC && S.mareeProchaine.includes(i)); el.classList.toggle('noye', !!S.maree && i < P.NC && S.maree.cs.includes(i));
-    el.classList.toggle('ok', caseOk(i) && !pon); el.classList.toggle('sel', !!sel && sel.t === 'deplace' && sel.i === i);
+    el.classList.toggle('ok', caseOk(i) && !pon); el.classList.toggle('pairT', !!(t && t.v && pairePour(t))); el.classList.toggle('sel', !!sel && sel.t === 'deplace' && sel.i === i);
   }
   document.querySelectorAll('.voie').forEach(v => v.classList.toggle('ok', !!sel && sel.t === 'bowling'));
   for (let c = 0; c < P.NC; c++) { const co = P.comboChemin(S, c), e = document.getElementById('combo' + c); if (e) { e.style.display = co ? '' : 'none'; e.textContent = co ? '🔗 ' + P.SORTES[co].e : ''; } }
@@ -453,9 +509,16 @@ function majMonstres() {
       el.onclick = ev => { ev.stopPropagation(); if (gesteRecent() || runePres(ev)) return; if (P.toucherMonstre(S, m.id)) { joueFx(); rafraichit(); return; } ficheMonstre(m.t, m.elite); }; el.style.top = yPx(P.HAUT) + 'px'; box.appendChild(el); }
     el.style.left = xPx(m.c) + 'px'; el.style.top = Math.max(tl / 2, yPx(m.y)) + 'px';
     el.querySelector('.vie i').style.width = Math.max(0, 100 * m.pv / m.pvMax) + '%';
+    { const et = m.etat ? P.ETATS[m.etat] : null; let b = el.querySelector('.et'); if (!b) { b = document.createElement('span'); b.className = 'et'; el.appendChild(b); const p = document.createElement('span'); p.className = 'pr'; el.appendChild(p); }
+      if (b.dataset.e !== (m.etat || '')) { b.dataset.e = m.etat || ''; b.textContent = et ? et.e : ''; b.style.setProperty('--ec', et ? et.c : '#fff'); }
+      const T = RAD && RAD.i != null && S.cases[RAD.i], el2 = T && T.v ? P.ELEM[T.v] : null, pr = el2 && m.c === RAD.i % P.NC ? P.predit(S, m, el2) : null, pe = el.querySelector('.pr'), tx = pr ? pr.txt : '';
+      if (pe.textContent !== tx) { pe.textContent = tx; pe.classList.toggle('reac', !!(pr && pr.k)); } }
     el.classList.toggle('lent', m.lent > 0 || m.racine > 0); el.classList.toggle('poison', !!m.poison); el.classList.toggle('touche', m.touche > 0);
     el.classList.toggle('cache', (!!B.spectre && Math.floor(S.t) % 2 === 1 && !P.revele(S, m)) || (!!B.fantome && !(S.cloche > 0) && !(m.marque > 0) && !P.revele(S, m))); el.classList.toggle('brumeC', (S.L.brume || []).includes(m.c) && m.y > 6.2); el.classList.toggle('sous', P.sousTerre(m)); el.classList.toggle('mort', !!m.mort);
   }
+  // 30/11 (lot B) : les nuages toxiques
+  for (const x of (S.nuages || [])) { const id = 'nu' + x.id; vus.add(id); let el = document.getElementById(id);
+    if (!el) { el = document.createElement('div'); el.id = id; el.className = 'nuageT'; el.style.left = xPx(x.c) + 'px'; el.style.top = yPx(x.y) + 'px'; el.style.width = el.style.height = (G.cw * 1.3) + 'px'; box.appendChild(el); } }
   // les runes ◆ à toucher
   for (const x of S.cristaux) { const id = 'cr' + x.id; vus.add(id); let el = document.getElementById(id);
     if (!el) { el = document.createElement('button'); el.id = id; el.className = 'cr'; el.textContent = '◆'; el.onpointerdown = ev => { ev.stopPropagation(); ev.preventDefault(); ramasse(x.id); };
@@ -488,10 +551,10 @@ function dessineBas() {
   const D = S.des, so = Array.from({ length:Math.max(3, D.length) }, (_, k) => k).map(k => { const d = D[k]; if (!d) return k === D.length ? `<button class="de achat ${S.energie < P.PRIX_DE ? 'cher' : ''}" onclick="achatDe()">🎲<small>${P.PRIX_DE} ◆</small></button>` : `<div class="de"></div>`;
     const on = sel && ((sel.t === 'de' && sel.k === k) || (sel.t === 'paire' && (sel.k1 === k || sel.k2 === k)));
     if (d.or) return `<button class="de plein or ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''}" onclick="choisitDe(${k})">🌟<small>or</small></button>`;
-    const pr = S.L.runes && D.filter(x => !x.or && x.v === d.v).length > 1; // 29/11 soir : deux dés pareils = une paire possible, on la montre
+    const pr = D.filter(x => !x.or && x.v === d.v).length > 1; // 29/11 soir : deux dés pareils = une paire possible, on la montre
     const part = pr && sel && sel.t === 'de' && sel.k !== k && S.des[sel.k] && S.des[sel.k].v === d.v; // le dé à toucher ensuite
     return `<button class="de plein ${S.effets.or > 0 ? 'or' : ''} ${on ? 'on' : ''} ${d.neuf ? 'roule' : ''} ${pr ? 'pairOk' : ''} ${part ? 'partenaire' : ''}" onclick="choisitDe(${k})"><img class="fond" src="${FACE(S.heros, d.v)}" alt=""><img class="tdi" src="tours/${TOUR_IMG[d.v]}.webp?v=2" alt="${P.SORTES[d.v].n}"><small>${P.SORTES[d.v].e}</small>${pr ? '<i class="prB">✨</i>' : ''}</button>`; }).join('');
-  if (S.L.runes && !S.runesBaties && !S.astPaire && D.some((d, k) => !d.or && D.findIndex(x => !x.or && x.v === d.v) !== k)) { S.astPaire = 1; banniere('✨ Une paire de dés : Tour-rune possible !', true); dis('✨ Deux cases de ta réserve, en bas, montrent la même tour (marquées ✨) : c’est une paire de dés. Touche l’une, puis l’autre, puis une case libre du plateau pour bâtir une Tour-rune. Elle ne tire pas, elle renforce ses voisines.'); }
+  if (!S.paires && !S.astPaire && P.paires(S).length && S.cases.some(t => t && t.v === P.paires(S)[0].v)) { S.astPaire = 1; banniere('🎲🎲 Une paire : +2 niveaux !', true); dis('🎲🎲 Deux dés pareils brillent en violet, et les tours de leur face s’allument : touche la flèche ⬆+2 d’une tour, elle monte de DEUX niveaux pour le prix d’un.'); }
   const sigD = JSON.stringify([sel, D.map(d => d.id), S.energie < P.PRIX_DE, S.effets.or > 0]), de = document.getElementById('des');
   if (de.dataset.sig !== sigD) { de.dataset.sig = sigD; de.innerHTML = so + '<div class="prochain" id="prochain"></div>'; }
   D.forEach(d => { d.neuf = false; });
@@ -504,6 +567,9 @@ function dessineBas() {
     if (pb.dataset.sig !== sg) { pb.dataset.sig = sg; pb.querySelectorAll('.dr').forEach(x => x.remove());
       S.vT.forEach((t, k) => { const f = document.createElement('span'); const g = S.grosses.includes(k); f.className = 'dr' + (g ? ' g' : '') + (k <= S.vagueVue ? ' passe' : ''); f.textContent = g ? '🚩' : '⚑'; f.style.left = (100 * P.posVague(S, k)) + '%'; pb.appendChild(f); }); } }
   const sb = document.getElementById('sortB'); if (sb) { sb.disabled = S.sortT > 0; sb.classList.toggle('pret', S.sortT <= 0); sb.classList.toggle('on', !!sel && sel.t === 'sort'); sb.querySelector('small').textContent = S.sortT > 0 ? Math.ceil(S.sortT) + ' s' : 'prêt'; }
+  // 30/11 (lot B) : la Salve (combien de pouvoirs partiraient) et les ordres (recharge)
+  const sv = document.getElementById('salveB'); if (sv) { const n = P.salveListe(S).length; sv.textContent = n ? `✨ ${n}` : '✨'; sv.classList.toggle('pret', n > 0); }
+  const ob = document.getElementById('ordreB'); if (ob) { ob.classList.toggle('cd', S.ordreT > 0 && S.sortT > 0); ob.textContent = S.ordreT > 0 && S.sortT > 0 ? `📯 ${Math.ceil(Math.min(S.ordreT, S.sortT))}` : '📯'; }
   const ap = document.getElementById('appel'); if (ap) { const A = P.appelInfo(S); ap.style.display = A ? '' : 'none'; if (A) ap.textContent = nbsp(`⏩ +${A.bonus} ◆`); }
 }
 // ---------------------------------------------------------------- les touchers
@@ -512,16 +578,16 @@ function choisitAchat(v) { if (!S || S.fini) return; sel = sel && sel.t === 'ach
 function choisitDe(k) {
   if (!S || S.fini || !S.des[k]) return; const d = S.des[k];
   if (sel && sel.t === 'de' && sel.k === k) { sel = null; dis(''); }
-  else if (sel && sel.t === 'de' && S.des[sel.k] && S.des[sel.k].v === d.v && S.L.runes) { sel = { t:'paire', k1:sel.k, k2:k }; dis(`✨ Une paire de ${d.v} : touche une case libre pour bâtir une Tour-rune (${P.EFFET_PAIRE[d.v].d}).`); }
+  else if (sel && sel.t === 'de' && S.des[sel.k] && S.des[sel.k].v === d.v && !d.or) { sel = { t:'paire', k1:sel.k, k2:k }; dis(`🎲🎲 Une paire de ${d.v} : touche une ${P.SORTES[d.v].n.toLowerCase()} (elles brillent) : +2 niveaux.`); }
   else if (sel && sel.t === 'paire') { sel = { t:'de', k }; }
   else { sel = { t:'de', k }; }
   if (sel && sel.t === 'de') { const ok = S.cases.some((t, i) => caseOk(i));
-    dis(ok ? `🎲 Dé ${P.SORTES[d.v].e} : touche une ${P.SORTES[d.v].n.toLowerCase()} (elles brillent en vert) pour la faire monter d’un niveau.${S.L.runes && S.des.filter(x => x.v === d.v).length > 1 ? ' Ou touche l’autre dé pareil pour une Tour-rune.' : ''}`
+    dis(ok ? `🎲 Dé ${P.SORTES[d.v].e} : touche une ${P.SORTES[d.v].n.toLowerCase()} (elles brillent en vert) pour la faire monter d’un niveau.${S.des.filter(x => x.v === d.v).length > 1 ? ' Ou touche l’autre dé pareil : une paire = +2 niveaux.' : ''}`
       : `🎲 Dé de ${d.v} : bâtis d’abord une ${P.SORTES[d.v].n.toLowerCase()}, ou garde-le. (Toucher encore le dé : le lâcher.)`);
     // 29/11 (l'utilisateur : « j'ai appuyé sur un dé puis le deuxième et ça n'a pas fonctionné ») : la fenêtre « garde ou jette »
     // couvrait l'écran et prenait le 2e toucher. Si un dé pareil attend, pas de fenêtre : on montre l'autre dé.
-    const paireDispo = S.L.runes && S.des.some((x, j) => j !== k && !x.or && x.v === d.v);
-    if (paireDispo) dis(`✨ Touche maintenant l’AUTRE dé ${P.SORTES[d.v].e} qui brille, puis une case libre : tu bâtis une Tour-rune.`);
+    const paireDispo = S.des.some((x, j) => j !== k && !x.or && x.v === d.v);
+    if (paireDispo) dis(`🎲🎲 Touche maintenant l’AUTRE dé ${P.SORTES[d.v].e} qui brille, puis la tour : +2 niveaux.`);
     else if (!ok) fenDe(k); }
   son('choisir'); rafraichit();
 }
@@ -529,6 +595,7 @@ function choisitDe(k) {
 function fenDe(k) { const d = S.des[k]; fenetre(`<h2>🎲 Dé ${P.SORTES[d.v].e} · ${P.SORTES[d.v].n}</h2><img src="tours/${TOUR_IMG[d.v]}.webp?v=2" alt="" style="display:block;width:90px;height:90px;object-fit:contain;margin:4px auto"><p>Ce dé fait monter d’un niveau une ${P.SORTES[d.v].n.toLowerCase()}. Tu n’en as pas encore : bâtis-en une, ou garde-le.</p>
   <div class="bts"><button onclick="fermer()">Le garder</button><button onclick="jeter(${k})">Le jeter (+1 ◆)</button></div>`); }
 function achatDe() { if (!S || S.fini) return; const e = P.acheterDe(S); if (e) { dis(e, true); return; } son('relance'); joueFx(); dis('🎲 Dé acheté : touche le ⬆+1 vert sur une tour pour la monter.'); rafraichit(); }
+function monteEt(i) { const e = P.monterEnergie(S, i, true); fermer(); if (e) dis(e, true); else { son('tour-fusion'); joueFx(); } rafraichit(); }
 function monteE(i) { const e = P.monterEnergie(S, i); fermer(); if (e) dis(e, true); else { son('tour-fusion'); joueFx(); astucePouvoir(i); } rafraichit(); }
 // 28/11 : la première fois qu'une tour atteint le niveau 2, on dit qu'elle a un pouvoir (une fois par téléphone)
 function astucePouvoir(i) { const t = S.cases[i]; if (!t || !P.pouvoirPret(t) || localStorage.getItem('guilde-rempart-pouvoir')) return;
@@ -558,7 +625,7 @@ function toucheCadeau() { marqueGeste(); if (!S || S.fini || pause || fen.innerH
     const img = dd.querySelector('img'); let n = 0; const tic = setInterval(() => { img.src = FACE(S.heros, 1 + (n++ % 6)); if (n > 7) { clearInterval(tic); img.src = FACE(S.heros, r.f); dd.classList.add('fini'); son(r.mal ? 'erreur' : 'victoire'); banniere(`🎲 ${r.f} : ${r.txt}`, true); setTimeout(() => dd.remove(), 900); } }, 85); }
   else { son(r.k === 'etoile' ? 'jauge' : 'coffre'); banniere(`${E.e} ${r.txt}`, true); try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} }
   rafraichit(); }
-function majBesace() { const pl = document.getElementById('plateau'); if (!pl || !S) return; majEvts(pl); majPile(pl); let b = document.getElementById('besace');
+function majBesace() { const pl = document.getElementById('plateau'); if (!pl || !S) return; majEvts(pl); majPile(pl); majBonus(pl); majRoue(pl); let b = document.getElementById('besace');
   if (!b) { b = document.createElement('div'); b.id = 'besace'; pl.appendChild(b); }
   const sig = JSON.stringify([S.deObjet, S.besaceMax, S.besace.map(o => o.id), sel && sel.t === 'objet' ? sel.n : -1]); if (b.dataset.sig === sig) return; b.dataset.sig = sig;
   b.innerHTML = (S.deObjet ? `<button class="bs de" onpointerdown="event.preventDefault();lanceDeObjet()" title="Lancer le dé de la besace">🎲${S.deObjet > 1 ? `<small>${S.deObjet}</small>` : ''}</button>` : '')
@@ -594,20 +661,21 @@ function lanceSort(x, y) { const v = document.getElementById('visee'); if (v) v.
   dis(''); son('magie'); joueFx(); rafraichit(); }
 function specialise(i, k) { const e = P.specialiser(S, i, k); fermer(); if (e) dis(e, true); else { son('tour-fusion'); banniere('✦ ' + P.SPE[S.cases[i].v][k].n); } rafraichit(); }
 function choisitBowling() { if (!S || !S.bowling) return; sel = sel && sel.t === 'bowling' ? null : { t:'bowling' }; dis(sel ? '🎳 Touche un chemin : le dé bowling y roule et écrase tout.' : ''); son('choisir'); rafraichit(); }
-function toucheVoie(c) { if (sel && sel.t === 'bowling') { P.bowling(S, c); sel = null; son('gros'); rafraichit(); return; } }
+function toucheVoie(c) { if (sel && sel.t === 'ordre') { ordreSurChemin(c); return; } if (sel && sel.t === 'bowling') { P.bowling(S, c); sel = null; son('gros'); rafraichit(); return; } }
 // 28/11 : sur un téléphone, après un toucher sur ⬆+1, ✦ ou une rune (géré au « pointerdown »), le navigateur envoie quand même un « click »
 // à la case ou au monstre restés dessous : on l'ignore pendant 0,6 s, sinon la fiche s'ouvre par erreur
 let geste = 0; const marqueGeste = () => { geste = Date.now(); }; const gesteRecent = () => Date.now() - geste < 600;
 function toucheCase(i) { if (gesteRecent()) return;
   if (!S || S.fini) return; const t = S.cases[i]; let e = null;
-  if (sel && sel.t === 'bowling') { toucheVoie(i % P.NC); return; }
+  if (sel && (sel.t === 'bowling' || sel.t === 'ordre')) { toucheVoie(i % P.NC); return; }
+  if (sel && sel.t === 'fusion') { if (i === sel.i) { sel = null; dis(''); rafraichit(); return; } const e2 = P.fusionner(S, i, sel.i); if (e2) { dis(e2, true); return; } sel = null; son('tour-fusion'); banniere('🔗 Fusion !', true); dis(''); joueFx(); rafraichit(); return; }
   if (sel && sel.t === 'achat') { if (t) { e = 'Cette case est prise : choisis une case verte.'; } else { e = P.batir(S, sel.v, i); if (!e) { son('tour-batir'); dis(''); if (S.energie < P.prixDe(S, sel.v)) sel = null; } } }
   else if (sel && sel.t === 'de') { e = P.poserDe(S, sel.k, i); if (!e) { sel = null; son('tour-fusion'); dis(''); astucePouvoir(i); } }
   else if (sel && sel.t === 'paire') { e = P.poserPaire(S, sel.k1, sel.k2, i); if (!e) { sel = null; son('rune'); dis(''); } }
   else if (sel && sel.t === 'deplace') { if (i === sel.i) { sel = null; dis(''); } else { e = P.deplacer(S, sel.i, i); if (!e) { sel = null; son('tour-batir'); dis(''); } } }
   else if (t) { // 27/11 nuit : une rune ◆ sur la tour (ou juste à côté) se ramasse d'abord ; la fiche s'ouvre seulement s'il n'y en a pas
     const c = i % P.NC, y = Math.floor(i / P.NC) + .5, x = S.cristaux.find(x => Math.abs(x.c - c) <= .5 && Math.abs(x.y - y) <= 1.2);
-    if (x) { ramasse(x.id); return; } ficheTour(i); return; }
+    if (x) { ramasse(x.id); return; } ouvreRad(i); return; } // 30/11 (lot B) : le menu en demi-cercle (la fiche complète = ⓘ)
   else { dis('Touche d’abord une tour en bas (son prix est dessous), puis cette case.'); return; }
   if (e) dis(e, true); rafraichit();
 }
@@ -616,8 +684,8 @@ function ficheTour(i) {
   let corps;
   if (t.puits) corps = `<p>${P.PUITS.d}</p>`;
   else if (t.rune) corps = `<p>Elle ne tire pas. Ses voisines (au-dessus, en dessous, à gauche, à droite) frappent +${Math.round(P.R.runeBonus * 100 * t.rv)} %, et ${P.EFFET_PAIRE[t.paire].d}.</p><p class="doux">Une autre paire de ${t.paire} la fait monter (niveau ${P.R.runeMax} au plus).</p>`;
-  else { const S0 = P.SORTES[t.v]; corps = `<p>${S0.d}</p><p>⚔ ${Math.round(P.degat(S, t, i))} par tir · un tir toutes les ${P.cadence(S, t, i).toFixed(1).replace('.', ',')} s</p>
-    <p class="doux">${t.niv < 4 ? `Un dé de ${t.v} la fait monter au niveau ${t.niv + 1}. ${t.niv < P.R.pouvoirNiv ? `Au niveau ${P.R.pouvoirNiv}, elle gagne son pouvoir : ${P.POUVOIRS[t.v].n}.` : 'Au niveau 4, son pouvoir devient plus fort et elle choisit sa spécialisation.'}` : `Niveau maximum : chaque dé de ${t.v} lui donne une étoile ★ (+35 %, et son pouvoir +10 %).`}</p>${t.niv >= P.R.pouvoirNiv ? `<p>✦ <b>Pouvoir : ${P.POUVOIRS[t.v].n}</b> · ${P.POUVOIRS[t.v].d}${t.niv < 4 ? ' (plus petit avant le niveau 4)' : ''} Recharge ${P.R.pouvoirRecharge} s, partagée par toutes tes tours de cette sorte.</p>` : ''}`
+  else { const S0 = P.SORTES[t.v]; corps = `<p>${S0.d}</p><p>⚔ <b>${P.aff(P.degat(S, t, i))}</b> par tir · un tir toutes les ${P.cadence(S, t, i).toFixed(1).replace('.', ',')} s${P.ELEM[t.v] ? ` · élément ${P.ELEMS[P.ELEM[t.v]].e} ${P.ELEMS[P.ELEM[t.v]].n} (🎡 la roue)` : t.v === 3 ? ' · +50 % sur un monstre gelé ❄' : ' · +50 % sur un monstre fumant 🔥 ou empoisonné ☠'}</p>
+    <p class="doux">Un dé de ${t.v} la fait monter au niveau ${t.niv + 1}${P.coutDe(t) ? ` (+${P.coutDe(t)} ◆)` : ''} : <b>pas de niveau maximum</b>. Deux dés de ${t.v} (une paire) : +2 niveaux. Deux ${S0.n.toLowerCase()}s du même niveau fusionnent (glisse l’une sur l’autre). ${t.niv < P.R.pouvoirNiv ? `Au niveau ${P.R.pouvoirNiv}, elle gagne son pouvoir : ${P.POUVOIRS[t.v].n}.` : t.niv < 4 ? 'Au niveau 4, son pouvoir devient entier et elle choisit sa spécialisation.' : ''} 🌟 Tous les 5 niveaux à partir du 10e, elle s’éveille (+25 %). ⭐ Au niveau 12, spécialisée, elle évolue.${P.eveil(t) ? ` <b>Éveils : ${P.eveil(t)}</b> (+${Math.round((Math.pow(1.25, P.eveil(t)) - 1) * 100)} %).` : ''}</p>${t.niv >= P.R.pouvoirNiv ? `<p>✦ <b>Pouvoir : ${P.POUVOIRS[t.v].n}</b> · ${P.POUVOIRS[t.v].d}${t.niv < 4 ? ' (plus petit avant le niveau 4)' : ''} Recharge ${P.rechargePw(S)} s, partagée par toutes tes tours de cette sorte. Il part avec la <b>✨ Salve</b> (en haut) ${S.reserve[t.v] ? '… sauf qu’il est <b>🔒 en réserve</b>' : ''}.</p>` : ''}`
     + (t.niv >= 4 ? (t.spe ? `<p>✦ <b>${P.SPE[t.v][t.spe].n}</b> : ${P.SPE[t.v][t.spe].d}</p>`
       : `<div class="speC"><b>✦ Choisis sa spécialisation</b> <span class="doux">(une fois pour toutes)</span>${['a', 'b'].map(k => `<button onclick="specialise(${i}, '${k}')"><b>${P.SPE[t.v][k].n}</b><br><span class="doux">${P.SPE[t.v][k].d}</span></button>`).join('')}</div>`) : ''); }
   if (t.evo) corps += `<p>⭐ <b>Évolution : ${P.EVOS[t.v].n}</b> · ${nbsp(P.EVOS[t.v].d)}.</p>`;
@@ -626,7 +694,7 @@ function ficheTour(i) {
   const pw = !t.puits && !t.rune && t.niv >= P.R.pouvoirNiv;
   fenetre(`<h2>${t.puits ? '🔮' : t.rune ? '✨' : P.SORTES[t.v].e} ${P.nomTour(t)}</h2>${corps}
     <div class="bts">${!t.puits && !t.rune ? (pw ? `<button class="go" ${t.pw > 0 ? 'disabled' : ''} onclick="lancePouvoir(${i})">✦ ${P.POUVOIRS[t.v].n}${t.pw > 0 ? ` (${Math.ceil(t.pw)} s)` : ''}</button>` : `<button disabled>✦ Pouvoir au niveau ${P.R.pouvoirNiv}</button>`) : ''}
-    ${P.prixMonter(t, S) ? `<button class="go" ${S.energie < P.prixMonter(t, S) ? 'disabled' : ''} onclick="monteE(${i})">⬆ ${t.niv < P.R.nivMax ? `Monter au niveau ${t.niv + 1}` : 'Une étoile ★ de plus'} : ${P.prixMonter(t, S)} ◆</button>` : ''}
+    ${P.prixMonter(t, S) ? `<button class="go" ${S.energie < P.prixMonter(t, S) ? 'disabled' : ''} onclick="monteE(${i})">⬆ Monter au niveau ${t.niv + 1} : ${P.prixMonter(t, S)} ◆</button>` : ''}${P.prixEtoile(t, S) ? `<button ${S.energie < P.prixEtoile(t, S) ? 'disabled' : ''} onclick="monteEt(${i})">★ Étoile (+35 %) : ${P.prixEtoile(t, S)} ◆</button>` : ''}${pw ? `<button onclick="P.reserver(S, ${t.v});fermer();rafraichit()">${S.reserve[t.v] ? '✨ Relâcher le pouvoir' : '🔒 Pouvoir en réserve'}</button>` : ''}
     <button ${S.energie < 1 ? 'disabled' : ''} onclick="deplace(${i})">↔ Déplacer (1 ◆)</button><button onclick="demolirQ(${i})">🔨 Démolir (+${P.rendDemolir(t)} ◆)</button></div>
     <p class="doux" style="font-size:.85em">↔ Astuce : appuie longtemps sur une tour et fais-la glisser : sur une case libre pour la déplacer, sur une autre tour pour les échanger (1 ◆).</p>
     ${!t.puits && !t.rune && S.L.sortes.length > 1 ? `<div class="speC"><b>⚒ Reforger en une autre tour</b> <span class="doux">(elle ${t.et ? 'perd une étoile ★' : t.niv > 1 ? 'perd un niveau' : 'reste au niveau 1'}${t.spe ? ', sa spécialisation est à refaire' : ''}, et elle ne tire plus pendant ${P.R.reforge} s)</span>
@@ -637,7 +705,8 @@ function lancePouvoir(i) { const e = P.pouvoir(S, i); fermer(); if (e) dis(e, tr
 function deplace(i) { fermer(); sel = { t:'deplace', i }; dis('↔ Touche une case libre pour y déplacer la tour (1 ◆). Toucher la tour encore : annuler.'); rafraichit(); }
 function demolirQ(i) { const t = S.cases[i]; fenetre(`<h2>🔨 Démolir ?</h2><p>${P.nomTour(t)} : tu récupères <b>${P.rendDemolir(t)} ◆</b> et la case se libère.</p><div class="bts"><button onclick="fermer()">Annuler</button><button class="go" onclick="P.demolir(S, ${i});fermer();son('vendre');rafraichit()">Démolir</button></div>`); }
 function ficheMonstre(t, elite) { const B = P.MONSTRES[t]; son('ouvrir');
-  fenetre(`<h2>${B.e} ${B.n}${elite ? ' · élite' : ''}</h2>${IMG_M[t] ? `<img class="portraitM" src="${IMG_M[t]}" alt="">` : `<div class="portraitM">${B.e}</div>`}<p>${B.d}</p><p>✅ <b>Ce qui le contre</b> : ${B.contre}</p>${elite ? '<p class="doux">Élite : plus de vie, et il frappe plus fort le rempart.</p>' : ''}`); }
+  const mm = S && S.monstres.find(x => x.t === t && !x.mort && x.elite === !!elite), etM = mm && mm.etat ? P.ETATS[mm.etat] : null;
+  fenetre(`<h2>${B.e} ${B.n}${elite ? ' · élite' : ''}</h2>${mm ? `<p>❤ ${P.aff(mm.pv)} / ${P.aff(mm.pvMax)}${etM ? ` · ${etM.e} <b>${etM.n}</b> : ${etM.d}` : ''}</p>` : ''}${IMG_M[t] ? `<img class="portraitM" src="${IMG_M[t]}" alt="">` : `<div class="portraitM">${B.e}</div>`}<p>${B.d}</p><p>✅ <b>Ce qui le contre</b> : ${B.contre}</p>${elite ? '<p class="doux">Élite : plus de vie, et il frappe plus fort le rempart.</p>' : ''}`); }
 function goUltime() {
   if (!S || S.fini) return; const v = S.heros, H = P.HEROS_R[v];
   if (S.jauge < P.R.jaugeMax) { dis(`⚡ ${H.ultime} : encore ${Math.ceil(P.R.jaugeMax - S.jauge)} monstre${Math.ceil(P.R.jaugeMax - S.jauge) > 1 ? 's' : ''} à abattre.`); return; }
@@ -650,8 +719,12 @@ function regles() {
   fenetre(`<h2>🏰 Le Rempart des runes</h2><ul class="liste">
   <li>Les monstres descendent <b>5 chemins</b> vers le rempart. Chaque tour tire tout droit vers le haut, sur son chemin.</li>
   <li><b>Bâtir</b> : touche une tour en bas (son prix en ◆), puis une case verte. L’énergie ◆ monte toute seule, +1 par monstre abattu, et le 🔮 puits de runes en produit.</li>
-  <li><b>Les dés</b> : un dé toutes les 8 s, 3 gardés au plus. Un dé sur une tour de sa face = +1 niveau (4 au plus), puis des étoiles ★. <b>Dès le niveau 2</b>, une tour a un pouvoir ✦, qui brille sur toutes les tours prêtes de cette sorte : touche le ✦ de la tour du chemin où tu veux frapper (recharge 20 s, une seule pour toutes les tours de la même sorte).</li>
-  <li><b>Une paire</b> de dés pareils (dès le niveau 5) : une Tour-rune qui renforce ses voisines. Tes dés sont les cases de ta réserve, en bas à gauche : chacune montre la tour qu’elle fait monter, et le petit dé dans son coin. Quand deux cases montrent la même tour, elles brillent en violet avec un ✨ : c’est une paire. Touche l’une, puis l’autre (elle clignote), puis une case libre du plateau. Pour en avoir une : garde un dé au lieu de le poser, ou achète un dé (🎲 en bas) ; au niveau 5, tant que tu n’as pas bâti de Tour-rune, le dé suivant ressemble souvent à celui que tu gardes.</li>
+  <li>👆 <b>Toucher une tour</b> : un demi-cercle d’icônes (seulement ce qu’elle peut faire maintenant), une bulle dit ce que ça fait et ce que ça coûte, puis ✔ Valider. Pendant ce temps, le jeu passe au <b>🐢 ralenti</b>. La <b>flèche verte ⬆</b> = une amélioration possible tout de suite.</li>
+  <li>🎡 <b>La roue des éléments</b> : ❄ givre → Gelé, 🔥 canon → Fumant, ☠ poison → Empoisonné. ♨ Vapeur (gelé + canon), ⚡ électrocution (mouillé + foudre, elle saute), ☁ nuage (fumant + poison), 💎 cristaux (empoisonné + givre) : chaque réaction prépare la suivante ; les 4 = +5 ◆ ; à la suite = la chaîne ×N. La météo de certaines vagues fait arriver les monstres avec un état.</li>
+  <li>✨ <b>La Salve</b> (en haut) : lance tous les pouvoirs prêts, dans l’ordre qui fait tourner la roue ; 🔒 « en réserve » (menu de la tour) = il attend. 📯 <b>Les ordres</b> : celui de ton héros (son sort, gratuit), ou un ordre à 3 ◆ (15 s de recharge).</li>
+  <li>🎁 <b>Le bonus de la vague</b> : après chaque petite vague, 3 bonus en haut du plateau, touches-en un avant la fin de la barre. 👑 Un <b>chef</b> au milieu des niveaux 2 à 10 : abattu, il met une <b>relique</b> 🏺 dans le choix de cartes suivant.</li>
+  <li><b>Les dés</b> : un dé toutes les 8 s, 3 gardés au plus. Un dé sur une tour de sa face = +1 niveau, <b>sans maximum</b> (au-delà du niveau 4, un peu d’énergie en plus). Une <b>paire</b> = +2 niveaux. Deux tours pareilles du même niveau, même loin : la <b>fusion</b> 🔗. 🌟 Éveil tous les 5 niveaux dès le 10e ; ⭐ évolution au niveau 12. Les étoiles ★ (+35 %) s’achètent à l’énergie. <b>Dès le niveau 2</b>, une tour a un pouvoir ✦, qui brille sur toutes les tours prêtes de cette sorte : touche le ✦ de la tour du chemin où tu veux frapper (recharge 20 s, une seule pour toutes les tours de la même sorte).</li>
+  <li><b>Une paire</b> de dés pareils : +2 niveaux d’une tour de leur face (l’ancienne Tour-rune est retirée). Tes dés sont les cases de ta réserve, en bas à gauche : chacune montre la tour qu’elle fait monter, et le petit dé dans son coin. Quand deux cases montrent la même tour, elles brillent en violet avec un ✨ : c’est une paire. Touche l’une, puis l’autre (elle clignote), puis une case libre du plateau. Pour en avoir une : garde un dé au lieu de le poser, ou achète un dé (🎲 en bas) ; au niveau 5, tant que tu n’as pas bâti de Tour-rune, le dé suivant ressemble souvent à celui que tu gardes.</li>
   <li>🔗 <b>Combo de ligne</b> : 3 tours de la même sorte sur un chemin frappent 30 % plus fort (3 givres : le chemin ralentit ; 3 poisons : il empoisonne).</li>
   <li>🎳 <b>Le dé bowling</b> : un par niveau, il écrase tout un chemin.</li>
   <li>◆ <b>Les runes</b> : les puits et certains monstres abattus en font jaillir. Touche-les pour les prendre ; au bout de 6 s, elles filent seules vers ton énergie.</li>
@@ -670,7 +743,7 @@ function regles() {
   <li>Toucher une tour : sa fiche (déplacer 1 ◆, démolir). Toucher un monstre : ce qui le contre.</li></ul>
   <h2>Les tours</h2><ul class="liste">${Object.values(P.SORTES).map(x => `<li>${x.e} <b>${x.n}</b> (${x.prix} ◆) : ${x.d}</li>`).join('')}<li>🔮 <b>${P.PUITS.n}</b> (${P.PUITS.prix} ◆) : ${P.PUITS.d}</li></ul>`);
 }
-const rafraichit = () => { majPlateau(); dessineBas(); astuceBonus(); };
+const rafraichit = () => { majPlateau(); dessineBas(); };
 // ---------------------------------------------------------------- les animations (événements du moteur)
 function projectile(i, id, v) {
   const pl = document.getElementById('plateau'), el = document.getElementById('m' + id); if (!pl || !el) return;
@@ -688,6 +761,26 @@ let tirsSon = 0;
 function joueFx() {
   const L = S.fx.splice(0);
   for (const f of L) {
+    // 30/11 (lot B) : la roue, la Salve, les ordres, le bonus, les chefs, la paire, la fusion, l'éveil
+    if (f.t === 'reac') { const pl = document.getElementById('plateau'), x = xPx(f.c), y = Math.max(20, yPx(f.y)), X = P.REACT[f.k], col = { vapeur:'#e8f4ff', electro:'#ffe66b', nuage:'#7dff6a', cristaux:'#c8a0ff' }[f.k];
+      const e1 = document.createElement('div'); e1.className = 'reacFx'; e1.textContent = X.e; e1.style.left = x + 'px'; e1.style.top = y + 'px'; e1.style.fontSize = (28 + Math.min(24, f.nb * 3)) + 'px'; pl.appendChild(e1); setTimeout(() => e1.remove(), 820);
+      const z = document.createElement('div'); z.className = 'zoneR'; const w = G.cw * (f.k === 'electro' ? 2.2 : f.k === 'nuage' ? 1.4 : 2.6) * (f.k === 'vapeur' && S.am.rqChaud ? 1.5 : 1); z.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${w}px;background:radial-gradient(circle, ${col}cc, ${col}44 55%, transparent 72%)`; pl.appendChild(z); setTimeout(() => z.remove(), 600);
+      const n = document.createElement('div'); n.className = 'reacN'; n.style.setProperty('--rc', col); n.style.left = x + 'px'; n.style.top = (y - 18) + 'px'; n.textContent = nbsp(`${X.n} −${P.aff(f.dg)}${f.n > 1 ? ` ×${f.n}` : ''}`); pl.appendChild(n); setTimeout(() => n.remove(), 1000);
+      if (f.nb >= 6) { pl.classList.remove('secousse'); void pl.offsetWidth; pl.classList.add('secousse'); try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} }
+      if (performance.now() - (window.__sonReac || 0) > 160) { window.__sonReac = performance.now(); son(f.k === 'electro' ? 'gros' : f.k === 'cristaux' ? 'bouclier' : f.k === 'nuage' ? 'magie' : 'coup'); } continue; }
+    if (f.t === 'roue') { banniere('🎡 La roue a tourné ! +5 ◆ et +2 jauge'); son('victoire'); const r = document.getElementById('roueB'); if (r) { r.classList.remove('tourne'); void r.offsetWidth; r.classList.add('tourne'); } try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch (e) {} continue; }
+    if (f.t === 'salve') { const pl = document.getElementById('plateau'), z = document.createElement('div'); z.className = 'salveFx'; pl.appendChild(z); setTimeout(() => z.remove(), 720); f.L.forEach((i, j) => setTimeout(() => { const p = caseXY(i); boom(p.x, p.y - 12, '✨'); anneau(p.x, p.y, '#ffd76b', 1.4); }, j * 110)); continue; }
+    if (f.t === 'pouvoir') { const p = caseXY(f.i); boom(p.x, p.y - 12, P.SORTES[f.v].e); continue; }
+    if (f.t === 'ordre') { const O = P.ORDRES[f.k], pl = document.getElementById('plateau'); if (O.col) { const z = document.createElement('div'); z.className = 'souffle'; z.style.left = (xPx(f.c) - G.cw * .45) + 'px'; z.style.width = (G.cw * .9) + 'px'; z.style.height = (G.H - G.RH) + 'px'; pl.appendChild(z); setTimeout(() => z.remove(), 800); boom(xPx(f.c), (G.H - G.RH) * .4, O.e); }
+      else pl.animate([{ filter:'brightness(1.4)' }, { filter:'none' }], { duration:450 }); continue; }
+    if (f.t === 'bonus') { son('pioche'); continue; } if (f.t === 'bonusPerdu') { dis('🎁 Le bonus de la vague est parti… (touche-le plus vite la prochaine fois)'); continue; }
+    if (f.t === 'chefTombe') { const el = document.getElementById('m' + f.id), pl = document.getElementById('plateau'); if (el) { const x = parseFloat(el.style.left), y = parseFloat(el.style.top); boom(x, y, '💥'); anneau(x, y, '#ffd76b', 4); }
+      pl.animate([{ filter:'brightness(2)' }, { filter:'none' }], { duration:700 }); banniere(`💥 ${P.MONSTRES[f.m].n} tombe !${P.MONSTRES[f.m].fleau ? '' : ' 🏺 une relique t’attend'}`); son('victoire'); try { navigator.vibrate && navigator.vibrate([60, 40, 90]); } catch (e) {} continue; }
+    if (f.t === 'point') { banniere(`🚩 Point de sauvegarde : vague ${f.v}`, true); gardePoint(); continue; }
+    if (f.t === 'eveil') { const p = caseXY(f.i); boom(p.x, p.y - 14, '🌟'); anneau(p.x, p.y, '#ffd76b', 2.2); banniere('🌟 Éveil : +25 % !', true); son('ultime'); continue; }
+    if (f.t === 'paire') { const p = caseXY(f.i); boom(p.x, p.y - 14, '🎲'); anneau(p.x, p.y, '#c084fc', 2); son('tour-fusion'); continue; }
+    if (f.t === 'fusion') { const a = caseXY(f.a), b = caseXY(f.i); boom(a.x, a.y, '💨'); boom(b.x, b.y - 12, '🔗'); anneau(b.x, b.y, '#7dffb0', 2); continue; }
+    if (f.t === 'vague' && f.meteo && f.meteo !== 'clair') { const M0 = P.METEO[f.meteo]; setTimeout(() => banniere(`${M0.e} ${M0.n} : ${M0.d}`, true), 900); }
     if (f.t === 'tir') { projectile(f.i, f.id, f.v); if (performance.now() - tirsSon > 180) { tirsSon = performance.now(); son('tir'); } }
     else if (f.t === 'meurt') { const el = document.getElementById('m' + f.id); if (el) boom(parseFloat(el.style.left), parseFloat(el.style.top), '💥'); }
     else if (f.t === 'rempart') { const r = document.getElementById('rempart'); if (r) { r.classList.remove('touche'); void r.offsetWidth; r.classList.add('touche'); } son('porte-frappee'); try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
@@ -750,7 +843,7 @@ function joueFx() {
     // la grande vague : une musique plus intense (le lecteur commun ne sait pas accélérer une musique : on passe à celle des boss)
     else if (f.t === 'vide') { const pl = document.getElementById('plateau'), z = document.createElement('div'); z.className = 'vide-al'; z.style.left = xPx(f.c) + 'px'; z.innerHTML = '⚠<small>Aucune tour<br>sur ce chemin</small>'; pl.appendChild(z); setTimeout(() => z.remove(), 2600); }
     else if (f.t === 'grande') { banniere('🚩 La dernière vague !', true); try { GM.temporaire('boss'); } catch (e) {} }
-    else if (f.t === 'vague' && f.n < f.sur) banniere(`⚑ Vague ${f.n} sur ${f.sur}`, true);
+    else if (f.t === 'vague' && (f.n < f.sur || !f.sur)) banniere(f.sur ? `⚑ Vague ${f.n} sur ${f.sur}` : `⚑ Vague ${f.n}`, true);
     else if (f.t === 'ramasse') { gain(xPx(f.c), yPx(f.y), `+${f.v} ◆`); }
     else if (f.t === 'vole') { const pl = document.getElementById('plateau'), en = document.getElementById('energie'); if (pl && en) { const rp = pl.getBoundingClientRect(), re = en.getBoundingClientRect(), v = document.createElement('div');
       v.className = 'rvole'; v.textContent = '◆'; document.body.appendChild(v); const x0 = rp.left + xPx(f.c), y0 = rp.top + yPx(f.y), x1 = re.left + re.width / 2, y1 = re.top + re.height / 2;
@@ -764,6 +857,7 @@ function joueFx() {
     else if (f.t === 'boss') { banniere(`👑 ${P.MONSTRES[f.m].n} !`); son('titan-pas'); }
     else if (f.t === 'demolit') { const p = caseXY(f.i); boom(p.x, p.y, '💨'); }
     else if (f.t === 'monte' || f.t === 'rune') { const p = caseXY(f.i); boom(p.x, p.y - 10, f.t === 'rune' ? '✨' : '⬆'); }
+    else if (f.t === 'saut') { const a = document.getElementById('m' + f.de), b = document.getElementById('m' + f.a), pl = document.getElementById('plateau'); if (a && b) { const x1 = parseFloat(a.style.left), y1 = parseFloat(a.style.top), x2 = parseFloat(b.style.left), y2 = parseFloat(b.style.top), z = document.createElement('div'); z.className = 'foudre'; z.style.cssText += `left:${x1}px;top:${y1}px;height:${Math.hypot(x2 - x1, y2 - y1)}px;transform-origin:top;transform:rotate(${Math.atan2(x1 - x2, y2 - y1)}rad)`; pl.appendChild(z); setTimeout(() => z.remove(), 220); } }
     else if (f.t === 'ultime') { const pl = document.getElementById('plateau'); if (pl) pl.animate([{ filter:'brightness(1.8)' }, { filter:'none' }], { duration:600 }); }
     else if (f.t === 'nouveau' && (S.L.nouveaux || [S.L.nouveau]).includes(f.m)) { const d = lire(); if (!d.vus[f.m]) { d.vus[f.m] = 1; ecrire(d); const m = f.m; montreF(() => presente(m)); } }
   }
@@ -837,7 +931,7 @@ function tic(now) {
   if (S && S.fini && !finMontree && !fen.innerHTML) { rafraichit(); const vi = document.getElementById('visee'); if (vi) vi.remove(); setTimeout(() => { if (!fen.innerHTML) fin(); else finMontree = false; }, 600); finMontree = 'attente'; return; }
   if (S && S.choix && !S.fini && !fen.innerHTML && !document.getElementById('guide')) { rafraichit(); montreChoix(); return; }
   if (!S || S.fini || pause || fen.innerHTML || document.getElementById('guide') || document.hidden) return;
-  accu += dt; let n = 0;
+  accu += dt * (RAD ? .25 : 1); let n = 0;
   while (accu >= P.PAS && n < 4) { accu -= P.PAS; P.etape(S); n++; if (S.fini) break; }
   if (n) { joueFx(); if (sel && sel.t === 'de' && !S.des[sel.k]) sel = null; rafraichit(); rappelPuits(); }
 }
@@ -845,31 +939,153 @@ function tic(now) {
 function rappelPuits() { if (!S || !S.L.puits || S.rapPuits || S.puitsBatis || S.t < 20 || S.energie >= 3) return; S.rapPuits = true;
   banniere('🔮 Pas assez d’énergie ? Bâtis un puits de runes : ici, c’est lui qui fabrique les ◆.'); dis('🔮 Ici, seul le puits de runes fabrique de l’énergie : touche 🔮 en bas, puis une case verte, loin des monstres.'); son('miaou'); }
 addEventListener('resize', () => { if (S && document.getElementById('plateau')) { geometrie(); dessinePlateau(); } });
+// =============================================================================================== LOT B (30/11) : LE REMPART ENRICHI · l'écran
+// Menu en demi-cercle sur les tours (comme la Défense) + flèche verte ; pendant que le menu (ou une bulle de validation) est ouvert, le jeu passe
+// AU RALENTI À 25 % (voile bleuté, son étouffé) ; les grandes fenêtres (fiche, cartes, ☰, ordres) restent en pause complète.
+let RAD = null;
+const ralenti = on => { document.body.classList.toggle('ralenti', !!on); try { GM.etouffe && GM.etouffe(!!on); } catch (e) {} };
+function fermeRad() { const e = document.getElementById('rad4'); if (e) e.remove(); if (RAD) { RAD = null; ralenti(false); majMonstres(); } }
+const forceA = (t, i, n) => P.aff(P.degat(S, Object.assign({}, t, { niv:n == null ? t.niv : n }), i));
+const pairePour = t => t && t.v ? P.paires(S).find(p => p.v === t.v) : null;
+// ce qu'une tour peut faire MAINTENANT (4 au plus, + ⓘ toujours)
+function actionsTour(i) {
+  const t = S.cases[i], L = [];
+  if (t.puits) return [...(S.energie >= 1 ? [{ k:'dep', e:'↔', tag:'1 ◆' }] : []), { k:'demol', e:'🔨', tag:`+${P.rendDemolir(t)} ◆` }, { k:'info', e:'ⓘ', tag:'fiche', info:1 }];
+  if (t.niv >= P.R.nivMax && !t.spe) L.push({ k:'spe', e:'🔱', tag:'voie', vert:1 });
+  const pa = pairePour(t); if (pa && S.energie >= P.coutDe(t)) L.push({ k:'paire', e:'🎲🎲', tag:'+2', vert:1, dbl:1 });
+  if (deMonte(t) >= 0 && S.energie >= P.coutDe(t)) L.push({ k:'monte', e:'⬆', tag:'+1' + (P.coutDe(t) ? ` · ${P.coutDe(t)} ◆` : ''), vert:1 });
+  if (P.fusionsDe(S, i).length) L.push({ k:'fusion', e:'🔗', tag:'+1', vert:1 });
+  if (P.pouvoirPret(t)) L.push({ k:'pouv', e:S.reserve[t.v] ? '🔒' : '✨', tag:S.reserve[t.v] ? 'réserve' : 'prêt' });
+  const pm = P.prixMonter(t, S); if (pm && S.energie >= pm) L.push({ k:'monteE', e:'◆', tag:`+1 · ${pm} ◆` });
+  const pe = P.prixEtoile(t, S); if (pe && S.energie >= pe) L.push({ k:'etoile', e:'★', tag:`${pe} ◆` });
+  if (S.energie >= 1) L.push({ k:'dep', e:'↔', tag:'1 ◆' });
+  L.push({ k:'demol', e:'🔨', tag:`+${P.rendDemolir(t)} ◆` });
+  return [...L.slice(0, 4), { k:'info', e:'ⓘ', tag:'fiche', info:1 }];
+}
+// la flèche verte d'une tour (ce qu'elle peut gagner tout de suite), ou rien
+function flecheDe(t, i) { if (!t || !t.v || !S) return null; const c = P.coutDe(t);
+  if (pairePour(t) && S.energie >= c) return { k:'paire', txt:'⬆+2', p2:1 };
+  if (deMonte(t) >= 0 && S.energie >= c) return { k:'monte', txt:'⬆' };
+  if (P.fusionsDe(S, i).length) return { k:'fusion', txt:'🔗' };
+  if (t.niv >= P.R.nivMax && !t.spe) return { k:'spe', txt:'🔱' };
+  return null; }
+// un toucher sur la flèche : un dé (ou une paire) qui ne coûte pas d'énergie part tout de suite (le jeu continue) ; sinon le menu, au ralenti, avec la bulle
+function flecheV(i) { marqueGeste(); if (!S || S.fini || pause || fen.innerHTML) return; const t = S.cases[i], f = flecheDe(t, i); if (!f) return;
+  if (f.k === 'monte' && !P.coutDe(t)) return monteParDe(i);
+  if (f.k === 'paire' && !P.coutDe(t)) { const pa = pairePour(t), e = P.poserPaire(S, pa.k1, pa.k2, i); if (e) dis(e, true); else { son('tour-fusion'); banniere('🎲🎲 Paire : +2 niveaux !', true); joueFx(); } rafraichit(); return; }
+  if (f.k === 'spe') return ficheTour(i);
+  ouvreRad(i); radChoix(f.k); }
+function ouvreRad(i) {
+  if (!S || S.fini || !S.cases[i]) return; fermeRad(); sel = null;
+  const el = document.getElementById('case' + i); if (!el) return; const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const W = innerWidth, H = innerHeight, Rr = 74, L = actionsTour(i), n = L.length;
+  const haut = cy - Rr - 40 > 8, base = haut ? -90 : 90, ax = Math.max(Rr + 28, Math.min(W - Rr - 28, cx));
+  const span = Math.min(160, (n - 1) * 44), pos = L.map((a, j) => { const ang = (base + (haut ? 1 : -1) * (-span / 2 + (n > 1 ? span * j / (n - 1) : 0))) * Math.PI / 180;
+    return [Math.max(28, Math.min(W - 28, ax + Rr * Math.cos(ang))), Math.max(30, Math.min(H - 30, cy + Rr * Math.sin(ang)))]; });
+  RAD = { i, L, haut, cx, cy, R:Rr }; ralenti(true);
+  const d = document.createElement('div'); d.id = 'rad4'; d.className = 'rad4'; d.style.setProperty('--rx', cx + 'px'); d.style.setProperty('--ry', cy + 'px');
+  d.onclick = e => { if (e.target === d) fermeRad(); };
+  d.innerHTML = `<div class="lent4">🐢 Ralenti</div><div class="anneau" style="left:${cx}px;top:${cy}px;width:${Rr * 2}px;height:${Rr * 2}px"></div>` + L.map(a => `<button class="ib loin ${a.vert ? 'vert' : ''} ${a.info ? 'info' : ''} ${a.dbl ? 'dbl' : ''}" data-k="${a.k}" style="left:${cx}px;top:${cy}px" onclick="radChoix('${a.k}')">${a.e}<i>${nbsp(a.tag)}</i></button>`).join('');
+  document.body.appendChild(d); son('choisir'); majMonstres();
+  requestAnimationFrame(() => requestAnimationFrame(() => d.querySelectorAll('.ib').forEach((b, j) => { b.classList.remove('loin'); b.style.left = pos[j][0] + 'px'; b.style.top = pos[j][1] + 'px'; })));
+}
+// la bulle d'une icône : ce qu'elle fait, ce qu'elle coûte, et ✔ Valider (toujours au ralenti)
+function radChoix(k) {
+  if (!RAD || !S) return; const i = RAD.i, t = S.cases[i]; if (!t) return fermeRad();
+  if (k === 'info') { fermeRad(); return ficheTour(i); } if (k === 'spe') { fermeRad(); return ficheTour(i); }
+  const d = document.getElementById('rad4'); d.querySelectorAll('.ib').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const So = t.v ? P.SORTES[t.v] : null, nom = So ? So.n.toLowerCase() : '', cn = t.v ? P.coutDe(t) : 0, eT = `tu en as ${Math.floor(S.energie)}`;
+  const notes = n => `${t.niv < P.R.nivMax && n >= P.R.nivMax ? '<p>🔱 Au niveau 4 : elle choisit sa spécialisation et son pouvoir devient entier.</p>' : ''}${P.eveil({ niv:n }) > P.eveil(t) ? '<p>🌟 Elle s’éveille : +25 % de plus !</p>' : ''}${n >= P.R.evoNiv && t.niv < P.R.evoNiv && t.spe ? '<p>⭐ Niveau 12 : elle évolue !</p>' : ''}`;
+  let h = '', ok = null, lib = '✔ Valider', plus = '';
+  if (k === 'monte') { h = `<h3>⬆ Monter au niveau ${t.niv + 1}</h3><p>Force ${forceA(t, i)} → <b>${forceA(t, i, t.niv + 1)}</b> par tir</p>${notes(t.niv + 1)}<p class="cout4">Un dé de ${t.v} de ta réserve${cn ? ` · <b>${cn}&nbsp;◆</b> (${eT})` : ' · gratuit'}.</p>`;
+    ok = () => { const e = P.poserDe(S, deMonte(t), i); if (e) return dis(e, true); son('tour-fusion'); astucePouvoir(i); }; }
+  else if (k === 'paire') { const pa = pairePour(t); h = `<h3>🎲🎲 Paire de ${t.v} : +2 niveaux</h3><p>Niveau ${t.niv} → <b>${t.niv + 2}</b> · force ${forceA(t, i)} → <b>${forceA(t, i, t.niv + 2)}</b></p>${notes(t.niv + 2)}<p class="cout4">Les deux dés de ${t.v}${cn ? ` · <b>${cn}&nbsp;◆</b>, le prix d’un seul niveau (${eT})` : ' · gratuit'}.</p>`;
+    ok = () => { const e = P.poserPaire(S, pa.k1, pa.k2, i); if (e) return dis(e, true); son('tour-fusion'); banniere('🎲🎲 Paire : +2 niveaux !', true); }; }
+  else if (k === 'fusion') { const au = P.fusionsDe(S, i);
+    h = `<h3>🔗 Fusionner</h3><p>Avec ${au.length > 1 ? `une des ${au.length} autres ${nom}s` : `l’autre ${nom}`} niveau ${t.niv} (n’importe où sur le plateau) : une seule tour <b>niveau ${t.niv + 1}</b>, ici. Force ${forceA(t, i)} → <b>${forceA(t, i, t.niv + 1)}</b>.</p>${notes(t.niv + 1)}<p class="cout4">Gratuit. L’autre case se libère.</p>`;
+    if (au.length === 1) ok = () => { const e = P.fusionner(S, au[0], i); if (e) return dis(e, true); son('tour-fusion'); banniere('🔗 Fusion !', true); };
+    else { lib = '✔ Choisir l’autre'; ok = () => { sel = { t:'fusion', i }; dis(`🔗 Touche la ${nom} niveau ${t.niv} qui fusionne avec celle-ci.`); }; } }
+  else if (k === 'pouv') { const Pw = P.POUVOIRS[t.v], g = !!S.reserve[t.v], ci = P.ciblesPw(S, i);
+    h = `<h3>✨ ${Pw.n}</h3><p>${Pw.d}</p><p>${g ? '🔒 En réserve : la ✨ Salve le laisse prêt.' : 'Prêt : il partira à ta prochaine ✨ Salve.'} Tu peux aussi le lancer tout seul maintenant${ci ? '' : ' <span class="doux">(pas de cible pour l’instant)</span>'}.</p><p class="cout4">Gratuit · puis ${P.rechargePw(S)} s de recharge (partagée par tes ${nom}s).</p>`;
+    lib = '✨ Lancer seul'; ok = ci ? () => { const e = P.pouvoir(S, i); if (e) return dis(e, true); son('ultime'); banniere('✦ ' + Pw.n); } : null;
+    plus = `<button onclick="P.reserver(S, ${t.v});fermeRad();rafraichit()">${g ? '✨ Relâcher' : '🔒 En réserve'}</button>`; }
+  else if (k === 'monteE') { const pm = P.prixMonter(t, S); h = `<h3>◆ Monter au niveau ${t.niv + 1} avec l’énergie</h3><p>Force ${forceA(t, i)} → <b>${forceA(t, i, t.niv + 1)}</b></p>${notes(t.niv + 1)}<p class="cout4"><b>${pm}&nbsp;◆</b> (${eT}), sans dé.</p>`;
+    ok = () => { const e = P.monterEnergie(S, i); if (e) return dis(e, true); son('tour-fusion'); }; }
+  else if (k === 'etoile') { const pe = P.prixEtoile(t, S); h = `<h3>★ Étoile de maîtrise</h3><p>+35 % de dégâts (et son pouvoir +10 %) · ${t.et || 0} → <b>${(t.et || 0) + 1}</b> étoile${t.et ? 's' : ''} sur 5.</p><p class="cout4"><b>${pe}&nbsp;◆</b> (${eT}).</p>`;
+    ok = () => { const e = P.monterEnergie(S, i, true); if (e) return dis(e, true); son('tour-fusion'); }; }
+  else if (k === 'dep') { h = `<h3>↔ Déplacer</h3><p>Touche ensuite une case libre. (Astuce : tu peux aussi la faire glisser du doigt ; sur une tour pareille, elles fusionnent.)</p><p class="cout4"><b>1&nbsp;◆</b> (${eT}).</p>`;
+    ok = () => deplace(i); }
+  else if (k === 'demol') { h = `<h3>🔨 Démolir</h3><p>${P.nomTour(t)} disparaît, sa case se libère.</p><p class="cout4">Tu récupères <b>${P.rendDemolir(t)}&nbsp;◆</b>.</p>`;
+    ok = () => { P.demolir(S, i); son('vendre'); }; }
+  window.__radOk = () => { fermeRad(); if (ok) ok(); joueFx(); rafraichit(); };
+  let b = d.querySelector('.info4'); if (b) b.remove();
+  d.insertAdjacentHTML('beforeend', `<div class="info4" onclick="event.stopPropagation()">${nbsp(h)}<div class="bt4"><button onclick="fermeRad()">Annuler</button>${plus}<button class="or" ${ok ? '' : 'disabled'} onclick="__radOk()">${lib}</button></div></div>`);
+  placeBulle(d.querySelector('.info4')); son('choisir');
+}
+function placeBulle(b) { const W = innerWidth, Hh = innerHeight, bw = b.offsetWidth, bh = b.offsetHeight; if (!RAD || RAD.i == null) { b.style.left = Math.max(6, (W - bw) / 2) + 'px'; b.style.top = Math.max(6, Hh * .3) + 'px'; return; }
+  const d = document.getElementById('rad4'), ys = [...d.querySelectorAll('.ib')].map(x => parseFloat(x.style.top)), haut = Math.min(RAD.cy - RAD.R, ...ys) - 34, bas = Math.max(RAD.cy + RAD.R, ...ys) + 34;
+  let top = RAD.haut ? haut - bh : bas; if (top < 6) top = RAD.haut ? bas : haut - bh; if (top + bh > Hh - 6) top = Math.max(6, Hh - 6 - bh);
+  b.style.left = Math.max(6, Math.min(W - bw - 6, RAD.cx - bw / 2)) + 'px'; b.style.top = Math.max(6, top) + 'px'; }
+// une bulle de validation seule (un ordre sur un chemin…), au ralenti
+function bulleValide(h, lib, ok) { fermeRad(); RAD = { i:null }; ralenti(true);
+  const d = document.createElement('div'); d.id = 'rad4'; d.className = 'rad4'; d.style.setProperty('--rx', '50%'); d.style.setProperty('--ry', '40%'); d.onclick = e => { if (e.target === d) fermeRad(); };
+  window.__radOk = () => { fermeRad(); ok(); joueFx(); rafraichit(); };
+  d.innerHTML = `<div class="lent4">🐢 Ralenti</div><div class="info4" onclick="event.stopPropagation()">${nbsp(h)}<div class="bt4"><button onclick="fermeRad()">Annuler</button><button class="or" onclick="__radOk()">${lib}</button></div></div>`;
+  document.body.appendChild(d); placeBulle(d.querySelector('.info4')); son('choisir'); majMonstres(); }
+
+// ---------------------------------------------------------------- ✨ la Salve, 📯 les ordres, 🎁 le bonus de la vague
+function lanceSalve() { if (!S || S.fini) return; const n = P.salveListe(S).length, e = P.salve(S); if (e) { dis(e, true); return; } son('ultime'); banniere(`✨ Salve : ${n} pouvoir${n > 1 ? 's' : ''} !`); joueFx(); rafraichit(); }
+function fenOrdres() { if (!S || S.fini) return; const h = S.heros, Sr = P.SORTS_R[h], cd = S.ordreT > 0, cout = P.coutOrdre();
+  const L = Object.keys(P.ORDRES).map(k => { const O = P.ORDRES[k], pq = P.inutileOrdre(S, k), dis_ = cd || S.energie < cout || !!pq;
+    return `<button ${dis_ ? 'disabled' : ''} onclick="choisitOrdre('${k}')"><span class="e">${O.e}</span><span><b>${O.n}</b><br><small>${nbsp(O.d)}${pq ? `<br><i>✖ ${pq}</i>` : ''}</small></span><span class="c">${cout} ◆</span></button>`; }).join('');
+  fenetre(`<h2>📯 Les ordres</h2><p class="doux">Un ordre coûte ${cout} ◆ ; ensuite tous les ordres se rechargent ${P.R.ordreRecharge} s${cd ? ` (encore ${Math.ceil(S.ordreT)} s)` : ''}. Le temps est arrêté pendant que tu choisis.</p>
+    <div class="ordresL"><button ${S.sortT > 0 ? 'disabled' : ''} onclick="fermer();choisitSort()"><span class="e">${Sr.e}</span><span><b>L’ordre de ${nomH()} : ${Sr.n}</b><br><small>${nbsp(Sr.d)}</small></span><span class="c">${S.sortT > 0 ? Math.ceil(S.sortT) + ' s' : 'gratuit'}</span></button>${L}</div>`); }
+function choisitOrdre(k) { const O = P.ORDRES[k]; fermer();
+  if (O.col) { sel = { t:'ordre', k }; dis(`${O.e} ${O.n} : touche un chemin (sa colonne).`); rafraichit(); return; }
+  const e = P.ordre(S, k); if (e) dis(e, true); else { son('magie'); banniere(`${O.e} ${O.n} !`, true); joueFx(); } rafraichit(); }
+function ordreSurChemin(c) { const k = sel.k, O = P.ORDRES[k], pq = P.inutileOrdre(S, k, c); sel = null; dis('');
+  if (pq) { dis(`${O.e} ${O.n} : ${pq}.`, true); rafraichit(); return; }
+  bulleValide(`<h3>${O.e} ${O.n} · chemin ${c + 1}</h3><p>${O.d}</p><p class="cout4"><b>${P.coutOrdre()}&nbsp;◆</b> (tu en as ${Math.floor(S.energie)}) · puis ${P.R.ordreRecharge} s de recharge.</p>`, '✔ Lancer', () => { const e = P.ordre(S, k, c); if (e) dis(e, true); else { son('magie'); banniere(`${O.e} ${O.n} !`, true); } }); }
+function majBonus(pl) { let b = document.getElementById('bonusB'); if (!S || !S.bonus || S.fini) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'bonusB'; pl.appendChild(b); }
+  const sg = S.bonus.cartes.join(','); if (b.dataset.sg !== sg) { b.dataset.sg = sg; b.innerHTML = S.bonus.cartes.map(k => `<button onpointerdown="event.stopPropagation();event.preventDefault();prendBonus('${k}')"><big>${P.BONUS[k].e}</big>${nbsp(P.BONUS[k].n)}</button>`).join('') + '<i></i>'; }
+  b.querySelector('i').style.transform = `scaleX(${Math.max(0, S.bonus.t / P.R.bonusVie)})`; }
+function prendBonus(k) { marqueGeste(); if (!S || !S.bonus) return; const e = P.prendreBonus(S, k); if (e) { dis(e, true); return; } son('coffre'); banniere(`🎁 ${P.BONUS[k].e} ${P.BONUS[k].n}`, true); joueFx(); rafraichit(); }
+// la roue (les 4 réactions de ce tour de roue), la météo, la chaîne
+function majRoue(pl) { let b = document.getElementById('roueB'); if (!b) { b = document.createElement('div'); b.id = 'roueB'; b.onclick = ev => { ev.stopPropagation(); fenRoue(); }; pl.appendChild(b); }
+  const met = P.METEO[S.meteo || 'clair'], sg = (S.roue || []).join() + '|' + S.meteo; if (b.dataset.sg !== sg) { b.dataset.sg = sg; b.innerHTML = `${S.meteo && S.meteo !== 'clair' ? `<span class="met">${met.e}</span>` : ''}🎡${P.ROUE.map(k => `<span class="${(S.roue || []).includes(k) ? 'on' : ''}">${P.REACT[k].e}</span>`).join('')}${S.roues ? `<b>×${S.roues}</b>` : ''}`; }
+  let c = document.getElementById('chaineB'); if (!c) { c = document.createElement('div'); c.id = 'chaineB'; pl.appendChild(c); }
+  const tx = S.chaine >= 2 ? `chaîne ×${S.chaine}` : ''; if (c.textContent !== tx) { c.textContent = tx; c.classList.remove('pop'); void c.offsetWidth; if (tx) c.classList.add('pop'); } }
+function fenRoue() { fenetre(`<h2>🎡 La roue des éléments</h2><p>Tes tours posent un <b>état</b> sur les monstres : ❄ givre → Gelé, 🔥 canon → Fumant, ☠ poison → Empoisonné. Le bon élément sur le bon état fait une <b>réaction</b> :</p>
+  <ul class="liste">${P.ROUE.map(k => `<li><b>${P.REACT[k].e} ${P.REACT[k].n}</b> (${P.ETATS[P.REACT[k].de].e} + ${P.ELEMS[P.REACT[k].par].e}) : ${nbsp(P.REACT[k].d)}</li>`).join('')}</ul>
+  <p>Chaque réaction laisse l’état qui prépare la suivante : la <b>roue tourne</b>. Les 4 réactions = <b>+5 ◆ et +2 à la jauge</b>. Les réactions à la suite montent la <b>chaîne ×N</b> (+10 % chacune).</p>
+  <p class="doux">Les archers 🏹 frappent +50 % un monstre gelé ; la grande tour 🗼 +50 % un fumant ou un empoisonné. ${S && S.meteo && S.meteo !== 'clair' ? `Météo de la vague : ${P.METEO[S.meteo].e} ${P.METEO[S.meteo].n} · ${P.METEO[S.meteo].d}` : 'La météo de certaines vagues fait arriver les monstres avec un état.'}</p>`); }
 // ---------------------------------------------------------------- la fin du niveau
 function fin() {
   if (!S || finMontree === true) return; finMontree = true;
   const g = S.fini === 'gagne', e = P.etoiles(S), n = S.niveau, d = lire(), avant = d.et[n] || 0, nouvHeros = [];
-  let xp = g ? 10 + 5 * e : 5, or = g ? 10 + 5 * e : 0;
-  if (g && !avant) { xp += 30 + 10 * n; or += 20 + 10 * n; }
+  if (S.sansFin) return finSF();
+  let xp = g ? 10 + 5 * e : 5, or = g ? 10 + 5 * e : 0; const GL = [[g ? `Victoire (${e} ★)` : 'Partie jouée', xp, or]]; // 30/11 (lot B) : le DÉTAIL des gains
+  if (g && !avant) { xp += 30 + 10 * n; or += 20 + 10 * n; GL.push(['Première victoire du niveau', 30 + 10 * n, 20 + 10 * n]); }
   // 27/11 soir : les médailles (défis) gagnées cette fois ; la première fois : +15 XP et +10 or chacune ; 100 % du niveau la première fois : +60 XP et +50 or
   const medsIci = P.medailles(S), dejaM = d.med[n] || [], nouvM = medsIci.filter(k => !dejaM.includes(k));
-  if (nouvM.length) { d.med[n] = [...dejaM, ...nouvM]; xp += 15 * nouvM.length; or += 10 * nouvM.length; }
+  if (nouvM.length) { d.med[n] = [...dejaM, ...nouvM]; xp += 15 * nouvM.length; or += 10 * nouvM.length; GL.push([`${nouvM.length} médaille${nouvM.length > 1 ? 's' : ''} nouvelle${nouvM.length > 1 ? 's' : ''}`, 15 * nouvM.length, 10 * nouvM.length]); }
   if (g) d.et[n] = Math.max(avant, e);
-  const cour = g && S.heroique && !d.cour[n]; if (cour) { d.cour[n] = 1; xp += 100; or += 80; } if (g && S.heroique) { xp += 20; or += 15; } // 28/11 : la couronne 👑 du mode Héroïque
+  const cour = g && S.heroique && !d.cour[n]; if (cour) { d.cour[n] = 1; xp += 100; or += 80; GL.push(['👑 Couronne héroïque', 100, 80]); } if (g && S.heroique) { xp += 20; or += 15; GL.push(['Victoire héroïque', 20, 15]); } // 28/11 : la couronne 👑 du mode Héroïque
   // 29/11 : la collection des cartes du Rempart (vues, gardées, victoires avec elles)
   (S.choixVus || []).forEach(k => { d.cartes[k] = d.cartes[k] || { vic:0, pris:0 }; });
   S.amelio.forEach(k => { const c = d.cartes[k] = d.cartes[k] || { vic:0, pris:0 }; c.pris++; if (g) c.vic++; });
-  const toutes = !d.toutesCartes && Object.keys(P.AMELIO).every(k => d.cartes[k]); if (toutes) { d.toutesCartes = 1; xp += 80; or += 60; }
-  const cent = g && pctNiveau(d, n) >= 100 && !d.cent[n]; if (cent) { d.cent[n] = 1; xp += 60; or += 50; }
+  const toutes = !d.toutesCartes && Object.keys(P.AMELIO).filter(k => !P.AMELIO[k].relique).every(k => d.cartes[k]); if (toutes) { d.toutesCartes = 1; xp += 80; or += 60; GL.push(['📖 Toutes les cartes découvertes', 80, 60]); }
+  const cent = g && pctNiveau(d, n) >= 100 && !d.cent[n]; if (cent) { d.cent[n] = 1; xp += 60; or += 50; GL.push(['💯 Niveau complété à 100 %', 60, 50]); }
   if (g) { if (n < P.NIVEAUX.length && d.max < n + 1) d.max = n + 1;
     const h = ORDRE_HEROS[n]; if (h && !d.heros.includes(h)) { d.heros.push(h); nouvHeros.push(h); } }
   ecrire(d);
   // 29/11 (lot 3b) : × le palier, coffre du jour (1re victoire du jour) et rendements doux, comme les autres modes de récolte
-  const GI = S.gain && typeof Paliers !== 'undefined' ? Paliers.info(S.gain, g) : { mult:1 }; if (GI.mult && GI.mult !== 1) { xp = Math.max(1, Math.round(xp * GI.mult)); or = Math.round(or * GI.mult); }
+  const GI = S.gain && typeof Paliers !== 'undefined' ? Paliers.info(S.gain, g) : { mult:1 }; if (GI.mult && GI.mult !== 1) { GL.push([`× ${String(Math.round(GI.mult * 100) / 100).replace('.', ',')} (palier, coffre du jour)`, Math.max(1, Math.round(xp * GI.mult)) - xp, Math.round(or * GI.mult) - or]); xp = Math.max(1, Math.round(xp * GI.mult)); or = Math.round(or * GI.mult); }
   try { if (typeof gagneXP === 'function') gagneXP(xp, g ? `Rempart des runes · niveau ${n}` : 'Rempart des runes'); } catch (x) {}
   try { if (or && typeof donneRessources === 'function') donneRessources(or, 0); } catch (x) {}
   try { if (g && typeof guildeEvt === 'function') guildeEvt('rempart', 1, Object.assign({ heros:S.av || S.heros, voie:S.heros }, GI)); } catch (x) {}
-  try { if (typeof guildeJournal === 'function') guildeJournal('rempart', { heros:S.av || S.heros, resultat:S.fini, journal:[...S.log].reverse(), resume:{ niveau:n, heroique:!!S.heroique, etoiles:e, medailles:medsIci, rempart:Math.ceil(S.rempart), rempartMax:S.rempartMax, abattus:S.kills, duree:Math.round(S.t), runes:S.ramasses + '/' + (S.ramasses + S.perdus), ameliorations:S.amelio.map(k => P.AMELIO[k].n), sorts:S.sorts, appels:S.appels, adapt:S.adapt } }); } catch (x) {}
+  try { if (typeof guildeJournal === 'function') guildeJournal('rempart', { heros:S.av || S.heros, resultat:S.fini, journal:(S.jc && S.jc.length ? S.jc : [...S.log].reverse()), resume:{ niveau:n, heroique:!!S.heroique, reactions:S.reactions || 0, roues:S.roues || 0, chaineMax:S.chaineMaxP || 0, salves:S.salves || 0, ordres:S.ordres || 0, paires:S.paires || 0, fusions:S.fusions || 0, bonus:S.bonusPris || 0, chefs:S.chefsAbattus || 0, etoiles:e, medailles:medsIci, rempart:Math.ceil(S.rempart), rempartMax:S.rempartMax, abattus:S.kills, duree:Math.round(S.t), runes:S.ramasses + '/' + (S.ramasses + S.perdus), ameliorations:S.amelio.map(k => P.AMELIO[k].n), sorts:S.sorts, appels:S.appels, adapt:S.adapt } }); } catch (x) {}
   try { GM.jingle(g ? 'victoire' : 'defaite'); } catch (x) {}
   const suiv = g && n < P.NIVEAUX.length && !(S.heroique && n === 5); // 29/11 (lot 3b) : l'Héroïque va aussi jusqu'au niveau 10
   fen.innerHTML = '';
@@ -882,13 +1098,50 @@ function fin() {
     ${cour ? '<p>👑 <b>Couronne héroïque gagnée !</b> Le niveau est vaincu en mode Héroïque.</p>' : g && S.heroique ? '<p>👑 Encore une victoire héroïque !</p>' : ''}
     <p>${S.heroique ? '👑 Héroïque · ' : ''}Niveau ${n} · ${S.L.n} · rempart ${Math.ceil(S.rempart)}/${S.rempartMax} PV · monstres abattus : ${S.kills}.</p>
     ${S.gain && typeof Paliers !== 'undefined' ? Paliers.texteFin(S.gain) : ''}
-    <p>✨ +${xp} XP de la Guilde${or ? ` · 🪙 +${or} d’or` : ''}${g && !avant ? ' (première victoire !)' : ''}</p>
+    <p>✨ +${xp} XP de la Guilde${or ? ` · 🪙 +${or} d’or` : ''}${g && !avant ? ' (première victoire !)' : ''}</p>${tableGains(GL)}
+    <p class="doux">🎡 ${S.reactions || 0} réaction${(S.reactions || 0) > 1 ? 's' : ''} · roue ${S.roues || 0} fois · chaîne max ×${S.chaineMaxP || 0} · ✨ ${S.salves || 0} Salve${(S.salves || 0) > 1 ? 's' : ''} · 🎲🎲 ${S.paires || 0} paire${(S.paires || 0) > 1 ? 's' : ''}</p>
     ${g ? '<p class="doux">★ la victoire · ★★ le rempart à 45 % ou plus · ★★★ à 75 % ou plus.</p>' : '<p class="doux">Astuce : touche un monstre pour savoir ce qui le contre.</p>'}
     ${nouvHeros.map(h => `<p>🎉 <b>${HEROS[h].nom}</b> te rejoint au Rempart${h === 'zephine' && !zOk() ? ' (après le tutoriel du Duel)' : ''} !</p>`).join('')}
     ${g && n === 5 ? '<p>👑 Le premier monde est sauvé ! 🏴‍☠️ <b>La côte des pirates s’ouvre</b> : des voiles noires approchent…</p><p style="display:flex;gap:8px;align-items:center"><img src="portraits/r2-grisebarbe.webp?v=1" alt="" style="width:56px;height:56px;border-radius:50%;border:2px solid #f3c96b;flex:none"><span>Le capitaine Grisebarbe a jeté l’ancre au large… et sous ses navires, quelque chose de bien plus grand remue.</span></p>' : ''}${g && n === 10 ? '<p>🐙 <b>Le Kraken replonge pour de bon</b>, et le capitaine Grisebarbe s’enfuit ! Tu es le <b>Fléau des pirates</b>.</p>' : ''}
     <div class="bts"><button onclick="rejouer()">↺ Rejouer</button>${suiv ? `<button class="go" onclick="suivant()">Niveau ${n + 1} ›</button>` : ''}<button onclick="fen.innerHTML='';accueil()">Retour</button></div>`);
   finHTML = fen.querySelector('.fenetre > div').innerHTML.replace(/^<button class="x"[^>]*>✕<\/button>/, '');
 }
+// 30/11 (lot B) : le DÉTAIL DES GAINS (une ligne par raison)
+const tableGains = GL => GL.length > 1 ? `<details class="doux"><summary>🧾 Le détail des gains</summary><table class="gains">${GL.filter(l => l[1] || l[2]).map(([t, x, o]) => `<tr><td>${nbsp(t)}</td><td>${x ? `+${x} XP` : ''}${o ? ` · +${o} 🪙` : ''}</td></tr>`).join('')}</table></details>` : '';
+// ---------------------------------------------------------------- ♾ LE SANS FIN · records par héros, points de sauvegarde (3 par héros), défi du jour
+const CLE_PTS = 'guilde-rempart-points', CLE_JOUR = 'guilde-rempart-jour';
+const lirePts = () => { try { return JSON.parse(localStorage.getItem(CLE_PTS) || '{}'); } catch (e) { return {}; } };
+function gardePoint() { if (!S || !S.point || S.defiJour) return; const d = lirePts(), L = (d[cleH] || []).filter(p => p.vague !== S.point.vague); L.push(S.point); L.sort((a, b) => b.vague - a.vague); d[cleH] = L.slice(0, 3);
+  try { localStorage.setItem(CLE_PTS, JSON.stringify(d)); } catch (e) {} S.point = null; }
+const lireJour = () => { try { const j = JSON.parse(localStorage.getItem(CLE_JOUR) || '{}'); return j.cle === P.jourCle() ? j : { cle:P.jourCle(), best:0, et:0, payees:0 }; } catch (e) { return { cle:P.jourCle(), best:0, et:0, payees:0 }; } };
+function demarreSF(k, o) { o = o || {}; demarre(1, k, false, 0, o); }
+function finSF() {
+  const d = lire(), vt = P.vaguesTenues(S), dep = S.vDepart || 0, neuves = Math.max(0, vt - dep), GL = [];
+  gardePoint(); d.sf = d.sf || {}; const avantR = d.sf[cleH] || 0, record = vt > avantR; if (record) d.sf[cleH] = vt;
+  let xp = 5 + 4 * neuves, or = 3 * neuves; GL.push(['Partie jouée', 5, 0]); if (neuves) GL.push([`${neuves} vague${neuves > 1 ? 's' : ''} tenue${neuves > 1 ? 's' : ''}${dep ? ` (depuis la ${dep})` : ''}`, 4 * neuves, 3 * neuves]);
+  if (record && avantR) { xp += 30; or += 20; GL.push([`Nouveau record pour ce héros (${avantR} → ${vt})`, 30, 20]); }
+  let J = null, et = 0;
+  if (S.defiJour) { J = lireJour(); et = P.etoilesSF(S); const nv = Math.max(0, et - (J.payees || 0)); if (nv) { xp += 15 * nv; or += 10 * nv; GL.push([`${nv} étoile${nv > 1 ? 's' : ''} du défi du jour`, 15 * nv, 10 * nv]); }
+    J.best = Math.max(J.best || 0, vt); J.et = Math.max(J.et || 0, et); J.payees = Math.max(J.payees || 0, et); try { localStorage.setItem(CLE_JOUR, JSON.stringify(J)); } catch (e) {} }
+  ecrire(d);
+  try { if (typeof gagneXP === 'function') gagneXP(xp, S.defiJour ? 'Rempart des runes · défi du jour' : 'Rempart des runes · sans fin'); } catch (x) {}
+  try { if (or && typeof donneRessources === 'function') donneRessources(or, 0); } catch (x) {}
+  try { if (neuves && typeof guildeEvt === 'function') guildeEvt('rempart', 1, { heros:S.av || S.heros, voie:S.heros }); } catch (x) {}
+  try { if (typeof guildeJournal === 'function') guildeJournal(S.defiJour ? 'rempart-jour' : 'rempart-sansfin', { heros:S.av || S.heros, resultat:'vague ' + vt, journal:S.jc, resume:{ vagues:vt, depart:dep, defi:S.defiJour ? S.defiJour.k : null, etoiles:et, reactions:S.reactions || 0, roues:S.roues || 0, chaineMax:S.chaineMaxP || 0, salves:S.salves || 0, paires:S.paires || 0, fusions:S.fusions || 0, fleaux:S.fleaux || 0, reliques:S.amelio.filter(k => P.AMELIO[k].relique).map(k => P.AMELIO[k].n), duree:Math.round(S.t) } }); } catch (x) {}
+  try { GM.jingle(record ? 'victoire' : 'defaite'); } catch (x) {}
+  const Dj = S.defiJour ? P.DEFIS_JOUR[S.defiJour.k] : null, pts = (lirePts()[cleH] || []);
+  fen.innerHTML = '';
+  fenetre(`<h2>${S.defiJour ? '🗓️ Défi du jour' : '♾ Sans fin'} : vague ${vt}</h2>
+    ${record ? `<p>🏆 <b>Nouveau record</b> pour ${nomH()} : ${vt} vagues${avantR ? ` (avant : ${avantR})` : ''} !</p>` : `<p class="doux">Record de ${nomH()} : ${avantR} vagues.</p>`}
+    ${Dj ? `<div class="etoiles">${[1, 2, 3].map(k => `<span class="${k <= et ? 'on' : ''}">★</span>`).join('')}</div><p class="doux">★ 8 vagues · ★★ 15 vagues · ★★★ ${Dj.n} (${Dj.d}) ${Dj.ok(S) ? '✅' : '○'}</p>` : ''}
+    <p>Monstres abattus : ${S.kills} · Fléaux abattus : ${S.fleaux || 0} · reliques : ${S.amelio.filter(k => P.AMELIO[k].relique).map(k => P.AMELIO[k].e).join(' ') || 'aucune'}</p>
+    <p>✨ +${xp} XP de la Guilde${or ? ` · 🪙 +${or} d’or` : ''}</p>${tableGains(GL)}
+    <p class="doux">🎡 ${S.reactions || 0} réactions · roue ${S.roues || 0} fois · chaîne max ×${S.chaineMaxP || 0} · ✨ ${S.salves || 0} Salves · 🎲🎲 ${S.paires || 0} paires · 🔗 ${S.fusions || 0} fusions</p>
+    ${!S.defiJour && pts.length ? `<p>🚩 Tes points de sauvegarde : ${pts.map((p, j) => `<button onclick="fen.innerHTML='';repartPoint(${j})">Repartir de la vague ${p.vague}</button>`).join(' ')}</p>` : ''}
+    <div class="bts"><button onclick="fen.innerHTML='';${S.defiJour ? `demarreSF(cleH, { defi:true })` : `demarreSF(cleH)`}">↺ Rejouer</button><button onclick="fen.innerHTML='';accueil()">Retour</button></div>`);
+  finHTML = fen.querySelector('.fenetre > div').innerHTML.replace(/^<button class="x"[^>]*>✕<\/button>/, '');
+}
+function repartPoint(j) { const p = (lirePts()[cleH] || [])[j]; if (!p) return; demarreSF(cleH, { depart:p }); }
 function rejouer() { const n = S.niveau, h = S.heroique; fen.innerHTML = ''; demarre(n, cleH, h, S.palK); }
 function suivant() { const n = S.niveau + 1, h = S.heroique && !!lire().et[n]; fen.innerHTML = ''; demarre(n, herosOk(cleH) ? cleH : 'maelle', h, S.palK); }
 // ---------------------------------------------------------------- l'accueil : le configurateur
@@ -908,16 +1161,20 @@ function defRempart() {
         verrou:() => d.et[5] ? null : 'Gagne d’abord le niveau 5', pas:() => { const L = [6, 7, 8, 9, 10], e2 = L.reduce((a, n) => a + (d.et[n] || 0), 0), m2 = L.reduce((a, n) => a + (d.med[n] || []).length, 0); return [`🏴‍☠️ Niveau ${Math.max(6, Math.min(d.max, 10))} sur 10`, `★ ${e2} sur 15`, `🏅 ${m2} sur 15`]; } },
       { k:'heroique', e:'👑', n:'Héroïque', img:'menu-recu/rempart-heroique.webp?v=1', desc:() => nbsp('Les niveaux déjà gagnés, rejoués pour les meilleurs : monstres 80 % plus solides, une grosse vague de plus, et la difficulté ne baisse jamais. Une couronne 👑 par niveau vaincu.'),
         verrou:() => Object.keys(d.et).length ? null : 'Gagne d’abord le niveau 1', pas:() => [`👑 ${Object.keys(d.cour).length} couronne${Object.keys(d.cour).length > 1 ? 's' : ''} sur 10`] },
-      { k:'sansfin', e:'♾', n:'Sans fin', img:'menu-recu/rempart-sansfin.webp', desc:() => 'Les vagues ne s’arrêtent jamais. Bientôt !', verrou:() => 'Bientôt' } ],
-    options:m => m === 'heroique' ? [{ k:'niveau', titre:'👑 Le niveau héroïque', aide:'Seulement les niveaux déjà gagnés.',
+      { k:'sansfin', e:'♾', n:'Sans fin', img:'menu-recu/rempart-sansfin.webp', desc:() => nbsp('Les vagues ne s’arrêtent jamais : un boss toutes les 3 vagues (relique et point de sauvegarde), les monstres qui grandissent, et dès la vague 25 le Fléau ☄, plus fort à chaque fois. Jusqu’où tiendras-tu ?'),
+        verrou:() => d.et[3] ? null : 'Gagne d’abord le niveau 3', pas:() => [`🏆 Record de ce héros : ${(d.sf || {})[choixH] || 0} vagues`, `🚩 ${(lirePts()[choixH] || []).length} point${(lirePts()[choixH] || []).length > 1 ? 's' : ''} de sauvegarde`] },
+      { k:'jour', e:'🗓️', n:'Le défi du jour', img:'menu-recu/rempart-sansfin.webp', desc:() => { const J = P.defiDuJour(), Dj = P.DEFIS_JOUR[J.k]; return nbsp(`Un sans fin au même tirage pour tout le monde aujourd’hui. ★ 8 vagues · ★★ 15 vagues · ★★★ ${Dj.n} : ${Dj.d}`); },
+        verrou:() => d.et[3] ? null : 'Gagne d’abord le niveau 3', pas:() => { const j = lireJour(); return [`★ ${j.et || 0} sur 3 aujourd’hui`, `🏆 meilleur aujourd’hui : ${j.best || 0} vagues`]; } } ],
+    options:m => m === 'sansfin' ? [{ k:'point', titre:'🚩 Repartir de…', aide:'Un point de sauvegarde arrive après chaque boss vaincu (3 par héros).', choix:[{ v:-1, n:'Vague 1', d:'Une partie neuve.' }, ...(lirePts()[choixH] || []).map((p, j) => ({ v:j, n:`Vague ${p.vague}`, d:nbsp(`Tes tours de la vague ${p.vague} (${p.cases.filter(Boolean).length} tours, rempart ${p.rempart}/${p.rempartMax}).`) }))], def:-1 }]
+      : m === 'jour' ? [] : m === 'heroique' ? [{ k:'niveau', titre:'👑 Le niveau héroïque', aide:'Seulement les niveaux déjà gagnés.',
       choix:P.NIVEAUX.map((L, i) => { const n = i + 1; return { v:n, n:`${n}<br><small>${d.cour[n] ? '👑' : '○'}</small>`, dis:!d.et[n], d:nbsp(`<b>${L.n}</b> en Héroïque · ${d.cour[n] ? '👑 couronne déjà gagnée (+20 XP et +15 or par victoire).' : 'première victoire : 👑 couronne, +100 XP et +80 or.'}`) }; }),
       def:Math.max(1, ...Object.keys(d.et).map(Number).filter(n => !d.cour[n]).slice(0, 1), 1) }] : [{ k:'niveau', titre:'🏰 Le niveau', aide:'Chaque niveau gagné ouvre le suivant et débloque quelque chose.',
       choix:P.NIVEAUX.map((L, i) => ({ L, n:i + 1 })).filter(x => m === 'monde2' ? x.n > 5 : x.n <= 5).map(({ L, n }) => { const et = d.et[n] || 0;
         return { v:n, n:`${n}<br><small style="color:#f3c96b">${'★'.repeat(et)}<span style="opacity:.35">${'★'.repeat(3 - et)}</span></small><br><small>${medsTexte(d, n)}</small>`, dis:n > d.max,
           d:nbsp(`<b>${L.n}</b> · ${L.debloque}<div class="detN" style="margin-top:6px">${ETOILES_D.map((t, k) => `<span class="${k < et ? 'on' : 'off'}">${k < et ? '★' : '☆'} ${t}</span>`).join('<br>')}<br>`
             + P.DEFIS[n].map(D => `${(d.med[n] || []).includes(D.k) ? '✅' : '○'} <b>${D.n}</b> : ${D.d}`).join('<br>') + `<br><b>Niveau complété à ${pctNiveau(d, n)} %</b></div>`) }; }), def:m === 'monde2' ? Math.max(6, Math.min(d.max, 10)) : Math.min(d.max, 5) }],
-    resume:(m, o) => `${m === 'heroique' ? '👑 Héroïque · ' : m === 'monde2' ? '🏴‍☠️ ' : '🏰 '}Niveau ${o.niveau} · ${P.NIVEAUX[o.niveau - 1].n} · <b>${haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HEROS[haVoie(choixH)].nom}</b>${typeof Paliers !== 'undefined' && o.palier ? ` · 🏔 ${Paliers.par(o.palier).n}${Paliers.resume('rempart')}` : ''}${P.CONSEILS[o.niveau] ? `<br><small>🐱 ${P.CONSEILS[o.niveau].h.includes(haVoie(choixH)) ? 'Bon choix pour ce niveau.' : 'Mieux placés ici : ' + P.CONSEILS[o.niveau].h.map(h => HEROS[h].nom).join(', ') + '.'}</small>` : ''}`,
-    lancer:(m, o) => { if (!herosOk(choixH)) { choixH = 'maelle'; } let n = o.niveau || 1; if (m === 'monde2' && n < 6) n = 6; if (m === 'monde' && n > 5) n = 5; demarre(n, choixH, m === 'heroique', o.palier); } };
+    resume:(m, o) => m === 'sansfin' || m === 'jour' ? `${m === 'jour' ? '🗓️ Le défi du jour' : '♾ Sans fin'}${m === 'sansfin' && o.point >= 0 ? ` · depuis la vague ${((lirePts()[choixH] || [])[o.point] || {}).vague}` : ''} · <b>${haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HEROS[haVoie(choixH)].nom}</b>` : `${m === 'heroique' ? '👑 Héroïque · ' : m === 'monde2' ? '🏴‍☠️ ' : '🏰 '}Niveau ${o.niveau} · ${P.NIVEAUX[o.niveau - 1].n} · <b>${haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HEROS[haVoie(choixH)].nom}</b>${typeof Paliers !== 'undefined' && o.palier ? ` · 🏔 ${Paliers.par(o.palier).n}${Paliers.resume('rempart')}` : ''}${P.CONSEILS[o.niveau] ? `<br><small>🐱 ${P.CONSEILS[o.niveau].h.includes(haVoie(choixH)) ? 'Bon choix pour ce niveau.' : 'Mieux placés ici : ' + P.CONSEILS[o.niveau].h.map(h => HEROS[h].nom).join(', ') + '.'}</small>` : ''}`,
+    lancer:(m, o) => { if (!herosOk(choixH)) { choixH = 'maelle'; } if (m === 'jour') return demarreSF(choixH, { defi:true }); if (m === 'sansfin') { const pt = o.point >= 0 ? (lirePts()[choixH] || [])[o.point] : null; return demarreSF(choixH, { depart:pt && pt.heros === haVoie(choixH) ? pt : null }); } let n = o.niveau || 1; if (m === 'monde2' && n < 6) n = 6; if (m === 'monde' && n > 5) n = 5; demarre(n, choixH, m === 'heroique', o.palier); } };
 }
 function accueil() { cancelAnimationFrame(boucle); S = null; sel = null; app.classList.remove('jeu'); if (!herosOk(choixH)) choixH = 'maelle'; CFG.ouvre(defRempart()); try { GM.musique('menu'); GM.retour && GM.retour(null); } catch (e) {} }
 accueil();
