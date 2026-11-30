@@ -458,6 +458,7 @@ function meurt4(D, m) {
   if (m.etat === 'empoisonne' && aSpec4(D, 'peste')) { const o = D.monstres.filter(x => !MONSTRES4[x.t].antiPoison).sort((a, b) => (Math.abs(a.row - m.row) + Math.abs(a.col - m.col)) - (Math.abs(b.row - m.row) + Math.abs(b.col - m.col)))[0];
     if (o) { element4(D, o, 'poison', m.dotP || 5, null, 3); fx4(D, { t:'peste', de:m.id, id:o.id }); } }
   log4(D, `${M.e} ${M.n} tombe.`);
+  if (M.boss && !M.fleau) D.stats.boss = (D.stats.boss || 0) + 1;
   if (M.boss && D.sansFin && !M.fleau) D.pointSauv = D.vague + (D.pas ? 1 : 0);
   if (M.fleau) { D.stats.fleaux = (D.stats.fleaux || 0) + 1; log4(D, '☄ LE FLÉAU EST ABATTU !'); fx4(D, { t:'fleauTombe', id:m.id }); }
   if ((M.boss && !M.fleau) || m.chef) { const o = tirageReliques4(D); log4(D, M.boss ? `🏆 ${M.n} est vaincu !` : '👑 Le chef de vague tombe !');

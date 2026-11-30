@@ -136,6 +136,7 @@ function gain(info) {
 }
 // le bloc de l'écran de fin : « 📚 +N savoir · Dépenser mon savoir »
 function finHTML(G, egal) {
+  styles();
   if (egal) return `<div class="sg-fin sg-off">📚 Le Savoir de la Garde ne compte pas ici (mode à chances égales).</div>`;
   if (!G) return '';
   return nb(`<div class="sg-fin"><div class="sg-fin-h"><b>📚 +${G.n} savoir</b><span>${G.libres} à dépenser</span></div>
