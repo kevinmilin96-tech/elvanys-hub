@@ -21,7 +21,7 @@ const BRANCHES = [
       { k:'chantier', e:'🟨', n:'Chantier en plus', r:['Une case de tour dorée en plus (chemin du milieu)', 'Deux cases dorées (les deux chemins du bord)', 'Trois cases dorées (un par chemin)'],
         rem:'Défense : une case de plus devant le rempart. Rempart (25 cases, de la place partout) : la case dorée est gratuite à bâtir et sa tour frappe 20 % plus fort.' },
       { k:'veterans', e:'🎖', n:'Tours de vétérans', r:['1 tour offerte au début (sans dé ni PC), posée où tu veux', '2 tours offertes', '3 tours offertes'] } ],
-    sommet:{ k:'geante', e:'🏰', n:'La tour géante', d:'Une fois par partie, deux tours voisines de niveau 8 ou plus fusionnent en une TOUR GÉANTE sur 2 cases : elle tire sur 3 chemins à la fois et, de temps en temps, écrase un monstre d’un grand coup de pied (un monstre ordinaire tombe d’un coup, un boss perd 15 % de sa vie).' } },
+    sommet:{ k:'geante', e:'🏰', n:'La tour géante', d:'Une fois par partie, deux tours voisines de niveau 8 ou plus fusionnent en une TOUR GÉANTE sur 2 cases : elle tire sur 3 chemins à la fois et, de temps en temps, écrase un monstre d’un grand coup de pied (un monstre ordinaire tombe d’un coup, une élite perd 30 % de sa vie, un boss 6 %, le Fléau 3 %).' } },
   { k:'alc', e:'⚗', n:'L’Alchimiste', c:'#7dffb0', d:'Les éléments et les réactions.',
     comps:[
       { k:'flacons', e:'🧪', n:'Flacons ouverts', r:['Réactions +10 %', 'Réactions +20 %', 'Réactions +30 %'] },
@@ -47,10 +47,10 @@ const CACHEES = [
 // les DÉPARTS AVANCÉS : le budget = ce qu'un bon joueur a normalement à cette vague (mesuré au simulateur le 30/11, voir le compte rendu)
 const DEPARTS = {
   defense:{ 10:{ tours:9, niveaux:130, pc:5, porte:15 }, 20:{ tours:9, niveaux:230, pc:8, porte:17 }, 30:{ tours:9, niveaux:330, pc:8, porte:18 } }, // bon joueur mesuré : 9 tours, 123 / 211 / 284 niveaux, +10 % pour les reliques qu'on n'a pas
-  rempart:{ 10:{ tours:9, niveaux:44, energie:40, rempart:18 }, 20:{ tours:12, niveaux:95, energie:55, rempart:16 }, 30:{ tours:14, niveaux:150, energie:60, rempart:14 } } };
+  rempart:{ 10:{ tours:14, niveaux:50, energie:15, rempart:20 }, 20:{ tours:15, niveaux:66, energie:20, rempart:20 }, 30:{ tours:15, niveaux:76, energie:25, rempart:17 } } }; // bon joueur mesuré : 14 / 15 / 14 tours, 45 / 60 / 68 niveaux, +10 % et de l'énergie pour les puits, reliques et cartes qu'on n'a pas
 // le barème des points
 const BAREME = { vague:1, boss:3, fleau:5, victoire:5, record:2 };
-const AGUERRI = .01;
+const AGUERRI = { defense:.01, rempart:(typeof process !== 'undefined' && process.env && process.env.AGUERRI_R != null) ? +process.env.AGUERRI_R : .0025 }; // réglé au simulateur (30/11)
 
 const COMPS = {}; BRANCHES.forEach(B => { B.comps.forEach((C, i) => { COMPS[C.k] = Object.assign({ b:B.k, etage:i + 1 }, C); }); COMPS[B.sommet.k] = Object.assign({ b:B.k, sommet:true }, B.sommet); });
 CACHEES.forEach(C => { COMPS[C.k] = Object.assign({ cachee:true }, C); });
@@ -110,7 +110,7 @@ function effets(mode, egal) {
   // 30/11 (réglage au simulateur) : LA GARDE AGUERRIE. Dans les parties à fin (6 vagues de la Défense, niveaux du Rempart), les monstres
   // grandissent de AGUERRI par point placé dans les 3 branches (l'arbre plein ≈ ×2,5) : le Savoir y apporte surtout des OUTILS drôles,
   // sans rendre la partie gagnée d'avance ; dans le SANS FIN, rien ne compense : c'est là que le Savoir fait aller plus loin.
-  E.pts = BRANCHES.reduce((t, B) => t + depenseBranche(d, B.k), 0); E.aguerri = 1 + AGUERRI * E.pts;
+  E.pts = BRANCHES.reduce((t, B) => t + depenseBranche(d, B.k), 0); E.aguerri = 1 + (AGUERRI[mode] || 0) * E.pts;
   E.vide = !Object.keys(d.rangs).some(k => d.rangs[k]) && !Object.keys(d.sommets).length && !Object.keys(d.caches).length;
   return E;
 }

@@ -366,7 +366,7 @@ function nouvelle(heros, niveau, o) {
 const svR = (S, k) => (S.savoir && S.savoir[k]) || 0;
 function savoirDebutR(S, o) {
   const V = o.savoir; S.savoir = V || null; if (!V || !V.actif) return;
-  if (!o.L || !o.L.sansFin) { if (V.aguerri > 1) { S.f *= V.aguerri; S.fBoss *= V.aguerri; S.fDoux *= V.aguerri; S.aguerri = V.aguerri; } }
+  if (!o.L || !o.L.sansFin) { if (V.aguerri > 1) { S.f *= V.aguerri; S.fBoss *= V.aguerri; S.fDoux *= V.aguerri; S.aguerriSV = V.aguerri; } }
   S.energie += V.energie || 0; S.relances += V.relances || 0; S.deplLibres = V.deplLibres || 0; S.faces = V.faces || 0; S.veteransA = V.veterans || 0;
   S.orCases = (typeof SAVOIR !== 'undefined' ? SAVOIR.chemins(V.chantier, NC) : [[], [2], [0, 4], [0, 2, 4]][V.chantier] || []).map(c => ix(c, 0)).filter(i => !(S.L.pontons || []).includes(i));
 }
@@ -402,7 +402,7 @@ function geante(S, a, b) { if (!geantePossible(S, a, b)) return `Il faut deux to
   log(S, `🏰 LA TOUR GÉANTE se dresse (niveau ${ta.niv}) : elle tire sur 3 chemins !`); fx(S, { t:'geante', i:a, b }); return null; }
 function piedGeante(S) { const i = S.cases.findIndex(t => t && t.geante); if (i < 0) return; S.piedT = (S.piedT || 6) - PAS; if (S.piedT > 0) return; S.piedT = 6;
   const L = S.monstres.filter(m => atteint(m) && Math.abs(m.c - i % NC) <= 1 && m.y <= HAUT - .5).sort((a, b) => a.y - b.y); const m = L[0]; if (!m) { S.piedT = 1; return; }
-  fx(S, { t:'pied', i, id:m.id }); log(S, `🦶 La tour géante écrase ${M(m).n} d’un coup de pied !`); frappe(S, m, M(m).boss ? m.pvMax * .15 : m.pv + 1, { perce:true, voit:true }); }
+  fx(S, { t:'pied', i, id:m.id }); log(S, `🦶 La tour géante écrase ${M(m).n} d’un coup de pied !`); frappe(S, m, M(m).boss ? m.pvMax * (M(m).fleau ? .03 : .06) : m.elite ? m.pvMax * .3 : m.pv + 1, { perce:true, voit:true }); }
 // LE DÉ FOU (sommet du Joueur de dés) : une fois par vague
 const deFouPret = S => !!svR(S, 'deFou') && !S.fini && !S.prep && S.vagueVue >= 0 && S.deFouV !== S.vagueVue;
 function deFou(S, face) {

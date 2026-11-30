@@ -308,7 +308,7 @@ function geante4(D, a, b) { if (!geantePossible4(D, a, b)) return `Il faut deux 
 // le coup de pied de la géante : un tour sur trois, le monstre le plus avancé (ordinaire : il tombe ; boss : 15 % de sa vie)
 function piedGeante4(D) { const c = D.rempart.findIndex(t => t && t.geante); if (c < 0 || D.tour % 3) return;
   const m = avances4(D)[0]; if (!m) return; const M = MONSTRES4[m.t]; fx4(D, { t:'pied', c, id:m.id });
-  log4(D, `🦶 La tour géante écrase ${M.n} d’un coup de pied !`); blesse4(D, m, M.boss ? Math.round(m.pvMax * .15) : m.pv + 1, true, { pied:true }); }
+  log4(D, `🦶 La tour géante écrase ${M.n} d’un coup de pied !`); blesse4(D, m, M.boss ? Math.round(m.pvMax * (M.fleau ? .03 : .06)) : m.elite ? Math.round(m.pvMax * .3) : m.pv + 1, true, { pied:true }); }
 // LE DÉ FOU (sommet du Joueur de dés) : une fois par vague ; face 1 à 6 (voir SAVOIR.DE_FOU)
 const deFouPret4 = D => !!sv4(D, 'deFou') && !D.fini && !D.prep && D.deFouV !== D.vague;
 function deFou4(D, face) {
