@@ -38,6 +38,9 @@ function titresGuilde() {
     // 14/11 nuit : les titres du Rang de la Guilde (rang.js)
     // 22/11 : les titres des SUCCÈS (dernier palier) et des points de succès ; seulement ceux qui sont gagnés, pour ne pas allonger les listes
     ...(typeof succesTitres === 'function' ? succesTitres().filter(t => t[4]) : []),
+    // 30/11 : les titres du PRESTIGE (rang 40, 50… : celui atteint et le suivant) et ceux du BINGO DU MOIS (grille entière)
+    ...(typeof prestigeDe === 'function' && typeof lireRang === 'function' ? (() => { const d = lireRang(), L = []; for (let n = RANG_MAX + 10; n <= RANG_MAX + 10 * (prestigeNiv(d.info.rang) + 1); n += 10) { const x = prestigeDe(n); L.push([x.titre, x.e, x.nom, `Atteindre le rang ${n} de la Guilde et récupérer son coffre de prestige.`, d.recup.includes(n), x.c]); } return L; })() : []),
+    ...(typeof bingoTitres === 'function' ? bingoTitres() : []),
     ...(typeof ROUTE !== 'undefined' ? Object.entries(ROUTE).filter(([, x]) => x[0] === 'titre').map(([n, x]) => [x[1], x[2], x[3], `Atteindre le rang ${n} de la Guilde.`, rgRecompense('titre', x[1]), COULEUR_TITRE_RANG[x[1]] || '#f3c96b']) : []),
   ];
 }
@@ -81,7 +84,7 @@ const CADRES_PEINTS = ['serie7', 'serie30', 'serie100', 'fidele30', 'fidele100',
 // 27/11 : un cadre peint par titre, sauf les titres des succès (s-…) qui partagent « succes » et ceux des points de succès (sp-…) qui partagent « archiviste »
 // 29/11 : cadres et emblèmes EN ATTENTE de leur image : ils passent dans les listes dès que le fichier existe (sonde au chargement)
 if (typeof Image !== 'undefined') { [['cadres/profil-', 'briseur1', CADRES_PEINTS]].forEach(([d, k, L]) => { const i = new Image(); i.onload = () => { if (!L.includes(k)) L.push(k); }; i.src = d + k + '.webp?v=1'; }); }
-const cadrePeint = t => !t ? null : CADRES_PEINTS.includes(t) ? t : /^sp-/.test(t) ? 'archiviste' : /^s-/.test(t) ? 'succes' : null;
+const cadrePeint = t => !t ? null : CADRES_PEINTS.includes(t) ? t : typeof bingoCadre === 'function' && bingoCadre(t) ? bingoCadre(t) : /^sp-/.test(t) ? 'archiviste' : /^s-/.test(t) ? 'succes' : null;
 // 26/11 : les cadres qui ont un ruban peint : le mot que le jeu écrit dessus (profil.html, .ruban)
 const CADRES_RUBAN = {}; // 26/11 (l'utilisateur) : pas de mot écrit par le jeu sur un ruban : rien, ou c'est Gemini qui l'écrit
 // 25/11 : les emblèmes peints (ui/emblemes/emb-<clé>.webp), l'émoji sinon

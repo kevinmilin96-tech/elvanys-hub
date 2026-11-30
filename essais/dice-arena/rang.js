@@ -23,7 +23,20 @@ const NOM_EVT = { duel_gagne:'Duel gagné', duel_perdu:'Duel joué', salle:'Sall
 const XP_RANG = r => r < 30 ? 150 + 50 * r : 1500, RANG_MAX = 30;
 function rangDe(xp) { let r = 1, reste = xp; while (reste >= XP_RANG(r)) { reste -= XP_RANG(r); r++; } return { rang:r, dans:reste, besoin:XP_RANG(r) }; }
 const COFFRE_RANG = { or:100, pou:50 };
-const routeDe = n => ROUTE[n] || (n > RANG_MAX ? ['coffre', 'rang', '🎁', 'Coffre de rang', `🪙 ${COFFRE_RANG.or} d’or et 🔹 ${COFFRE_RANG.pou} poussière de rune.`] : null);
+// 30/11 (décision de l'utilisateur) : LE PRESTIGE. Tous les 10 rangs après le 30 (40, 50, 60…), l'emblème change de matière, un titre de prestige
+// et un COFFRE DE PRESTIGE (bien plus gros que le coffre de rang : 8 fois l'or, 25 éclats de Guilde et une pièce épique au niveau de ton palier).
+// Au-delà du 7e cran (céleste), on reste céleste et on compte les étoiles (★2, ★3…).
+const PRESTIGE = [ // clé, nom, couleur du cadre, émoji
+  ['bronze', 'de bronze', '#d08a4a', '🥉'], ['argent', 'd’argent', '#dfe7f2', '🥈'], ['or', 'd’or', '#ffd75e', '🥇'], ['diamant', 'de diamant', '#8ff3ff', '💎'],
+  ['rubis', 'de rubis', '#ff5a7a', '❤️‍🔥'], ['obsidienne', 'd’obsidienne', '#b48cff', '🌑'], ['celeste', 'céleste', '#fff3b0', '🌟'],
+];
+const COFFRE_PRESTIGE = { or:800, pou:400, eclats:25, piece:2 }; // piece = rareté de la pièce donnée (2 = épique)
+const prestigeNiv = r => r >= RANG_MAX + 10 ? Math.floor((r - RANG_MAX) / 10) : 0; // 1 au rang 40, 2 au 50…
+const prestigeDe = r => { const n = prestigeNiv(r); if (!n) return null; const P = PRESTIGE[Math.min(n, PRESTIGE.length) - 1], et = n - PRESTIGE.length + 1;
+  return { n, k:P[0], nom:`Prestige ${P[1]}${et > 1 ? ' ★' + et : ''}`, c:P[2], e:P[3], titre:'prestige-' + P[0] + (et > 1 ? et : '') }; };
+const estPrestige = n => n > RANG_MAX && n % 10 === 0;
+const routeDe = n => ROUTE[n] || (estPrestige(n) ? (p => ['prestige', p.titre, p.e, `Coffre du ${p.nom}`, `L’emblème ${PRESTIGE[Math.min(p.n, PRESTIGE.length) - 1][1]}, le titre « ${p.nom} » et son cadre, et un gros coffre : 🪙 ${COFFRE_PRESTIGE.or} d’or, 🔹 ${COFFRE_PRESTIGE.pou} poussière, 💠 ${COFFRE_PRESTIGE.eclats} éclats de Guilde et une pièce épique.`])(prestigeDe(n))
+  : n > RANG_MAX ? ['coffre', 'rang', '🎁', 'Coffre de rang', `🪙 ${COFFRE_RANG.or} d’or et 🔹 ${COFFRE_RANG.pou} poussière de rune.`] : null);
 
 // LA ROUTE DES RÉCOMPENSES : une par rang (genre, clé, emblème, nom, explication)
 // genres : titre (titre + cadre dans le profil), des (apparence des dés), depart (bonus au départ de l'Odyssée et du sans fin),
@@ -78,7 +91,9 @@ function lireRang() { const d = Object.assign({ xp:0, journal:[], peau:'base' },
   return d; }
 const aRecuperer = () => { const d = lireRang(), L = Object.keys(ROUTE).map(Number); for (let n = RANG_MAX + 1; n <= d.info.rang; n++) L.push(n); return L.filter(n => n <= d.info.rang && !d.recup.includes(n)); };
 function recupererRang(n) { const d = lireRang(); n = +n; if (n > d.info.rang || d.recup.includes(n) || !routeDe(n)) return null; d.recup.push(n); ecrireRang(d); syncRecompenses();
-  const x = routeDe(n); if (x[0] === 'coffre' && typeof donneRessources === 'function') donneRessources(COFFRE_RANG.or, COFFRE_RANG.pou, true); if (x[0] === 'equip') equipRangDonne(); if (typeof annonceRang === 'function') annonceRang(`${x[2]} ${x[3]} récupéré !`, true); return x; }
+  const x = routeDe(n); if (x[0] === 'coffre' && typeof donneRessources === 'function') donneRessources(COFFRE_RANG.or, COFFRE_RANG.pou, true); if (x[0] === 'equip') equipRangDonne();
+  if (x[0] === 'prestige') { if (typeof donneRessources === 'function') donneRessources(COFFRE_PRESTIGE.or, COFFRE_PRESTIGE.pou, true); if (typeof donneLibres === 'function') donneLibres(COFFRE_PRESTIGE.eclats);
+    const p = piecePalier(COFFRE_PRESTIGE.piece); if (p && typeof annonceRang === 'function') annonceRang(`🛡 ${p.nom} +${p.niv} (${EQ_RARE[p.r].n}) dans ton coffre`, true); } if (typeof annonceRang === 'function') annonceRang(`${x[2]} ${x[3]} récupéré !`, true); return x; }
 function ecrireRang(d) { const { info, ...rest } = d; localStorage.setItem(RANG_CLE, JSON.stringify(rest)); }
 // récompenses gagnées : tout ce qui est sur la route jusqu'au rang atteint
 const recompensesGagnees = () => { const d = lireRang(), r = d.info.rang; return Object.entries(ROUTE).filter(([n]) => +n <= r && d.recup.includes(+n)).map(([n, x]) => ({ rang:+n, genre:x[0], cle:x[1], e:x[2], n:x[3], d:x[4] })); };
@@ -132,6 +147,39 @@ const QUETES_SEMAINE = [
   ['bu5', 'Ramasse le butin de la Guilde 5 fois', 'butin', 5],
   ['ca40', 'Joue 40 cartes, tous modes confondus', 'carte', 40],
 ];
+// 30/11 (décision de l'utilisateur) : 5 quêtes de la semaine (le Forgeron garanti + 4 tirées dans des modes VARIÉS : jamais deux du même mode)
+// et UN COFFRE DE LA SEMAINE quand les 5 sont faites. Le « mode » de chaque quête (pour la variété) :
+const NB_QUETES_SEMAINE = 5;
+const QS_GROUPE = { el3:'odyssee', bo2:'odyssee', et3:'odyssee', sa40:'odyssee', dg7:'duel', ca40:'duel', ti:'expedition', es6:'expedition', in:'invasion', en4:'enigme',
+  dv15:'defense', ch100:'epreuves', to5:'epreuves', fa3:'forgeron', ff1:'forgeron', re3:'rempart', cr15:'crypte', fl4:'flash', co5:'amis', pa3:'palier', bu5:'guilde' };
+const qsGroupe = id => QS_GROUPE[id] || id;
+// tirer n quêtes de groupes tous différents (et différents de « pris ») ; s'il n'y a plus assez de groupes, on complète quand même
+function tireVariees(liste, n, graine, sauf = [], pris = []) {
+  const R = graineHasard(graine), l = liste.filter(q => !sauf.includes(q[0])), out = [], G = pris.slice();
+  for (let passe = 0; passe < 2 && out.length < n; passe++) {
+    const reste = l.filter(q => !out.some(o => o.id === q[0]));
+    while (out.length < n && reste.length) { const q = reste.splice(Math.floor(R() * reste.length), 1)[0]; if (passe === 0 && G.includes(qsGroupe(q[0]))) continue;
+      out.push({ id:q[0], prog:0, fait:false, heros:null }); G.push(qsGroupe(q[0])); } }
+  return out;
+}
+// LE COFFRE DE LA SEMAINE : +200 XP et 💠 20 toujours, puis au choix
+//   A : une pièce de panoplie (la case qu'on veut, parmi celles qui manquent) de la panoplie ouverte la plus haute
+//   B : 10 marques de ce palier, 🪙 500 et 🔹 250
+// Pas ouvert avant le changement de semaine : il s'ouvre tout seul en B (rien n'est perdu).
+const COFFRE_SEMAINE = { xp:200, eclats:20, marques:10, or:500, pou:250 };
+const coffreSemDispo = Q => !!(Q && Q.s && Q.s.length >= NB_QUETES_SEMAINE && Q.s.every(q => q.fait) && Q.coffreS !== Q.semaine);
+// la panoplie du coffre : la plus haute ouverte qui n'est pas complète (sinon la plus haute ouverte)
+function coffrePanoplie() { if (typeof PANOPLIES === 'undefined' || typeof panOuverte !== 'function') return null;
+  const L = PANOPLIES.filter(P => panOuverte(P)).sort((a, b) => b.p - a.p); return L.find(P => panPossedees(P.k).length < 6) || L[0] || null; }
+function ouvreCoffreSemaine(choix, slot, auto) {
+  const Q = RJ(QUETES_CLE, {}); if (!coffreSemDispo(Q)) return null; const P = coffrePanoplie(), g = { xp:COFFRE_SEMAINE.xp, eclats:COFFRE_SEMAINE.eclats, choix };
+  Q.coffreS = Q.semaine; localStorage.setItem(QUETES_CLE, JSON.stringify(Q));
+  gagneXP(g.xp, 'Coffre de la semaine'); if (typeof donneLibres === 'function') donneLibres(g.eclats);
+  if (choix === 'A' && P && slot && typeof panDonne === 'function' && !panPossede(P.k, slot)) { const r = panDonne(P.k, slot); g.piece = r && r.piece; }
+  if (!g.piece) { g.choix = 'B'; g.marques = COFFRE_SEMAINE.marques; g.or = COFFRE_SEMAINE.or; g.pou = COFFRE_SEMAINE.pou; g.palier = P ? P.p : 1;
+    if (typeof donneMarques === 'function') donneMarques(g.palier, g.marques); if (typeof donneRessources === 'function') donneRessources(g.or, g.pou, !!auto); }
+  succesCompte('coffre_semaine'); return g;
+}
 // 26/11 : LES QUÊTES DE SAISON (Almanach) : pendant une saison, 2 quêtes de plus chaque semaine (Q.z) : toujours le chapitre de la saison,
 // plus une tirée au hasard ; elles rapportent plus d'XP (donc l'Almanach avance vite). Le paramètre « jour » vaut 'z' pour elles.
 const QUETES_SAISON = [
@@ -162,7 +210,8 @@ function lireQuetes() {
   const Q = RJ(QUETES_CLE, {}), j = rgJourCle(), s = semaineCle(); let change = false;
   // une quête finie pas récupérée avant le changement de jour / de semaine est récupérée toute seule (rien n'est perdu)
   if (Q.jour !== j && Q.j) Q.j.forEach(q => { if (q.fait && q.recup === false) { q.recup = true; donneQuete(true); } });
-  if (Q.semaine !== s && Q.s) Q.s.forEach(q => { if (q.fait && q.recup === false) { q.recup = true; donneQuete(false); } });
+  if (Q.semaine !== s && Q.s) { Q.s.forEach(q => { if (q.fait && q.recup === false) { q.recup = true; donneQuete(false); } });
+    if (coffreSemDispo(Q)) { localStorage.setItem(QUETES_CLE, JSON.stringify(Q)); ouvreCoffreSemaine('B', null, true); Q.coffreS = Q.semaine; } } // 30/11 : le coffre oublié s'ouvre tout seul
   const zs = typeof saisonActive === 'function' && saisonActive() ? s + ':' + saisonActive().id : null;
   if (Q.zsem !== zs && Q.z) Q.z.forEach(q => { if (q.fait && q.recup === false) { q.recup = true; donneQuete('z'); } });
   // 22/11 : nouvelle liste du jour (v:2) : « Passe à la Guilde » toujours, puis 2 gestes courts ; la liste d'aujourd'hui est refaite une fois
@@ -170,9 +219,15 @@ function lireQuetes() {
     Q.jour = j; Q.vj = 2; Q.j = garde.concat(tireQuetes(QUETES_JOUR.filter(q => q[0] === 'cx'), 1, 'j' + j, garde.map(q => q.id)), tireQuetes(QUETES_JOUR.filter(q => q[0] !== 'cx'), 3, 'j' + j, garde.map(q => q.id))).slice(0, 3); Q.change = false; change = true; }
   // 29/11 (l'utilisateur) : chaque semaine, UNE quête du Forgeron garantie (acheter 3 pièces / forger, une semaine sur deux) + 2 tirées au hasard
   const FORGE_Q = ['fa3', 'ff1'], forgeQ = () => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return QUETES_SEMAINE.find(q => q[0] === FORGE_Q[h % 2]); };
-  const avecForge = () => [{ id:forgeQ()[0], prog:0, fait:false, heros:null }].concat(tireQuetes(QUETES_SEMAINE.filter(q => !FORGE_Q.includes(q[0])), 2, 's' + s));
-  if (Q.semaine !== s) { Q.semaine = s; Q.vs = 2; Q.s = avecForge(); change = true; }
-  else if (Q.vs !== 2) { Q.vs = 2; if (!(Q.s || []).some(q => FORGE_Q.includes(q.id))) { const k = (Q.s || []).map((q, i) => [q, i]).reverse().find(([q]) => !q.fait && !q.prog); if (k) Q.s[k[1]] = { id:forgeQ()[0], prog:0, fait:false, heros:null }; else (Q.s = Q.s || []).push({ id:forgeQ()[0], prog:0, fait:false, heros:null }); } change = true; }
+  // 30/11 : 5 quêtes (vs:3) : le Forgeron + 4 de modes variés
+  const avecForge = () => [{ id:forgeQ()[0], prog:0, fait:false, heros:null }].concat(tireVariees(QUETES_SEMAINE.filter(q => !FORGE_Q.includes(q[0])), NB_QUETES_SEMAINE - 1, 's' + s, [], ['forgeron']));
+  if (Q.semaine !== s) { Q.semaine = s; Q.vs = 3; Q.s = avecForge(); change = true; }
+  else if (Q.vs !== 3) {
+    if (Q.vs !== 2) { if (!(Q.s || []).some(q => FORGE_Q.includes(q.id))) { const k = (Q.s || []).map((q, i) => [q, i]).reverse().find(([q]) => !q.fait && !q.prog); if (k) Q.s[k[1]] = { id:forgeQ()[0], prog:0, fait:false, heros:null }; else (Q.s = Q.s || []).push({ id:forgeQ()[0], prog:0, fait:false, heros:null }); } }
+    // la semaine en cours passe de 3 à 5 : les quêtes déjà là gardent leur avancée, on ajoute ce qui manque dans des modes pas encore pris
+    Q.s = Q.s || []; const ici = Q.s.map(q => q.id), manque = NB_QUETES_SEMAINE - Q.s.length;
+    if (manque > 0) Q.s = Q.s.concat(tireVariees(QUETES_SEMAINE.filter(q => !FORGE_Q.includes(q[0])), manque, 's+' + s, ici, ici.map(qsGroupe)));
+    Q.vs = 3; change = true; }
   if (Q.zsem !== zs) { Q.zsem = zs; Q.z = zs ? tireQuetes(QUETES_SAISON.filter(q => q[0] === 'zch'), 1, 'z' + zs).concat(tireQuetes(QUETES_SAISON.filter(q => q[0] !== 'zch'), 1, 'z' + zs)) : []; change = true; }
   if (!Q.z) Q.z = [];
   // 29/11 soir (l'utilisateur : « j'avais acheté aujourd'hui, ce n'est pas compté ») : la quête du Forgeron est arrivée en cours de semaine (vs:2),
@@ -192,7 +247,7 @@ function texteQuete(q, jour) { const d = defQuete(q, jour); return d ? d[1].repl
 function changeQueteSemaine(i) {
   const Q = lireQuetes(), q = (Q.s || [])[i]; if (!q || q.fait || Q.changeS === Q.semaine) return false;
   const FQ = ['fa3', 'ff1'], ici = Q.s.map(x => x.id);
-  const n = FQ.includes(q.id) ? { id:FQ.find(x => x !== q.id), prog:0, fait:false, heros:null } : tireQuetes(QUETES_SEMAINE.filter(x => !FQ.includes(x[0])), 1, 'cs' + Q.semaine + Date.now(), ici)[0];
+  const n = FQ.includes(q.id) ? { id:FQ.find(x => x !== q.id), prog:0, fait:false, heros:null } : tireVariees(QUETES_SEMAINE.filter(x => !FQ.includes(x[0])), 1, 'cs' + Q.semaine + Date.now(), ici, Q.s.filter((x, k) => k !== i).map(x => qsGroupe(x.id)))[0];
   if (!n) return false; Q.s[i] = n; Q.changeS = Q.semaine; localStorage.setItem(QUETES_CLE, JSON.stringify(Q)); lireQuetes(); return true;
 }
 // changer UNE quête du jour par jour
@@ -225,6 +280,130 @@ const almARecuperer = () => { const S = saisonActive(); if (!S) return 0; const 
 const almGagne = (genre, cle) => SAISONS.some(S => { const x = (lireAlm().s || {})[S.id]; if (!x) return false;
   if (genre === 'titre') return S.titre === cle && x.recup.includes(10); if (genre === 'des') return S.des === cle && x.recup.includes(20); if (genre === 'embleme') return S.emb === cle && x.recup.includes(30); if (genre === 'fond') return S.fond === cle && x.recup.includes(30); return false; });
 
+// ----------------------------------------------------------------------------------------------- LE TABLEAU DU MOIS (30/11, décision de l'utilisateur)
+// Deux choses, dans le 3e onglet du carnet « 🗓️ Ce mois-ci » :
+//  a. LE CALENDRIER DE LA GUILDE : une case par JOUR JOUÉ du mois (pas besoin de jours à la suite), une petite récompense par case,
+//     un gros lot aux cases 7, 14, 21 et 28. Différent de la fidélité (jours joués depuis toujours, boîte aux lettres) et du colis du lundi.
+//  b. LE BINGO DU MOIS : une grille 4 × 4 de défis tirée pour le mois (la même pour tous, graine du mois), un défi par mode autant que possible.
+//     Une ligne, une colonne ou une diagonale = un coffre ; la grille entière = le titre du mois et son cadre (on ne le revoit jamais).
+// Tout est dans la clé guilde-mois (sauvegardée comme les autres) ; ce qui n'a pas été récupéré à la fin du mois est donné tout seul.
+const MOIS_CLE = 'guilde-mois', MOIS_TITRES_CLE = 'guilde-mois-titres';
+const moisCle = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+const MOIS_NOMS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const moisNom = m => { const [a, n] = m.split('-').map(Number); return `${MOIS_NOMS[n - 1]} ${a}`; };
+// une pièce d'équipement de rareté r, au +N du palier le plus haut du compte (comme le butin : jamais au-dessus du plafond)
+function piecePalier(r) {
+  if (typeof eqNouvelle !== 'function' || typeof avSac !== 'function') return null; const p = eqNouvelle(null, r);
+  if (typeof Paliers !== 'undefined' && Paliers.plafondK) { const k = Paliers.plafondK(); if (k > 1) p.niv = Math.max(1, Math.min(Paliers.nivMax(k), Paliers.nivTrouve(k, eqNivMax(p)))); }
+  const s = avSac(); s.pieces.push(p); avSacEcrire(s); return p;
+}
+// a. le calendrier : la récompense de chaque case (1 à 28)
+const CAL_NB = 28;
+function calRecompense(n) {
+  if (n === 7) return { e:'💠', n:'Coffret des éclats', d:'💠 15 éclats de Guilde et 🪙 300 d’or.', eclats:15, or:300, gros:true };
+  if (n === 14) return { e:'🛡', n:'Pièce épique', d:'Une pièce d’équipement épique au niveau de ton palier, et 🔹 200 poussière.', piece:2, pou:200, gros:true };
+  if (n === 21) return { e:'🏅', n:'Sac de marques', d:'10 marques de ta panoplie la plus haute (pour acheter ses pièces chez le Forgeron) et 🪙 400 d’or.', marques:10, or:400, gros:true };
+  if (n === 28) return { e:'👑', n:'Le grand coffre du mois', d:'Une pièce légendaire au niveau de ton palier, 💠 30 éclats, 🪙 600 d’or et 🔹 300 poussière.', piece:3, eclats:30, or:600, pou:300, gros:true };
+  return [{ e:'🪙', n:'80 d’or', d:'🪙 80 d’or.', or:80 }, { e:'🔹', n:'40 poussière', d:'🔹 40 poussière de rune.', pou:40 }, { e:'⭐', n:'50 XP', d:'+50 XP de la Guilde.', xp:50 },
+    { e:'💠', n:'3 éclats', d:'💠 3 éclats de Guilde.', eclats:3 }, { e:'🪙', n:'120 d’or', d:'🪙 120 d’or.', or:120 }, { e:'🔹', n:'60 poussière', d:'🔹 60 poussière de rune.', pou:60 }][(n % 7) - 1];
+}
+// b. le bingo : la réserve de défis [clé, mode, texte, événement, nombre, mode exigé de l'événement (ou null), 'max' ?]
+const BINGO_DEFIS = [
+  ['cr3', 'crypte', 'Vide 3 cryptes (Gardien battu)', 'boss', 3, 'crypte'], ['cr25', 'crypte', 'Fais tomber 25 monstres dans la Crypte aux Sceaux', 'crypte_tombe', 25, null],
+  ['de1', 'descente', 'Bats un boss de la Descente', 'boss', 1, 'descente'],
+  ['od3', 'odyssee', 'Bats 3 boss dans l’Odyssée', 'boss', 3, 'odyssee'], ['od8', 'odyssee', 'Bats 8 élites dans l’Odyssée', 'elite', 8, 'odyssee'], ['et4', 'odyssee', 'Descends à l’étage 4 de l’Odyssée sans fin', 'etage_atteint', 4, null, 'max'],
+  ['ex10', 'expedition', 'Gagne 10 escales d’Expédition', 'escale', 10, null], ['ti2', 'expedition', 'Bats 2 fois le boss d’une Expédition', 'titan', 2, null],
+  ['dv30', 'defense', 'Tiens 30 vagues dans la Défense de la porte', 'defense_vague', 30, null], ['dvb', 'defense', 'Gagne une Défense de la porte à un palier', 'boss', 1, 'defense'],
+  ['d4', 'defense4', 'Joue 2 parties de la Défense v4 (essai)', 'defense4', 2, null],
+  ['re5', 'rempart', 'Gagne 5 niveaux du Rempart des runes', 'rempart', 5, null],
+  ['fo1', 'fosse', 'Abats le boss de la Fosse aux Runes', 'boss', 1, 'fosse'], ['fo5', 'fosse', 'Fais tomber 50 monstres dans la Fosse aux Runes', 'salle', 5, 'fosse'],
+  ['ch1', 'chroniques', 'Gagne un scénario des Chroniques', 'boss', 1, 'chroniques'],
+  ['du10', 'duel', 'Gagne 10 Duels dans l’Arène', 'duel_gagne', 10, null], ['ca60', 'duel', 'Joue 60 cartes, tous modes confondus', 'carte', 60, null],
+  ['to8', 'epreuves', 'Passe 8 étages de la Tour des épreuves', 'tour_etage', 8, null], ['ch150', 'epreuves', 'Inflige 150 dégâts au boss de la Chasse', 'chasse', 150, null, 'max'],
+  ['inv', 'invasion', 'Gagne un acte de l’Invasion', 'invasion_acte', 1, null],
+  ['fa5', 'forgeron', 'Achète 5 pièces au Forgeron', 'forge_achat', 5, null], ['ff2', 'forgeron', 'Forge 2 pièces (3 pareilles → 1 au-dessus)', 'forge_fusion', 2, null],
+  ['en10', 'enigme', 'Résous 10 énigmes du jour', 'enigme', 10, null],
+  ['fl8', 'flash', 'Fais 8 flashs du jour', 'flash', 8, null],
+  ['co10', 'amis', 'Envoie 10 cœurs à tes amis', 'coeur', 10, null],
+  ['pa5', 'palier', 'Gagne 5 parties au palier II ou plus', 'palier_gagne', 5, null],
+  ['bu15', 'guilde', 'Ramasse le butin de la Guilde 15 fois', 'butin', 15, null],
+];
+const BINGO_VA = { crypte:'crypte.html', descente:'crypte.html#descente', odyssee:'menu.html#odyssee', expedition:'expedition-v4.html', defense:'defense.html', defense4:'defense-v4.html', rempart:'rempart.html',
+  fosse:'fosse.html', chroniques:'chroniques.html', duel:'duel.html?ordi=1', epreuves:'epreuves.html', invasion:'menu.html#invasion', forgeron:'forge.html', enigme:'duel.html?enigme=1', flash:'crypte.html#flash', amis:'menu.html?amis=1', palier:'crypte.html', guilde:'menu.html' };
+const BINGO_LIGNES = [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15], [0, 4, 8, 12], [1, 5, 9, 13], [2, 6, 10, 14], [3, 7, 11, 15], [0, 5, 10, 15], [3, 6, 9, 12]];
+const BINGO_LIGNE = { xp:80, or:200, pou:100, eclats:5 }, BINGO_GRILLE = { eclats:30, or:1000, pou:500 };
+// la récompense de la grille entière : un titre du mois et son cadre. Décembre et janvier : des cadres déjà peints (en réserve) ; ensuite un cadre de couleur
+// en attendant son image (prompts en tête de prompts.html : cadreprofil-bingo-AAAA-MM).
+const BINGO_TITRES = { '2026-12':{ cadre:'runes', nom:'Maître des runes de décembre', e:'🔮', c:'#b48cff' }, '2027-01':{ cadre:'dragon', nom:'Dompteur de dragons de janvier', e:'🐉', c:'#ff7a3a' },
+  '2027-02':{ nom:'Roi du carnaval de février', e:'🎭', c:'#ff6bd6' }, '2027-03':{ nom:'Éveilleur de mars', e:'🌱', c:'#7dffb0' }, '2027-04':{ nom:'Gardien des fleurs d’avril', e:'🌸', c:'#ffb3d1' } };
+function bingoTitreDe(m) { const t = BINGO_TITRES[m] || { nom:`Grand joueur de bingo · ${moisNom(m)}`, e:'🎲', c:'#f3c96b' }; return Object.assign({ k:'bingo-' + m, m }, t); }
+// tirage de la grille : d'abord un défi par mode (modes différents), puis on complète ; places mélangées
+function bingoGrille(m) {
+  const R = graineHasard('bingo' + m), L = BINGO_DEFIS.slice(), out = [], modes = [];
+  for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+  L.forEach(d => { if (out.length < 16 && !modes.includes(d[1])) { out.push(d); modes.push(d[1]); } });
+  L.forEach(d => { if (out.length < 16 && !out.includes(d)) out.push(d); });
+  return out.map(d => d[0]);
+}
+const bingoDef = id => BINGO_DEFIS.find(d => d[0] === id);
+// le mode où se passe l'événement (la page jouée), pour les défis qui disent « dans la Crypte », « dans l'Odyssée »…
+function modeIci() {
+  if (typeof location === 'undefined') return ''; const p = (location.pathname.split('/').pop() || '').replace('.html', '');
+  if (p === 'crypte') return typeof DR !== 'undefined' && DR ? 'descente' : 'crypte';
+  if (p.startsWith('fosse')) return 'fosse'; if (p === 'defense-v4') return 'defense4'; if (p.startsWith('defense')) return 'defense';
+  if (p.startsWith('expedition')) return 'expedition'; if (p.startsWith('chroniques')) return 'chroniques'; if (p === 'campement') return 'invasion';
+  if (p === 'duel') { try { if (typeof S !== 'undefined' && S) { if (S.coop) return 'invasion'; if (S.ody) return typeof run !== 'undefined' && run && run.epreuve ? 'epreuves' : 'odyssee'; } } catch (e) {} return 'duel'; }
+  return p;
+}
+function lireMois() {
+  const M = RJ(MOIS_CLE, {}), m = moisCle();
+  if (M.m !== m) { if (M.m) moisFinit(M); const n = { m, jours:[], cal:[], b:{ g:bingoGrille(m), p:{}, l:[], fini:false } }; localStorage.setItem(MOIS_CLE, JSON.stringify(n)); return n; }
+  M.jours = M.jours || []; M.cal = M.cal || []; M.b = M.b || { g:bingoGrille(m), p:{}, l:[], fini:false }; return M;
+}
+const ecrireMois = M => { try { localStorage.setItem(MOIS_CLE, JSON.stringify(M)); } catch (e) {} };
+// la fin d'un mois : tout ce qui n'a pas été récupéré est donné (rien n'est perdu)
+function moisFinit(M) {
+  try { (M.jours || []).forEach((j, i) => { const n = i + 1; if (n <= CAL_NB && !(M.cal || []).includes(n)) donneMoisGain(calRecompense(n), true); });
+    if (M.b) { bingoLignesFaites(M).filter(i => !(M.b.l || []).includes(i)).forEach(() => donneMoisGain(BINGO_LIGNE, true)); if (bingoGrillePleine(M) && !M.b.fini) bingoGrilleDonne(M.m, true); }
+  } catch (e) { console.error(e); }
+}
+function donneMoisGain(g, silence) {
+  if (g.xp) gagneXP(g.xp, 'Tableau du mois'); if (g.eclats && typeof donneLibres === 'function') donneLibres(g.eclats);
+  if ((g.or || g.pou) && typeof donneRessources === 'function') donneRessources(g.or || 0, g.pou || 0, silence);
+  if (g.marques && typeof donneMarques === 'function') { const P = typeof coffrePanoplie === 'function' && coffrePanoplie(); donneMarques(P ? P.p : 1, g.marques); }
+  if (g.piece != null) { const p = piecePalier(g.piece); if (p && !silence && typeof annonceRang === 'function') annonceRang(`🛡 ${p.nom} +${p.niv} (${EQ_RARE[p.r].n}) dans ton coffre`, true); }
+}
+// le calendrier : un jour joué de plus (appelé par guildeEvt)
+const MOIS_PAS_JEU = ['connexion', 'butin', 'coeur'];
+function moisJourJoue() { const M = lireMois(), j = rgJourCle(); if (M.jours.includes(j)) return; M.jours.push(j); ecrireMois(M);
+  if (M.jours.length <= CAL_NB && typeof annonceRang === 'function') annonceRang(`🗓️ Calendrier du mois : case ${M.jours.length} ! 🎁 À récupérer dans le carnet`, true); }
+const calARecuperer = M => { M = M || lireMois(); const n = Math.min(CAL_NB, M.jours.length); return Array.from({ length:n }, (_, i) => i + 1).filter(k => !M.cal.includes(k)); };
+function calPrendre(n) { const M = lireMois(); if (!calARecuperer(M).includes(n)) return null; M.cal.push(n); ecrireMois(M); const g = calRecompense(n); donneMoisGain(g); return g; }
+// le bingo : avancer les défis (appelé par guildeEvt)
+function bingoEvt(type, n, info) {
+  const M = lireMois(); let chg = false; const ici = modeIci();
+  M.b.g.forEach(id => { const d = bingoDef(id); if (!d || d[3] !== type || (d[5] && d[5] !== ici) || (M.b.p[id] || 0) >= d[4]) return;
+    const avant = M.b.p[id] || 0; M.b.p[id] = Math.min(d[4], d[6] === 'max' ? Math.max(avant, n) : avant + n); if (M.b.p[id] !== avant) chg = true;
+    if (M.b.p[id] >= d[4] && avant < d[4] && typeof annonceRang === 'function') annonceRang(`🎲 Bingo du mois : « ${d[2]} » réussi !`, true); });
+  if (chg) ecrireMois(M);
+}
+const bingoFait = (M, i) => { const id = M.b.g[i], d = bingoDef(id); return !!d && (M.b.p[id] || 0) >= d[4]; };
+const bingoLignesFaites = M => BINGO_LIGNES.map((L, i) => [L, i]).filter(([L]) => L.every(k => bingoFait(M, k))).map(([, i]) => i);
+const bingoGrillePleine = M => M.b.g.every((_, i) => bingoFait(M, i));
+function bingoPrendreLignes() { const M = lireMois(), L = bingoLignesFaites(M).filter(i => !M.b.l.includes(i)); if (!L.length) return 0; M.b.l = M.b.l.concat(L); ecrireMois(M);
+  L.forEach(() => donneMoisGain(BINGO_LIGNE, true)); return L.length; }
+function bingoGrilleDonne(m, silence) {
+  const t = bingoTitreDe(m); let T; try { T = JSON.parse(localStorage.getItem(MOIS_TITRES_CLE) || '[]'); } catch (e) { T = []; } if (!T.includes(t.k)) T.push(t.k); localStorage.setItem(MOIS_TITRES_CLE, JSON.stringify(T));
+  donneMoisGain(BINGO_GRILLE, silence);
+  const M = RJ(MOIS_CLE, {}); if (M.m === m && M.b) { M.b.fini = true; ecrireMois(M); } return t;
+}
+function bingoPrendreGrille() { const M = lireMois(); if (!bingoGrillePleine(M) || M.b.fini) return null; return bingoGrilleDonne(M.m); }
+const moisARecuperer = () => { try { const M = lireMois(); return calARecuperer(M).length + bingoLignesFaites(M).filter(i => !M.b.l.includes(i)).length + (bingoGrillePleine(M) && !M.b.fini ? 1 : 0); } catch (e) { return 0; } };
+// les titres du bingo (profil.js) : ceux gagnés, et celui du mois en cours (à gagner)
+function bingoTitres() { let T; try { T = JSON.parse(localStorage.getItem(MOIS_TITRES_CLE) || '[]'); } catch (e) { T = []; } const m = moisCle(), L = T.map(k => k.slice(6)); if (!L.includes(m)) L.push(m);
+  return L.sort().map(x => { const t = bingoTitreDe(x); return [t.k, t.e, t.nom, `Remplir toute la grille du bingo de ${moisNom(x)} (carnet de la Guilde, onglet « Ce mois-ci »).`, T.includes(t.k), t.c]; }); }
+const bingoCadre = k => { if (!/^bingo-\d{4}-\d\d$/.test(k || '')) return null; const t = BINGO_TITRES[k.slice(6)]; return t && t.cadre || null; };
+
 // ----------------------------------------------------------------------------------------------- l'entrée commune : un moment fort
 function gagneXP(xp, raison) {
   if (!xp || typeof localStorage === 'undefined') return;
@@ -248,6 +427,7 @@ function succesCompte(cle, n = 1) { if (typeof localStorage === 'undefined' || !
 function guildeEvt(type, n = 1, info = {}) {
   if (typeof localStorage === 'undefined') return;
   succesCompte(type, n);
+  try { if (!MOIS_PAS_JEU.includes(type)) moisJourJoue(); bingoEvt(type, n, info); } catch (e) { console.error(e); } // 30/11 : le tableau du mois
   if (info.fin && (info.palier | 0) >= 2 && type !== 'palier_gagne') guildeEvt('palier_gagne', 1); // 29/11 soir : une partie gagnée au palier II ou plus (quête de la semaine)
   try {
     // 29/11 (lot 3a, la récolte) : info.mult = la récompense × le palier (× 2 pour le coffre du jour, × 0,7 après la 15e partie) ; info.butin = chance de pièce en plus
@@ -297,6 +477,9 @@ function choisirPeau(p) { const d = lireRang(); if (!rgPeauOk(p)) return; d.peau
 
 // 22/11 : l'emblème peint du rang (ui/rangs/rang-NN.webp, 30 images Gemini), le numéro écrit par le jeu sur la plaque du centre
 function emblemeRang(r, px = 40, cls = '') { r = Math.max(1, r | 0); const k = String(Math.min(RANG_MAX, r)).padStart(2, '0'); // 25/11 : au-delà de 30, l'emblème du 30 avec le vrai numéro
+  // 30/11 : LE PRESTIGE (rang 40, 50…) : l'emblème peint du prestige (ui/rangs/prestige-<matière>.webp) ; en attendant son image, celui du 30 teinté dans la matière avec un cadre de couleur
+  const pr = prestigeDe(r);
+  if (pr) return `<span class="embl-rang prest pr-${pr.k} ${cls}" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .3)}px;--pc:${pr.c}" title="Rang ${r} · ${pr.nom}"><img src="ui/rangs/prestige-${pr.k}.webp?v=1" alt="" draggable="false" onload="if(/prestige-/.test(this.src))this.parentNode.classList.add('peint')" onerror="this.onerror=null;this.src='ui/rangs/rang-30.webp?v=2'"><b>${r}</b></span>`;
   return `<span class="embl-rang ${cls}" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .3)}px" title="Rang ${r}"><img src="ui/rangs/rang-${k}.webp?v=2" alt="" draggable="false"><b>${r}</b></span>`; }
 // le petit bandeau du menu : rang, barre, quêtes du jour
 function bandeauRangHTML() {
@@ -307,12 +490,17 @@ function bandeauRangHTML() {
   return `<a class="bandeau-rang gros" href="route.html${sr ? '#saison' : ''}">${emblemeRang(i.rang, 40)}<b>Rang ${i.rang}</b><span class="barre-rang"><i style="width:${i.besoin ? Math.round(i.dans / i.besoin * 100) : 100}%"></i><span class="txt">${i.besoin ? `${i.dans} / ${i.besoin} XP` : 'rang max'}</span></span>${ar || sr ? `<em class="cadeau" title="Récompense à récupérer">🎁 Récupérer</em>` : '<em>›</em>'}</a>
   ${(() => { const S = typeof saisonActive === 'function' && saisonActive(); if (!S) return ''; const a = almInfo(S.id), r = a.aRec.length + a.bonusARec; // 26/11 : la ligne de l'Almanach pendant la saison
     return `<a class="bandeau-alm" href="route.html#saison">${S.e} <b>Almanach</b> · palier ${a.palier}/${ALM_NB}<span class="barre-rang"><i style="width:${Math.round(a.dans / a.besoin * 100)}%"></i></span>${r ? `<em>🎁 ${r}</em>` : '<em>›</em>'}</a>`; })()}
-  <a class="bandeau-quetes" href="menu.html?ouvrir=carnet">📜 Quêtes du jour <b>${fj}/3</b> · de la semaine <b>${fs}/3</b>${qr ? ` · <b style="color:#ffd27a">🎁 ${qr} à récupérer</b>` : ''} ›</a>`;
+  <a class="bandeau-quetes" href="menu.html?ouvrir=carnet">📜 Quêtes du jour <b>${fj}/${Q.j.length}</b> · de la semaine <b>${fs}/${Q.s.length}</b>${qr ? ` · <b style="color:#ffd27a">🎁 ${qr} à récupérer</b>` : ''} ›</a>`;
 }
 
 if (typeof document !== 'undefined') {
   const st = document.createElement('style'); st.textContent = `
   .embl-rang { position:relative; display:inline-block; flex:none; vertical-align:middle; line-height:1; } .embl-rang img { width:100%; height:100%; object-fit:contain; display:block; -webkit-user-select:none; user-select:none; } .embl-rang b { position:absolute; left:0; right:0; top:50.5%; transform:translateY(-50%); text-align:center; font-family:Georgia, serif; font-weight:bold; color:#fff; text-shadow:0 1px 2px #000, 0 0 3px #000, 0 0 1px #000; }
+  .embl-rang.prest:not(.peint)::before { content:''; position:absolute; inset:4%; border-radius:50%; box-shadow:0 0 0 2px var(--pc), 0 0 10px var(--pc); pointer-events:none; }
+  .embl-rang.pr-bronze:not(.peint) img { filter:sepia(1) saturate(1.8) hue-rotate(-18deg) brightness(.85); } .embl-rang.pr-argent:not(.peint) img { filter:grayscale(1) brightness(1.15) contrast(1.1); }
+  .embl-rang.pr-or:not(.peint) img { filter:sepia(1) saturate(2.6) hue-rotate(-5deg) brightness(1.1); } .embl-rang.pr-diamant:not(.peint) img { filter:hue-rotate(150deg) saturate(1.6) brightness(1.15); }
+  .embl-rang.pr-rubis:not(.peint) img { filter:sepia(1) saturate(4) hue-rotate(-45deg) brightness(.9); } .embl-rang.pr-obsidienne:not(.peint) img { filter:grayscale(1) brightness(.5) contrast(1.5) drop-shadow(0 0 4px #b48cff); }
+  .embl-rang.pr-celeste:not(.peint) img { filter:sepia(.4) saturate(1.6) brightness(1.25) drop-shadow(0 0 5px #fff3b0); }
   .annonce-rang { position:fixed; left:50%; top:calc(10px + env(safe-area-inset-top)); transform:translate(-50%, -8px); opacity:0; z-index:9999; background:#1d1838f2; color:#f1ecff; border:1px solid #f3c96b88; border-radius:14px; padding:7px 14px; font:14px Georgia, serif; box-shadow:0 6px 22px #0009; animation:annRang .3s forwards; pointer-events:none; max-width:92vw; text-align:center; }
   .annonce-rang.fort { border-color:#f3c96b; color:#f3c96b; font-weight:bold; font-size:15px; box-shadow:0 0 22px #f3c96b66, 0 6px 22px #0009; }
   .annonce-rang.part { transition:.4s; opacity:0; transform:translate(-50%, -14px); }

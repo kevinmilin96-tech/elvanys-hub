@@ -271,6 +271,7 @@
 <div id="fen"></div>
 <script src="musique.js?v=770d391164"></script>
 <script src="donnees.js?v=911da28260"></script>
+<script src="rang.js"></script>
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script src="defense-v4-moteur.js?v=b5e0a8ab28"></script>
 <script>
@@ -536,6 +537,7 @@ function finPartie() {
       <span>🔗 Chaîne max <b>×${s.chaineMax}</b></span><span>🎡 Roues <b>${s.roues}</b></span><span>🛡 Parades <b>${s.parades}</b></span><span>👊 Coups subis <b>${s.rates}</b></span><span>✖ Feux croisés <b>${s.feuCroise}</b></span><span>✨ Pouvoirs <b>${s.pouvoirs}</b></span></div>
     <p class="doux">C’est un ESSAI : dis à Claude ce qui t’a plu ou pas (la roue, les coups annoncés, les ordres, les tuiles). Le journal de la partie est dans ☰.</p>
     <div class="choixh"><button onclick="fen.innerHTML='';journal()">📜 Journal</button><button onclick="location.href='defense.html'">🏰 La Défense</button><button class="or" onclick="fen.innerHTML='';demarre('${D.av ? 'av:' + D.av : D.heros}', ${D.sansFin})">↻ Rejouer</button></div></div></div>`;
+  if (typeof guildeEvt === 'function') try { guildeEvt('defense4', 1); } catch (e) {} // 30/11 : compte pour le calendrier et le bingo du mois (pas d'XP : c'est un essai)
   if (typeof guildeJournal === 'function') try { guildeJournal('defense-v4', { heros:D.heros, resultat:D.fini, vague:D.vague, score:sc, stats:s, journal:D.log.slice(0, 60) }); } catch (e) {}
 }
 
