@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261201-184502"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261201-193817"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -45,6 +45,7 @@
   /* 📚 30/11 : LE SAVOIR DE LA GARDE, le grimoire */
   .sav { position:relative; margin:12px 0; padding:12px 10px; border-radius:18px; border:2px solid #c9a24a; color:#3a2410; box-shadow:0 0 18px #c9a24a44;
     background:url(ui/savoir/grimoire-fond.webp) center/cover, radial-gradient(ellipse at 50% 30%, #f6e7c4, #e3c88f 60%, #c9a35e); }
+  .sav-h > img { width:44px; height:44px; object-fit:contain; flex:none; } .savBig { text-align:center; margin:0; } .savBig img { width:88px; height:88px; object-fit:contain; } .revele .gros img { width:130px; height:130px; object-fit:contain; } /* 01/12 : les images du Savoir */
   .sav-h { display:flex; align-items:center; gap:8px; } .sav-h h2 { margin:0; flex:1; font-size:1.12em; color:#5a2e0a; } .sav .pp { background:#3a2410; color:#ffe9b0; border-radius:12px; padding:3px 10px; font-weight:bold; text-align:center; border:2px solid #f3c96b; }
   .sav .aide { color:#5a4020; } .sav .aide b { color:#7a3a0a; }
   .arbre { position:relative; aspect-ratio:100/150; margin:6px 0; } .arbre svg { position:absolute; inset:0; width:100%; height:100%; }
@@ -72,7 +73,7 @@
 <body>
 <main id="app"></main>
 <script src="musique.js?v=13b9d888ed"></script>
-<script src="rang.js?v=50fb172e98"></script>
+<script src="rang.js?v=f45b29e554"></script>
 <script src="heros-etoiles.js?v=f00310dfea"></script>
 <script src="paliers.js?v=78fb34a624"></script>
 <script src="donnees.js?v=911da28260"></script>
@@ -192,10 +193,10 @@ function savoirHTML() {
 }
 function savFiche(k) {
   const C = SAVOIR.COMPS[k], E = SAVOIR.etat(k), lib = SAVOIR.libres(), B = SAVOIR.BRANCHES.find(x => x.k === C.b);
-  if (C.cachee && !E.revele) return fhFen(SAVOIR.nb(`<h2>❔ Une compétence cachée</h2><p style="text-align:center;font-size:2.4em;margin:6px">❔</p><p><i>« ${C.i} »</i></p><p class="doux">Un exploit de vague la révèle (Défense ou Rempart). Ensuite, elle s’apprend avec des points de savoir.</p><div class="fh-bts"><button class="fh-bt or" onclick="fhFen('')">Compris</button></div>`));
+  if (C.cachee && !E.revele) return fhFen(SAVOIR.nb(`<h2>❔ Une compétence cachée</h2><p class="savBig" style="font-size:2.4em;margin:6px">${icoS('cache', '❔')}</p><p><i>« ${C.i} »</i></p><p class="doux">Un exploit de vague la révèle (Défense ou Rempart). Ensuite, elle s’apprend avec des points de savoir.</p><div class="fh-bts"><button class="fh-bt or" onclick="fhFen('')">Compris</button></div>`));
   const rangs = C.r ? `<table style="width:100%;font-size:.9em">${C.r.map((t, j) => `<tr style="${j < E.rang ? 'color:#7dffb0' : ''}"><td>${j < E.rang ? '✅' : j === E.rang ? '▶' : '○'} Rang ${j + 1}</td><td>${t}</td><td>${SAVOIR.COUT_RANG[j]} pt${j ? 's' : ''}</td></tr>`).join('')}</table>` : `<p>${C.d}</p>`;
   const quoi = E.rang >= E.max ? '<p style="color:#7dffb0">✅ Au maximum.</p>' : !E.ouvert ? `<p style="color:#ffb36a">🔒 ${C.bientot ? 'Bientôt : la Garde automatique est le prochain chantier.' : C.sommet ? `S’ouvre quand tu as dépensé ${SAVOIR.SOMMET_SEUIL} points dans la branche (encore ${E.manque}).` : ''}</p>` : '';
-  fhFen(SAVOIR.nb(`<h2>${C.e} ${C.n}</h2><p class="doux" style="text-align:center">${B ? `${B.e} ${B.n}${C.sommet ? ' · le sommet' : ` · étage ${C.etage}`}` : '❔ Compétence cachée, révélée !'}</p>${rangs}${C.rem ? `<p class="doux">${C.rem}</p>` : ''}${quoi}
+  fhFen(SAVOIR.nb(`<p class="savBig">${icoS(k, '')}</p><h2>${C.e} ${C.n}</h2><p class="doux" style="text-align:center">${B ? `${B.e} ${B.n}${C.sommet ? ' · le sommet' : ` · étage ${C.etage}`}` : '❔ Compétence cachée, révélée !'}</p>${rangs}${C.rem ? `<p class="doux">${C.rem}</p>` : ''}${quoi}
     <p>Il te reste <b>${lib}</b> point${lib > 1 ? 's' : ''} de savoir.</p>
     <div class="fh-bts"><button class="fh-bt" onclick="fhFen('')">Fermer</button>${E.rang < E.max && E.ouvert ? `<button class="fh-bt or" ${lib >= E.cout ? '' : 'disabled'} onclick="savApprend('${k}')">📚 Apprendre${E.max > 1 ? ` le rang ${E.rang + 1}` : ''} · ${E.cout} pt${E.cout > 1 ? 's' : ''}</button>` : ''}</div>`)); }
 function savApprend(k) { const r = SAVOIR.apprendre(k); fhFen(''); if (r === 'ok') { fhSon('tour-fusion'); fhBulle(`📚 ${SAVOIR.COMPS[k].n} !`); } else fhBulle(r); dessine(); }

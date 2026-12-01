@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261201-184502"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
+<head><meta name="guilde-version" content="20261201-193817"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -299,6 +299,7 @@
   #salveB, #ordreB { border-radius:12px !important; padding:3px 7px !important; font-weight:bold; }
   #salveB.pret { background:linear-gradient(180deg, #ffd76b, #c8902a) !important; color:#2b1d0a !important; border-color:#fff !important; animation:pulse 1s infinite; }
   #ordreB.cd { opacity:.5; }
+  #salveB .icoB, #ordreB .icoB { width:22px; height:22px; object-fit:contain; vertical-align:middle; } /* 01/12 : les boutons Salve et Ordres en image */
   .ordresL button { display:flex; gap:8px; align-items:center; width:100%; text-align:left; margin:4px 0; padding:6px 8px; border-radius:10px; border:1px solid #4b4580; background:#120f1f; color:#fff; }
   .ordresL button b { color:var(--or); } .ordresL button:disabled { opacity:.45; } .ordresL button .e { font-size:22px; flex:none; } .ordresL button .c { margin-left:auto; color:#ffe9b0; white-space:nowrap; font-size:.85em; }
   .salveFx { position:absolute; inset:0; pointer-events:none; z-index:12; background:radial-gradient(circle at 50% 80%, #ffd76b66, transparent 60%); animation:salveF .7s ease-out forwards; } @keyframes salveF { to { opacity:0; } }
@@ -319,7 +320,7 @@
 <script src="attente.js?v=4d257f32f6"></script>
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="musique.js?v=13b9d888ed"></script>
-<script src="rang.js?v=50fb172e98"></script>
+<script src="rang.js?v=f45b29e554"></script>
 <script src="heros-etoiles.js?v=f00310dfea"></script>
 <script src="paliers.js?v=78fb34a624"></script>
 <script src="donnees.js?v=911da28260"></script>
@@ -346,7 +347,7 @@ const imgHeros = k => haEst(k) && haInfo(k) ? haInfo(k).img : `portraits/${haVoi
 const IMG_M = { dore:'portraits/d-gobelin.webp?v=1', chauve:'portraits/d-chauve.webp?v=1', gobelin:'portraits/d-gobelin.webp?v=1', sanglier:'portraits/d-sanglier.webp?v=1', bouclier:'portraits/d-bouclier.webp?v=1',
   titan:'portraits/m-titan.webp?v=1', spectre:'portraits/m-spectregivre.webp', golem:'portraits/m-golem.webp', troll:'portraits/d-troll.webp?v=1',
   chaman:'portraits/m-chaman.webp', mineur:'portraits/d-mineur.webp?v=1', matelot:'portraits/r2-matelot.webp?v=1', cochon:'portraits/r2-cochon.webp?v=1', perroquet:'portraits/r2-perroquet.webp?v=1',
-  crabe:'portraits/r2-crabe.webp?v=1', singe:'portraits/r2-singe.webp?v=1', corail:'portraits/r2-corail.webp?v=1', anguille:'portraits/r2-anguille.webp?v=1', fantome:'portraits/r2-fantome.webp?v=1', ktete:'decor/kraken-tete.webp?v=1', ktent:'decor/kraken-tentacule.webp?v=1', roitroll:'portraits/d-troll.webp?v=1', capitaine:'portraits/r2-grisebarbe.webp?v=1', golemroi:'portraits/m-golem.webp' }; // 30/11 (lot B) : les chefs reprennent des portraits existants ; le Fléau ☄ attend son image (prompt en tête de prompts.html) // 29/11 : images du 2e monde reçues (le pirate fantôme est à refaire) // 29/11 : les matelots gardent l'image du 1er monde en attendant les leurs (r2-*) // le troll : émoji en attendant son image
+  crabe:'portraits/r2-crabe.webp?v=1', singe:'portraits/r2-singe.webp?v=1', corail:'portraits/r2-corail.webp?v=1', anguille:'portraits/r2-anguille.webp?v=1', fantome:'portraits/r2-fantome.webp?v=1', ktete:'decor/kraken-tete.webp?v=1', ktent:'decor/kraken-tentacule.webp?v=1', roitroll:'portraits/r-roitroll.webp?v=1', capitaine:'portraits/r2-grisebarbe.webp?v=1', golemroi:'portraits/r-golemroi.webp?v=1', fleau:'portraits/r-fleau.webp?v=1' }; // 01/12 : le Fléau, le Roi des trolls et le Golem ancien ont leur propre portrait (r-*) // 29/11 : images du 2e monde reçues (le pirate fantôme est à refaire) // 29/11 : les matelots gardent l'image du 1er monde en attendant les leurs (r2-*) // le troll : émoji en attendant son image
 const imgM = (t, cls = '') => IMG_M[t] ? `<img src="${IMG_M[t]}" alt="" class="${cls}">` : `<span>${P.MONSTRES[t].e}</span>`;
 const fenetre = h => { fen.innerHTML = `<div class="fenetre" onclick="if(event.target===this)fermer()"><div><button class="x" onclick="fermer()">✕</button>${nbsp(h)}</div></div>`; };
 const fileF = [];
@@ -406,7 +407,7 @@ function demarre(niveau, k, heroique, pal, sf) {
   app.classList.add('jeu');
   const M2 = S.L.monde === 2;
   app.innerHTML = `<div id="haut"><button onclick="quitter()">‹</button><div class="t"><b>${sf ? (sf.defi ? '🗓️ ' : '♾ ') + S.L.n : `${heroique ? "👑 " : ""}${niveau}. ${S.L.n}`}</b><div class="prog" id="progB"><i id="prog" style="width:0"></i></div></div>
-    <button id="appel" onclick="appel()" style="display:none"></button><button id="salveB" onclick="lanceSalve()">✨</button><button id="ordreB" onclick="fenOrdres()">📯</button><button id="pause" onclick="basculePause()">⏸</button><button onclick="regles()">❓</button></div>
+    <button id="appel" onclick="appel()" style="display:none"></button><button id="salveB" onclick="lanceSalve()"><img class="icoB" src="ui/rempart/salve.webp?v=1" alt="✨"><span></span></button><button id="ordreB" onclick="fenOrdres()"><img class="icoB" src="ui/rempart/ordres.webp?v=1" alt="📯"><span></span></button><button id="pause" onclick="basculePause()">⏸</button><button onclick="regles()">❓</button></div>
     <div id="plateau" class="${M2 ? 'monde2' : ''}"></div>
     <div id="bas"><div class="l1"><div class="energie" id="energie"></div><div class="boutique" id="boutique"></div></div>
       <div class="l2"><div class="des" id="des"></div><button class="bowling" id="bowl" onclick="choisitBowling()" ${S.L.bowling ? '' : 'style="display:none"'}>🎳</button>
@@ -582,8 +583,8 @@ function dessineBas() {
       S.vT.forEach((t, k) => { const f = document.createElement('span'); const g = S.grosses.includes(k); f.className = 'dr' + (g ? ' g' : '') + (k <= S.vagueVue ? ' passe' : ''); f.textContent = g ? '🚩' : '⚑'; f.style.left = (100 * P.posVague(S, k)) + '%'; pb.appendChild(f); }); } }
   const sb = document.getElementById('sortB'); if (sb) { sb.disabled = S.sortT > 0; sb.classList.toggle('pret', S.sortT <= 0); sb.classList.toggle('on', !!sel && sel.t === 'sort'); sb.querySelector('small').textContent = S.sortT > 0 ? Math.ceil(S.sortT) + ' s' : 'prêt'; }
   // 30/11 (lot B) : la Salve (combien de pouvoirs partiraient) et les ordres (recharge)
-  const sv = document.getElementById('salveB'); if (sv) { const n = P.salveListe(S).length; sv.textContent = n ? `✨ ${n}` : '✨'; sv.classList.toggle('pret', n > 0); }
-  const ob = document.getElementById('ordreB'); if (ob) { ob.classList.toggle('cd', S.ordreT > 0 && S.sortT > 0); ob.textContent = S.ordreT > 0 && S.sortT > 0 ? `📯 ${Math.ceil(Math.min(S.ordreT, S.sortT))}` : '📯'; }
+  const sv = document.getElementById('salveB'); if (sv) { const n = P.salveListe(S).length; sv.lastChild.textContent = n ? ` ${n}` : ''; sv.classList.toggle('pret', n > 0); }
+  const ob = document.getElementById('ordreB'); if (ob) { ob.classList.toggle('cd', S.ordreT > 0 && S.sortT > 0); ob.lastChild.textContent = S.ordreT > 0 && S.sortT > 0 ? ` ${Math.ceil(Math.min(S.ordreT, S.sortT))}` : ''; }
   const ap = document.getElementById('appel'); if (ap) { const A = P.appelInfo(S); ap.style.display = A ? '' : 'none'; if (A) ap.textContent = nbsp(`⏩ +${A.bonus} ◆`); }
 }
 // ---------------------------------------------------------------- les touchers
@@ -801,7 +802,7 @@ function joueFx() {
   for (const f of L) {
     // 30/11 (lot B) : la roue, la Salve, les ordres, le bonus, les chefs, la paire, la fusion, l'éveil
     if (f.t === 'reac') { const pl = document.getElementById('plateau'), x = xPx(f.c), y = Math.max(20, yPx(f.y)), X = P.REACT[f.k], col = { vapeur:'#e8f4ff', electro:'#ffe66b', nuage:'#7dff6a', cristaux:'#c8a0ff' }[f.k];
-      const e1 = document.createElement('div'); e1.className = 'reacFx'; e1.textContent = X.e; e1.style.left = x + 'px'; e1.style.top = y + 'px'; e1.style.fontSize = (28 + Math.min(24, f.nb * 3)) + 'px'; pl.appendChild(e1); setTimeout(() => e1.remove(), 820);
+      const e1 = document.createElement('div'); e1.className = 'reacFx'; if (['vapeur', 'electro', 'nuage', 'cristaux'].includes(f.k)) e1.innerHTML = `<img src="ui/defense/reac-${f.k}.webp?v=1" alt="" style="width:2.4em;height:2.4em;object-fit:contain;display:block" onerror="this.outerHTML='${X.e}'">`; else e1.textContent = X.e; /* 01/12 : les effets peints de la Défense servent aussi au Rempart */ e1.style.left = x + 'px'; e1.style.top = y + 'px'; e1.style.fontSize = (28 + Math.min(24, f.nb * 3)) + 'px'; pl.appendChild(e1); setTimeout(() => e1.remove(), 820);
       const z = document.createElement('div'); z.className = 'zoneR'; const w = G.cw * (f.k === 'electro' ? 2.2 : f.k === 'nuage' ? 1.4 : 2.6) * (f.k === 'vapeur' && S.am.rqChaud ? 1.5 : 1); z.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${w}px;background:radial-gradient(circle, ${col}cc, ${col}44 55%, transparent 72%)`; pl.appendChild(z); setTimeout(() => z.remove(), 600);
       const n = document.createElement('div'); n.className = 'reacN'; n.style.setProperty('--rc', col); n.style.left = x + 'px'; n.style.top = (y - 18) + 'px'; n.textContent = nbsp(f.prof ? `−${P.aff(f.dg)}` : `${X.e} ${X.n} −${P.aff(f.dg)}`); if (f.prof) n.style.fontSize = '12px'; pl.appendChild(n); setTimeout(() => n.remove(), 1000);
       if (f.nb >= 6) { pl.classList.remove('secousse'); void pl.offsetWidth; pl.classList.add('secousse'); try { navigator.vibrate && navigator.vibrate(40); } catch (e) {} }

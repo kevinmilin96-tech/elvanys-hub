@@ -335,7 +335,7 @@ const BINGO_LIGNE = { xp:80, or:200, pou:100, eclats:5 }, BINGO_GRILLE = { eclat
 // la récompense de la grille entière : un titre du mois et son cadre. Décembre et janvier : des cadres déjà peints (en réserve) ; ensuite un cadre de couleur
 // en attendant son image (prompts en tête de prompts.html : cadreprofil-bingo-AAAA-MM).
 const BINGO_TITRES = { '2026-12':{ cadre:'runes', nom:'Maître des runes de décembre', e:'🔮', c:'#b48cff' }, '2027-01':{ cadre:'dragon', nom:'Dompteur de dragons de janvier', e:'🐉', c:'#ff7a3a' },
-  '2027-02':{ nom:'Roi du carnaval de février', e:'🎭', c:'#ff6bd6' }, '2027-03':{ nom:'Éveilleur de mars', e:'🌱', c:'#7dffb0' }, '2027-04':{ nom:'Gardien des fleurs d’avril', e:'🌸', c:'#ffb3d1' } };
+  '2027-02':{ cadre:'bingo-2027-02', nom:'Roi du carnaval de février', e:'🎭', c:'#ff6bd6' }, '2027-03':{ cadre:'bingo-2027-03', nom:'Éveilleur de mars', e:'🌱', c:'#7dffb0' }, '2027-04':{ cadre:'bingo-2027-04', nom:'Gardien des fleurs d’avril', e:'🌸', c:'#ffb3d1' } };
 function bingoTitreDe(m) { const t = BINGO_TITRES[m] || { nom:`Grand joueur de bingo · ${moisNom(m)}`, e:'🎲', c:'#f3c96b' }; return Object.assign({ k:'bingo-' + m, m }, t); }
 // tirage de la grille : d'abord un défi par mode (modes différents), puis on complète ; places mélangées
 function bingoGrille(m) {
