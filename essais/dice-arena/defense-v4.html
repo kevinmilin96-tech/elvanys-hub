@@ -239,12 +239,13 @@
   .chaine4 { position:fixed; left:50%; top:22%; transform:translate(-50%, -50%); z-index:34; pointer-events:none; font:bold 2.2em Georgia; color:#fff; text-shadow:0 0 10px #ff8a2a, 0 0 22px #ff5a1a; animation:chaine4 .7s ease-out forwards; }
   @keyframes chaine4 { 0% { transform:translate(-50%, -50%) scale(.3); opacity:0; } 30% { transform:translate(-50%, -50%) scale(1.35); opacity:1; } 100% { transform:translate(-50%, -70%) scale(1); opacity:0; } }
   .reacF { position:fixed; z-index:32; pointer-events:none; transform:translate(-50%, -50%); }
-  .reacF.vapeur { width:110px; height:110px; border-radius:50%; background:radial-gradient(circle, #ffffffee 0 20%, #e8f4ffaa 40%, #bfe0ff55 65%, transparent 72%); animation:vapeur4 .9s ease-out forwards; }
+  .reacF.vapeur { width:110px; height:110px; border-radius:50%; background:url(ui/defense/reac-vapeur.webp?v=1) center/contain no-repeat, radial-gradient(circle, #ffffff88 0 20%, transparent 60%); animation:vapeur4 .9s ease-out forwards; }
   @keyframes vapeur4 { from { transform:translate(-50%, -50%) scale(.2); opacity:1; } to { transform:translate(-50%, -60%) scale(1.7); opacity:0; } }
-  .reacF.nuage { width:90px; height:70px; border-radius:50%; background:radial-gradient(circle at 35% 45%, #a8ff7acc, transparent 55%), radial-gradient(circle at 65% 55%, #4fd94acc, transparent 55%); animation:nuageF4 1s ease-out forwards; }
+  .reacF.nuage { width:100px; height:100px; border-radius:50%; background:url(ui/defense/reac-nuage.webp?v=1) center/contain no-repeat; animation:nuageF4 1s ease-out forwards; }
   @keyframes nuageF4 { from { transform:translate(-50%, -50%) scale(.3); opacity:1; } to { transform:translate(-50%, -50%) scale(1.5); opacity:0; } }
   .reacF.cristaux { width:12px; height:12px; background:linear-gradient(135deg, #e8fbff, #7cc8ff); clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); box-shadow:0 0 8px #9fd8ff; }
-  .reacF.electro { width:80px; height:80px; border-radius:50%; background:radial-gradient(circle, #ffffffdd 0 12%, #8ad8ff88 35%, transparent 65%); animation:vapeur4 .5s ease-out forwards; }
+  .reacF.electro { width:80px; height:80px; border-radius:50%; background:url(ui/defense/reac-electro.webp?v=1) center/contain no-repeat; animation:vapeur4 .5s ease-out forwards; }
+  .reacF.cristauxI { width:110px; height:110px; background:url(ui/defense/reac-cristaux.webp?v=1) center/contain no-repeat; animation:vapeur4 .8s ease-out forwards; } /* 01/12 : les effets peints des réactions (reac-*) */
   .reacF.incendie { width:70px; height:70px; border-radius:40%; background:radial-gradient(circle at 50% 70%, #fff7c0, #ffb347 35%, #ff5a1a 60%, transparent 72%); animation:vapeur4 .7s ease-out forwards; }
   .reacL { position:fixed; z-index:33; pointer-events:none; transform:translate(-50%, -50%); white-space:nowrap; font:bold 1.05em Georgia; color:#fff; padding:1px 8px; border-radius:10px; background:#120e22dd; border:2px solid var(--rc, #ffd76b); text-shadow:0 0 6px var(--rc, #ffd76b); animation:coupN 1.3s ease-out forwards; }
   .paradeL { position:fixed; z-index:33; pointer-events:none; transform:translate(-50%, -50%); white-space:nowrap; font:bold 1.15em Georgia; color:#bfe8ff; text-shadow:0 0 8px #4aa3ff, 0 0 3px #000; animation:coupN 1.3s ease-out forwards; }
@@ -456,7 +457,7 @@ function bandeHTML() {
   const P = prochaines4(D), me = METEO4[D.meteo] || METEO4.clair;
   const ic = x => { const t = typeV4(x, D); return IMG_D[t] ? `<img src="${IMG_D[t]}" alt="">` : MONSTRES4[t].e; };
   const ms = METEO4[D.meteoSuiv];
-  return `<div class="bandeV4" onclick="ficheMeteo()"><span class="meteoT">${me.e} ${me.n}</span>${ms ? `<span class="meteoS">→ ${ms.e}</span>` : ''}<span class="roueM" onclick="event.stopPropagation();roue()">${ROUE4.map(k => `<span class="${D.roue.includes(k) ? 'on' : ''}">${REACT4[k].e}</span>`).join('')}</span>${P.tour && P.tour.length ? `<span>⏭ ${P.tour.map(ic).join('')}</span>` : ''}<span class="rel">${D.reliques.map(k => RELIQUES4[k].e).join('')}</span></div>`;
+  return `<div class="bandeV4" onclick="ficheMeteo()"><span class="meteoT">${me.e} ${me.n}</span>${ms ? `<span class="meteoS">→ ${ms.e}</span>` : ''}<span class="roueM" onclick="event.stopPropagation();roue()">${icRoue4(1.15)}${ROUE4.map(k => `<span class="${D.roue.includes(k) ? 'on' : ''}">${REACT4[k].e}</span>`).join('')}</span>${P.tour && P.tour.length ? `<span>⏭ ${P.tour.map(ic).join('')}</span>` : ''}<span class="rel">${D.reliques.map(k => RELIQUES4[k].e).join('')}</span></div>`;
 }
 function rendu() {
   if (!D) return accueil(); fermeRad();
@@ -513,9 +514,11 @@ function listeOrdres() {
 }
 
 // 4 · LA MÉTÉO EXPLIQUÉE (elle change à chaque VAGUE, la 1re est toujours claire, et on annonce la suivante)
+// 01/12 : l'emblème peint de la roue des éléments (ui/defense/roue-elements.webp), 🎡 si l'image manque
+function icRoue4(t) { return `<img src="ui/defense/roue-elements.webp?v=1" alt="" style="width:${t}em;height:${t}em;object-fit:contain;vertical-align:-.3em" onerror="this.outerHTML='🎡'">`; }
 function ficheMeteo() { const me = METEO4[D.meteo] || METEO4.clair, ms = METEO4[D.meteoSuiv];
   fenetre(`<h2>${me.e} La météo de la vague</h2><p><b>${me.n}</b> : ${me.d}</p><p class="doux">La météo change à chaque <b>vague</b> (pas à chaque tour). La 1re vague est toujours claire. Elle ne touche QUE les monstres qui arrivent : jamais ceux qui sont déjà sur le chemin, ni les états que tu as posés.</p>
-    ${ms ? `<p>⏭ Prochaine vague : <b>${ms.e} ${ms.n}</b> : ${ms.d}</p>` : ''}<div class="choixh"><button onclick="fermer();roue()">🎡 La roue</button><button class="or" onclick="fermer()">Compris</button></div>`); }
+    ${ms ? `<p>⏭ Prochaine vague : <b>${ms.e} ${ms.n}</b> : ${ms.d}</p>` : ''}<div class="choixh"><button onclick="fermer();roue()">${icRoue4(1.2)} La roue</button><button class="or" onclick="fermer()">Compris</button></div>`); }
 
 // 5 et 7 · LES PC LISIBLES : d'où ils viennent ce tour, et le relevé du tour d'avant
 function relevePC() { const L = x => x && x.length ? x.map(p => `<div>${p.n > 0 ? `<b style="color:#9fe7ff">+${p.n}</b>` : p.n < 0 ? `<b style="color:#ffb0a0">${p.n}</b>` : '<b style="color:#c9c1ea">+0</b>'} ${p.r}${p.voulu > p.n && p.voulu > 0 ? ` <small class="doux">(${p.voulu - p.n} perdu${p.voulu - p.n > 1 ? 's' : ''} : ${DEF4.pcMax} au plus)</small>` : ''}</div>`).join('') : '<div class="doux">rien encore</div>';
@@ -826,7 +829,7 @@ function copieJournal(b) { const L = D.jc && D.jc.length ? D.jc : [...D.log].rev
   function secours() { const z = document.createElement('textarea'); z.value = t; document.body.appendChild(z); z.select(); try { document.execCommand('copy'); ok(); } catch (e) {} z.remove(); } }
 function reliquesV() { fenetre(`<h2>🏺 Reliques</h2>${D.reliques.length ? D.reliques.map(k => `<p>${RELIQUES4[k].e} <b>${RELIQUES4[k].n}</b> : ${RELIQUES4[k].d}</p>`).join('') : '<p class="doux">Une relique tombe à chaque boss (toutes les 3 vagues), avec une carte.</p>'}<div class="choixh"><button class="or" onclick="fermer()">Fermer</button></div>`); }
 function roue() {
-  fenetre(`<h2>🎡 La roue des éléments</h2><div class="roueC">❄ ➜ ♨ ➜ 💧 ➜ ⚡ ➜ 🔥 ➜ ☁ ➜ ☠ ➜ 💎 ➜ ❄</div>
+  fenetre(`<h2>${icRoue4(1.6)} La roue des éléments</h2><div class="roueC">❄ ➜ ♨ ➜ 💧 ➜ ⚡ ➜ 🔥 ➜ ☁ ➜ ☠ ➜ 💎 ➜ ❄</div>
   <p class="doux">Chaque tour a un élément : ❄ givre (dé 1), ☠ poison (2), 🔥 canon (4), ⚡ foudre (5). Un élément laisse un ÉTAT (pastille sur le monstre). Un élément sur le BON état = une RÉACTION, qui laisse l’état de la suivante.</p>
   <div class="roueG">${ROUE4.map(k => { const R = REACT4[k]; return `<div><b>${R.e} ${R.n}</b><br>${ETATS4[R.de].e} ${ETATS4[R.de].n} + ${ELEMS4[R.par].e} ${ELEMS4[R.par].n}<br><small>${R.d}</small></div>`; }).join('')}</div>
   <p class="doux">💥 Les réactions retirent un <b>pourcentage de la vie</b> en plus du tir : elles restent la réponse aux gros monstres à toutes les vagues (plafonné à trois monstres ordinaires pour un boss).</p>
@@ -910,7 +913,7 @@ function joue(fx, fin) {
     else if (f.t === 'fusion') { const to = elT(f.c); if (to) at(0, () => { fxA('reacL', centre(to)[0], centre(to)[1] - 20, 1200, '🔗 Fusion !', '--rc:#7dffb0;font-size:1.1em'); son('rune'); }); wait(350); }
     else if (f.t === 'salve') { at(0, () => { gros(`✨ Salve ! ${f.n} pouvoir${f.n > 1 ? 's' : ''}`, '#ffd76b'); }); waitFixe(500); }
     else if (f.t === 'reaction') { const R = REACT4[f.k], cl = { vapeur:'#bfe0ff', electro:'#8ad8ff', nuage:'#7dff6a', cristaux:'#9fd8ff' }[f.k];
-      at(0, () => { if (pm) { if (f.k === 'cristaux') for (let i = 0; i < 9; i++) { const e = fxA('reacF cristaux', pm[0], pm[1], 700); const a = i / 9 * 6.28; e.animate([{ transform:'translate(-50%,-50%) scale(1)' }, { transform:`translate(${Math.cos(a) * 50 - 6}px, ${Math.sin(a) * 50 - 6}px) rotate(200deg) scale(.4)`, opacity:0 }], { duration:650 }); }
+      at(0, () => { if (pm) { if (f.k === 'cristaux') { fxA('reacF cristauxI', pm[0], pm[1], 900); } if (f.k === 'cristaux') for (let i = 0; i < 9; i++) { const e = fxA('reacF cristaux', pm[0], pm[1], 700); const a = i / 9 * 6.28; e.animate([{ transform:'translate(-50%,-50%) scale(1)' }, { transform:`translate(${Math.cos(a) * 50 - 6}px, ${Math.sin(a) * 50 - 6}px) rotate(200deg) scale(.4)`, opacity:0 }], { duration:650 }); }
           else fxA('reacF ' + f.k, pm[0], pm[1], 1000); fxA('reacL', pm[0], pm[1] - 26, 1300, `💥 ${R.e} ${R.n} !${f.faible ? ' ×2' : ''}`, `--rc:${cl};font-size:1.25em`); }
         if (f.chaine > 1) fxA('chaine4', innerWidth / 2, innerHeight * .2, 750, `Chaîne ×${f.chaine} !`); son(f.k === 'electro' ? 'magie' : f.k === 'nuage' ? 'poison' : 'gros'); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} });
       wait(f.chaine > 1 ? 420 : 340); }
