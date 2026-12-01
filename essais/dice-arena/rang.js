@@ -93,7 +93,7 @@ const aRecuperer = () => { const d = lireRang(), L = Object.keys(ROUTE).map(Numb
 function recupererRang(n) { const d = lireRang(); n = +n; if (n > d.info.rang || d.recup.includes(n) || !routeDe(n)) return null; d.recup.push(n); ecrireRang(d); syncRecompenses();
   const x = routeDe(n); if (x[0] === 'coffre' && typeof donneRessources === 'function') donneRessources(COFFRE_RANG.or, COFFRE_RANG.pou, true); if (x[0] === 'equip') equipRangDonne();
   if (x[0] === 'prestige') { if (typeof donneRessources === 'function') donneRessources(COFFRE_PRESTIGE.or, COFFRE_PRESTIGE.pou, true); if (typeof donneLibres === 'function') donneLibres(COFFRE_PRESTIGE.eclats);
-    const p = piecePalier(COFFRE_PRESTIGE.piece); if (p && typeof annonceRang === 'function') annonceRang(`🛡 ${p.nom} +${p.niv} (${EQ_RARE[p.r].n}) dans ton coffre`, true); } if (typeof annonceRang === 'function') annonceRang(`${x[2]} ${x[3]} récupéré !`, true); return x; }
+    const p = piecePalier(COFFRE_PRESTIGE.piece); if (p && typeof annonceRang === 'function') annonceRang(`🛡 ${p.nom} (${EQ_RARE[p.r].n}) dans ton coffre`, true); } if (typeof annonceRang === 'function') annonceRang(`${x[2]} ${x[3]} récupéré !`, true); return x; }
 function ecrireRang(d) { const { info, ...rest } = d; localStorage.setItem(RANG_CLE, JSON.stringify(rest)); }
 // récompenses gagnées : tout ce qui est sur la route jusqu'au rang atteint
 const recompensesGagnees = () => { const d = lireRang(), r = d.info.rang; return Object.entries(ROUTE).filter(([n]) => +n <= r && d.recup.includes(+n)).map(([n, x]) => ({ rang:+n, genre:x[0], cle:x[1], e:x[2], n:x[3], d:x[4] })); };
@@ -291,10 +291,10 @@ const MOIS_CLE = 'guilde-mois', MOIS_TITRES_CLE = 'guilde-mois-titres';
 const moisCle = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 const MOIS_NOMS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const moisNom = m => { const [a, n] = m.split('-').map(Number); return `${MOIS_NOMS[n - 1]} ${a}`; };
-// une pièce d'équipement de rareté r, au +N du palier le plus haut du compte (comme le butin : jamais au-dessus du plafond)
+// une pièce d'équipement de rareté r (01/12 : relevée par le palier le plus haut du compte, eqRarePalier)
 function piecePalier(r) {
   if (typeof eqNouvelle !== 'function' || typeof avSac !== 'function') return null; const p = eqNouvelle(null, r);
-  if (typeof Paliers !== 'undefined' && Paliers.plafondK) { const k = Paliers.plafondK(); if (k > 1) p.niv = Math.max(1, Math.min(Paliers.nivMax(k), Paliers.nivTrouve(k, eqNivMax(p)))); }
+  if (typeof Paliers !== 'undefined' && Paliers.plafondK && typeof eqRarePalier === 'function') p.r = eqRarePalier(p.r, Paliers.plafondK()); // 01/12 (tout sur la case) : le palier relève la rareté, plus de +N
   const s = avSac(); s.pieces.push(p); avSacEcrire(s); return p;
 }
 // a. le calendrier : la récompense de chaque case (1 à 28)
@@ -371,7 +371,7 @@ function donneMoisGain(g, silence) {
   if (g.xp) gagneXP(g.xp, 'Tableau du mois'); if (g.eclats && typeof donneLibres === 'function') donneLibres(g.eclats);
   if ((g.or || g.pou) && typeof donneRessources === 'function') donneRessources(g.or || 0, g.pou || 0, silence);
   if (g.marques && typeof donneMarques === 'function') { const P = typeof coffrePanoplie === 'function' && coffrePanoplie(); donneMarques(P ? P.p : 1, g.marques); }
-  if (g.piece != null) { const p = piecePalier(g.piece); if (p && !silence && typeof annonceRang === 'function') annonceRang(`🛡 ${p.nom} +${p.niv} (${EQ_RARE[p.r].n}) dans ton coffre`, true); }
+  if (g.piece != null) { const p = piecePalier(g.piece); if (p && !silence && typeof annonceRang === 'function') annonceRang(`🛡 ${p.nom} (${EQ_RARE[p.r].n}) dans ton coffre`, true); }
 }
 // le calendrier : un jour joué de plus (appelé par guildeEvt)
 const MOIS_PAS_JEU = ['connexion', 'butin', 'coeur'];
@@ -436,7 +436,7 @@ function guildeEvt(type, n = 1, info = {}) {
     // 15/11 : le système des héros : de l'or 🪙 et de la poussière de rune 🔹 à chaque moment fort, et parfois une pièce d'équipement sur un boss ou une élite
     if (typeof GAINS_EVT !== 'undefined' && GAINS_EVT[type]) { const g = GAINS_EVT[type], k = type === 'salle' || type === 'defense_vague' ? Math.min(n, 5) : 1; donneRessources(arr(g[0] * k), arr(g[1] * k), type === 'salle' || type === 'defense_vague');
       // 29/11 (lot 4, partie 1) : le PLAFOND DE NIVEAU D'OBJET : la pièce arrive avec un +N du palier de la partie (info.palier), jamais au-dessus de son plafond
-      const ch = { boss:.5, titan:.6, elite:.2, etage:.25 }[type]; if (ch && !info.egal /* 29/11 soir (décision) : modes à chances égales = pas de butin d'équipement */ && Math.random() < ch + (info.butin || 0) && typeof avGagne === 'function') { const p = avGagne(0, 1, type !== 'elite', info.palier || 0)[0]; if (p && typeof annonceRang === 'function') annonceRang(`⚒ Équipement trouvé : ${p.nom} +${p.niv} (${EQ_RARE[p.r].n})`, true); } }
+      const ch = { boss:.5, titan:.6, elite:.2, etage:.25 }[type]; if (ch && !info.egal /* 29/11 soir (décision) : modes à chances égales = pas de butin d'équipement */ && Math.random() < ch + (info.butin || 0) && typeof avGagne === 'function') { const p = avGagne(0, 1, type !== 'elite', info.palier || 0)[0]; if (p && typeof annonceRang === 'function') annonceRang(`⚒ Équipement trouvé : ${p.nom} (${EQ_RARE[p.r].n})`, true); } }
     if (XP_EVT[type] && !info.sansXP) gagneXP(arr(XP_EVT[type] * (type === 'salle' || type === 'defense_vague' ? n : 1)), NOM_EVT[type]); // 24/11 : sansXP = l'XP attend d'être récupérée dans le carnet (énigme du jour)
     const Q = lireQuetes(); let fini = [];
     [['j', true], ['s', false], ['z', 'z']].forEach(([k, jour]) => (Q[k] || []).forEach(q => {

@@ -115,12 +115,12 @@ function fiche(id) {
 const bulle = x => { const b = document.createElement('div'); b.className = 'bulle'; b.textContent = x; document.body.appendChild(b); setTimeout(() => b.remove(), 1500); };
 function fenetre(h) { $('fen').innerHTML = h ? `<div class="voile-f" onclick="if(event.target===this)fenetre('')"><div class="fen">${h}</div></div>` : ''; }
 function pieceHTML(p, actions) { const C = EQ_CASES.find(c => c.k === p.slot), por = porteurDe(p.id);
-  return `<div class="piece r${p.r}"><span class="e">${C.e}</span><div><b style="color:${EQ_RARE[p.r].c}">${p.nom} <small style="display:inline">+${p.niv}</small></b><small>${C.n} ${EQ_RARE[p.r].n} · ${eqTexte(p)}</small>${por ? `<small>porté par ${por.nom}</small>` : ''}</div><div class="act">${actions}</div></div>`; }
+  return `<div class="piece r${p.r}"><span class="e">${C.e}</span><div><b style="color:${EQ_RARE[p.r].c}">${p.nom} <small style="display:inline">${por ? '+' + nivPorte(porteurDe(p.id), p) : 'jusqu’à +' + eqNivMax(p)}</small></b><small>${C.n} ${EQ_RARE[p.r].n} · ${eqTexte(p)}</small>${por ? `<small>porté par ${por.nom}</small>` : ''}</div><div class="act">${actions}</div></div>`; }
 function caseEquip(id, k) {
   const a = avTrouve(id), E = avEquipement(a), p = E[k], C = EQ_CASES.find(c => c.k === k), sac = avSac();
   const autres = sac.pieces.filter(x => x.slot === k && x.id !== (p && p.id));
   fenetre(`<h2>${C.e} ${C.n}</h2>
-    ${p ? `<p style="color:var(--doux);margin:0">Porté :</p>${pieceHTML(p, `${p.niv < eqNivMaxC(p) ? `<button class="sec" onclick="ameliore('${id}','${k}','${p.id}')">⬆ ${eqPrixAmelio(p)} 🪙</button>` : '<small>niveau max</small>'}<button class="sec" onclick="avRetire('${id}','${k}');fenetre('');fiche('${id}')">Retirer</button>`)}
+    ${p ? `<p style="color:var(--doux);margin:0">Porté (01/12 : l’amélioration est sur la case, la pièce en prend le niveau) :</p>${pieceHTML(p, `${p.niv < eqNivMaxC(p) ? `<button class="sec" onclick="ameliore('${id}','${k}','${p.id}')">⬆ Monter la case · ${eqPrixAmelio(p)} 🪙</button>` : '<small>case au max de la rareté</small>'}<button class="sec" onclick="avRetire('${id}','${k}');fenetre('');fiche('${id}')">Retirer</button>`)}
       ${p.niv < eqNivMaxC(p) ? `<p style="color:var(--doux);font-size:.85em;margin:2px 0 10px">Au niveau ${p.niv + 1} : ${eqTexte(Object.assign({}, p, { niv:p.niv + 1 }))}</p>` : ''}` : '<p style="color:var(--doux)">Rien dans cette case.</p>'}
     <p style="color:var(--doux);margin:10px 0 0">Dans le coffre :</p>
     ${autres.length ? autres.map(x => pieceHTML(x, `<button class="sec" onclick="equipe('${id}','${x.id}')">Équiper</button>`)).join('') : '<p class="sous">Aucune pièce de ce genre. Fouille les meubles des Chroniques, finis des aventures, ou passe chez le forgeron.</p>'}
@@ -131,7 +131,7 @@ function ameliore(id, k, pid) { const r = avAmeliore(pid); if (r === 'ok') { son
 function coffre(id) {
   const sac = avSac();
   fenetre(`<h2>🎒 Le coffre</h2><p class="sous">🪙 ${sac.or} pièces d’or · ${sac.pieces.length} pièce${sac.pieces.length > 1 ? 's' : ''}. Améliore avec l’or, ou revends ce qui ne sert plus.</p>
-    ${sac.pieces.slice().sort((x, y) => y.r - x.r || y.niv - x.niv).map(p => pieceHTML(p, `${p.niv < eqNivMaxC(p) ? `<button class="sec" onclick="ameliorePiece('${id}','${p.id}')">⬆ ${eqPrixAmelio(p)} 🪙</button>` : ''}<button class="sec" onclick="if(confirm('Revendre ${p.nom.replace(/'/g, '')} pour ${eqPrixVente(p)} pièces ?')){avVend('${p.id}');coffre('${id}');fiche('${id}')}">Vendre ${eqPrixVente(p)}</button>`)).join('') || '<p class="sous">Le coffre est vide.</p>'}
+    ${sac.pieces.slice().sort((x, y) => y.r - x.r).map(p => pieceHTML(p, `<button class="sec" onclick="if(confirm('Revendre ${p.nom.replace(/'/g, '')} pour ${eqPrixVente(p)} pièces ?')){avVend('${p.id}');coffre('${id}');fiche('${id}')}">Vendre ${eqPrixVente(p)}</button>`)).join('') || '<p class="sous">Le coffre est vide.</p>'}
     <button class="go" onclick="fenetre('')">Fermer</button>`);
 }
 function ameliorePiece(id, pid) { const r = avAmeliore(pid); if (r === 'ok') { son('tour-fusion'); bulle('⬆ Amélioré !'); } else bulle(r); fiche(id); coffre(id); }

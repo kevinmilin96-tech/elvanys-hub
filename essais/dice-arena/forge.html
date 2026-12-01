@@ -140,7 +140,7 @@ function panRattrapage() {
   if (!m) return null; donneMarques(1, m); return { n, m, plafond:m >= max };
 }
 function panVoir(k, slot) { const p = avSac().pieces.find(x => x.pan === k && x.slot === slot); if (!p) return; const I = fhInfo(qui), C = EQ_CASES.find(c => c.k === slot), lock = C.niv && niveauH(qui) < C.niv, porte = porteurDe(p.id) === qui;
-  _fen(`<h2>${panDe(k).nom}</h2>${fhPiece(p, '')}<div class="fh-bts">${porte ? `<p class="doux">${I.nom} la porte déjà.</p>` : lock ? `<p class="doux">La case ${C.n} de ${I.nom} s’ouvre au niveau ${C.niv}.</p>` : `<button class="fh-bt or" onclick="panEquipe('${p.id}')">Équiper sur ${I.nom}</button>`}<button class="fh-bt" onclick="_fen('')">Fermer</button></div>`); }
+  _fen(`<h2>${panDe(k).nom}</h2>${fhPiece(p, '', qui)}<div class="fh-bts">${porte ? `<p class="doux">${I.nom} la porte déjà.</p>` : lock ? `<p class="doux">La case ${C.n} de ${I.nom} s’ouvre au niveau ${C.niv}.</p>` : `<button class="fh-bt or" onclick="panEquipe('${p.id}')">Équiper sur ${I.nom}</button>`}<button class="fh-bt" onclick="_fen('')">Fermer</button></div>`); }
 function panEquipe(pid) { const r = equipePiece(qui, pid); _fen(''); if (r === 'ok') { fhSon('tour-fusion'); fhBulle('🛡 Pièce équipée'); } else fhBulle(r); dessine(); }
 function panDemande(k, slot) { const P = panDe(k), C = EQ_CASES.find(c => c.k === slot), m = marquesDe(P.p);
   if (!panOuverte(P)) { fhBulle(P.pasEncore ? 'Bientôt : les Runes noires' : `Bats d’abord le Gardien du palier ${Paliers.par(P.p - 1).n}`); return; }

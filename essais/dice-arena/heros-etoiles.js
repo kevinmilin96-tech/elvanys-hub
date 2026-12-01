@@ -119,7 +119,8 @@ const EQ_NIV_MAX = 25;
 // 29/11 (lot 4, partie 1 : décidé section 9 du plan des modes) : LE PLAFOND DU PALIER. Butin, Forgeron, améliorations : jamais au-dessus du +N
 // que permet le palier le plus haut ouvert sur le compte (paliers.js plafondNiv : I +5, II +10, III +15, IV +20, V +25). Les pièces déjà possédées gardent leur +N.
 const eqPlafond = () => (typeof Paliers !== 'undefined' && Paliers.plafondNiv) ? Paliers.plafondNiv() : EQ_NIV_MAX;
-const eqNivMaxC = p => Math.min(eqNivMax(p), Math.max(p.niv || 1, eqPlafond())); // ce qu'on peut atteindre AUJOURD'HUI (jamais moins que le +N déjà là)
+// 01/12 (tout sur la case) : p = une pièce PORTÉE (niv = celui de la case) ; jusqu'où la case peut monter aujourd'hui avec elle
+const eqNivMaxC = p => Math.min(eqNivMax(p), Math.max(p.niv || 1, eqPlafond()));
 const eqPlafondBloque = p => eqPlafond() < eqNivMax(p) && (p.niv || 1) >= eqPlafond(); // bloquée par le palier (et pas par sa rareté)
 function eqPlafondTexte() { if (typeof Paliers === 'undefined') return ''; const k = Paliers.plafondK(), s = Paliers.TABLE[k];
   return `Plafond de ton palier le plus haut (${Paliers.nom(k)}) : +${eqPlafond()}.${s ? ` Ouvre le palier ${s.n} (Puissance ${puissTxt(s.req)}) pour monter jusqu’à +${Paliers.nivMax(s)}.` : ''}`; }
@@ -139,68 +140,88 @@ function eqStats(p) {
   return s;
 }
 const eqTexte = p => Object.entries(eqStats(p)).map(([k, v]) => `${EQ_ST[k][0]} ${k === 'des' ? '+1 dé' : '+' + v + ' ' + EQ_ST[k][1]}`).join(' · ');
-const eqPrixAmelio = p => 12 * p.niv * (1 + p.r);
-const eqPrixVente = p => 8 * (1 + p.r) * p.niv; // 21/11 : 5 → 8 (« on ne gagne pas assez d'or »)
-const eqPoussiereRecyclage = p => 5 * (1 + p.r) * p.niv; // 21/11 : recycler une pièce = de la poussière de rune
+// 01/12 (décision de l'utilisateur, « tout sur la case », comme AFK Journey) : LE PRIX POUR MONTER UNE CASE de +n à +n+1.
+// Il ne dépend que du niveau : c'est l'ancien prix d'amélioration (12 × n × (1 + rareté)) avec la PLUS PETITE rareté qui permet ce niveau
+// (+1 à +5 : commune, +6 à +10 : rare…). Donc jamais plus cher qu'avant.
+const prixCase = n => 12 * n * (1 + Math.floor(n / 5));
+// ce qu'a coûté une case (ou un +N) de +1 jusqu'à +N
+const coutCase = N => { let t = 0; for (let k = 1; k < (N | 0); k++) t += prixCase(k); return t; };
+const eqPrixAmelio = p => prixCase(p.niv || 1); // p = la pièce portée (niv = celui de la case)
+// 01/12 : une pièce n'a plus de +N : son prix de vente et de recyclage ne dépend que de sa rareté
+const eqPrixVente = p => 8 * (1 + p.r); // 21/11 : 5 → 8 (« on ne gagne pas assez d'or »)
+const eqPoussiereRecyclage = p => 5 * (1 + p.r); // 21/11 : recycler une pièce = de la poussière de rune
 function eqNouvelle(slot, r) {
   const C = slot ? EQ_CASES.find(c => c.k === slot) : EQ_CASES[Math.floor(Math.random() * EQ_CASES.length)];
   if (r == null) { const x = Math.random(); r = x < .1 ? 2 : x < .4 ? 1 : 0; }
   return { id:'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot:C.k, nom:C.noms[Math.floor(Math.random() * C.noms.length)], r, niv:1 };
 }
 // gagner de l'or et des pièces (fin de scénario, fouille, boss) ; renvoie les pièces gagnées
-// 29/11 (lot 4) : palier = le palier de la partie (récolte) : la pièce arrive avec un +N de ce palier (paliers.js nivTrouve), jamais au-dessus de son plafond
+// 29/11 (lot 4) : palier = le palier de la partie (récolte). 01/12 : il ne donne plus de +N, il relève la RARETÉ (eqRarePalier)
+// 01/12 (tout sur la case) : les pièces n'ont plus de +N. Un bon palier donne une MEILLEURE RARETÉ (choix à valider) :
+// palier III : au moins rare · IV : au moins épique · V et Runes noires : au moins légendaire. Le niveau, lui, se monte sur la case
+// (et la case reste plafonnée par le palier le plus haut ouvert : eqPlafond, et par la rareté de la pièce portée).
+const eqRarePalier = (r, palier) => { const k = palier && typeof palier === 'object' ? palier.k : palier | 0; return k >= 3 ? Math.max(r | 0, Math.min(3, k - 2)) : r | 0; };
 function avGagne(or, n, meilleure, palier) {
   const s = avSac(), gains = [];
   s.or += or || 0;
   for (let i = 0; i < (n || 0); i++) { const x = Math.random(), p = eqNouvelle(null, meilleure ? (x < .2 ? 2 : x < .6 ? 1 : 0) : null);
-    if (palier && typeof Paliers !== 'undefined') p.niv = Math.min(Paliers.nivMax(palier), Paliers.nivTrouve(palier, eqNivMax(p)));
+    if (palier) p.r = eqRarePalier(p.r, palier);
     s.pieces.push(p); gains.push(p); }
   avSacEcrire(s); return gains;
 }
 // qui porte une pièce ?
 function porteurDe(pid) { const d = lireEtoiles(); return Object.keys(d.heros).find(id => Object.values(d.heros[id].gear || {}).includes(pid)) || null; }
-// 16/11 soir (choix de l'utilisateur, comme AFK Journey) : l'amélioration reste sur la CASE du héros. Changer de pièce ne fait rien perdre :
-// la pièce portée prend le niveau de la case (au plus le maximum de sa rareté) ; 29/11 : une pièce qui quitte la case garde son propre +N.
+// 16/11 soir (choix de l'utilisateur, comme AFK Journey) : l'amélioration reste sur la CASE du héros.
+// 01/12 (décision de l'utilisateur, « tout sur la case ») : les pièces n'ont PLUS de +N propre. Le niveau qui compte d'une pièce portée =
+// le niveau de la CASE, au plus le maximum de sa rareté. p.niv n'est plus lu pour la force (gardé pour la migration, remis à 1).
+// Une case se monte seulement en payant (monteCase) ; équiper, retirer, fusionner, vendre ne la change jamais (plus de faille du 29/11).
 const lvCase = (id, k) => { try { const h = lireEtoiles().heros[id]; return (h && h.lv && h.lv[k]) || 0; } catch (e) { return 0; } };
-const nivPorte = (id, p) => Math.min(eqNivMax(p), Math.max(p.niv, lvCase(id, p.slot)));
+const caseNiv = (id, k) => Math.max(1, lvCase(id, k));
+const nivPorte = (id, p) => Math.min(eqNivMax(p), caseNiv(id, p.slot));
 function equipementDe(id) { const s = avSac(), g = etatH(id).gear, E = {}; EQ_CASES.forEach(c => { const p = g[c.k] ? s.pieces.find(x => x.id === g[c.k]) || null : null; E[c.k] = p ? Object.assign({}, p, { niv:nivPorte(id, p) }) : null; }); return E; }
-// 29/11 (l'utilisateur : une pièce achetée +15, équipée puis retirée, montait la case à +15 sans payer) : LE +N RESTE À LA PIÈCE.
-// La case ne garde que les améliorations PAYÉES pendant qu'elle était plus haute que la pièce ; une pièce qui part garde son propre +N.
-function laisseNiveau(d, s, hid, slot) { /* plus rien ne passe de la pièce à la case */ }
 function equipePiece(id, pid) {
   const s = avSac(), p = s.pieces.find(x => x.id === pid); if (!p) return 'Pièce introuvable.';
   const C = EQ_CASES.find(c => c.k === p.slot); if (C.niv && niveauH(id) < C.niv) return `Cette case s’ouvre au niveau ${C.niv}.`;
-  const d = lireEtoiles(); Object.keys(d.heros).forEach(hid => { const h = d.heros[hid]; if (h.gear) Object.keys(h.gear).forEach(k => { if (h.gear[k] === pid) { laisseNiveau(d, s, hid, k); h.gear[k] = null; } }); });
-  laisseNiveau(d, s, id, p.slot); etatHerosE(d, id).gear[p.slot] = pid; avSacEcrire(s); ecrireEtoiles(d); return 'ok';
+  const d = lireEtoiles(); Object.keys(d.heros).forEach(hid => { const h = d.heros[hid]; if (h.gear) Object.keys(h.gear).forEach(k => { if (h.gear[k] === pid) h.gear[k] = null; }); });
+  etatHerosE(d, id).gear[p.slot] = pid; ecrireEtoiles(d); return 'ok';
 }
-function retirePiece(id, slot) { const d = lireEtoiles(), s = avSac(); laisseNiveau(d, s, id, slot); etatHerosE(d, id).gear[slot] = null; avSacEcrire(s); ecrireEtoiles(d); }
-function amelioPiece(pid) {
-  const s = avSac(), p = s.pieces.find(x => x.id === pid); if (!p) return 'Pièce introuvable.';
-  const qui = porteurDe(pid), n = qui ? nivPorte(qui, p) : p.niv; // portée : c'est la CASE du héros qui monte
-  if (n >= eqNivMax(p)) return 'Niveau maximum pour cette rareté : fusionne-la pour monter plus haut.';
-  if (n >= eqPlafond()) return '🏔 ' + eqPlafondTexte(); /* 29/11 (lot 4) : le plafond du palier */ const c = eqPrixAmelio(Object.assign({}, p, { niv:n })); if (s.or < c) return `Il faut ${c} pièces d’or.`;
-  s.or -= c;
-  // 29/11 : on améliore ce qui fait le +N : la pièce si son +N est le plus haut, sinon la case du héros
-  if (qui && lvCase(qui, p.slot) >= p.niv) { avSacEcrire(s); const d = lireEtoiles(), h = etatHerosE(d, qui); h.lv = h.lv || {}; h.lv[p.slot] = n + 1; ecrireEtoiles(d); }
-  else { p.niv = n + 1; avSacEcrire(s); }
+function retirePiece(id, slot) { const d = lireEtoiles(); etatHerosE(d, id).gear[slot] = null; ecrireEtoiles(d); }
+// pourquoi une case ne peut pas monter ('' = elle peut) ; le prix est prixCase(caseNiv)
+function caseBloque(id, k) {
+  const C = EQ_CASES.find(c => c.k === k); if (!C) return 'Case inconnue.'; if (C.niv && niveauH(id) < C.niv) return `Cette case s’ouvre au niveau ${C.niv}.`;
+  const p = equipementDe(id)[k], n = caseNiv(id, k);
+  if (!p) return 'Pose d’abord une pièce sur cette case : c’est sa rareté qui dit jusqu’où la case peut monter.';
+  if (n >= eqNivMax(p)) return `La case est au maximum d’une pièce ${EQ_RARE[p.r].n} (+${eqNivMax(p)}) : porte une pièce plus rare (la Forge) pour monter plus haut.`;
+  if (n >= eqPlafond()) return '🏔 ' + eqPlafondTexte();
+  return '';
+}
+// MONTER UNE CASE d'un cran (le seul moyen : on paie)
+function monteCase(id, k) {
+  const b = caseBloque(id, k); if (b) return b;
+  const s = avSac(), n = caseNiv(id, k), c = prixCase(n); if (s.or < c) return `Il faut ${c} pièces d’or.`;
+  s.or -= c; avSacEcrire(s); const d = lireEtoiles(), h = etatHerosE(d, id); h.lv = h.lv || {}; h.lv[k] = n + 1; ecrireEtoiles(d);
   return 'ok';
 }
+// (ancien nom, gardé pour aventuriers.js) : améliorer une pièce = monter la case de celui qui la porte
+function amelioPiece(pid) { const qui = porteurDe(pid), p = avSac().pieces.find(x => x.id === pid); if (!p) return 'Pièce introuvable.';
+  return qui ? monteCase(qui, p.slot) : 'Équipe-la d’abord : le niveau se monte sur la case du héros.'; }
 function recyclePiece(pid) {
   const s = avSac(), i = s.pieces.findIndex(x => x.id === pid); if (i < 0) return 0; const p = s.pieces[i];
-  const d = lireEtoiles(), v = eqPoussiereRecyclage(p); Object.keys(d.heros).forEach(hid => { const h = d.heros[hid]; if (h.gear && h.gear[p.slot] === pid) { laisseNiveau(d, s, hid, p.slot); h.gear[p.slot] = null; } });
+  const d = lireEtoiles(), v = eqPoussiereRecyclage(p); Object.keys(d.heros).forEach(hid => { const h = d.heros[hid]; if (h.gear && h.gear[p.slot] === pid) { h.gear[p.slot] = null; } });
   s.pieces.splice(i, 1); d.poussiere = (d.poussiere || 0) + v; avSacEcrire(s); ecrireEtoiles(d); return v;
 }
 function vendPiece(pid) {
   const s = avSac(), i = s.pieces.findIndex(x => x.id === pid); if (i < 0) return; const p = s.pieces[i];
-  const d = lireEtoiles(), v = eqPrixVente(p); Object.keys(d.heros).forEach(hid => { const h = d.heros[hid]; if (h.gear && h.gear[p.slot] === pid) { laisseNiveau(d, s, hid, p.slot); h.gear[p.slot] = null; } }); // vendre une pièce portée : la case garde son niveau
+  const d = lireEtoiles(), v = eqPrixVente(p); Object.keys(d.heros).forEach(hid => { const h = d.heros[hid]; if (h.gear && h.gear[p.slot] === pid) { h.gear[p.slot] = null; } }); // vendre une pièce portée : la case garde son niveau (01/12 : toujours)
   s.or += v; s.pieces.splice(s.pieces.indexOf(p), 1); avSacEcrire(s); ecrireEtoiles(d);
 }
 // la FUSION : 3 pièces de la même case et de la même rareté → 1 pièce de la rareté au-dessus (elle garde le meilleur niveau ; le porteur la garde)
 function groupesFusion() { const G = {}; avSac().pieces.forEach(p => { if (p.r >= EQ_RARE.length - 1) return; const k = p.slot + ':' + p.r; (G[k] = G[k] || []).push(p); }); return Object.values(G).filter(g => g.length >= 3); }
 function fusionnePiece(slot, r) {
-  const s = avSac(), g = s.pieces.filter(p => p.slot === slot && p.r === r).sort((a, b) => b.niv - a.niv).slice(0, 3); if (g.length < 3 || r >= EQ_RARE.length - 1) return null;
+  const s = avSac(), g = s.pieces.filter(p => p.slot === slot && p.r === r).sort((a, b) => !!porteurDe(a.id) - !!porteurDe(b.id)).slice(0, 3); if (g.length < 3 || r >= EQ_RARE.length - 1) return null; // 01/12 : les pièces non portées d'abord (plus de +N à comparer)
   const d = lireEtoiles(), porteur = Object.keys(d.heros).find(id => g.some(p => (d.heros[id].gear || {})[slot] === p.id));
-  const n = { id:'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot, nom:g[0].nom, r:r + 1, niv:Math.min(g[0].niv, 5 * (r + 2)) }; { const pp = g.find(p => p.pan); if (pp) { n.pan = pp.pan; n.nom = pp.nom; } } // 29/11 (lot 4) : la fusion est permise, la pièce reste de sa panoplie if (typeof guildeEvt === 'function') guildeEvt('forge_fusion'); else if (typeof succesCompte === 'function') succesCompte('forge_fusion'); // 27/11 : compte aussi pour la quête de la semaine // 22/11 : succès « Forgeron »
+  const n = { id:'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot, nom:g[0].nom, r:r + 1, niv:1 }; /* 01/12 : plus de +N à garder, il est sur la case */ { const pp = g.find(p => p.pan); if (pp) { n.pan = pp.pan; n.nom = pp.nom; } } // 29/11 (lot 4) : la fusion est permise, la pièce reste de sa panoplie
+  /* 01/12 : cet appel était resté collé derrière un commentaire (jamais lancé) */ if (typeof guildeEvt === 'function') guildeEvt('forge_fusion'); else if (typeof succesCompte === 'function') succesCompte('forge_fusion'); // 27/11 : compte aussi pour la quête de la semaine // 22/11 : succès « Forgeron »
   s.pieces = s.pieces.filter(p => !g.includes(p)); s.pieces.push(n); avSacEcrire(s);
   Object.values(d.heros).forEach(h => { if (h.gear && g.some(p => h.gear[slot] === p.id)) h.gear[slot] = null; });
   // 22/11 (l'utilisateur : « au lieu de l'équiper directement, une validation : voulez-vous l'équiper maintenant ? ») : on garde le niveau de la case,
@@ -229,8 +250,8 @@ function forgeronStock(hid) {
   const R = () => { h = (Math.imul(h, 1103515245) + 12345) >>> 0; return h / 4294967296; };
   const cases = EQ_CASES.map(c => [R(), c]).sort((a, b) => a[0] - b[0]).map(x => x[1]); // 23/11 (testeurs : « deux fois la même bague ») : 3 cases différentes
   return [0, 1, 2].map(i => { const C = cases[i % cases.length], r = Math.min(EQ_RARE.length - 1, i === 2 ? base + (R() < .35 ? 2 : 1) : base + i); // 1re : sa rareté, 2e : celle au-dessus, 3e : au-dessus ou deux au-dessus
-    const niv = Math.max(1, Math.min(5 * (r + 1), eqPlafond(), Math.floor((H.niv || 1) / 5))); // 29/11 (lot 4) : jamais au-dessus du plafond du palier
-    return { id:'f' + j + (hid || '') + i, slot:C.k, nom:C.noms[Math.floor(R() * C.noms.length)], r, niv, prix:FORGE_PRIX[r] + 4 * (niv - 1) * (1 + r) }; });
+    // 01/12 (tout sur la case) : pièces +0 (le niveau est sur la case), donc moins chères : plus de supplément pour le +N
+    return { id:'f' + j + (hid || '') + i, slot:C.k, nom:C.noms[Math.floor(R() * C.noms.length)], r, niv:1, prix:FORGE_PRIX[r] }; });
 }
 function forgeronAchete(i, hid) {
   const s = avSac(), x = forgeronStock(hid)[i]; let deja = {}; try { deja = JSON.parse(localStorage.getItem('guilde-forgeron-achats') || '{}'); } catch (e) {}
@@ -309,9 +330,7 @@ function panStats(id, S) {
 function panNouvelle(k, slot, nivFixe) {
   const P = panDe(k), C = EQ_CASES.find(c => c.k === slot); if (!P || !C) return null;
   const p = { id:'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot, nom:P.noms[slot], r:P.r, niv:1, pan:k };
-  const pal = Math.min(5, P.p);
-  if (nivFixe) p.niv = nivFixe; else if (pal > 1 && typeof Paliers !== 'undefined') p.niv = Math.min(Paliers.nivMax(pal), Paliers.nivTrouve(pal, eqNivMax(p)));
-  p.niv = Math.max(1, Math.min(p.niv, eqNivMax(p), Math.max(1, eqPlafond()))); return p;
+  return p; // 01/12 (tout sur la case) : plus de +N sur la pièce ; sa rareté est celle du palier
 }
 // donner une pièce (slot : une case précise, sinon au hasard parmi les 6) ; déjà possédée : elle se change toute seule en 6 marques
 function panDonne(k, slot) {
@@ -484,18 +503,20 @@ function bilanZero(id) {
   const d = lireEtoiles(), h = etatHerosE(JSON.parse(JSON.stringify(d)), id), s = avSac(); let or = 0, pou = 0, ec = 0;
   for (let n = 1; n < (h.niv || 1); n++) { const c = coutNiveau(n); or += c.or; pou += c.pou; }
   for (let r = 0; r < (h.rang || 0); r++) ec += COUT_NIV[r] || 0;
-  const pieces = EQ_CASES.map(c => { const pid = (h.gear || {})[c.k]; const p = pid && s.pieces.find(x => x.id === pid); return p ? Object.assign({}, p, { niv:Math.min(eqNivMax(p), Math.max(p.niv, ((h.lv || {})[c.k]) || 0)) }) : null; }).filter(Boolean);
+  const pieces = EQ_CASES.map(c => { const pid = (h.gear || {})[c.k]; return pid && s.pieces.find(x => x.id === pid); }).filter(Boolean);
+  // 01/12 (tout sur la case) : les niveaux des cases sont rendus en or (ce qu'ils ont coûté)
+  const cases = EQ_CASES.map(c => ({ k:c.k, n:((h.lv || {})[c.k]) | 0 })).filter(x => x.n > 1), orCases = cases.reduce((t, x) => t + coutCase(x.n), 0);
   const rangsPw = h.pw && h.pw.rangs ? Object.values(h.pw.rangs).reduce((t, v) => t + (v || 0), 0) : 0;
   const a = typeof avTrouve === 'function' ? avTrouve(id) : null, forge = a && a.bonus ? a.bonus.reduce((t, v) => t + v, 0) : 0;
-  return { or, pou, ec, pieces, rangsPw, forge, niv:h.niv || 1, rang:h.rang || 0, rien:!or && !pou && !ec && !pieces.length && !rangsPw && !forge };
+  return { or, pou, ec, pieces, cases, orCases, rangsPw, forge, niv:h.niv || 1, rang:h.rang || 0, rien:!or && !pou && !ec && !pieces.length && !cases.length && !rangsPw && !forge };
 }
 function remetAZero(id) {
   if (!zeroDispo()) return 'Déjà utilisé aujourd’hui : reviens demain.';
   const B = bilanZero(id); if (B.rien) return 'Ce héros est déjà au départ : rien à rendre.';
   const d = lireEtoiles(), h = etatHerosE(d, id), s = avSac();
-  // l'équipement porté : au coffre avec son niveau ; la case oublie ce niveau (sinon la case ET la pièce le garderaient)
-  EQ_CASES.forEach(c => { const pid = h.gear[c.k]; const p = pid && s.pieces.find(x => x.id === pid); if (p) { p.niv = Math.min(eqNivMax(p), Math.max(p.niv, (h.lv || {})[c.k] || 0)); if (h.lv) delete h.lv[c.k]; } h.gear[c.k] = null; });
-  s.or += B.or; d.poussiere = (d.poussiere || 0) + B.pou; d.libres = (d.libres || 0) + B.ec;
+  // l'équipement porté retourne au coffre ; 01/12 : les cases repartent à +1 et leur prix est rendu en or (B.orCases)
+  EQ_CASES.forEach(c => { h.gear[c.k] = null; }); h.lv = {};
+  s.or += B.or + B.orCases; d.poussiere = (d.poussiere || 0) + B.pou; d.libres = (d.libres || 0) + B.ec;
   h.niv = 1; h.rang = 0; h.n = 0;
   if (h.pw) { h.pw.rangs = {}; if (typeof avTrouve === 'function' && avTrouve(id)) { ['groupe', 'solo'].forEach(k => { if (h.pw[k]) delete h.pw[k].passif; }); h.pw.repriseT = 1; } }
   avSacEcrire(s); ecrireEtoiles(d);
@@ -553,3 +574,31 @@ function echFaire(de, vers, hid, fois = 1) {
   const C = echCompte(); C.n[de + '>' + vers] = (C.n[de + '>' + vers] || 0) + fois; try { localStorage.setItem(ECH_CLE, JSON.stringify(C)); } catch (e) {}
   return 'ok';
 }
+
+// =============================================================================================== 01/12 : TOUT SUR LA CASE, LA MIGRATION (une seule fois)
+// Décision de l'utilisateur (comme AFK Journey) : les pièces n'ont plus de +N, tout est sur la CASE du héros. AUCUNE PERTE :
+//   • pièce PORTÉE : sa case monte à son +N si elle était plus bas (case = max(case, +N de la pièce)) ;
+//     si la case ET la pièce avaient toutes deux été montées, la plus petite des deux est rendue en or (sinon elle serait payée deux fois) ;
+//   • pièce du COFFRE (non portée) avec un +N : ce +N est rendu en or, au prix de la case (coutCase), puis la pièce repasse à +1 ;
+//   • toutes les pièces repassent à niv 1 (le champ reste, il ne compte plus).
+// Clé guilde-case-migre (sauvegardée sur le compte comme toutes les clés guilde-) = le bilan, pour la fenêtre du 1er passage (vu:1 une fois lue).
+const CASE_MIG_CLE = 'guilde-case-migre';
+function caseMigreInfo() { try { return JSON.parse(localStorage.getItem(CASE_MIG_CLE) || 'null'); } catch (e) { return null; } }
+function caseMigre() {
+  if (typeof localStorage === 'undefined') return null;
+  try { if (localStorage.getItem(CASE_MIG_CLE)) return null; } catch (e) { return null; }
+  const d = lireEtoiles(), s = avSac(), porte = {}; let or = 0; const cases = [], pieces = [];
+  Object.keys(d.heros || {}).forEach(hid => Object.entries(d.heros[hid].gear || {}).forEach(([k, pid]) => { if (pid) porte[pid] = [hid, k]; }));
+  (s.pieces || []).forEach(p => { const n = Math.min(p.niv | 0, eqNivMax(p)), w = porte[p.id];
+    if (w && d.heros[w[0]]) { const h = d.heros[w[0]]; h.lv = h.lv || {}; const av = h.lv[w[1]] | 0, nv = Math.max(av, n);
+      if (nv > Math.max(1, av)) cases.push({ h:w[0], k:w[1], de:Math.max(1, av), a:nv });
+      if (Math.min(av, n) > 1) { const c = coutCase(Math.min(av, n)); or += c; pieces.push({ nom:p.nom, r:p.r, niv:Math.min(av, n), or:c, porte:1 }); }
+      if (nv > 1) h.lv[w[1]] = nv; }
+    else if (n > 1) { const c = coutCase(n); or += c; pieces.push({ nom:p.nom, r:p.r, niv:n, or:c }); }
+    p.niv = 1; });
+  s.or = (s.or || 0) + or; avSacEcrire(s); ecrireEtoiles(d);
+  const B = { j:new Date().toISOString().slice(0, 10), or, cases, pieces, vu:(cases.length || or) ? 0 : 1 };
+  try { localStorage.setItem(CASE_MIG_CLE, JSON.stringify(B)); } catch (e) {}
+  return B;
+}
+try { caseMigre(); } catch (e) { console.error(e); }

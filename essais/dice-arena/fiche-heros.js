@@ -102,7 +102,7 @@ function ficheHerosHTML(id) {
   const I = fhInfo(id); if (!I) return '<p>Héros introuvable.</p>';
   const H = etatH(id), S = statsHeros(id), R = RANGS[H.rang], E = equipementDe(id), pvTot = I.pvBase + S.pv;
   const slot = c => { const p = E[c.k], lock = c.niv && H.niv < c.niv;
-    return `<button class="fh-slot ${p ? 'fh-r' + p.r : ''} ${lock ? 'lock' : ''}" onclick="${lock ? `fhBulle('Cette case s’ouvre au niveau ${c.niv}')` : `fhCase('${id}','${c.k}')`}">${lock ? `<span class="e">🔒</span><small>niveau ${c.niv}</small>` : p ? `<span class="e">${fhIcoP(p, c, '1.6em')}</span><small>${p.nom}</small><i>+${p.niv}</i>${p.pan ? '<i style="left:4px;right:auto;color:#7dffb0">🛡</i>' : ''}` : `<span class="e vide">${fhIcoCase(c, '1.6em')}</span><small>${c.n}</small>`}</button>`; };
+    return `<button class="fh-slot ${p ? 'fh-r' + p.r : ''} ${lock ? 'lock' : ''}" onclick="${lock ? `fhBulle('Cette case s’ouvre au niveau ${c.niv}')` : `fhCase('${id}','${c.k}')`}">${lock ? `<span class="e">🔒</span><small>niveau ${c.niv}</small>` : p ? `<span class="e">${fhIcoP(p, c, '1.6em')}</span><small>${p.nom}</small><i>+${p.niv}</i>${p.pan ? '<i style="left:4px;right:auto;color:#7dffb0">🛡</i>' : ''}` : `<span class="e vide">${fhIcoCase(c, '1.6em')}</span><small>${c.n}</small>${caseNiv(id, c.k) > 1 ? `<i>+${caseNiv(id, c.k)}</i>` : ''}`}</button>`; };
   const cn = coutNiveau(H.niv), etatN = peutMonterNiveau(id), coutR = COUT_NIV[H.rang];
   const max10 = (() => { let n = H.niv, or = avSac().or, pou = poussiereH(), k = 0; while (k < 10 && n < R.max) { const c = coutNiveau(n); if (or < c.or || pou < c.pou) break; or -= c.or; pou -= c.pou; n++; k++; } return k; })();
   return `<div class="fh-scene" style="--hc:${I.c};--rc:${R.c}">
@@ -162,31 +162,40 @@ function fhConvertit(id) { const n = eclatsEnTrop(id); if (!n) return;
   const p = convertitEclats(id, n); if (p) { fhSon('choisir'); fhBulle(`🔹 +${p} poussière`); FH.apres(); } }
 function fhRang(id) { if (promouvoir(id)) { fhSon('victoire'); fhBulle(`⭐ ${RANGS[niveauHeros(id)].n} !`); FH.apres(); const p = document.getElementById('fh-portrait'); if (p) p.classList.add('fh-monte'); } }
 function fhVerse(id) { const h = etatH(id), d = lireEtoiles(), n = Math.min(d.libres, Math.max(1, COUT_NIV[h.rang] - h.e)); if (verseLibres(id, n)) { fhSon('magie'); fhBulle(`💠 ${n} éclats versés`); FH.apres(); } }
-function fhPiece(p, actions) { const C = EQ_CASES.find(c => c.k === p.slot), por = porteurDe(p.id), I = por ? fhInfo(por) : null;
-  const pn = p.pan ? (por ? (panCompte(por)[p.pan] || 0) : 0) : 0;
-  return `<div class="fh-piece fh-r${p.r}"><span class="e">${fhIcoP(p, C)}</span><div><b style="color:${EQ_RARE[p.r].c}">${p.nom} <small style="display:inline">+${p.niv}/${eqNivMax(p)}</small></b><small>${C.n} ${EQ_RARE[p.r].n} · ${eqTexte(p)}</small>${p.pan ? fhPanLigne(p.pan, pn, por) : ''}${I ? `<small><span style="display:inline-block;margin-top:3px;padding:1px 8px;border-radius:9px;background:#1f4d2e;color:#7dffb0;font-weight:bold">✅ Équipé par ${I.nom}</span></small>` : ''}</div><div class="act">${actions}</div></div>`; }
+// 01/12 (tout sur la case) : une pièce n'a plus de +N. Portée : on montre le niveau de la case du porteur (+N/max de sa rareté) ;
+// hid (facultatif) : le héros dont on ouvre la fiche, la pièce est montrée comme elle serait sur SA case ; sinon « jusqu'à +max ».
+function fhPiece(p, actions, hid) { const C = EQ_CASES.find(c => c.k === p.slot), por = porteurDe(p.id), I = por ? fhInfo(por) : null;
+  const pn = p.pan ? (por ? (panCompte(por)[p.pan] || 0) : 0) : 0, chez = por || hid, q = chez ? Object.assign({}, p, { niv:nivPorte(chez, p) }) : Object.assign({}, p, { niv:1 });
+  const lv = chez ? `+${q.niv}/${eqNivMax(p)}` : `jusqu’à +${eqNivMax(p)}`;
+  return `<div class="fh-piece fh-r${p.r}"><span class="e">${fhIcoP(p, C)}</span><div><b style="color:${EQ_RARE[p.r].c}">${p.nom} <small style="display:inline">${lv}</small></b><small>${C.n} ${EQ_RARE[p.r].n} · ${eqTexte(q)}${!por && hid ? ` <i style="color:#a9a3cc">(sur la case de ${fhInfo(hid).nom})</i>` : ''}</small>${p.pan ? fhPanLigne(p.pan, pn, por) : ''}${I ? `<small><span style="display:inline-block;margin-top:3px;padding:1px 8px;border-radius:9px;background:#1f4d2e;color:#7dffb0;font-weight:bold">✅ Équipé par ${I.nom}</span></small>` : ''}</div><div class="act">${actions}</div></div>`; }
 function fhCase(id, k) {
-  const E = equipementDe(id), p = E[k], C = EQ_CASES.find(c => c.k === k), autres = avSac().pieces.filter(x => x.slot === k && x.id !== (p && p.id)).sort((a, b) => b.r - a.r || b.niv - a.niv);
+  const E = equipementDe(id), p = E[k], C = EQ_CASES.find(c => c.k === k), autres = avSac().pieces.filter(x => x.slot === k && x.id !== (p && p.id)).sort((a, b) => b.r - a.r);
   fhFen(`<h2>${C.e} ${C.n}</h2>
-    ${p ? `<p class="doux">Porté (l’amélioration reste sur la case : changer de pièce ne fait rien perdre) :</p>${fhPiece(p, `${p.niv < eqNivMaxC(p) ? `<button onclick="fhAmelio('${id}','${k}','${p.id}')">⬆ ${eqPrixAmelio(p)} 🪙</button>` : eqPlafondBloque(p) ? `<button class="fh-plaf" onclick="fhBulle(eqPlafondTexte())">🏔 plafond +${eqPlafond()}</button>` : '<small>max : fusionne</small>'}<button onclick="fhRetire('${id}','${k}')">Retirer</button>`)}
-      ${eqPlafondBloque(p) ? `<p class="doux">🏔 ${eqPlafondTexte()}</p>` : ''}${p.niv < eqNivMaxC(p) ? `<p class="doux">Au niveau ${p.niv + 1} : ${eqTexte(Object.assign({}, p, { niv:p.niv + 1 }))}</p>` : ''}` : '<p class="doux">Rien dans cette case.</p>'}
+    ${fhCaseBloc(id, k)}
+    ${p ? `<p class="doux">Porté :</p>${fhPiece(p, `<button onclick="fhRetire('${id}','${k}')">Retirer</button>`)}` : '<p class="doux">Rien dans cette case.</p>'}
     ${fhForgeCase(id, k)}
     <p class="doux" style="margin-top:10px">Dans le coffre :</p>
-    ${autres.length ? autres.map(x => fhPiece(x, `<button onclick="fhEquipe('${id}','${x.id}')">Équiper</button>`) + fhNoteCase(id, x, p)).join('') : '<p class="doux">Aucune pièce de ce genre. Elles tombent des boss, des élites et des meubles des Chroniques ; le forgeron en vend.</p>'}
+    ${autres.length ? autres.map(x => fhPiece(x, `<button onclick="fhEquipe('${id}','${x.id}')">Équiper</button>`, id) + fhNoteCase(id, x, p)).join('') : '<p class="doux">Aucune pièce de ce genre. Elles tombent des boss, des élites et des meubles des Chroniques ; le forgeron en vend.</p>'}
     <button class="fh-bt or" style="width:100%;margin-top:10px" onclick="fhFen('')">Fermer</button>`);
 }
-// 24/11 (choix de l'utilisateur) : des messages pour le « +N » : la CASE garde son niveau, la pièce posée le prend (jusqu'au maximum de sa rareté)
-function fhNoteCase(id, x, porte) { const n = nivPorte(id, x), l = [];
+// 01/12 (décision de l'utilisateur, « tout sur la case », comme AFK Journey) : LE NIVEAU DE LA CASE, et le bouton pour la monter (le seul moyen : payer)
+function fhCaseBloc(id, k) {
+  const n = caseNiv(id, k), p = equipementDe(id)[k], b = caseBloque(id, k), c = prixCase(n), or = avSac().or;
+  const compte = p ? `Niveau qui compte : <b style="color:#7dffb0">+${p.niv}</b>${p.niv < n ? ` (sa rareté ${EQ_RARE[p.r].n} s’arrête à +${eqNivMax(p)})` : ''}` : 'Pose une pièce : elle prendra ce niveau (jusqu’au maximum de sa rareté).';
+  return `<div class="fh-bloc fh-casebloc"><h4>📈 La case ${EQ_CASES.find(x => x.k === k).n} : +${n}</h4>
+    <p class="doux" style="margin:2px 0 6px">L’amélioration est sur la <b>case</b> : la pièce que tu poses prend ce niveau. Changer de pièce ne fait rien perdre. ${compte}.</p>
+    ${b ? `<p class="doux" style="color:#ffb36a;margin:4px 0">${b}</p>` : `<button class="fh-bt or" style="width:100%" ${or < c ? 'disabled' : ''} onclick="fhMonteCase('${id}','${k}')">⬆ Monter la case à +${n + 1} · ${c} 🪙</button>
+      <p class="doux" style="margin:4px 0 0;font-size:.85em">À +${n + 1} : ${eqTexte(Object.assign({}, p, { niv:n + 1 }))}${or < c ? ` · il te manque ${c - or} 🪙` : ''}</p>`}</div>`;
+}
+function fhMonteCase(id, k) { const r = monteCase(id, k); if (r === 'ok') { fhSon('tour-fusion'); fhBulle(`⬆ Case à +${caseNiv(id, k)} !`); FH.apres(); fhCase(id, k); } else fhBulle(r); }
+// 24/11 puis 01/12 : sous chaque pièce du coffre, ce qu'elle donnerait ICI (la case donne le niveau, la rareté dit jusqu'où)
+function fhNoteCase(id, x, porte) { const n = nivPorte(id, x), L = caseNiv(id, x.slot), l = [];
   if (porte && x.nom === porte.nom && x.r === porte.r) l.push('🟰 Identique à celle portée');
-  const plaf = lvCase(id, x.slot) > n ? ` ; la case est à +${lvCase(id, x.slot)}, mais sa rareté s’arrête à +${n} : fusionne pour aller plus haut` : '';
-  if (n > x.niv) l.push(`ici, elle passerait <b>+${n}</b> (ta case est à +${lvCase(id, x.slot)}${plaf})`);
-  else if (x.niv > lvCase(id, x.slot) && lvCase(id, x.slot) > 0) l.push(`son <b>+${x.niv}</b> reste à la pièce : ta case reste à +${lvCase(id, x.slot)}`);
-  else if (plaf) l.push(`ici, elle reste à <b>+${n}</b>${plaf}`);
-  return l.length ? `<p class="doux" style="margin:-4px 0 8px 10px;font-size:.85em">↳ ${l.join(' · ')}</p>` : ''; }
-function fhEquipe(id, pid) { const x = avSac().pieces.find(q => q.id === pid), avant = x ? x.niv : 0, r = equipePiece(id, pid);
-  if (r === 'ok') { fhSon('tour-fusion'); const n = x ? nivPorte(id, Object.assign({}, x, { niv:avant })) : 0; fhBulle(n > avant ? `Équipé ! Ta case lui donne +${n}` : 'Équipé !'); fhFen(''); FH.apres(); } else fhBulle(r); }
-function fhRetire(id, k) { const p = equipementDe(id)[k]; retirePiece(id, k); fhFen(''); FH.apres(); if (p) fhBulle(`Retirée. ${p.nom} retourne au coffre avec son propre +N ; ta case reste à +${lvCase(id, k)}.`); }
-function fhAmelio(id, k, pid) { const r = amelioPiece(pid); if (r === 'ok') { fhSon('tour-fusion'); fhBulle('⬆ Amélioré !'); FH.apres(); if (k) fhCase(id, k); else fhCoffre(id); } else fhBulle(r); }
+  l.push(L > n ? `ici, elle serait à <b>+${n}</b> : ta case est à +${L}, mais sa rareté s’arrête à +${n}` : `ici, elle serait à <b>+${n}</b> (ta case)`);
+  return `<p class="doux" style="margin:-4px 0 8px 10px;font-size:.85em">↳ ${l.join(' · ')}</p>`; }
+function fhEquipe(id, pid) { const x = avSac().pieces.find(q => q.id === pid), r = equipePiece(id, pid);
+  if (r === 'ok') { fhSon('tour-fusion'); fhBulle(x ? `Équipé ! Ta case lui donne +${nivPorte(id, x)}` : 'Équipé !'); fhFen(''); FH.apres(); } else fhBulle(r); }
+function fhRetire(id, k) { const p = equipementDe(id)[k]; retirePiece(id, k); fhFen(''); FH.apres(); if (p) fhBulle(`Retirée : ${p.nom} retourne au coffre. Ta case reste à +${caseNiv(id, k)} pour la prochaine pièce.`); }
 // 21/11 (l'utilisateur : « un bouton vendre tout par rareté, blanc, bleu… comme dans beaucoup de jeux ») : on vend (or) ou on recycle (poussière)
 // d'un coup toutes les pièces NON PORTÉES d'une rareté ; confirmation avec le total
 function fhVenteLot(id) {
@@ -202,12 +211,12 @@ function fhLot(id, r, quoi) {
 }
 function fhCoffre(id) {
   const s = avSac(), G = groupesFusion();
-  fhFen(`<h2>🎒 Le coffre des héros</h2>${fhRess()}<p class="doux">Un seul coffre pour tous tes héros. Améliore avec l’or ; pour monter de rareté, passe par <b>la Forge</b> : <b>3 pièces de la même case et de la même rareté = 1 pièce de la rareté au-dessus</b>.</p>
+  fhFen(`<h2>🎒 Le coffre des héros</h2>${fhRess()}<p class="doux">Un seul coffre pour tous tes héros. Le niveau se monte sur les <b>cases</b> du héros (touche une case dans sa fiche) ; pour monter de rareté, passe par <b>la Forge</b> : <b>3 pièces de la même case et de la même rareté = 1 pièce de la rareté au-dessus</b>.</p>
     <button class="fh-bt${G.length ? ' fh-pret' : ''}" style="width:100%;margin:6px 0" onclick="fhForge('${id}')">🔥 La Forge${G.length ? ` · ${G.length} fusion${G.length > 1 ? 's' : ''} possible${G.length > 1 ? 's' : ''}` : ''}</button>
     ${fhVenteLot(id)}
-    ${s.pieces.filter(p => !porteurDe(p.id)).sort((x, y) => y.r - x.r || y.niv - x.niv).map(p => fhPiece(p, `<button onclick="fhEquipe('${id}','${p.id}')">Équiper</button>${p.niv < eqNivMaxC(p) ? `<button onclick="fhAmelio('${id}',null,'${p.id}')">⬆ ${eqPrixAmelio(p)} 🪙</button>` : eqPlafondBloque(p) ? `<button class="fh-plaf" onclick="fhBulle(eqPlafondTexte())">🏔 plafond +${eqPlafond()}</button>` : ''}<button onclick="if(confirm('Revendre pour ${eqPrixVente(p)} pièces ?')){vendPiece('${p.id}');fhCoffre('${id}');FH.apres()}">Vendre ${eqPrixVente(p)} 🪙</button><button onclick="if(confirm('Recycler en ${eqPoussiereRecyclage(p)} poussière de rune ?')){recyclePiece('${p.id}');fhCoffre('${id}');FH.apres()}">Recycler ${eqPoussiereRecyclage(p)} 🔹</button>`)).join('') || '<p class="doux">Le coffre est vide.</p>'}
-    ${(() => { const P = s.pieces.filter(p => porteurDe(p.id)).sort((x, y) => y.r - x.r || y.niv - x.niv); // 17/11 (l'utilisateur : « un équipement porté devrait sortir du coffre ou dire équipé par ») : les pièces portées à part, en bas
-      return P.length ? `<div class="fh-bloc"><h4>✅ Déjà équipées</h4>${P.map(p => fhPiece(p, p.niv < eqNivMaxC(p) ? `<button onclick="fhAmelio('${id}',null,'${p.id}')">⬆ ${eqPrixAmelio(p)} 🪙</button>` : eqPlafondBloque(p) ? `<button class="fh-plaf" onclick="fhBulle(eqPlafondTexte())">🏔 plafond +${eqPlafond()}</button>` : '<small>max : fusionne</small>')).join('')}</div>` : ''; })()}
+    ${s.pieces.filter(p => !porteurDe(p.id)).sort((x, y) => y.r - x.r).map(p => fhPiece(p, `<button onclick="fhEquipe('${id}','${p.id}')">Équiper</button><button onclick="if(confirm('Revendre pour ${eqPrixVente(p)} pièces ?')){vendPiece('${p.id}');fhCoffre('${id}');FH.apres()}">Vendre ${eqPrixVente(p)} 🪙</button><button onclick="if(confirm('Recycler en ${eqPoussiereRecyclage(p)} poussière de rune ?')){recyclePiece('${p.id}');fhCoffre('${id}');FH.apres()}">Recycler ${eqPoussiereRecyclage(p)} 🔹</button>`, id)).join('') || '<p class="doux">Le coffre est vide.</p>'}
+    ${(() => { const P = s.pieces.filter(p => porteurDe(p.id)).sort((x, y) => y.r - x.r); // 17/11 (l'utilisateur : « un équipement porté devrait sortir du coffre ou dire équipé par ») : les pièces portées à part, en bas
+      return P.length ? `<div class="fh-bloc"><h4>✅ Déjà équipées</h4>${P.map(p => fhPiece(p, '')).join('')}<p class="doux" style="font-size:.85em">Pour monter leur niveau : la fiche du héros qui les porte, touche la case.</p></div>` : ''; })()}
     <button class="fh-bt or" style="width:100%;margin-top:10px" onclick="fhFen('')">Fermer</button>`);
 }
 function fhFusion(id, slot, r) { const n = fusionnePiece(slot, r); if (n) { fhSon('victoire'); fhBulle(`⚒ ${n.nom} ${EQ_RARE[n.r].n} !`); FH.apres(); fhCoffre(id); } }
@@ -216,7 +225,7 @@ function fhFusion(id, slot, r) { const n = fusionnePiece(slot, r); if (n) { fhSo
 // On touche un groupe : ses 3 meilleures pièces vont sur l'enclume, l'aperçu montre le résultat, « 🔥 Forger » confirme (règle : montrer avant d'agir).
 const FORGE = { sel:null };
 const fhGroupes = () => { const G = {}; avSac().pieces.forEach(p => { if (p.r >= EQ_RARE.length - 1 || !EQ_CASES.some(c => c.k === p.slot)) return; const k = p.slot + ':' + p.r; (G[k] = G[k] || []).push(p); });
-  return Object.values(G).map(g => g.sort((a, b) => b.niv - a.niv)).sort((a, b) => (b.length >= 3) - (a.length >= 3) || b[0].r - a[0].r || b.length - a.length); };
+  return Object.values(G).map(g => g.sort((a, b) => !!porteurDe(a.id) - !!porteurDe(b.id))).sort((a, b) => (b.length >= 3) - (a.length >= 3) || b[0].r - a[0].r || b.length - a.length); };
 function fhForgeCase(id, k) { const C = EQ_CASES.find(c => c.k === k), G = fhGroupes().filter(g => g[0].slot === k);
   if (!G.length) return '';
   return `<div class="fh-bloc"><h4>🔥 La fusion</h4>${G.map(g => { const n = Math.min(3, g.length), R = EQ_RARE[g[0].r], R2 = EQ_RARE[g[0].r + 1];
@@ -224,11 +233,11 @@ function fhForgeCase(id, k) { const C = EQ_CASES.find(c => c.k === k), G = fhGro
 function fhForge(id) {
   const G = fhGroupes(), prets = G.filter(g => g.length >= 3); let sel = prets.find(g => g[0].slot + ':' + g[0].r === FORGE.sel) || null;
   const pose = sel ? sel.slice(0, 3) : [];
-  const caseE = p => { const C = EQ_CASES.find(c => c.k === p.slot); return `<div class="fg-place fh-r${p.r}"><span>${C.e}</span><small style="color:${EQ_RARE[p.r].c}">${p.nom}</small><small>+${p.niv}</small></div>`; };
+  const caseE = p => { const C = EQ_CASES.find(c => c.k === p.slot); return `<div class="fg-place fh-r${p.r}"><span>${C.e}</span><small style="color:${EQ_RARE[p.r].c}">${p.nom}</small><small>${EQ_RARE[p.r].n}</small></div>`; };
   let apercu = '';
-  if (sel) { const C = EQ_CASES.find(c => c.k === sel[0].slot), r2 = sel[0].r + 1, n = { slot:sel[0].slot, nom:sel[0].nom, r:r2, niv:Math.min(sel[0].niv, 5 * (sel[0].r + 2)) }, por = pose.map(p => porteurDe(p.id)).find(Boolean);
-    apercu = `<div class="fg-fleche">⬇</div><div class="fh-piece fh-r${r2} fg-result"><span class="e">${fhIcoCase(C)}</span><div><b style="color:${EQ_RARE[r2].c}">${n.nom} <small style="display:inline">+${n.niv}/${eqNivMax(n)}</small></b><small>${C.n} ${EQ_RARE[r2].n} · ${eqTexte(n)}</small>${por ? `<small>Reste équipée par ${fhInfo(por).nom}.</small>` : ''}</div></div>
-      <p class="doux" style="text-align:center">Les 3 pièces de l’enclume disparaissent pour donner celle-ci. On garde le meilleur niveau.</p>
+  if (sel) { const C = EQ_CASES.find(c => c.k === sel[0].slot), r2 = sel[0].r + 1, n = { slot:sel[0].slot, nom:sel[0].nom, r:r2, niv:1 }, por = pose.map(p => porteurDe(p.id)).find(Boolean);
+    apercu = `<div class="fg-fleche">⬇</div><div class="fh-piece fh-r${r2} fg-result"><span class="e">${fhIcoCase(C)}</span><div><b style="color:${EQ_RARE[r2].c}">${n.nom} <small style="display:inline">jusqu’à +${eqNivMax(n)}</small></b><small>${C.n} ${EQ_RARE[r2].n} · ${eqTexte(Object.assign({}, n, { niv:nivPorte(id, n) }))} <i style="color:#a9a3cc">(sur la case de ${fhInfo(id).nom})</i></small>${por ? `<small>Reste équipée par ${fhInfo(por).nom}.</small>` : ''}</div></div>
+      <p class="doux" style="text-align:center">Les 3 pièces de l’enclume disparaissent pour donner celle-ci. Rien n’est perdu : le niveau est sur la case du héros, et une pièce plus rare laisse la case monter plus haut.</p>
       <button class="fh-bt or" style="width:100%" onclick="fhForger('${id}')">🔥 Forger</button>`; }
   fhFen(`<h2>🔥 La fusion</h2><div style="text-align:center"><img src="ui/heros/pnj-forgeron.webp?v=1" alt="" style="width:22%;max-width:90px;border-radius:50%;border:2px solid #f3c96b;box-shadow:0 0 12px #f3a04a88" onerror="this.remove()"></div>
     <p class="doux" style="text-align:center">« Trois pièces de la même sorte et de la même couleur sur l’enclume, et j’en tire une meilleure. »<br><b>Commune → rare → épique → légendaire → mythique.</b></p>
@@ -245,7 +254,7 @@ function fhForger(id) {
   fhSon('tour-fusion');
   setTimeout(() => { const n = fusionnePiece(slot, +r); FORGE.sel = null; if (!n) { fhBulle('Impossible : il faut 3 pièces pareilles'); fhForge(id); return; }
     fhSon('victoire'); FH.apres(); const C = EQ_CASES.find(c => c.k === n.slot);
-    fhFen(`<h2>🔥 Forgé !</h2><div class="fg-eclat">${C.e}</div>${fhPiece(n, '')}<p class="doux" style="text-align:center">Nouvelle pièce <b style="color:${EQ_RARE[n.r].c}">${EQ_RARE[n.r].n}</b>, rangée dans le coffre.</p>
+    fhFen(`<h2>🔥 Forgé !</h2><div class="fg-eclat">${C.e}</div>${fhPiece(n, '', id)}<p class="doux" style="text-align:center">Nouvelle pièce <b style="color:${EQ_RARE[n.r].c}">${EQ_RARE[n.r].n}</b>, rangée dans le coffre.</p>
       ${(q => q && fhInfo(q) ? `<div style="margin:8px 0;padding:10px;border-radius:12px;border:1px solid #f3c96b88;background:#2a2412;text-align:center"><p style="margin:0 0 8px">${fhInfo(q).nom} portait une des pièces fondues : sa case ${C.n} est vide.<br><b>Veux-tu l’équiper maintenant ?</b></p><div style="display:flex;gap:8px"><button class="fh-bt or" style="flex:1" onclick="fhEquipeForge('${q}','${n.id}','${id}')">✅ Oui, sur ${fhInfo(q).nom}</button><button class="fh-bt" style="flex:1" onclick="fhForge('${id}')">Plus tard</button></div></div>`
         : `<div style="display:flex;gap:8px;margin-bottom:8px"><button class="fh-bt or" style="flex:1" onclick="fhEquipeForge('${id}','${n.id}','${id}')">✅ L’équiper sur ${fhInfo(id).nom}</button></div>`)(n.porteur)}
       <div style="display:flex;gap:8px"><button class="fh-bt" style="flex:1" onclick="fhForge('${id}')">🔥 Encore</button><button class="fh-bt" style="flex:1" onclick="fhFen('')">Fermer</button></div>`); }, 900);
@@ -255,7 +264,8 @@ function fhEquipeForge(h, pid, id) { const r = equipePiece(h, pid); if (r === 'o
 function fhForgeron(id) {
   const s = avSac(); let deja = {}; try { deja = JSON.parse(localStorage.getItem('guilde-forgeron-achats') || '{}'); } catch (e) {}
   fhFen(`<h2>⚒ Le forgeron</h2><div style="text-align:center"><img src="ui/heros/pnj-forgeron.webp?v=1" alt="" style="width:30%;max-width:130px;border-radius:50%;border:2px solid #f3c96b;box-shadow:0 0 12px #f3a04a88" onerror="this.remove()"></div><p class="doux" style="text-align:center">« Trois pièces aujourd’hui, pas une de plus. Demain, autre chose. » · 🪙 ${s.or}</p>
-    ${(() => { try { localStorage.setItem('guilde-forgeron-vu', new Date().toISOString().slice(0, 10)); } catch (e) {} return ''; })()}${forgeronStock(id).map((x, i) => deja[x.id] ? fhPiece(x, '<small>vendu</small>') : `<div onclick="fhCompare('${id}',${i})" style="cursor:pointer">${fhPiece(x, `<button>${x.prix} 🪙</button>`)}${fhStockTxt(x)}</div>`).join('')}
+    ${(() => { try { localStorage.setItem('guilde-forgeron-vu', new Date().toISOString().slice(0, 10)); } catch (e) {} return ''; })()}${forgeronStock(id).map((x, i) => deja[x.id] ? fhPiece(x, '<small>vendu</small>', id) : `<div onclick="fhCompare('${id}',${i})" style="cursor:pointer">${fhPiece(x, `<button>${x.prix} 🪙</button>`, id)}${fhStockTxt(x)}</div>`).join('')}
+    <p class="doux" style="text-align:center;margin:6px 0 0">Ses pièces arrivent sans niveau : chez toi, elles prennent celui de ta case.</p>
     <p class="doux" style="text-align:center;margin:6px 0 0">Touche une pièce pour la comparer à celle que porte ${fhInfo(id).nom}.</p>
     ${typeof forgeronRenouvelle === 'function' ? (forgeRenouvPossible() ? `<button class="fh-bt" style="width:100%;margin-top:10px" onclick="fhRenouvDemande('${id}')">🔄 Renouveler la boutique · ${FORGE_RENOUV_PRIX} 🪙 <small>(une fois par semaine)</small></button>` : '<p class="doux" style="text-align:center;margin:8px 0 0">🔄 Boutique déjà renouvelée cette semaine : de nouveau possible lundi.</p>') : ''}
     <button class="fh-bt or" style="width:100%;margin-top:10px" onclick="fhFen('')">Fermer</button>`);
@@ -281,10 +291,10 @@ function fhCompare(id, i) {
     return `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #2e2a55"><span>${EQ_ST[k][0]} ${nom}</span><span>${a[k] || 0} → <b>${b[k] || 0}</b> <b style="color:${d > 0 ? '#7dffb0' : d < 0 ? '#ff8a7a' : '#c9c1ea'}">${d > 0 ? '+' + d : d < 0 ? d : '='}</b></span></div>`; }).join('');
   const mieux = cles.reduce((t, k) => t + Math.sign((b[k] || 0) - (a[k] || 0)), 0);
   const verdict = !cur ? `✨ ${fhInfo(id).nom} n’a rien sur la case ${C.n} : tout est gagné.` : mieux > 0 ? '👍 Meilleure que ta pièce actuelle.' : mieux < 0 ? '👎 Moins bonne que ta pièce actuelle.' : '⚖️ Ni mieux ni moins bien : à toi de voir.';
-  const noteN = x.niv > lvCase(id, x.slot) ? `<p class="doux" style="text-align:center;font-size:.88em">Son <b>+${x.niv}</b> reste à la pièce : ta case reste à +${lvCase(id, x.slot)} pour tes autres pièces.</p>` : '';
+  const noteN = `<p class="doux" style="text-align:center;font-size:.88em">Sur ta case ${C.n} (+${caseNiv(id, x.slot)}), elle serait à <b>+${xp.niv}</b>${caseNiv(id, x.slot) > xp.niv ? ` : sa rareté s’arrête là` : ''}.</p>`;
   fhFen(`<h2>⚒ Comparer</h2><p class="doux" style="text-align:center;margin:0 0 6px">${C.e} ${C.n} de ${fhInfo(id).nom}</p>
     <p class="doux" style="margin:4px 0">Porté aujourd’hui :</p>${cur ? fhPiece(cur, '') : '<p class="doux" style="text-align:center">— rien —</p>'}
-    <p class="doux" style="margin:8px 0 4px">Chez le forgeron :</p>${fhPiece(x, '')}${fhStockTxt(x)}
+    <p class="doux" style="margin:8px 0 4px">Chez le forgeron :</p>${fhPiece(x, '', id)}${fhStockTxt(x)}
     <div style="margin:10px 0;padding:8px 12px;border-radius:12px;background:#14122a">${lignes}<p style="margin:8px 0 0;text-align:center"><b>${verdict}</b></p>${noteN}</div>
     <div style="display:flex;gap:8px"><button class="fh-bt" style="flex:1" onclick="fhForgeron('${id}')">‹ Retour</button><button class="fh-bt or" style="flex:2" ${s.or < x.prix ? 'disabled style="flex:2;opacity:.4"' : ''} onclick="fhAchete('${id}',${i})">Acheter · ${x.prix} 🪙</button></div>
     ${s.or < x.prix ? '<p class="doux" style="text-align:center">Pas assez d’or.</p>' : ''}<p class="doux" style="text-align:center;margin-top:6px">L’achat va dans le coffre ; on l’équipe ensuite dans la fiche du héros.</p>`);
@@ -342,7 +352,8 @@ function fhZero(id) {
   const B = bilanZero(id), I = fhInfo(id); if (B.rien) return fhBulle('Ce héros est déjà au départ : rien à rendre');
   fhFen(`<h2>🔄 Remettre ${I.nom} à zéro ?</h2><p>${I.nom} repart <b>niveau 1, rang Commun</b> (aujourd’hui : niveau ${B.niv}, ${RANGS[B.rang].n}). Tu récupères <b>tout</b> :</p>
     <ul class="fh-bonus"><li class="on">🪙 <b>${B.or}</b> pièces d’or et 🔹 <b>${B.pou}</b> poussière de rune (les niveaux)</li><li class="on">💠 <b>${B.ec}</b> éclats de Guilde, à verser sur qui tu veux (les rangs)</li>
-    <li class="on">🎒 ${B.pieces.length ? `<b>${B.pieces.length}</b> pièce${B.pieces.length > 1 ? 's' : ''} au coffre, avec leur niveau : ${B.pieces.map(p => `${p.nom} +${p.niv}`).join(', ')}` : 'aucune pièce portée'}</li>
+    <li class="on">🎒 ${B.pieces.length ? `<b>${B.pieces.length}</b> pièce${B.pieces.length > 1 ? 's' : ''} au coffre : ${B.pieces.map(p => p.nom).join(', ')}` : 'aucune pièce portée'}</li>
+    ${B.cases.length ? `<li class="on">📈 🪙 <b>${B.orCases}</b> pièces d’or pour ses cases montées (${B.cases.map(c => `${EQ_CASES.find(x => x.k === c.k).n} +${c.n}`).join(', ')}) : elles repartent à +1</li>` : ''}
     <li class="on">🃏 les points de pouvoirs (${B.rangsPw} rang${B.rangsPw > 1 ? 's' : ''} effacé${B.rangsPw > 1 ? 's' : ''}) ${I.av ? `et ⚒ les ${B.forge} point${B.forge > 1 ? 's' : ''} de forge du dé ; son Passif (talents) repasse à choisir` : ''}</li></ul>
     ${typeof parOuvert === 'function' && parOuvert() ? `<p class="doux">✦ <b>La Constellation</b> ne bouge pas : ses étoiles restent placées. Mais ${I.nom} n’y verse plus ses points en trop (${parEnTrop(id)} aujourd’hui) tant qu’il n’est pas remonté avec ses 4 pouvoirs au rang 10 ; s’il en manque, aucune nouvelle étoile ne se pose en attendant.</p>` : ''}
     <p class="doux">Restent comme avant : ses <b>reliques</b>, ses éclats pas encore dépensés, tes trophées et l’XP du rang de la Guilde${I.av ? ` ; son nom, son apparence et son histoire` : ''}.</p>
@@ -367,3 +378,19 @@ function fhApparence(id) {
 }
 // 28/11 : le choix fait dans la fiche du héros devient aussi le portrait du profil (un seul choix, pas deux)
 function fhProfilSuit(id) { try { const K = 'guilde-profil', p = JSON.parse(localStorage.getItem(K) || '{}'); p.portrait = 'av:' + id; localStorage.setItem(K, JSON.stringify(p)); } catch (e) {} }
+
+// ----------------------------------------------------------------------------------------------- 01/12 : LA FENÊTRE DU CHANGEMENT « TOUT SUR LA CASE » (une seule fois)
+// La migration est faite par heros-etoiles.js (caseMigre) ; ici on l'explique au 1er passage dans Mes héros ou à la Forge.
+function fhCaseMigreFen() {
+  if (typeof caseMigreInfo !== 'function') return; const B = caseMigreInfo(); if (!B || B.vu) return;
+  const nomH = h => { try { return fhInfo(h).nom; } catch (e) { return h; } }, nomC = k => (EQ_CASES.find(c => c.k === k) || { n:k }).n;
+  const coffre = B.pieces.filter(p => !p.porte), doubles = B.pieces.filter(p => p.porte);
+  fhFen(`<h2>📈 Nouveau : tout est sur la case</h2>
+    <p>Comme dans AFK Journey, <b>l’amélioration est maintenant sur la case</b> de ton héros, plus sur la pièce. La pièce que tu poses prend le niveau de la case (jusqu’au maximum de sa rareté). Changer de pièce ne fait plus rien perdre, et le forgeron vend ses pièces <b>moins cher</b>.</p>
+    ${B.cases.length ? `<div class="fh-bloc"><h4>📈 Tes cases sont montées</h4><ul class="fh-bonus">${B.cases.map(c => `<li class="on">✅ ${nomH(c.h)} · ${nomC(c.k)} : +${c.de} → <b>+${c.a}</b></li>`).join('')}</ul></div>` : ''}
+    ${B.or ? `<div class="fh-bloc"><h4>🪙 Tu récupères ${puissTxt(B.or)} pièces d’or</h4><p class="doux" style="margin:0 0 4px">Ce qu’avaient coûté les améliorations qui ne servent plus :</p><ul class="fh-bonus">${coffre.map(p => `<li class="on">🎒 ${p.nom} ${EQ_RARE[p.r].n} +${p.niv} (dans le coffre) : <b>${puissTxt(p.or)} 🪙</b></li>`).join('')}${doubles.map(p => `<li class="on">🔁 ${p.nom} +${p.niv} : payé deux fois (sur la pièce et sur la case) : <b>${puissTxt(p.or)} 🪙</b></li>`).join('')}</ul></div>` : ''}
+    <p class="doux">Rien n’est perdu : tes héros gardent exactement la même force. Pour monter une case : fiche du héros, touche la case, « ⬆ Monter la case ».</p>
+    <button class="fh-bt or" style="width:100%;margin-top:8px" onclick="fhCaseMigreVu()">J’ai compris</button>`);
+}
+function fhCaseMigreVu() { try { const B = caseMigreInfo(); if (B) { B.vu = 1; localStorage.setItem(CASE_MIG_CLE, JSON.stringify(B)); } } catch (e) {} fhFen(''); if (FH.apres) FH.apres(); }
+if (typeof document !== 'undefined') { const go = () => setTimeout(fhCaseMigreFen, 700); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); }
