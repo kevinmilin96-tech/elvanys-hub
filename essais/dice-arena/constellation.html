@@ -44,7 +44,7 @@
   .par.ferme { border-color:#4b4580; box-shadow:none; opacity:.85; }
   /* 📚 30/11 : LE SAVOIR DE LA GARDE, le grimoire */
   .sav { position:relative; margin:12px 0; padding:12px 10px; border-radius:18px; border:2px solid #c9a24a; color:#3a2410; box-shadow:0 0 18px #c9a24a44;
-    background:url(ui/savoir/grimoire-fond.webp) center/cover, radial-gradient(ellipse at 50% 30%, #f6e7c4, #e3c88f 60%, #c9a35e); }
+    background:url(ui/savoir/grimoire-fond.webp?v=2) center/cover, radial-gradient(ellipse at 50% 30%, #f6e7c4, #e3c88f 60%, #c9a35e); }
   .sav-h > img { width:44px; height:44px; object-fit:contain; flex:none; } .savBig { text-align:center; margin:0; } .savBig img { width:88px; height:88px; object-fit:contain; } .revele .gros img { width:130px; height:130px; object-fit:contain; } /* 01/12 : les images du Savoir */
   .sav-h { display:flex; align-items:center; gap:8px; } .sav-h h2 { margin:0; flex:1; font-size:1.12em; color:#5a2e0a; } .sav .pp { background:#3a2410; color:#ffe9b0; border-radius:12px; padding:3px 10px; font-weight:bold; text-align:center; border:2px solid #f3c96b; }
   .sav .aide { color:#5a4020; } .sav .aide b { color:#7a3a0a; }
@@ -165,7 +165,7 @@ const SAV_POS = {
   alc:{ x:[50, 50, 50, 50, 50], y:[100, 83, 66, 49, 31], e:[50, 1] },
   des:{ x:[67, 78, 85, 87, 83], y:[106, 89, 72, 55, 35], e:[83, 3] } };
 const SAV_RAC = [[9, 131], [25, 138], [41, 144], [59, 144], [75, 138], [91, 131]];
-const icoS = (k, e) => `<img src="ui/savoir/${k}.webp?v=1" alt="" onerror="this.outerHTML='${e}'">`;
+const icoS = (k, e) => `<img src="ui/savoir/${k}.webp?v=2" alt="" onerror="this.outerHTML='${e}'">`;
 function savoirHTML() {
   const R = SAVOIR.rattrapage(), d = SAVOIR.lire(), lib = SAVOIR.libres(d), dep = SAVOIR.depense(d), C = SAVOIR.conditions();
   const pct = (x, y) => `left:${x}%;top:${y / 150 * 100}%`;
