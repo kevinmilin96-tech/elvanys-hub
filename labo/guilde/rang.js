@@ -479,7 +479,7 @@ function choisirPeau(p) { const d = lireRang(); if (!rgPeauOk(p)) return; d.peau
 function emblemeRang(r, px = 40, cls = '') { r = Math.max(1, r | 0); const k = String(Math.min(RANG_MAX, r)).padStart(2, '0'); // 25/11 : au-delà de 30, l'emblème du 30 avec le vrai numéro
   // 30/11 : LE PRESTIGE (rang 40, 50…) : l'emblème peint du prestige (ui/rangs/prestige-<matière>.webp) ; en attendant son image, celui du 30 teinté dans la matière avec un cadre de couleur
   const pr = prestigeDe(r);
-  if (pr) return `<span class="embl-rang prest pr-${pr.k} ${cls}" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .3)}px;--pc:${pr.c}" title="Rang ${r} · ${pr.nom}"><img src="ui/rangs/prestige-${pr.k}.webp?v=1" alt="" draggable="false" onload="if(/prestige-/.test(this.src))this.parentNode.classList.add('peint')" onerror="this.onerror=null;this.src='ui/rangs/rang-30.webp?v=2'"><b>${r}</b></span>`;
+  if (pr) return `<span class="embl-rang prest pr-${pr.k} ${cls}" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .3)}px;--pc:${pr.c}" title="Rang ${r} · ${pr.nom}"><img src="ui/rangs/prestige-${pr.k}.webp?v=2" alt="" draggable="false" onload="if(/prestige-/.test(this.src))this.parentNode.classList.add('peint')" onerror="this.onerror=null;this.src='ui/rangs/rang-30.webp?v=2'"><b>${r}</b></span>`;
   return `<span class="embl-rang ${cls}" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .3)}px" title="Rang ${r}"><img src="ui/rangs/rang-${k}.webp?v=2" alt="" draggable="false"><b>${r}</b></span>`; }
 // le petit bandeau du menu : rang, barre, quêtes du jour
 function bandeauRangHTML() {
