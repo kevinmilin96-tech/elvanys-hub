@@ -262,12 +262,70 @@ function nouvelleDefense4(heros, rng, sansFin, opts) {
   D.savoir = Object.assign({ degats:1, fleau:1, porte:0, pc:0 }, opts.savoir || {});
   if (D.savoir.porte) { D.porte += D.savoir.porte; D.porteMax += D.savoir.porte; } if (D.savoir.pc) D.pc += D.savoir.pc;
   D.mon = opts.mon || 1;                                                       // le palier : × la vie des monstres
+  savoirDebut4(D, opts);
   apparitions4(D); debutTour4(D); return D;
+}
+// =============================================================================================== 📚 LE SAVOIR DE LA GARDE (lot C, 30/11) : les effets dans la Défense
+// D.savoir = SAVOIR.effets('defense') (savoir-garde.js) ; vide dans les modes à chances égales. Rien ici ne change une partie sans Savoir.
+const sv4 = (D, k) => (D.savoir && D.savoir[k]) || 0;
+// les cases dorées du « Chantier en plus » : 9, 10, 11 = une case de plus DEVANT le rempart sur le chemin 0, 1, 2
+const caseOk4 = (D, c) => c < 9 || ((D.orCols || []).includes(c - 9) && c !== D.geanteCase);
+function savoirDebut4(D, opts) {
+  const S = D.savoir; if (!S || !S.actif) return;
+  if (!D.sansFin && S.aguerri > 1) { D.mon *= S.aguerri; log4(D, `📚 Garde aguerrie : ton Savoir est grand, les monstres aussi (+${Math.round((S.aguerri - 1) * 100)} % de vie).`); }
+  if (S.chantier) { D.orCols = typeof SAVOIR !== 'undefined' ? SAVOIR.chemins(S.chantier, 3) : [[], [1], [0, 2], [0, 1, 2]][S.chantier]; while (D.rempart.length < 12) D.rempart.push(null); }
+  D.deplLibres = S.deplLibres || 0; D.relB = S.relances || 0; D.faces = S.faces || 0; D.veteransA = S.veterans || 0;
+  // un DÉPART AVANCÉ (vague 10, 20, 30) : on saute les vagues, avec un budget à placer soi-même (D.prep) avant que la vague parte
+  if (opts.depart && D.sansFin) { const B = opts.budget || {}; D.vague = opts.depart - 1; D.vDepart = opts.depart - 1; D.xpDes = opts.depart - 1;
+    D.prep = { tours:B.tours || 8, niveaux:B.niveaux || 40 }; D.pc = Math.min(DEF4.pcMax, B.pc || D.pc); if (B.porte) { D.porte = Math.min(D.porte, B.porte + (S.porte || 0)); }
+    log4(D, `🚩 Départ à la vague ${opts.depart} : ${D.prep.tours} tours et ${D.prep.niveaux} niveaux à placer comme tu veux, puis « Lancer la vague ».`); }
+}
+// les tours de VÉTÉRANS : une tour niveau 2 offerte (sans dé ni PC), posée où le joueur veut
+function poseVeteran4(D, v, c) { if (!(D.veteransA > 0)) return 'Plus de tour de vétérans.'; if (!SORTES4[v]) return 'Choisis une sorte.'; if (D.rempart[c] || !caseOk4(D, c)) return 'Choisis une case libre.';
+  D.veteransA--; const nv = 1; D.rempart[c] = { id:++DID4, v, niv:nv, tmp:0, et:0 }; log4(D, `🎖 Tour de vétérans : ${SORTES4[v].n} niveau ${nv}.`); fx4(D, { t:'batit', c }); }
+// le DÉPART AVANCÉ : bâtir (1 tour du budget) et monter (1 niveau du budget) sans dé ni PC, puis lancer
+function prepBatir4(D, v, c) { const P = D.prep; if (!P) return 'Pas de préparation.'; if (D.rempart[c] || !caseOk4(D, c)) return 'Choisis une case libre.'; if (P.tours <= 0) return 'Plus de tour à poser : monte les tiennes.'; if (P.niveaux <= 0) return 'Plus de niveau à placer.';
+  P.tours--; P.niveaux--; D.rempart[c] = { id:++DID4, v, niv:1, tmp:0, et:0 }; fx4(D, { t:'batit', c }); }
+function prepMonte4(D, c, n) { const P = D.prep, t = D.rempart[c]; if (!P || !t) return 'Choisis une tour.'; n = Math.min(n || 1, P.niveaux); if (n <= 0) return 'Plus de niveau à placer.'; P.niveaux -= n; monte4(D, c, n); }
+function prepFin4(D) { if (!D.prep) return; const r = D.prep; D.prep = null; log4(D, `🚩 Le rempart est prêt${r.niveaux ? ` (${r.niveaux} niveau${r.niveaux > 1 ? 'x' : ''} non placé${r.niveaux > 1 ? 's' : ''})` : ''} : la vague ${D.vague + 1} part !`); }
+// FACE AU CHOIX : changer la face d'un dé libre (n fois par partie)
+function choisirFace4(D, d, v) { if (!(D.faces > 0)) return 'Plus de face au choix.'; if (!okDe4(D, d)) return 'Choisis un dé libre.'; if (!(v >= 1 && v <= 6)) return 'Choisis une face.'; D.faces--; d.v = v; log4(D, `🎯 Face au choix : le dé devient un ${v}.`); }
+// MÉTÉO APPRIVOISÉE : la météo de la vague suivante, choisie parmi 2, 3 ou toutes
+function choisirMeteo4(D, k) { const f = D.file[0]; if (!f || f.type !== 'meteo') return 'Pas de météo à choisir.'; if (!f.opts.includes(k)) return 'Choisis une des météos proposées.'; D.file.shift(); D.meteoSuiv = k; log4(D, `🌦 Météo apprivoisée : la prochaine vague sera ${METEO4[k].e} ${METEO4[k].n}.`); }
+// PARI DE MOUSTACHE : « aucun monstre ne touche la porte pendant cette vague »
+function parier4(D, oui) { const f = D.file[0]; if (!f || f.type !== 'pari') return 'Pas de pari.'; D.file.shift(); if (oui) { D.pari = { v:D.vague, rate:false }; log4(D, '🐱 Pari de Moustache : aucun monstre ne touchera la porte pendant cette vague !'); } }
+function resoutPari4(D) { const p = D.pari; if (!p) return; D.pari = null; if (p.rate) { log4(D, '🐱 Pari perdu : un monstre a touché la porte.'); fx4(D, { t:'pari', ok:false }); return; }
+  const g = sv4(D, 'pariGain'); gainPC4(D, g, '🐱 pari gagné'); D.stats.paris = (D.stats.paris || 0) + 1; log4(D, `🐱 Pari gagné : +${g} PC !`); fx4(D, { t:'pari', ok:true, n:g }); }
+// LA TOUR GÉANTE (sommet du Bâtisseur) : deux tours voisines de niveau 8 ou plus, une fois par partie
+const GEANTE_NIV4 = 8;
+function geantePossible4(D, a, b) { if (!sv4(D, 'geante') || D.geanteFaite) return false; const ta = D.rempart[a], tb = D.rempart[b];
+  return !!(ta && tb && a !== b && ta.niv >= GEANTE_NIV4 && tb.niv >= GEANTE_NIV4 && voisins4(a).includes(b)); }
+function geantesDe4(D, a) { return D.rempart.map((t, b) => geantePossible4(D, a, b) ? b : -1).filter(b => b >= 0); }
+function geante4(D, a, b) { if (!geantePossible4(D, a, b)) return `Il faut deux tours voisines de niveau ${GEANTE_NIV4} ou plus (une fois par partie).`;
+  const ta = D.rempart[a], tb = D.rempart[b]; ta.geante = true; ta.niv = Math.max(ta.niv, tb.niv) + 2; ta.et = Math.max(ta.et || 0, tb.et || 0); ta.spec = ta.spec || tb.spec;
+  D.rempart[b] = null; D.geanteCase = b; D.geanteDe = a; D.geanteFaite = true; D.stats.geante = 1;
+  log4(D, `🏰 LA TOUR GÉANTE se dresse sur deux cases (niveau ${ta.niv}) : elle tire sur les 3 chemins !`); fx4(D, { t:'geante', c:a, b }); }
+// le coup de pied de la géante : un tour sur trois, le monstre le plus avancé (ordinaire : il tombe ; boss : 15 % de sa vie)
+function piedGeante4(D) { const c = D.rempart.findIndex(t => t && t.geante); if (c < 0 || D.tour % 3) return;
+  const m = avances4(D)[0]; if (!m) return; const M = MONSTRES4[m.t]; fx4(D, { t:'pied', c, id:m.id });
+  log4(D, `🦶 La tour géante écrase ${M.n} d’un coup de pied !`); blesse4(D, m, M.boss ? Math.round(m.pvMax * (M.fleau ? .03 : .06)) : m.elite ? Math.round(m.pvMax * .3) : m.pv + 1, true, { pied:true }); }
+// LE DÉ FOU (sommet du Joueur de dés) : une fois par vague ; face 1 à 6 (voir SAVOIR.DE_FOU)
+const deFouPret4 = D => !!sv4(D, 'deFou') && !D.fini && !D.prep && D.deFouV !== D.vague;
+function deFou4(D, face) {
+  if (!deFouPret4(D)) return 'Le dé fou attend la prochaine vague.'; D.deFouV = D.vague; face = face || 1 + Math.floor(D.rng() * 6); D.mod = D.mod || {}; D.stats.deFou = (D.stats.deFou || 0) + 1;
+  const pm = puissanceMoy4(D), vivants = () => D.monstres.filter(m => !m.sous);
+  if (face === 1) { D.mod.danse = true; log4(D, '💃 Dé fou : les monstres dansent tout ce tour au lieu d’avancer !'); }
+  else if (face === 2) { for (let i = 0; i < 6; i++) { const L = vivants(); if (!L.length) break; const m = tire4(D, L); fx4(D, { t:'mini', id:m.id }); blesse4(D, m, pm, false, { mini:true }); } log4(D, '🏹 Dé fou : une pluie de mini-tours tire 6 fois, puis s’envole.'); }
+  else if (face === 3) { const m = vivants().sort((a, b) => b.pv - a.pv)[0]; if (m) { fx4(D, { t:'boulet', id:m.id }); blesse4(D, m, Math.round(.3 * Math.min(m.pvMax, 3 * pvStd4(D))) + 2 * pm, true, { boulet:true }); } log4(D, '🐱 Dé fou : Moustache en boulet de canon !'); }
+  else if (face === 4) { vivants().filter(m => !MONSTRES4[m.t].boss).sort((a, b) => b.row - a.row).slice(0, 3).forEach(m => { m.envers = 2; m.intent = null; fx4(D, { t:'envers', id:m.id }); }); log4(D, '🔄 Dé fou : trois monstres changent de camp et repartent à l’envers !'); }
+  else if (face === 5) { D.trampo = 1; log4(D, '🤸 Dé fou : la porte devient un trampoline pour le prochain monstre.'); }
+  else { D.mod.x2 = true; log4(D, '✨ Dé fou : tous tes dégâts ×2 pendant ce tour !'); }
+  fx4(D, { t:'defou', face }); return face;
 }
 const log4 = (D, t) => { D.log.unshift(t); if (D.log.length > 150) D.log.length = 150; (D.jc = D.jc || []).push(t); if (D.jc.length > 4000) D.jc.splice(0, D.jc.length - 4000); }; // 30/11 : D.jc = journal complet, dans l'ordre, pour le carnet
 const fx4 = (D, e) => { D.fx.push(e); };
 const col4 = c => c % 3, rang4 = c => Math.floor(c / 3);
-const voisins4 = c => [c - 3, c + 3, col4(c) > 0 ? c - 1 : -1, col4(c) < 2 ? c + 1 : -1].filter(x => x >= 0 && x < 9);
+const voisins4 = c => c >= 9 ? [c - 9] : [c - 3, c + 3, col4(c) > 0 ? c - 1 : -1, col4(c) < 2 ? c + 1 : -1].filter(x => x >= 0 && x < 9).concat(c < 3 ? [c + 9] : []); // lot C : 9-11 = les cases dorées, devant la rangée 0
 const libres4 = D => D.des.filter(d => !d.pose);
 const tete4 = (D, col, sauf) => D.monstres.filter(m => m.col === col && m !== sauf && !m.sous).sort((a, b) => b.row - a.row || a.id - b.id)[0];
 // un coup « en % de la vie d'un monstre ordinaire » de la vague (Ultime, cartes) : il suit l'échelle, comme tout le reste
@@ -288,6 +346,7 @@ function debutTour4(D) {
   D.tour++; D.chaine = 0; D.reactT = 0; D.roueGain = 0;
   if (D.tour > 1) gainPC4(D, DEF4.pcTour, 'nouveau tour');
   D.des = Array.from({ length:5 }, (_, i) => ({ i, v:1 + Math.floor(D.rng() * 6), pose:false }));
+  if (D.doreV != null && D.doreV === D.vague && D.doreFait !== D.vague) { D.doreFait = D.vague; D.des[0].dore = true; log4(D, '🌟 Dé doré : un de tes dés compte pour 2 niveaux ce tour.'); }
   D.relance = DEF4.relances; D.deplace = false; D.ordre = null; D.mod = {};
   D.rempart.forEach(t => { if (t) t.tmp = 0; });
   if (D.monstres.some(m => MONSTRES4[m.t].blizzard)) { const d = D.des[Math.floor(D.rng() * 5)]; d.gele = true; log4(D, '🧊 Le blizzard du Roi de l’Hiver gèle un de tes dés (il ne sert plus qu’à être vendu).'); }
@@ -304,7 +363,7 @@ const lances4 = D => D.lanceT === D.tour;
 function intentions4(D) {
   for (const m of D.monstres) {
     const M = MONSTRES4[m.t]; m.intent = null; if (m.sous) continue;
-    const tours = [0, 1, 2].map(r => r * 3 + m.col).filter(c => D.rempart[c]);
+    const tours = [0, 1, 2].map(r => r * 3 + m.col).concat(D.orCols ? [9 + m.col] : []).filter(c => D.rempart[c]);
     let k = null;
     if (M.titan) k = 'fond';
     else if (M.releve) k = D.tour % 2 === 0 ? 'renfort' : (tours.length ? 'frappe' : null);
@@ -362,7 +421,7 @@ function puissance4(D, c, t) {
   if (D.heros === 'zephine' && t.v <= 3) mul *= 1.15;
   const col = col4(c), md = D.mod || {};
   if (md.concentre === col) mul *= 1.5;
-  if (md.cor) mul *= 1.5; if (md.cri) mul *= 1.3;
+  if (md.cor) mul *= 1.5; if (md.cri) mul *= 1.3; if (md.x2) mul *= 2;
   if (md.vue && rang4(c) === 2) mul *= 1.8;
   const aut = autel4(D, col); if (aut) mul *= aut;
   return Math.max(1, Math.round(n * mul * ech4(D)));
@@ -379,7 +438,8 @@ function blesse4(D, m, n, perce, src) {
   if (D.mod && D.mod.benir && (M.boss || m.elite) && src && src.tour) n *= 1.4;
   let r = Math.round(n * ((M.armure || m.capa === 'blinde') && !perce ? 1 - DEF4.armure : 1));
   if (r < 1) r = 1;
-  m.pv -= r; fx4(D, { t:'touche', id:m.id, n:r, fort:r >= m.pvMax * .3 || !!(src && src.reac), reac:!!(src && src.reac) });
+  m.pv -= r; fx4(D, { t:'touche', id:m.id, n:r, fort:r >= m.pvMax * .3 || !!(src && src.reac), reac:!!(src && src.reac), x2:!!(D.mod && D.mod.x2) });
+  if (M.fleau && !m.brise && sv4(D, 'brise')) { m.brise = true; fx4(D, { t:'brise4', id:m.id }); log4(D, '💥 Brise-Fléau : le Fléau n’est plus immunisé aux états !'); }
   if (src && src.tour && !src.pouv && !src.reac && D.statsTir) { D.statsTir.n++; D.statsTir.s += r; }
   if (src && src.tid) { m.tireurs = m.tireurs || []; if (!m.tireurs.includes(src.tid)) m.tireurs.push(src.tid); }
   if (src && src.grace && m.pv > 0 && m.pv < m.pvMax * .2 && !M.boss) { m.pv = 0; fx4(D, { t:'grace', id:m.id }); }
@@ -398,6 +458,7 @@ function meurt4(D, m) {
   if (m.etat === 'empoisonne' && aSpec4(D, 'peste')) { const o = D.monstres.filter(x => !MONSTRES4[x.t].antiPoison).sort((a, b) => (Math.abs(a.row - m.row) + Math.abs(a.col - m.col)) - (Math.abs(b.row - m.row) + Math.abs(b.col - m.col)))[0];
     if (o) { element4(D, o, 'poison', m.dotP || 5, null, 3); fx4(D, { t:'peste', de:m.id, id:o.id }); } }
   log4(D, `${M.e} ${M.n} tombe.`);
+  if (M.boss && !M.fleau) D.stats.boss = (D.stats.boss || 0) + 1;
   if (M.boss && D.sansFin && !M.fleau) D.pointSauv = D.vague + (D.pas ? 1 : 0);
   if (M.fleau) { D.stats.fleaux = (D.stats.fleaux || 0) + 1; log4(D, '☄ LE FLÉAU EST ABATTU !'); fx4(D, { t:'fleauTombe', id:m.id }); }
   if ((M.boss && !M.fleau) || m.chef) { const o = tirageReliques4(D); log4(D, M.boss ? `🏆 ${M.n} est vaincu !` : '👑 Le chef de vague tombe !');
@@ -408,7 +469,7 @@ function meurt4(D, m) {
 function element4(D, m, el, pw, src, prof) {
   if (!m || !D.monstres.includes(m) || !el) return;
   const M = MONSTRES4[m.t]; prof = prof || 0;
-  if (m.immun === el || M.fleau) { fx4(D, { t:'resiste', id:m.id, e:M.fleau ? '🚫' : ELEMS4[el].e }); return; }
+  if (m.immun === el || (M.fleau && !(sv4(D, 'brise') && m.brise))) { fx4(D, { t:'resiste', id:m.id, e:M.fleau ? '🚫' : ELEMS4[el].e }); return; }
   if (el === 'poison' && M.antiPoison) { fx4(D, { t:'resiste', id:m.id, e:'🚫☠' }); return; }
   let k = reactionDe4(m.etat, el);
   if (!k && el === 'feu' && m.etat === 'mouille' && D.reliques.includes('poudre')) k = 'vapeur';
@@ -435,13 +496,14 @@ function incendie4(D, r, col, pw, prof, sauf) {
 // une RÉACTION de la roue : gros effet, compteur de chaîne, l'état qui prépare la suivante
 function reagit4(D, m, k, pw, src, prof) {
   const R = REACT4[k], M = MONSTRES4[m.t], row = m.row, col = m.col;
-  D.chaine++; D.reactT = (D.reactT || 0) + 1; D.stats.reactions[k]++; D.stats.chaineMax = Math.max(D.stats.chaineMax, D.chaine);
+  const deb = !!(src && src.deborde); // lot C : la réaction du chaudron ne compte ni pour la chaîne ni pour la roue
+  if (!deb) D.chaine++; D.reactT = (D.reactT || 0) + 1; D.stats.reactions[k]++; D.stats.chaineMax = Math.max(D.stats.chaineMax, D.chaine);
   const pas = D.reliques.includes('echo') ? .4 : DEF4.chaine;
-  let mul = (1 + pas * Math.min(D.chaine - 1, DEF4.chaineMax)) * (m.faible === k ? 2 : 1); // la chaîne plafonne (×2 à la 6e réaction ; ×3 avec l'Écho)
-  if (!D.roue.includes(k)) D.roue.push(k);
+  let mul = Math.max(1 + sv4(D, 'chaineDep'), 1 + pas * Math.min(D.chaine - 1, DEF4.chaineMax)) * (m.faible === k ? 2 : 1) * (sv4(D, 'reacMul') || 1) * ((src && src.deborde) || 1); // la chaîne plafonne (×2 à la 6e réaction ; ×3 avec l'Écho) ; lot C : Chaîne courte, Flacons ouverts, Chaudron
+  if (!deb && !D.roue.includes(k)) D.roue.push(k);
   fx4(D, { t:'reaction', k, id:m.id, row, col, chaine:D.chaine, faible:m.faible === k });
   log4(D, `${R.e} ${R.n} sur ${M.n}${D.chaine > 1 ? ` · chaîne ×${D.chaine}` : ''}${m.faible === k ? ' · point faible !' : ''}`);
-  if (D.reliques.includes('roueFolle') && (D.roueGain || 0) < 2) { D.roueGain = (D.roueGain || 0) + 1; gainPC4(D, 1, '🎡 Roue folle'); }
+  if (!deb && D.reliques.includes('roueFolle') && (D.roueGain || 0) < 2) { D.roueGain = (D.roueGain || 0) + 1; gainPC4(D, 1, '🎡 Roue folle'); }
   const laisse = x => { if (!D.monstres.includes(x)) return; const e = R.laisse; const XM = MONSTRES4[x.t];
     if (e === 'gele' && (XM.boss || XM.nonGel)) { x.etat = null; return; }
     x.etat = e; x.etatT = DEF4.etatT; if (e === 'fumant') x.dotF = Math.max(x.dotF || 0, Math.round(pw * .3)); if (e === 'empoisonne') x.dotP = Math.max(x.dotP || 0, Math.round(pw * .5)); };
@@ -476,6 +538,10 @@ function reagit4(D, m, k, pw, src, prof) {
   }
   // 🎡 la roue complète : les 4 réactions dans la même série de tours
   if (ROUE4.every(x => D.roue.includes(x))) { D.roue = []; D.stats.roues++; gainPC4(D, 2, '🎡 la roue a tourné'); gagneJauge4(D, 2); log4(D, '🎡 La roue a tourné : les 4 réactions ! +2 PC et +2 à la jauge.'); fx4(D, { t:'roue' }); }
+  // 🫕 LE CHAUDRON QUI DÉBORDE (sommet de l'Alchimiste) : chaque réaction en déclenche une 2e, au hasard, à 70 % (jamais une 3e)
+  if (sv4(D, 'chaudron') && !(src && src.deborde) && !D.deborde) { const cible = D.monstres.includes(m) ? m : D.monstres.filter(x => x.col === col && !x.sous)[0];
+    if (cible) { const k2 = tire4(D, ROUE4.filter(x => x !== k)); D.deborde = true; D.stats.debords = (D.stats.debords || 0) + 1; fx4(D, { t:'deborde', id:cible.id, k:k2 });
+      log4(D, `⚗ Ça déborde ! ${REACT4[k].e} → ${REACT4[k2].e} ${REACT4[k2].n}`); reagit4(D, cible, k2, pw, { ...(src || {}), deborde:.3 }, (prof || 0) + 1); D.deborde = false; } }
 }
 // un tir de tour (ou de pouvoir) sur un monstre
 function frappe4(D, c, t, m, pw, opts) {
@@ -505,9 +571,10 @@ function frappe4(D, c, t, m, pw, opts) {
   if (t.v === 6 && spec === 'perce') D.monstres.filter(x => x !== m && x.col === col && x.row < row && !x.sous).forEach(x => { fx4(D, { t:'tir', c, id:x.id, v:6 }); blesse4(D, x, Math.round(pw * .5), true, src); });
 }
 // le tir normal d'UNE tour
-function tireTour4(D, c) {
-  const t = D.rempart[c]; if (!t || D.fini) return; const col = col4(c);
-  const devant = [0, 1, 2].map(r => r * 3 + col).find(x => D.rempart[x]);
+function tireTour4(D, c, colG) {
+  const t = D.rempart[c]; if (!t || D.fini) return; if (t.geante && colG == null) { [0, 1, 2].forEach(k => tireTour4(D, c, k)); return; } // la tour géante : les 3 chemins
+  const col = colG != null ? colG : col4(c);
+  const devant = [9 + col, 0, 1, 2].map((r, i) => i ? r * 3 + col : r).find(x => D.rempart[x]);
   const vu = x => x.col === col && !x.sous && !(x.inv && t.v !== 5) && !(MONSTRES4[x.t].vol && devant === c && t.v !== 3);
   const cible = () => { const vs = D.monstres.filter(vu); if (!vs.length) return null;
     if (t.v === 3 && t.spec === 'elite') return vs.sort((a, b) => b.pv - a.pv)[0];
@@ -562,6 +629,8 @@ function salve4(D) {
 function tirsTours4(D) {
   D.monstres.forEach(m => { m.reculeG = false; m.fuite = false; m.tireurs = []; });
   for (const r of [0, 1, 2]) for (const col of [0, 1, 2]) { if (D.fini) return; tireTour4(D, r * 3 + col); }
+  for (let c = 9; c < D.rempart.length; c++) { if (D.fini) return; tireTour4(D, c); }
+  if (!D.fini) piedGeante4(D);
 }
 function tirs4(D) {
   tirsTours4(D); if (D.fini) return;
@@ -584,7 +653,9 @@ function soins4(D) {
 // ---------------------------------------------------------------- les monstres avancent
 const dgM4 = m => m.dg || MONSTRES4[m.t].dg;
 function frappePorte4(D, m) {
-  const M = MONSTRES4[m.t]; let dg = Math.round(dgM4(m) * (m.fonce ? 1.5 : 1)); if (D.mod && D.mod.porte) dg = Math.ceil(dg / 2); if (M.boss) dg = 999;
+  const M = MONSTRES4[m.t];
+  if (D.trampo && !M.boss) { D.trampo = 0; m.row = 0; m.envers = 0; fx4(D, { t:'trampo', id:m.id }); log4(D, `🤸 Boing ! ${M.n} rebondit sur la porte jusqu’au départ.`); return; }
+  if (D.pari) D.pari.rate = true; D.porteTouchee = true; let dg = Math.round(dgM4(m) * (m.fonce ? 1.5 : 1)); if (D.mod && D.mod.porte) dg = Math.ceil(dg / 2); if (M.boss) dg = 999;
   D.monstres = D.monstres.filter(x => x !== m); D.porte -= dg; log4(D, `🚪 ${M.e} ${M.n} frappe la porte : −${M.boss ? 'tout' : dg} PV.`); fx4(D, { t:'porte', n:dg }); verifieFin4(D);
 }
 function pas4(D, m) { // un pas ; renvoie true s'il s'arrête
@@ -604,9 +675,12 @@ function pas4(D, m) { // un pas ; renvoie true s'il s'arrête
 // la force moyenne des tours (au moins celle d'une tour niveau 1 : un ordre fait toujours des dégâts, même sans tour)
 const puissanceMoy4 = D => { const ts = D.rempart.map((t, c) => t ? puissance4(D, c, t) : 0).filter(Boolean); return Math.max(tirRef4(D, 1), ts.length ? Math.round(ts.reduce((a, b) => a + b, 0) / ts.length) : 0); };
 function avance4(D) {
+  if (D.mod && D.mod.danse) { D.monstres.forEach(m => { if (!MONSTRES4[m.t].fleau) m.intent = null; fx4(D, { t:'danse', id:m.id }); }); }
   resoutIntentions4(D); if (D.fini) return;
   for (const m of [...D.monstres]) {
     if (!D.monstres.includes(m)) continue; const M = MONSTRES4[m.t];
+    if (m.envers > 0) { m.envers--; m.row--; fx4(D, { t:'envers', id:m.id }); if (m.row < 0 || !m.envers) { log4(D, `🔄 ${M.n} part pour de bon.`); meurt4(D, m); } continue; }
+    if (D.mod && D.mod.danse && !M.fleau) continue;
     if (M.spectre) m.inv = !m.inv;
     if (M.blizzard) D.monstres.filter(x => x.col === m.col && x !== m).forEach(x => element4(D, x, 'givre', puissanceMoy4(D), null, 3));
     if (M.fleau) { m.colle = 0; m.lacet = 0; }
@@ -669,6 +743,11 @@ function apparitions4(D) {
     // IDÉE DE CLAUDE : la météo de la vague (à partir de la 2e)
     D.meteo = D.vague === 0 ? 'clair' : D.meteoSuiv || tire4(D, ['clair', 'clair', 'pluie', 'froid', 'canicule']);
     D.meteoSuiv = tire4(D, ['clair', 'clair', 'pluie', 'froid', 'canicule']); // la météo de la vague SUIVANTE, annoncée d'avance
+    // lot C : le Savoir. Le pari de la vague d'avant se règle ; Météo apprivoisée : choisir la météo de la suivante ; Pari de Moustache ; dé doré
+    resoutPari4(D);
+    if (sv4(D, 'meteo')) { const T = ['clair', 'pluie', 'froid', 'canicule'], n = sv4(D, 'meteo') >= 3 ? 4 : sv4(D, 'meteo') + 1, o = [D.meteoSuiv, ...melange4(T.filter(x => x !== D.meteoSuiv), D.rng)].slice(0, n); D.file.push({ type:'meteo', opts:o }); }
+    if (sv4(D, 'pari') && !D.prep) D.file.push({ type:'pari' });
+    if (sv4(D, 'dore') && (D.vague + 1) % sv4(D, 'dore') === 0) D.doreV = D.vague;
     const b = V.flat().map(x => typeV4(x, D)).find(t => MONSTRES4[t].boss);
     log4(D, `🌊 Vague ${D.vague + 1}${D.sansFin ? '' : ` sur ${VAGUES4.length}`}${b ? ` : ${MONSTRES4[b].n} !` : ''} · ${METEO4[D.meteo].e} ${METEO4[D.meteo].n}`);
     fx4(D, { t:'vague', n:D.vague + 1, boss:b || null, meteo:D.meteo });
@@ -686,10 +765,10 @@ function vagueTenue4(D) {
 function verifieFin4(D) {
   if (D.fini) return;
   if (D.porte <= 0) { D.porte = 0; D.fini = 'perdu'; log4(D, '💥 La porte est tombée…'); return; }
-  if (!D.sansFin && D.vague >= VAGUES4.length && !D.monstres.length) { D.fini = 'gagne'; log4(D, '🏆 La porte a tenu !'); }
+  if (!D.sansFin && D.vague >= VAGUES4.length && !D.monstres.length) { resoutPari4(D); D.fini = 'gagne'; log4(D, '🏆 La porte a tenu !'); }
 }
 function finTour4(D) {
-  if (D.fini) return 'Partie finie.';
+  if (D.fini) return 'Partie finie.'; if (D.prep) prepFin4(D);
   if (!lances4(D)) lancer4(D);
   const reste = libres4(D); if (reste.length) { gainPC4(D, reste.length, `${reste.length} dé${reste.length > 1 ? 's' : ''} pas utilisé${reste.length > 1 ? 's' : ''}, vendu${reste.length > 1 ? 's' : ''}`); reste.forEach(d => { d.pose = true; }); }
   D.fx = [];
@@ -705,13 +784,13 @@ function finTour4(D) {
 const okDe4 = (D, d) => !D.fini && lances4(D) && d && !d.pose && !d.gele;
 function batir4(D, d, c) {
   if (!okDe4(D, d)) return d && d.gele ? 'Ce dé est gelé : il ne sert qu’à être vendu.' : 'Choisis un dé.';
-  const t = D.rempart[c];
+  const t = D.rempart[c]; if (!t && !caseOk4(D, c)) return c === D.geanteCase ? 'La tour géante occupe cette case.' : 'Pas de case ici.';
   if (t && t.v !== d.v) return `Cette ${SORTES4[t.v].n.toLowerCase()} monte avec un dé de ${t.v}.`;
   const cout = t ? coutNiv4(t) : DEF4.coutBatir;
   if (D.pc < cout) return `${t ? 'Monter' : 'Bâtir'} coûte ${cout} PC (vends un dé).`;
   gainPC4(D, -cout, t ? `monter ${SORTES4[t.v].n.toLowerCase()}` : `bâtir ${SORTES4[d.v].n.toLowerCase()}`); d.pose = true;
-  if (!t) { D.rempart[c] = { id:++DID4, v:d.v, niv:1, tmp:0, et:0 }; log4(D, `${SORTES4[d.v].e} ${SORTES4[d.v].n} bâtie.`); fx4(D, { t:'batit', c }); return; }
-  monte4(D, c);
+  if (!t) { D.rempart[c] = { id:++DID4, v:d.v, niv:d.dore ? 2 : 1, tmp:0, et:0 }; log4(D, `${SORTES4[d.v].e} ${SORTES4[d.v].n} bâtie${d.dore ? ' au niveau 2 (🌟 dé doré)' : ''}.`); fx4(D, { t:'batit', c }); return; }
+  monte4(D, c, d.dore ? 2 : 1);
 }
 // une tour monte d'un niveau (sans plafond) ; au niveau 4 : sa voie et son pouvoir ; aux niveaux 10, 15, 20… : un ÉVEIL (moment fort)
 function monte4(D, c, n) { const t = D.rempart[c]; if (!t) return false; n = n || 1; const e0 = eveilDe4(t); t.niv += n;
@@ -742,29 +821,31 @@ function paire4(D, ds, c) {
   if (!paireOk4(D, ds, t)) return `Il faut deux dés de ${t.v} (une paire).`;
   const cout = coutNiv4(t); if (D.pc < cout) return `La paire coûte ${cout} PC (un seul niveau payé pour deux) : tu en as ${D.pc}.`;
   gainPC4(D, -cout, `paire sur ${SORTES4[t.v].n.toLowerCase()}`); ds.forEach(d => { d.pose = true; }); D.stats.paires = (D.stats.paires || 0) + 1;
-  log4(D, `🎲🎲 Paire de ${t.v} : ${SORTES4[t.v].n.toLowerCase()} monte de 2 niveaux.`); fx4(D, { t:'paire', c }); monte4(D, c, 2);
+  const dor = ds.some(d => d.dore) ? 1 : 0; log4(D, `🎲🎲 Paire de ${t.v} : ${SORTES4[t.v].n.toLowerCase()} monte de ${2 + dor} niveaux.`); fx4(D, { t:'paire', c }); monte4(D, c, 2 + dor);
 }
 // 30/11 (l'utilisateur : « la vague est en canicule, la prochaine sera du froid : je voudrais convertir mes tours poison ») :
 // CONVERTIR une tour en une autre sorte : elle garde son NIVEAU (au plus 4), perd sa voie et ses étoiles ; coût DEF4.coutConv PC
 function convertir4(D, c, v) { const t = D.rempart[c], cout = DEF4.coutConv || 2;
-  if (!t || D.fini) return 'Pas de tour ici.'; if (!SORTES4[v] || v === t.v) return 'Choisis une autre sorte.'; if (D.pc < cout) return `Convertir coûte ${cout} PC.`;
+  if (!t || D.fini) return 'Pas de tour ici.'; if (t.geante) return 'La tour géante ne se convertit pas.'; if (!SORTES4[v] || v === t.v) return 'Choisis une autre sorte.'; if (D.pc < cout) return `Convertir coûte ${cout} PC.`;
   D.pc -= cout; const avant = SORTES4[t.v].n; t.v = v; t.niv = Math.min(t.niv, 4); t.spec = null; t.et = 0; t.pretT = 0; t.surchP = 0;
   log4(D, `🔄 ${avant} convertie en ${SORTES4[v].n} niveau ${t.niv} (−${cout} PC).`); fx4(D, { t:'batit', c }); }
-function demolir4(D, c) { const t = D.rempart[c]; if (!t || D.fini) return 'Pas de tour ici.'; D.rempart[c] = null; gainPC4(D, 1, 'tour démolie'); log4(D, `🔨 ${SORTES4[t.v].n} démolie (+1 PC).`); fx4(D, { t:'batit', c }); }
+function demolir4(D, c) { const t = D.rempart[c]; if (!t || D.fini) return 'Pas de tour ici.'; D.rempart[c] = null; if (t.geante) { D.geanteCase = null; D.geanteDe = null; } const g = 1 + sv4(D, 'macon'); gainPC4(D, g, 'tour démolie'); log4(D, `🔨 ${SORTES4[t.v].n} démolie (+${g} PC).`); fx4(D, { t:'batit', c }); }
 const surchargePrete4 = (D, t) => !!t && t.niv >= DEF4.nivVoie && (t.surchP || 0) <= D.tour;
 function vendre4(D, ds) { if (!ds.length || ds.some(d => d.pose) || !lances4(D)) return 'Choisis des dés.'; ds.forEach(d => { d.pose = true; }); const g = gainPC4(D, ds.length, `${ds.length} dé${ds.length > 1 ? 's' : ''} vendu${ds.length > 1 ? 's' : ''}`); log4(D, `◆ Vente : +${g} PC${g < ds.length ? ` (${DEF4.pcMax} au plus)` : ''}.`); }
-function relancer4(D, ds) { if (!D.relance) return 'Plus de relance ce tour.'; if (!ds.length || ds.some(d => d.pose || d.gele)) return 'Choisis des dés libres (pas gelés).'; ds.forEach(d => { d.v = 1 + Math.floor(D.rng() * 6); }); D.relance--; }
+function relancer4(D, ds) { if (!D.relance && !(D.relB > 0)) return 'Plus de relance ce tour.'; if (!ds.length || ds.some(d => d.pose || d.gele)) return 'Choisis des dés libres (pas gelés).'; ds.forEach(d => { d.v = 1 + Math.floor(D.rng() * 6); }); if (D.relance) D.relance--; else { D.relB--; log4(D, `🔥 Main chaude : relance en plus (il en reste ${D.relB}).`); } }
 // LOT A (30/11, l'utilisateur) : la FUSION de deux tours pareilles du même niveau, PAS FORCÉMENT VOISINES (gratuit) : celle qu'on lâche disparaît, l'autre monte d'un niveau
 function fusion4(D, a, b) {
   const ta = D.rempart[a], tb = D.rempart[b];
-  if (!ta || !tb || a === b || ta.v !== tb.v || ta.niv !== tb.niv) return 'Il faut deux tours pareilles, du même niveau.';
+  if (!ta || !tb || a === b || ta.v !== tb.v || ta.niv !== tb.niv) return 'Il faut deux tours pareilles, du même niveau.'; if (ta.geante || tb.geante) return 'La tour géante ne fusionne plus.';
   D.rempart[a] = null; tb.et = Math.max(ta.et || 0, tb.et || 0); if (!tb.spec && ta.spec) tb.spec = ta.spec; D.stats.fusions = (D.stats.fusions || 0) + 1;
   fx4(D, { t:'fusion', c:b, de:a }); monte4(D, b);
 }
-const coutDeplace4 = D => D.deplace === false || (D.mod && D.mod.manoeuvre) ? 0 : DEF4.coutDeplace;
+const coutDeplace0_4 = D => D.deplace === false || (D.mod && D.mod.manoeuvre) ? 0 : DEF4.coutDeplace;
+const coutDeplace4 = D => coutDeplace0_4(D) && D.deplLibres > 0 ? 0 : coutDeplace0_4(D); // lot C : Maçon pressé (déplacements gratuits)
 function deplacer4(D, a, b) {
   if (D.fini) return 'Partie finie.'; if (!D.rempart[a] || a === b) return 'Choisis une tour.';
-  const cout = coutDeplace4(D); if (D.pc < cout) return `Déplacer coûte ${cout} PC.`;
+  if (D.rempart[a].geante || (D.rempart[b] && D.rempart[b].geante)) return 'La tour géante est bien trop lourde à déplacer.'; if (!caseOk4(D, b)) return 'Pas de case ici.';
+  const cout = coutDeplace4(D); if (D.pc < cout) return `Déplacer coûte ${cout} PC.`; if (!cout && coutDeplace0_4(D)) { D.deplLibres--; log4(D, `🔨 Maçon pressé : déplacement gratuit (il en reste ${D.deplLibres}).`); }
   if (cout) gainPC4(D, -cout, 'déplacer une tour'); D.deplace = true; const x = D.rempart[b]; D.rempart[b] = D.rempart[a]; D.rempart[a] = x;
   log4(D, `🧭 Tour déplacée${x ? ' (échange)' : ''}${cout ? ` : −${cout} PC` : ''}.`); fx4(D, { t:'deplace', a, b });
 }

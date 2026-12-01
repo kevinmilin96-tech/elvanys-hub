@@ -27,7 +27,7 @@ const pieces = () => { try { return avSac().pieces || []; } catch (e) { return [
 // [id, famille, nom, description, paliers, valeur(), titre final [emblème, nom]]
 const FAMILLES = [['arene', '⚔️', 'L’Arène'], ['odyssee', '🏰', 'L’Odyssée'], ['exp', '⛵', 'Les Expéditions'], ['inv', '🛡', 'L’Invasion et la Défense'],
   ['crypte', '🪦', 'La Crypte, la Descente, la Fosse'], ['chron', '📜', 'Les Chroniques'], ['enigme', '🧩', 'L’énigme du jour'], ['heros', '🧙', 'Les héros et la collection'],
-  ['amis', '👥', 'Les amis'], ['guilde', '🌟', 'La Guilde']];
+  ['amis', '👥', 'Les amis'], ['guilde', '🌟', 'La Guilde'], ['garde', '📚', 'Les vagues (Savoir de la Garde)']];
 const SUCCES = [
   ['duels', 'arene', 'Duels gagnés', 'Gagner des duels contre l’ordinateur.', [5, 25, 50, 100, 250], () => baseEv('duels', () => parties().filter(p => p.resultat === 'gagne' && p.ordi).length, 'duel_arene'), ['⚔️', 'Gladiateur de l’Arène']],
   ['tousheros', 'arene', 'Tous les héros', 'Gagner au moins un duel avec chacun des héros de la Guilde.', [1, 2, 3, 4, 6], () => new Set(parties().filter(p => p.resultat === 'gagne').map(p => p.moi).concat(D().max.heros_duel || [])).size, ['🎭', 'Maître des six voies']],
@@ -56,6 +56,11 @@ const SUCCES = [
   ['invasions', 'inv', 'Invasions gagnées', 'Gagner un acte de l’Invasion.', [1, 5, 15, 30, 60], () => ev('invasion_acte'), ['🛡️', 'Bouclier de la Guilde']],
   ['defense', 'inv', 'Défense de la porte', 'Gagner la Défense de la porte.', [1, 5, 15, 30, 60], () => JS('guilde-defense', []).filter(x => x.gagne).length, ['🏯', 'Gardien de la porte']],
   ['vagues', 'inv', 'Vagues sans fin', 'La vague la plus haute tenue en mode sans fin.', [10, 20, 30, 40, 50], () => JS('guilde-defense-sansfin', {}).vague | 0, ['🌊', 'Inébranlable']],
+  // 30/11 (le Savoir de la Garde) : les succès de vague qui révèlent les compétences cachées de l'arbre (constellation.html#savoir) ; le passé compte (records, étoiles)
+  ['vaguesRempart', 'garde', 'Rempart sans fin', 'La vague la plus haute tenue au Rempart des runes, en sans fin.', [10, 20, 30, 40, 50], () => Math.max(0, ...Object.values(JS('guilde-rempart', {}).sf || {}).map(Number).filter(n => !isNaN(n))), ['🏰', 'Rempart vivant']],
+  ['fleaux', 'garde', 'Le Fléau abattu', 'Abattre le Fléau, en sans fin (Défense ou Rempart).', [1, 5, 15, 30, 60], () => baseEv('fleaux', () => ((JS('guilde-defense-sansfin', {}).vague | 0) >= 26 ? 1 : 0) + (Math.max(0, ...Object.values(JS('guilde-rempart', {}).sf || {}).map(Number).filter(n => !isNaN(n))) >= 26 ? 1 : 0), 'fleau'), ['☄', 'Brise-Fléau']],
+  ['intacte', 'garde', 'Porte intacte', 'Tenir jusqu’à la vague 25 du sans fin sans que la porte (ou le rempart) perde un seul PV.', [1, 3, 10], () => ev('vague25_intacte'), ['🛡', 'Garde parfaite']],
+  ['etoilesRempart', 'garde', 'Trois étoiles au Rempart', 'Trois étoiles sur les niveaux du premier monde du Rempart.', [1, 3, 5], () => { const e = JS('guilde-rempart', {}).et || {}; return [1, 2, 3, 4, 5].filter(n => (e[n] | 0) >= 3).length; }, ['⭐', 'Bâtisseur étoilé']],
 
   ['cryptes', 'crypte', 'Cryptes vidées', 'Battre le Gardien de la Crypte.', [1, 5, 15, 30, 60], () => JS('guilde-crypte', {}).victoires | 0, ['🪦', 'Pilleur de cryptes']],
   ['descentes', 'crypte', 'Descentes gagnées', 'Remonter d’une Descente.', [1, 5, 15, 30, 60], () => JS('guilde-descente', {}).victoires | 0, ['🗺️', 'Seigneur des profondeurs']],
