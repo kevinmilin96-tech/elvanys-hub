@@ -66,19 +66,31 @@ const libres = d => { d = d || lire(); return Math.max(0, d.gagne - depense(d));
 // ------------------------------------------------------------------ les records et succès lus (rattrapage, révélations)
 function passe() {
   const def = JS('guilde-defense', []), sfD = (JS('guilde-defense-sansfin', {}).vague | 0), R = JS('guilde-rempart', {}), suc = JS('guilde-succes', { c:{}, max:{} });
-  const victD = Math.max(def.filter(x => x.gagne).length, (suc.max && suc.max.defense) | 0);
+  // 02/12 : les parties de la v4 quand elle était une page d'essai à part (avant le 30/11) ne sont que dans guilde-defense-v4 ; depuis la fusion,
+  // chaque partie s'écrit aussi dans guilde-defense avec v4:true → on ne compte que la différence (le record sans fin d'alors : guilde-defense-v4-sansfin)
+  const r4 = JS('guilde-defense-v4', []), v4avant = Math.max(0, r4.filter(x => x.gagne).length - def.filter(x => x.gagne && x.v4).length);
+  const sf4 = Math.max(JS('guilde-defense-v4-sansfin', {}).vague | 0, 0, ...r4.filter(x => x.sf).map(x => x.vague | 0));
+  const victD = Math.max(def.filter(x => x.gagne).length + v4avant, (suc.max && suc.max.defense) | 0);
   const et = R.et || {}, nivR = Object.keys(et).filter(n => et[n] > 0).length, sfR = Math.max(0, ...Object.values(R.sf || {}).map(Number).filter(n => !isNaN(n)));
   const et3 = [1, 2, 3, 4, 5].filter(n => (et[n] | 0) >= 3).length;
-  return { victD, sfD:Math.max(sfD, (suc.max && suc.max.vagues) | 0), nivR, sfR, et3, fleaux:(suc.c && suc.c.fleau) | 0, intacte:(suc.c && suc.c.vague25_intacte) | 0 };
+  return { victD, sfD:Math.max(sfD, sf4, (suc.max && suc.max.vagues) | 0), nivR, sfR, et3, fleaux:(suc.c && suc.c.fleau) | 0, intacte:(suc.c && suc.c.vague25_intacte) | 0 };
 }
 // le RATTRAPAGE (une seule fois, règle de l'utilisateur) : chaque victoire passée ≈ ce qu'elle aurait rapporté, plafonné à 100 points (les 2/3 de l'arbre)
 const RATTRAPE_MAX = 100;
+const rattrapeCalcul = P => Math.min(RATTRAPE_MAX, P.victD * 12 + P.nivR * 12 + P.sfD * 2 + P.sfR * 2);
 function rattrapage() {
-  const d = lire(); if (d.rattrape) return null; const P = passe();
-  const n = Math.min(RATTRAPE_MAX, P.victD * 12 + P.nivR * 12 + P.sfD * 2 + P.sfR * 2);
+  const d = lire(); if (d.rattrape) return complementV4(d); const P = passe();
+  const n = rattrapeCalcul(P);
   d.rattrape = { quand:new Date().toISOString(), n, victD:P.victD, nivR:P.nivR, sfD:P.sfD, sfR:P.sfR };
   d.rec.defense = Math.max(d.rec.defense | 0, P.sfD); d.rec.rempart = Math.max(d.rec.rempart | 0, P.sfR);
   d.gagne += n; if (n) d.hist.unshift({ q:Date.now(), m:'rattrapage', n, t:'Tes parties d’avant' }); ecrire(d); return n ? d.rattrape : null;
+}
+// 02/12 : le COMPLÉMENT, une seule fois, pour ceux dont le rattrapage a tourné sans lire les parties de la v4 d'essai : seulement la différence, toujours plafonné
+function complementV4(d) {
+  if (d.rattrape.v4) return null; const P = passe(), n = Math.max(0, rattrapeCalcul(P) - (d.rattrape.n | 0));
+  d.rattrape.v4 = { quand:new Date().toISOString(), n }; d.rattrape.n = (d.rattrape.n | 0) + n;
+  d.rec.defense = Math.max(d.rec.defense | 0, P.sfD); d.gagne += n; if (n) d.hist.unshift({ q:Date.now(), m:'rattrapage', n, t:'Tes parties de la Défense d’essai (v4)' }); ecrire(d);
+  return n ? { complement:true, n } : null;
 }
 // les révélations : les compétences cachées dont le succès de vague est atteint
 function conditions() { const P = passe(), d = lire(), sf = Math.max(P.sfD, P.sfR, d.rec.defense | 0, d.rec.rempart | 0);
