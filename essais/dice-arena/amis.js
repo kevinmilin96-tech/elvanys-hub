@@ -54,7 +54,7 @@ function amisCrypteJour() { try { const d = new Date(), j = `${d.getFullYear()}-
 // 29/11 (lot 2b « défis du jour ») : l'ÎLE DU JOUR (Odyssée), le VOYAGE DU JOUR (Expéditions) et le DÉFI DU JOUR (Défense) se comparent
 // aussi entre amis. Chaque mode garde son meilleur score du jour (clé guilde-jours-amis = { ile|voyage|defense : { d, s, e } }) ; la carte
 // de profil l'emporte chez les amis (seulement ceux du jour même : d = la date du mode, celle qui tire sa carte).
-const AMIS_JOURS_CLE = 'guilde-jours-amis', AMIS_JOURS = { ile:'l’île du jour', voyage:'le voyage du jour', defense:'le défi du jour' };
+const AMIS_JOURS_CLE = 'guilde-jours-amis', AMIS_JOURS = { ile:'l’île du jour', voyage:'le voyage du jour', defense:'le défi du jour', folle:'la Crypte folle' }; // 02/12 : + la Crypte folle (serveur : MODES_JOUR de guilde_amis_logic.js)
 function amisJoursLit() { try { return JSON.parse(localStorage.getItem(AMIS_JOURS_CLE) || '{}') || {}; } catch (e) { return {}; } }
 // garder un score du jour (le meilleur), puis prévenir les amis ; rend vrai si c'est un nouveau meilleur score
 function amisJourGarde(mode, d, s, e) {
