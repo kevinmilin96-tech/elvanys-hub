@@ -12,7 +12,7 @@
 // Moteur sans dessin : sert à l'écran defense-v4.html et au simulateur ~/perso/dice-arena/outils/simuler-defense-v4.mjs. Utilise donnees.js (HEROS).
 // Tous les noms finissent par 4 (ou commencent par V4) pour ne jamais se mélanger avec la Défense actuelle.
 
-const DEF4 = { porte:20, pcDepart:4, pcTour:2, pcMax:10, relances:2, jaugeMax:8, chemin:4, nivVoie:4, nivPente:1.2, coutPas:5, killsPC:2, coutBatir:1, coutDeplace:1, coutOrdre:1, recharge:3, surcharge:3, ordreH:3,
+const DEF4 = { autelAllee:1.2, porte:20, pcDepart:4, pcTour:2, pcMax:10, relances:2, jaugeMax:8, chemin:4, nivVoie:4, nivPente:1.2, coutPas:5, killsPC:2, coutBatir:1, coutDeplace:1, coutOrdre:1, recharge:3, surcharge:3, ordreH:3,
   etatT:2, etoilesMax:2, etoile:.25, ech:100, vieK:20, chaine:.2, chaineMax:5, reliquesMax:6, sfPorte:0, sfEch:1.15, sfVie:.22, sfVieMax:1e9, sfBoss:3, sfFleauPente:1.3, sfDur:20, sfFleau:25, armure:.3 };
 // =============================================================================================== LE TABLEAU DE RÉFÉRENCE (30/11, décision de l'utilisateur)
 // UNE SEULE ÉCHELLE pour la vie des monstres ET pour TOUS les dégâts du joueur (tours, pouvoirs, réactions, ordres, Ultime, cartes, nuages) :
@@ -232,11 +232,11 @@ const CARTES4 = {
 // ---------------------------------------------------------------- LOT C : le terrain (une tuile de chemin parmi 3 entre deux vagues)
 const TUILES4 = {
   marais:{ e:'🟦', i:'💧', n:'Marais', d:'Chaque monstre qui s’y trouve devient Mouillé 💧, à chaque tour, dès qu’il n’a pas d’autre état (le marais n’efface jamais le tien : un monstre gelé reste gelé). Les volants passent au-dessus.', groupe:{ n:'Tourbière', d:'3 marais qui se touchent : en plus, ils ralentissent (un pas de moins).' } },
-  lac:{ e:'🧊', i:'❄', n:'Lac gelé', d:'Le monstre qui y entre prend du givre (gel… ou cristaux).', groupe:{ n:'Glacier', d:'3 lacs qui se touchent : le gel dure un tour de plus.' } },
+  lac:{ e:'🧊', i:'❄', n:'Allée gelée', d:'Le monstre qui entre dans l’allée gelée prend du givre (gel… ou cristaux), une fois.', groupe:{ n:'Glacier', d:'3 lacs qui se touchent : le gel dure un tour de plus.' } },
   foret:{ e:'🌲', i:'🌲', n:'Forêt', d:'Le feu qui touche un monstre dans la forêt l’embrase : toute la case prend feu, +50 %.', groupe:{ n:'Forêt ancienne', d:'3 forêts qui se touchent : l’incendie fait deux fois plus mal.' } },
-  lacet:{ e:'🌀', i:'🌀', n:'Lacet', d:'Le chemin fait une boucle sur cette case. Un monstre qui y ARRIVE s’arrête net et tourne en rond pendant TOUT le tour suivant (un tour de marche perdu = un tour de tirs de plus). Posé sous un monstre : il tourne dès le prochain tour. Deux lacets au plus par monstre ; les boss et le Fléau passent.', groupe:{ n:'Labyrinthe', d:'3 lacets qui se touchent : il y tourne un tour de plus.' } },
-  pont:{ e:'🌉', i:'↔', n:'Passerelle', dir:true, d:'Le monstre qui y entre (ou qui se trouve dessus quand tu la poses) passe sur le chemin voisin (tu choisis le côté) : amène-les sur tes meilleures tours. Les boss et les volants (chauve-souris) ne la prennent pas.', groupe:null },
-  autel:{ e:'⛩', i:'✨', n:'Autel', d:'Les tours de ce chemin tirent +15 %.', groupe:{ n:'Sanctuaire', d:'3 autels qui se touchent : +40 %.' } } };
+  lacet:{ vieux:true, e:'🌀', i:'🌀', n:'Lacet', d:'Le chemin fait une boucle sur cette case. Un monstre qui y ARRIVE s’arrête net et tourne en rond pendant TOUT le tour suivant (un tour de marche perdu = un tour de tirs de plus). Posé sous un monstre : il tourne dès le prochain tour. Deux lacets au plus par monstre ; les boss et le Fléau passent.', groupe:{ n:'Labyrinthe', d:'3 lacets qui se touchent : il y tourne un tour de plus.' } },
+  pont:{ vieux:true, e:'🌉', i:'↔', n:'Passerelle', dir:true, d:'Le monstre qui y entre (ou qui se trouve dessus quand tu la poses) passe sur le chemin voisin (tu choisis le côté) : amène-les sur tes meilleures tours. Les boss et les volants (chauve-souris) ne la prennent pas.', groupe:null },
+  autel:{ e:'⛩', i:'✨', n:'Allée sacrée', d:'Les tours de ce chemin tirent +20 %.', groupe:{ n:'Sanctuaire', d:'3 autels qui se touchent : +40 %.' } } };
 const cleT4 = (r, col) => r + ',' + col;
 
 // ---------------------------------------------------------------- IDÉES DE CLAUDE (à valider) : la météo de la vague, les élites élémentaires
@@ -427,7 +427,7 @@ function puissance4(D, c, t) {
   return Math.max(1, Math.round(n * mul * ech4(D)));
 }
 // les autels d'un chemin (+15 % chacun, Sanctuaire : +40 %)
-function autel4(D, col) { let m = 1; for (let r = 0; r < DEF4.chemin; r++) { const T = D.terrain[cleT4(r, col)]; if (T && T.k === 'autel') m *= groupe4(D, r, col) ? 1.4 : 1.15; } return m > 1 ? m : 0; }
+function autel4(D, col) { const T0 = D.terrain[cleT4(0, col)]; if (T0 && T0.allee) return T0.k === 'autel' ? DEF4.autelAllee : 0; let m = 1; for (let r = 0; r < DEF4.chemin; r++) { const T = D.terrain[cleT4(r, col)]; if (T && T.k === 'autel') m *= groupe4(D, r, col) ? 1.4 : 1.15; } return m > 1 ? m : 0; }
 
 // ---------------------------------------------------------------- les dégâts
 function gagneJauge4(D, n) { D.jauge = Math.min(DEF4.jaugeMax + 4, D.jauge + n); }
@@ -667,7 +667,7 @@ function pas4(D, m) { // un pas ; renvoie true s'il s'arrête
   const T = D.terrain[cleT4(m.row, m.col)]; if (!T) return false;
   const g = groupe4(D, m.row, m.col);
   if (T.k === 'marais') { if (!m.etat && m.immun !== 'eau') { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); } if (g) return true; }
-  else if (T.k === 'lac') element4(D, m, 'givre', puissanceMoy4(D), null, 2);
+  else if (T.k === 'lac') { if (!T.allee || m.lacCol !== m.col) { m.lacCol = m.col; element4(D, m, 'givre', puissanceMoy4(D), null, 2); } } // 02/12 : l'allée gelée, une fois en y entrant
   else if (T.k === 'lacet' && !M.boss && (m.lacetN || 0) < 2) { m.lacetN = (m.lacetN || 0) + 1; m.lacet = 1 + (g ? 1 : 0); fx4(D, { t:'lacet', id:m.id }); return true; }
   else if (T.k === 'pont' && !M.boss) { const nc = m.col + (T.dir || 1); if (nc >= 0 && nc <= 2 && m.pontT !== D.tour) { m.col = nc; m.pontT = D.tour; fx4(D, { t:'pont', id:m.id }); } }
   return false;
@@ -911,7 +911,7 @@ function carte4(D, i, cible) {
 }
 // ---- les choix en attente (spécialisation, tuile, relique) : D.file[0]
 function tirageReliques4(D) { if (D.reliques.length >= DEF4.reliquesMax) return []; return melange4(Object.keys(RELIQUES4).filter(k => !D.reliques.includes(k)), D.rng).slice(0, 3); }
-function tirageTuiles4(D) { return melange4(Object.keys(TUILES4), D.rng).slice(0, 3); }
+function tirageTuiles4(D) { return melange4(Object.keys(TUILES4).filter(k => !TUILES4[k].vieux), D.rng).slice(0, 3); } // 02/12 : 4 terrains d'allée, 3 au choix
 function choisirSpec4(D, voie) { const f = D.file[0]; if (!f || f.type !== 'spec') return 'Pas de spécialisation à choisir.'; const t = D.rempart[f.c];
   D.file.shift(); if (!t || t.id !== f.tid) return; const S = SPECS4[t.v][voie]; if (!S) return 'Voie inconnue.'; t.spec = S.k; D.stats.specs++; log4(D, `🔱 ${SORTES4[t.v].n} : ${S.n}.`); fx4(D, { t:'spec', c:f.c }); }
 function choisirRelique4(D, k) { const f = D.file[0]; if (!f || f.type !== 'relique') return 'Pas de relique à choisir.'; if (!f.opts.includes(k)) return 'Choisis une des trois.';
@@ -934,10 +934,21 @@ function poserTuile4(D, k, r, col, dir) {
     if (k === 'pont' && !M.boss) { const T = D.terrain[cleT4(r, col)], nc = m.col + ((T && T.dir) || 1); if (nc >= 0 && nc <= 2) { m.col = nc; m.pontT = D.tour; fx4(D, { t:'pont', id:m.id }); } } });
   D.monstres.filter(m => m.row === r && m.col === col && MONSTRES4[m.t].vol).forEach(m => fx4(D, { t:'pasReac', id:m.id, txt:'🦇 vole au-dessus des tuiles' }));
 }
+// 02/12 (l'utilisateur : « que ça fasse un chemin entier… un énorme rayon qui gèle toute l'allée ») : entre deux vagues, un terrain parmi 3,
+// lancé GRATUITEMENT sur une allée entière (les 4 cases du chemin) ; on peut recouvrir une allée déjà transformée.
+const ALLEE_OK4 = col => col >= 0 && col <= 2;
+function rayonAllee4(D, k, col) {
+  const f = D.file[0]; if (!f || f.type !== 'tuile') return 'Pas de terrain à lancer.'; if (!f.opts.includes(k)) return 'Choisis un des trois terrains.'; if (!ALLEE_OK4(col)) return 'Choisis une allée.';
+  D.file.shift(); for (let r = 0; r < DEF4.chemin; r++) D.terrain[cleT4(r, col)] = { k, dir:0, allee:1 }; D.stats.tuiles++;
+  log4(D, `${TUILES4[k].e} Rayon sur l’allée ${col + 1} : ${TUILES4[k].n.toLowerCase()}.`); fx4(D, { t:'rayon', k, col });
+  D.monstres.filter(m => m.col === col && m.row >= 0 && !m.sous && !MONSTRES4[m.t].vol && !MONSTRES4[m.t].fleau).forEach(m => {
+    if (k === 'marais' && !m.etat && m.immun !== 'eau') { m.etat = 'mouille'; m.etatT = DEF4.etatT; fx4(D, { t:'etat', id:m.id, e:'mouille' }); }
+    if (k === 'lac' && m.lacCol !== col) { m.lacCol = col; element4(D, m, 'givre', puissanceMoy4(D), null, 2); } });
+}
 function passerTuile4(D) { const f = D.file[0]; if (f && f.type === 'tuile') D.file.shift(); }
 // 3 tuiles pareilles qui se touchent = un groupe (bonus)
 function groupe4(D, r, col) {
-  const T = D.terrain[cleT4(r, col)]; if (!T || !TUILES4[T.k].groupe) return false;
+  const T = D.terrain[cleT4(r, col)]; if (!T || T.allee || !TUILES4[T.k].groupe) return false; // 02/12 : les allées n'ont plus de bonus de groupe
   const vu = new Set([cleT4(r, col)]), pile = [[r, col]];
   while (pile.length) { const [a, b] = pile.pop(); for (const [x, y] of [[a - 1, b], [a + 1, b], [a, b - 1], [a, b + 1]]) { const k = cleT4(x, y); const U = D.terrain[k]; if (U && U.k === T.k && !vu.has(k)) { vu.add(k); pile.push([x, y]); } } }
   return vu.size >= 3;

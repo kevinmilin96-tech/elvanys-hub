@@ -1,5 +1,9 @@
 [
 {
+"v": "20261202-162947",
+"m": "Défense : entre deux vagues, un grand rayon transforme toute une allée (marais, glace, forêt ou allée sacrée), fini les petites tuiles en mosaïque"
+},
+{
 "v": "20261202-160331",
 "m": "Expéditions : ton capitaine a maintenant 15 améliorations possibles en 4 familles (devant, tenir le coup, ordres, butin) ; chaque choix t’en propose 3 de familles différentes"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-121650",
 "m": "Le journal de la Défense est complet dans « Mes parties »"
-},
-{
-"v": "20261130-120239",
-"m": "Défense v4 : le marais mouille les monstres à chaque tour, et dit quand il ne prend pas"
 }
 ]
