@@ -13,7 +13,7 @@
   // 24/11 : sans le carnet (joueurs hors aperçu), les récompenses des flashs et de l'énigme ne restent pas bloquées : elles sont données à l'ouverture du menu
   if (!window.CARNET) { try { const J = c => { try { return JSON.parse(localStorage.getItem(c) || 'null') || {}; } catch (e) { return {}; } };
     const jl = typeof envJourLocal === 'function' ? envJourLocal() : null, ju = typeof envJourUTC === 'function' ? envJourUTC() : jl; let xp = 0, or = 0;
-    [['guilde-crypte', o => o.flash], ['guilde-expedition4-meta', o => o.flash], ['guilde-eclair', o => o], ['guilde-enigmes', o => o]].forEach(([cle, acc]) => {
+    [['guilde-crypte', o => o.flash], ['guilde-crypte-folle', o => o.j], ['guilde-expedition4-meta', o => o.flash], ['guilde-eclair', o => o], ['guilde-enigmes', o => o]].forEach(([cle, acc]) => {
       const o = J(cle), m = acc(o) || {}; let chg = false;
       Object.keys(m).forEach(k => { const f = m[k]; if (f && f.rec && f.recup === false) { f.recup = true; xp += f.rec.xp | 0; or += f.rec.or | 0; chg = true; } });
       if (chg) localStorage.setItem(cle, JSON.stringify(o)); });
@@ -72,11 +72,12 @@
   const FLASH = { flashcrypte:() => [ENV_J('guilde-crypte', {}), 'guilde-crypte', o => (o.flash || {}), envJourLocal()],
     flashvoyage:() => [ENV_J('guilde-expedition4-meta', {}) || {}, 'guilde-expedition4-meta', o => (o.flash || {}), envJourUTC()],
     eclair:() => [ENV_J('guilde-eclair', {}), 'guilde-eclair', o => o, envJourLocal()],
-    enigme:() => [ENV_J('guilde-enigmes', {}), 'guilde-enigmes', o => o, envJourLocal()] }; // 24/11 : l'énigme du jour aussi
+    enigme:() => [ENV_J('guilde-enigmes', {}), 'guilde-enigmes', o => o, envJourLocal()],
+    folle:() => [ENV_J('guilde-crypte-folle', {}) || {}, 'guilde-crypte-folle', o => (o.j || {}), envJourLocal()] }; // 02/12 : la Crypte folle (1er essai du jour) // 24/11 : l'énigme du jour aussi
   const flashRec = k => { if (!FLASH[k]) return null; const [o, , acc, j] = FLASH[k](); const f = acc(o)[j]; return f && f.rec && f.recup === false ? f : null; };
   window.carnetFlash = k => { const [o, cle, acc, j] = FLASH[k](), f = acc(o)[j]; if (!f || !f.rec || f.recup !== false) return;
     f.recup = true; try { localStorage.setItem(cle, JSON.stringify(o)); } catch (e) { return; }
-    const nom = k === 'enigme' ? 'Énigme du jour' : 'Flash du jour';
+    const nom = k === 'enigme' ? 'Énigme du jour' : k === 'folle' ? 'Crypte folle du jour' : 'Flash du jour';
     if (typeof gagneXP === 'function') try { gagneXP(f.rec.xp, nom); } catch (e) {}
     if (f.rec.or && typeof donneRessources === 'function') try { donneRessources(f.rec.or, 0); } catch (e) {}
     if (typeof GM !== 'undefined') GM.son('choisir');

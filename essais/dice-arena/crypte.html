@@ -152,6 +152,26 @@
   .comboFx .cd { font:5vw Georgia, serif; color:#fff; text-shadow:0 2px 6px #000; }
   .comboFx.suite5 .cn, .comboFx.carre .cn { color:#fff; text-shadow:0 0 18px #c084fc, 0 0 30px #ffd76b; }
   @keyframes comboIn { 0% { transform:translate(-50%, -50%) scale(.2) rotate(-10deg); opacity:0; } 18% { transform:translate(-50%, -50%) scale(1.15) rotate(3deg); opacity:1; } 30% { transform:translate(-50%, -50%) scale(1); } 80% { opacity:1; } 100% { transform:translate(-50%, -70%) scale(.9); opacity:0; } }
+
+  /* ---------------------------------------------------------------- 02/12 : LA CRYPTE FOLLE (case essai) */
+  #jeu.folle .table { background:linear-gradient(180deg, #3a136088, #2a0f48cc), url('decor/crypte-table.webp?v=1') center/cover, #1a1630; border-color:#8b5cf6; box-shadow:inset 0 0 8cqw #000a, 0 0 4cqw #a855f755; }
+  .cfg img[src*="folle=1"] { filter:hue-rotate(250deg) saturate(1.5) brightness(.7) !important; } .cfg .mode.on img[src*="folle=1"], .cfg .cfg-grand img[src*="folle=1"] { filter:hue-rotate(250deg) saturate(1.5) !important; }
+  .cfg .cfg-grand .fond i[style*="folle=1"] { filter:hue-rotate(250deg) blur(14px) brightness(.55); }
+  .folleL { display:flex; gap:1.2cqw; justify-content:center; align-items:center; flex-wrap:wrap; font-size:2.8cqw; margin:0 0 1cqw; cursor:pointer; }
+  .folleL .r { background:#3b1f5c; border:1px solid #a855f7; color:#f0dcff; border-radius:20px; padding:.3cqw 2cqw; } .folleL .b { background:#1c1838; border:1px solid #45457a; border-radius:20px; padding:.2cqw 1.2cqw; } .folleL .d { border-color:#c8902f; background:#3a2a10; }
+  .carte.roi { border-color:#ffb02e; box-shadow:0 0 4cqw #ffb02e66; }
+  .de .gz { position:absolute; top:-1cqw; left:-1cqw; font-size:3cqw; }
+  .fen .x { float:right; background:none; border:0; color:var(--doux); font-size:22px; line-height:1; padding:0 4px; }
+  .bonusF { display:grid; gap:10px; margin-top:8px; }
+  .bonusF button { display:flex; align-items:center; gap:12px; text-align:left; background:#221d42; border:2px solid #4b4580; border-radius:16px; padding:12px 10px; color:var(--texte); min-height:86px; }
+  .bonusF button .ic { font-size:34px; width:52px; text-align:center; flex:none; } .bonusF button img.ic { width:52px; height:52px; object-fit:contain; }
+  .bonusF button b { display:block; color:var(--or); font-size:1.08em; } .bonusF button small { display:block; color:#ddd3ff; font-size:.92em; line-height:1.3; }
+  .bonusF button.on { border-color:var(--or); background:#3a2f12; box-shadow:0 0 14px #f3c96b88; transform:scale(1.02); }
+  .bonusF.dore button { border-color:#c8902f; background:linear-gradient(135deg, #3a2a10, #221d42); } .bonusF .prix { display:block; color:#ff9a8a; font-size:.9em; margin-top:2px; }
+  .annonce { text-align:center; } .annonce .fondA { border-radius:14px; padding:12px 10px 14px; margin:6px 0 8px; background:url('decor/crypte-folle-fond.webp?v=1') center/cover, linear-gradient(#4a1d6acc, #1a0f2ecc), url('decor/crypte-table.webp?v=1') center/cover; border:2px solid #a855f7; box-shadow:0 0 22px #a855f766; }
+  .annonce .re { font-size:54px; line-height:1.1; } .annonce .rn { font:bold 1.35em Georgia, serif; color:#f0dcff; } .annonce .rd { color:#ece4ff; font-size:.98em; margin:4px 4px 0; }
+  .annonce .hj { display:flex; gap:10px; align-items:center; text-align:left; background:#1a1630; border-radius:12px; padding:8px; margin:6px 0; } .annonce .hj img { width:58px; height:58px; border-radius:50%; object-fit:cover; flex:none; border:2px solid var(--or); }
+  .scoreF { display:grid; grid-template-columns:1fr auto; gap:2px 10px; max-width:300px; margin:6px auto; font-size:.95em; } .scoreF .t { border-top:1px solid #4b4580; padding-top:3px; font-weight:bold; color:var(--or); }
 </style>
 </head>
 <body>
@@ -215,16 +235,16 @@ function sceauHTML(s, S_, ici, etat) {
   return `<div class="sc ${s.ok ? 'ok' : ''} ${etat || ''}" ${ici ? `onclick="${ici}"` : ''}>${t}</div>`;
 }
 const deVal = () => { const d = sel && S.des.find(x => x.id === sel); return d ? d.v : 0; };
-const etatSceau = (s, liste) => { if (mode === 'rune') return s.ok ? 'non' : 'rune'; const v = deVal(); if (!v) return ''; const fb = S.bonusF && liste !== S.pouvoir && !(S.comp && liste === S.comp.sceaux) ? S.bonusF[v - 1] | 0 : 0; return C.accepte(s, v, liste, fb) ? 'peut' : 'non'; };
+const etatSceau = (s, liste) => { if (mode === 'rune') return s.ok ? 'non' : 'rune'; const v = deVal(); if (!v) return ''; if (S.folle) return C.accepteF(S, s, v, liste) ? 'peut' : 'non'; const fb = S.bonusF && liste !== S.pouvoir && !(S.comp && liste === S.comp.sceaux) ? S.bonusF[v - 1] | 0 : 0; return C.accepte(s, v, liste, fb) ? 'peut' : 'non'; };
 
 // ------------------------------------------------------------------ une carte de monstre
 function carteHTML(c) {
   if (c.special) return speHTML(c);
   const T = c.trait && C.TRAITS[c.trait];
   const cible = mode === 'cible' ? 'cible' : '';
-  return `<div class="carte ${c.elite ? 'elite' : ''} ${c.gardien ? 'gardien' : ''} ${cible} ${c.neuve ? 'neuve' : ''}" id="k-${c.id}" ${mode === 'cible' ? `onclick="cible('${c.id}')"` : ''}>
+  return `<div class="carte ${c.elite ? 'elite' : ''} ${c.gardien ? 'gardien' : ''} ${c.roi ? 'roi' : ''} ${cible} ${c.neuve ? 'neuve' : ''}" id="k-${c.id}" ${mode === 'cible' ? `onclick="cible('${c.id}')"` : ''}>
     <img class="img" src="portraits/m-${c.m}.webp" alt="" ${mode === 'cible' ? '' : `onclick="event.stopPropagation();explique('${c.id}')"`}>
-    <div class="niv">${c.gardien ? `♛ GARDIEN${(c.viesMax || 1) > 1 ? ` · ${'❤'.repeat(c.vies)}${'🖤'.repeat(c.viesMax - c.vies)}` : ''}` : c.elite ? '★ ÉLITE' : '◆'.repeat(c.niv)}</div>
+    <div class="niv">${c.roi ? '👑 LE ROI' : c.gardien ? `♛ GARDIEN${(c.viesMax || 1) > 1 ? ` · ${'❤'.repeat(c.vies)}${'🖤'.repeat(c.viesMax - c.vies)}` : ''}` : c.elite ? '★ ÉLITE' : '◆'.repeat(c.niv)}</div>
     ${T ? `<div class="trait" onclick="event.stopPropagation();explique('${c.id}')">${T.e}</div>` : ''}
     ${intentHTML(c)}
     <div class="nom">${c.nom}</div>
@@ -266,7 +286,7 @@ function dessine() {
   const H = herosS(S), P = C.POUVOIRS[S.heros];
   let table;
   if (S.gardien) table = `<div class="table boss">${carteHTML(S.gardien)}</div>`;
-  else table = `<div class="table" style="grid-template-columns:repeat(${S.cols.length}, 1fr)">${S.cols.map(col => {
+  else table = `<div class="table" style="grid-template-columns:repeat(${S.cols.length + (S.roi ? 1 : 0)}, 1fr)">${S.roi ? `<div class="col">${carteHTML(S.roi)}</div>` : ''}${S.cols.map(col => {
     if (!col.length) return '<div class="col"><div class="vide">✓</div></div>';
     const caches = col.slice(0, -1).map(c => S.voitTout ? `<div class="dos vu">${c.special ? (SPE_IMG[c.special] ? `<img src="${SPE_IMG[c.special]}" alt="">` : `<span class="se">${c.e}</span>`) : `<img src="portraits/m-${c.m}.webp" alt="">`}${c.nom}</div>` : '<div class="dos"></div>').join('');
     return `<div class="col">${caches}${carteHTML(col[col.length - 1])}</div>`;
@@ -275,12 +295,13 @@ function dessine() {
   const dePeut = deVal();
   const besace = S.reserve.map(x => { const v = x && typeof x === 'object' ? x.v : x; return `<div class="cs ${v ? 'plein' : dePeut ? 'peut' : ''}" onclick="versBesace()">${v ? `<img src="faces-${S.heros}/face-${v}.webp" alt="${v}">` : ''}</div>`; }).join('');
   const creuset = S.creuset.map((p, k) => `<div class="cs ${p ? 'plein' : dePeut === k + 1 ? 'peut' : ''}" onclick="versCreuset()">${k + 1}</div>`).join('');
+  $('jeu').classList.toggle('folle', !!S.folle);
   $('jeu').innerHTML = sansComp(`
-    <div class="haut"><a href="#" onclick="${typeof DR !== 'undefined' && DR ? `if(confirm('Quitter ? Ta descente est gardée.')){DR=null;descenteAccueil()}` : `location.href='menu.html'`};return false">‹ ${typeof DR !== 'undefined' && DR ? 'Quitter' : 'Menu'}</a><span class="titre">${typeof DR !== 'undefined' && DR ? `🗺️ Étage ${DR.etage} · ${D.SALLES[DR.salle.type].e} ${D.SALLES[DR.salle.type].n}` : '🪦 La Crypte aux Sceaux'}</span><button onclick="regles()">❓</button></div>
-    <div class="stats"><span>Tour <b>${S.tour}</b></span>${S.flash ? `<span class="etoiles-flash" onclick="objectifsFlash()" style="cursor:pointer;color:var(--or)" title="Les objectifs">★${S.fdefis ? S.fdefis.map(k => C.FLASH_DEFIS[k].ok(S) ? '★' : '☆').join('') : `${S.pv >= 10 ? '★' : '☆'}${S.tour <= 6 ? '★' : '☆'}`}</span>` : ''}<span>⭐ <b>${S.score}</b></span><span>${S.gardien ? '♛ Gardien' : `Cartes restantes <b>${S.cols.reduce((t, c) => t + c.length, 0)}</b>`}</span><span>🪙 <b>${S.or}</b></span></div>${S.regle ? `<div class="maitre" style="color:var(--or)">${C.REGLES[S.regle].e} Règle du jour : ${C.REGLES[S.regle].n} — ${C.REGLES[S.regle].d}</div>` : ''}${S.maitreLa ? '<div class="maitre">👹 Le Maître des cryptes est là : chaque tour, tous les monstres +1 de force !</div>' : S.maitre ? `<div class="maitre" style="color:var(--doux)">👹 Maître des cryptes au tour ${S.maitre + 1}</div>` : ''}
-    ${defisHTML()}
+    <div class="haut"><a href="#" onclick="${typeof DR !== 'undefined' && DR ? `if(confirm('Quitter ? Ta descente est gardée.')){DR=null;descenteAccueil()}` : `location.href='menu.html'`};return false">‹ ${typeof DR !== 'undefined' && DR ? 'Quitter' : 'Menu'}</a><span class="titre">${typeof DR !== 'undefined' && DR ? `🗺️ Étage ${DR.etage} · ${D.SALLES[DR.salle.type].e} ${D.SALLES[DR.salle.type].n}` : S.folle ? '🃏 La Crypte folle' : '🪦 La Crypte aux Sceaux'}</span><button onclick="${S.folle ? 'reglesFolle()' : 'regles()'}">❓</button></div>
+    <div class="stats"><span>Tour <b>${S.tour}</b></span>${S.folle ? `<span onclick="objectifsFolle()" style="cursor:pointer;color:var(--or)">★${(S.fdefis || []).map(k => C.FOLLE_DEFIS[k].ok(S) ? '★' : '☆').join('')}</span>` : ''}${S.flash ? `<span class="etoiles-flash" onclick="objectifsFlash()" style="cursor:pointer;color:var(--or)" title="Les objectifs">★${S.fdefis ? S.fdefis.map(k => C.FLASH_DEFIS[k].ok(S) ? '★' : '☆').join('') : `${S.pv >= 10 ? '★' : '☆'}${S.tour <= 6 ? '★' : '☆'}`}</span>` : ''}<span>⭐ <b>${S.score}</b></span><span>${S.gardien ? '♛ Gardien' : `Cartes restantes <b>${S.cols.reduce((t, c) => t + c.length, 0)}</b>`}</span><span>🪙 <b>${S.or}</b></span></div>${S.regle ? `<div class="maitre" style="color:var(--or)">${C.REGLES[S.regle].e} Règle du jour : ${C.REGLES[S.regle].n} — ${C.REGLES[S.regle].d}</div>` : ''}${S.maitreLa ? '<div class="maitre">👹 Le Maître des cryptes est là : chaque tour, tous les monstres +1 de force !</div>' : S.maitre ? `<div class="maitre" style="color:var(--doux)">👹 Maître des cryptes au tour ${S.maitre + 1}</div>` : ''}
+    ${defisHTML()}${S.folle ? folleHTML() : ''}
     ${table}
-    <div class="menace">${S.voile ? '<span class="voile">🛡 Mur de lumière : personne ne frappera à la fin de ce tour.</span>' : m ? `Fin du tour : ${detailMenace()} = <b>−${m} PV</b>${C.menaceComp(S) ? ` · 🐾 −${C.menaceComp(S)} au compagnon` : ''}${S.bouclier ? ` <small>(🛡 ${S.bouclier} encaisse d’abord)</small>` : ''}` : (S.bouclier ? `🛡 Bouclier ${S.bouclier}` : (C.menaceComp(S) ? `🐾 Ton compagnon prendra −${C.menaceComp(S)}.` : S.taire ? '🦉 Les monstres se taisent ce tour-ci.' : 'Aucun monstre ne frappera à la fin de ce tour.'))}</div>
+    <div class="menace">${S.voile ? '<span class="voile">🛡 Mur de lumière : personne ne frappera à la fin de ce tour.</span>' : m ? `Fin du tour : ${detailMenace()} = <b>−${m} PV</b>${C.menaceComp(S) ? ` · 🐾 −${C.menaceComp(S)} au compagnon` : ''}${S.bouclier ? ` <small>(🛡 ${S.bouclier} encaisse d’abord)</small>` : ''}` : (S.bouclier ? `🛡 Bouclier ${S.bouclier}` : (C.menaceComp(S) ? `🐾 Ton compagnon prendra −${C.menaceComp(S)}.` : S.taire ? (S.fr === 'sieste' ? '🐌 La sieste : les monstres dorment ce tour-ci.' : '🦉 Les monstres se taisent ce tour-ci.') : 'Aucun monstre ne frappera à la fin de ce tour.'))}</div>
     <div class="bas" style="--c:${H.c}">
       <div class="portrait">${H.img}<div class="pv">❤ ${S.pv}</div></div>
       <div class="pouv"><b>⚡ ${P.n}</b><p>${P.d}</p>
@@ -296,13 +317,14 @@ function dessine() {
       <div class="bloc besace"><h4>🎒 Besace</h4><div class="cases">${besace}</div></div>
       <div class="bloc runes"><button ${S.runes ? '' : 'disabled'} class="${mode === 'rune' ? 'on' : ''}" onclick="modeRune()">✦</button><small>${S.runes} Rune${S.runes > 1 ? 's' : ''}</small></div>
     </div>
-    <div class="plateau" id="plateau">${S.aLancer ? S.des.map(d => `<button class="de cache" onclick="lanceDes()"></button>`).join('') : S.des.map(d => `<button class="de ${sel === d.id ? 'sel' : ''} ${d.neuf ? 'roule' : ''} ${d.c ? 'c-' + d.c : ''}" onclick="choisit('${d.id}')"><img src="faces-${S.heros}/face-${d.v}.webp" alt="${d.v}">${S.bonusF && S.bonusF[d.v - 1] ? `<span class="fb">+${S.bonusF[d.v - 1]}</span>` : ''}${d.garde ? '<span class="g">🎒</span>' : ''}${d.c ? `<span class="cc">${C.COULEURS[d.c].e}</span>` : ''}</button>`).join('')}</div>
+    <div class="plateau" id="plateau">${S.aLancer ? S.des.map(d => `<button class="de cache" onclick="lanceDes()"></button>`).join('') : S.des.map(d => `<button class="de ${sel === d.id ? 'sel' : ''} ${d.neuf ? 'roule' : ''} ${d.c ? 'c-' + d.c : ''}" onclick="choisit('${d.id}')"><img src="faces-${S.heros}/face-${d.v}.webp" alt="${d.v}">${S.bonusF && S.bonusF[d.v - 1] ? `<span class="fb">+${S.bonusF[d.v - 1]}</span>` : ''}${d.garde ? '<span class="g">🎒</span>' : ''}${d.gel ? '<span class="gz">❄</span>' : ''}${d.c ? `<span class="cc">${C.COULEURS[d.c].e}</span>` : ''}</button>`).join('')}</div>
     ${btnEffet()}
     ${combosHTML()}<div class="consigne">${consigne()}</div>
-    <div class="actions">${S.aLancer ? `<button class="lancer" onclick="lanceDes()">🎲 Lancer les dés</button>` : `${histo.length ? '<button class="annule" onclick="annule()" title="Annuler le dernier dé posé">↩</button>' : ''}<button onclick="relance()" ${S.relance && S.des.some(d => !d.garde) ? '' : 'disabled'}>🎲 Relancer (${S.relance})</button><button class="fin" onclick="finTour()">Fin du tour ▶</button>`}</div>
+    <div class="actions">${S.choix ? `<button class="lancer" onclick="folleFerme=false;choixFolleFen()">${S.choix.dore ? '🌟 Choisir ton bonus doré' : '🎁 Choisir ton bonus'}</button>` : S.aLancer ? `<button class="lancer" onclick="lanceDes()">🎲 Lancer les dés</button>` : `${histo.length ? '<button class="annule" onclick="annule()" title="Annuler le dernier dé posé">↩</button>' : ''}<button onclick="relance()" ${S.relance && S.des.some(d => !d.garde) ? '' : 'disabled'}>🎲 Relancer (${S.relance})</button><button class="fin" onclick="finTour()">Fin du tour ▶</button>`}</div>
     <div class="journal">${S.journal[0] || ''}</div>`);
   S.des.forEach(d => delete d.neuf); visibles().forEach(c => delete c.neuve);
   sauve();
+  if (S.choix && !S.fin && !folleFerme) setTimeout(choixFolleFen, 0);
 }
 const visibles = () => S ? C.visibles(S) : [];
 // 15/11 soir : la variante de plateau et les 3 défis à étoiles (crypte seule, pas la Descente)
@@ -334,6 +356,7 @@ function montreCombos() { const L = S.comboFx || []; if (!L.length) return; S.co
     b.innerHTML = `<div class="ce">${c.e}</div><div class="cn">${c.n} !</div><div class="cd">${c.d}</div>`; document.body.appendChild(b); setTimeout(() => b.remove(), 1600);
     son(k === 'suite5' || k === 'carre' ? 'ultime' : 'magie'); try { navigator.vibrate && navigator.vibrate(k === 'paire' ? 30 : [40, 40, 60]); } catch (e) {} }, j * 700)); }
 function consigne() {
+  if (S.choix) return S.choix.dore ? '🌟 Le Gardien arrive : choisis d’abord ton <b>bonus doré</b>.' : '🎁 Deux monstres sont tombés : choisis d’abord ton <b>bonus</b>.';
   if (S.aLancer) return 'Un nouveau tour : touche <b>🎲 Lancer les dés</b>.';
   if (mode === 'rune') return '✦ Touche le <b>sceau</b> que la Rune doit briser (n’importe lequel).';
   if (mode === 'cible') return '🔨 Touche le <b>monstre</b> à frapper.';
@@ -399,7 +422,7 @@ function apresCoup(avant) {
       setTimeout(() => fenetre(`<div style="text-align:center"><img src="portraits/m-${g.m}.webp" alt="" style="width:120px;height:120px;object-fit:cover;border-radius:16px;box-shadow:0 0 0 3px #ff6b5a,0 0 30px #ff6b5a99"><h2 style="color:#ff8a7a">♛ Phase ${g.phase}${g.phase === g.viesMax ? " · la dernière" : ""}</h2><p>${ligne.replace('♛ ', '')} !</p><p>Nouveaux sceaux, et une nouvelle arme :<br><b>${T.e} ${T.n}</b> : ${T.d}</p><button class="go" onclick="fenetre('')">À l’attaque !</button></div>`), 900); } }
   if (n > 0) {
     son('tombe'); if (S.chaine > 1) bulle(`Chaîne ×${S.chaine} !`); else bulle('💀 Il tombe !');
-    if (typeof guildeEvt === 'function' && S.flash !== 'libre') guildeEvt('salle', n, Object.assign({ heros:herosS(S).prog, voie:S.heros }, gainInfo(false))); // 29/11 (lot 3a) : × le palier // 29/11 (lot 1) : un flash rejoué « pour le plaisir » ne paie plus
+    if (typeof guildeEvt === 'function' && S.flash !== 'libre' && S.folleEssai !== 'libre') guildeEvt('salle', n, Object.assign({ heros:herosS(S).prog, voie:S.heros }, gainInfo(false))); // 29/11 (lot 3a) : × le palier // 29/11 (lot 1) : un flash rejoué « pour le plaisir » ne paie plus
     if (typeof guildeEvt === 'function' && !(typeof DR !== 'undefined' && DR)) guildeEvt('crypte_tombe', n); // 22/11 : quête du jour
     visibles().forEach(c => c.neuve = true);
   }
@@ -518,8 +541,9 @@ const gainS = () => (typeof DR !== 'undefined' && DR && DR.gain) || (S && S.gain
 const gainInfo = fin => { const G = gainS(); return G && typeof Paliers !== 'undefined' ? Paliers.info(G, fin) : {}; };
 // ------------------------------------------------------------------ fin d'une partie
 function finPartie() {
-  if (S && !S.journalEnvoye && typeof guildeJournal === 'function') { S.journalEnvoye = true; guildeJournal(typeof DR !== 'undefined' && DR ? 'descente-combat' : 'crypte', { heros:S.heros, resultat:S.fin, journal:[...(S.journal || [])].reverse(), resume:{ score:S.score, pv:S.pv, tour:S.tour, variante:S.variante, etage:S.etage } }); } // 15/11 soir : carnet des parties
+  if (S && !S.journalEnvoye && typeof guildeJournal === 'function') { S.journalEnvoye = true; guildeJournal(typeof DR !== 'undefined' && DR ? 'descente-combat' : S.folle ? 'crypte-folle' : 'crypte', { heros:S.heros, resultat:S.fin, journal:[...(S.journal || [])].reverse(), resume:S.folle ? Object.assign({ regle:S.fr, bonus:S.fpris, dore:S.fdores, pv:S.pv, tour:S.tour, defis:S.fdefis }, C.scoreFolle(S)) : { score:S.score, pv:S.pv, tour:S.tour, variante:S.variante, etage:S.etage } }); } // 15/11 soir : carnet des parties
   if (typeof DR !== 'undefined' && DR) return descenteFinCombat();
+  if (S.folle) return finFolle();
   const D = lire(), gagne = S.fin === 'gagne', et = C.etoiles(S);
   D.parties++; if (gagne) D.victoires++; D.meilleur = Math.max(D.meilleur, S.score);
   if (duJour) { const j = D.jours[jour()]; if (!j || S.score > j.score) D.jours[jour()] = { score:S.score, etoiles:et, heros:S.heros }; }
@@ -568,7 +592,7 @@ function defCrypte() {
   const D = lire(), j = D.jours[jour()], vj = C.VARIANTES[C.varianteDuJour('c' + jour())], rj = C.REGLES[C.regleDuJour('c' + jour())];
   const E = lireD(), pg = partieGardee(), dg = descenteGardee(), rjD = C.REGLES[C.regleDuJour('descente-' + jour())];
   const mesB = Object.keys(E.breloques).filter(k => E.breloques[k] > 0);
-  return { jeu:'crypte', herosId:() => choixH, paliers:m => m === 'hasard' || m === 'descente' ? 'recolte' : null, paliersMode:m => m === 'descente' ? 'descente' : 'crypte', equitable:m => m === 'flash' || m === 'jour', /* 29/11 lot 1 : jour et flash = équitables (famille 1) ; lot 2 : le flash joue aux stats de base ; lot 2b : la crypte du jour aussi */ titre:'🪦 La Crypte aux Sceaux', retour:'menu.html', regles:"CFG.mode==='descente'?descenteRegles():regles()",
+  return { jeu:'crypte', herosId:() => choixH, paliers:m => m === 'hasard' || m === 'descente' ? 'recolte' : null, paliersMode:m => m === 'descente' ? 'descente' : 'crypte', equitable:m => m === 'flash' || m === 'jour' || m === 'folle', /* 29/11 lot 1 : jour et flash = équitables (famille 1) ; lot 2 : le flash joue aux stats de base ; lot 2b : la crypte du jour aussi */ titre:'🪦 La Crypte aux Sceaux', retour:'menu.html', regles:"CFG.mode==='descente'?descenteRegles():CFG.mode==='folle'?reglesFolle():regles()",
     heros:() => choixHerosHTML('accueil'),
     fiche:() => `${haInfo(choixH) ? `⚔ <b>${haEsc(haInfo(choixH).nom)}</b>, ${haEsc(haInfo(choixH).titre)} · la voie de ${HER[vJ()].n}.<br>` : ''}⚡ <b>${C.POUVOIRS[vJ()].n}</b> : ${C.POUVOIRS[vJ()].d}<br>${CFG.mode === 'flash' ? `❤ ${FLASH_PV} PV dans le flash.` : CFG.mode === 'jour' ? `❤ ${C.PV_HEROS} PV dans la crypte du jour, pour tout le monde.` : `❤ ${C.PV_HEROS} PV dans la crypte.<br>✨ ${texteBonus(pJ(), CFG.mode === 'hasard' || CFG.mode === 'descente')}`}`,
     modes:[
@@ -580,10 +604,14 @@ function defCrypte() {
         desc:() => '≈ 3 minutes : 3 petites colonnes, puis le Gardien, avec 30 PV. La même pour tout le monde aujourd’hui. Ton premier essai compte (étoiles, panneau « Aujourd’hui ») ; ensuite, rejoue pour le plaisir.',
         pas:() => { const f = flashDuJour(); return f ? [`Aujourd’hui : ${f.gagne ? '★'.repeat(f.etoiles) + '☆'.repeat(3 - f.etoiles) : 'perdu'}`, 'Rejouable pour le plaisir'] : ['Pas encore tenté aujourd’hui']; },
         partie:() => pg && pg.S.flash ? { texte:`⚡ ${haEsc(herosS(pg.S).nom)} · tour ${pg.S.tour} · ❤ ${pg.S.pv}`, reprendre:'reprend()', abandonner:"localStorage.removeItem('guilde-crypte-partie')" } : null },
+      { k:'folle', e:'🃏', n:'La Crypte folle (essai)', img:FOLLE_IMG, sansHeros:true,
+        desc:() => '≈ 8 à 10 minutes : une règle folle et un héros imposé, les mêmes pour tout le monde aujourd’hui. Tous les 2 monstres, choisis 1 bonus parmi 3 ; avant le Gardien, un bonus doré. Ton premier essai du jour compte ; ensuite, bats ton record.',
+        pas:() => { const r = C.REGLES_FOLLES[C.regleFolleDuJour(jour())], f = folleDuJour(); return [`${r.e} ${r.n}`, `🎭 ${HER[C.herosFolleDuJour(jour())].n}`, f ? `Ton meilleur score du jour : ${f.meilleur}` : 'Pas encore tentée aujourd’hui']; },
+        partie:() => pg && pg.S.folle ? { texte:`🃏 ${HER[pg.S.heros].n} · tour ${pg.S.tour} · ❤ ${pg.S.pv}`, reprendre:'reprend()', abandonner:"localStorage.removeItem('guilde-crypte-partie')" } : null },
       { k:'hasard', e:'🎲', n:'Au hasard', img:'menu-recu/mode-crypte-hasard.webp?v=1',
         desc:() => 'Une nouvelle crypte à chaque fois, avec une carte spéciale et 3 défis à étoiles. Tu peux choisir le plateau et ajouter une règle.',
         pas:() => [`Meilleur score : ${D.meilleur}`, `${D.victoires} victoire${D.victoires > 1 ? 's' : ''} sur ${D.parties}`],
-        partie:() => pg && !pg.duJour && !pg.S.flash ? { texte:`${haEsc(herosS(pg.S).nom)} · tour ${pg.S.tour} · ❤ ${pg.S.pv}`, reprendre:'reprend()', abandonner:"localStorage.removeItem('guilde-crypte-partie')" } : null },
+        partie:() => pg && !pg.duJour && !pg.S.flash && !pg.S.folle ? { texte:`${haEsc(herosS(pg.S).nom)} · tour ${pg.S.tour} · ❤ ${pg.S.pv}`, reprendre:'reprend()', abandonner:"localStorage.removeItem('guilde-crypte-partie')" } : null },
       { k:'descente', e:'🗺️', n:'La Descente', img:'menu-recu/mode-descente.webp',
         desc:() => 'Trois étages de cryptes : des combats obligatoires, des haltes au choix (marchand, feu de camp, événement, trésor), puis le boss de l’étage. Ta vie ne remonte presque pas toute seule !',
         pas:() => { const ren = lireRen(), P = D_PAL(); return [`🏅 Renommée ${ren} · ${P}`, `Étage le plus profond : ${E.etageMax || '—'}`]; },
@@ -593,6 +621,7 @@ function defCrypte() {
         { k:'p', titre:`${vj.e} Le plateau : ${vj.n}`, verrou:'imposé aujourd’hui', aide:vj.d },
         { k:'r', titre:`${rj.e} La règle du jour : ${rj.n}`, verrou:'imposée', aide:rj.d },
         { k:'g', titre:'♛ Le Gardien', verrou:'imposé', aide:'3 phases : quand ses sceaux sont brisés, il se relève avec une nouvelle arme.' } ]
+      : m === 'folle' ? optionsFolle()
       : m === 'flash' ? [ { k:'f', titre:'⚡ Le flash du jour', verrou:'imposé', aide:`3 colonnes de 2 cartes, le Gardien (une seule vie), 30 PV.<br>${defisJourTexte(C.FLASH_DEFIS, defisJourTire('crypte', C.FLASH_DEFIS), null, '<br>')}${flashDuJour() ? '<br>Ton essai du jour est déjà compté : celui-ci est pour le plaisir.' : ''}` } ]
       : m === 'hasard' ? [
         { k:'plateau', titre:'Le plateau', choix:[{ v:'hasard', n:'🎲 Au hasard', d:'Un des 4 plateaux, tiré au lancement.' }].concat(Object.entries(C.VARIANTES).map(([k, v]) => ({ v:k, n:`${v.e} ${v.n}`, d:v.d }))) },
@@ -607,6 +636,7 @@ function defCrypte() {
     resume:(m, v) => { const h = haInfo(choixH) ? haEsc(haInfo(choixH).nom) : HER[vJ()].n;
       if (m === 'jour') return `🗓️ Crypte du jour · <b>${h}</b> · ${vj.n} · ${rj.n}`;
       if (m === 'flash') return `⚡ Flash du jour · <b>${h}</b>${flashDuJour() ? ' · pour le plaisir' : ''}`;
+      if (m === 'folle') return `🃏 Crypte folle · <b>${HER[C.herosFolleDuJour(jour())].n}</b> · ${C.REGLES_FOLLES[C.regleFolleDuJour(jour())].n}${folleDuJour() ? ' · pour le plaisir' : ''}`;
       const pal = k => typeof Paliers !== 'undefined' && v.palier ? ` · 🏔 ${Paliers.par(v.palier).n}${Paliers.resume(k)}` : '';
       if (m === 'hasard') return `🎲 Au hasard · <b>${h}</b> · ${v.plateau === 'hasard' ? 'plateau au hasard' : C.VARIANTES[v.plateau].n}${v.regle !== 'aucune' ? ' · ' + C.REGLES[v.regle].n : ''}${pal('crypte')}`;
       return `🗺️ Descente${v.duJour === 'oui' ? ' du jour' : ''} · <b>${h}</b>${v.breloque !== 'aucune' ? ' · ' + D_.BRELOQUES[v.breloque].e : ''} · ${v.pacte === 'aucun' ? 'sans pacte' : D_.PACTES[v.pacte].n}${v.palier && v.palier > 1 ? ' · profondeur ' + Math.min(10, v.palier - 1) : ''}${pal('descente')}`; },
@@ -614,8 +644,136 @@ function defCrypte() {
       if (m === 'descente') { equipeSans(v.breloque === 'aucune' ? null : v.breloque); choixPacte = v.pacte === 'aucun' ? null : v.pacte; choixProf = Math.min(10, Math.max(0, (+v.palier || 1) - 1)); choixPalD = +v.palier || 1; try { localStorage.removeItem('guilde-descente-partie'); } catch (e) {} return lanceDescente(v.duJour === 'oui'); }
       try { localStorage.removeItem(CLE_PARTIE); } catch (e) {}
       if (m === 'flash') return lanceFlash();
+      if (m === 'folle') return lanceFolle();
       lance(m === 'jour', m === 'hasard' ? { variante:v.plateau === 'hasard' ? null : v.plateau, regle:v.regle === 'aucune' ? null : v.regle, palier:v.palier } : null);
     } };
+}
+// =============================================================================================== 02/12 : LA CRYPTE FOLLE (case essai, scénario validé)
+// Le moteur (règles folles, bonus, score) est dans crypte-moteur.js (nouvelleFolle, prendFolle, scoreFolle) ; ici l'annonce du jour,
+// le choix des bonus, la fin de partie, le record et la récompense du 1er essai du jour (comme le flash, à récupérer dans 📜 le carnet).
+const FOLLE_CLE = 'guilde-crypte-folle';
+// le classement entre amis demande que le serveur du labo connaisse ce mode (accord de l'utilisateur avant) : prêt, mais éteint
+const FOLLE_AMIS = false;
+// l'image de la carte du mode : en attendant la sienne (menu-recu/mode-crypte-folle.webp), celle de la Crypte avec un filtre violet
+const FOLLE_IMG = 'menu-recu/mode-crypte.webp?folle=1';
+const lireF = () => { try { return Object.assign({ jours:0, parties:0, victoires:0, record:0, j:{} }, JSON.parse(localStorage.getItem(FOLLE_CLE) || '{}')); } catch (e) { return { jours:0, parties:0, victoires:0, record:0, j:{} }; } };
+const ecrireF = d => { try { localStorage.setItem(FOLLE_CLE, JSON.stringify(d)); } catch (e) {} };
+const folleDuJour = () => lireF().j[jour()] || null;
+const defisFolle = () => defisJourTire('crypte-folle', C.FOLLE_DEFIS);
+let folleSel = null, folleFerme = false;
+// ce que dit Moustache de la règle du jour
+const MOUST_FOLLE = { envers:'Tout est sens dessus dessous. Même mes moustaches.', miroir:'Un dé pour deux monstres : c’est presque de la triche. Presque.',
+  explosif:'Les 6 explosent, les 1 te brûlent les doigts. Garde tes distances !', sieste:'Les monstres bâillent un tour sur deux. Profites-en, moi je dors déjà.',
+  aimant:'Les sceaux pareils se collent les uns aux autres. Vise juste !', brule:'Le sol brûle ! Cours, frappe, et soigne-toi en abattant les monstres.',
+  toutourien:'Pas de relance aujourd’hui. Pose tout, et la magie te récompense.', gel:'Les dés que tu ne poses pas gèlent sur place. Prévois le tour d’après !',
+  roi:'Le Roi est déjà là, et il est pressé. Lui, ou les colonnes ?', geante:'Huit dés ! Mais il faut le chiffre exact. Compte bien.',
+  chaine:'Fais tomber les monstres à la suite : chaque chute double les points du tour.', parite:'Impair, pair, impair… Les dés n’en font qu’à leur tête.' };
+const pvFolle = () => C.FOLLE.pv + ((C.FOLLE.regle[C.regleFolleDuJour(jour())] || {}).pv || 0);
+function optionsFolle() {
+  const r = C.REGLES_FOLLES[C.regleFolleDuJour(jour())], h = C.herosFolleDuJour(jour()), P = C.POUVOIRS[h];
+  return [
+    { k:'r', titre:`${r.e} La règle folle : ${r.n}`, verrou:'imposée aujourd’hui', aide:r.d },
+    { k:'h', titre:`🎭 Le héros du jour : ${HER[h].n}`, verrou:'imposé', aide:`⚡ ${P.n} : ${P.d}<br>❤ ${pvFolle()} PV, stats de base pour tout le monde.` },
+    { k:'d', titre:'⭐ Les défis du jour', aide:defisJourTexte(C.FOLLE_DEFIS, defisFolle(), null, '<br>') + (folleDuJour() ? '<br>Ton essai du jour est déjà compté : celui-ci est pour le plaisir (et ton record).' : '') },
+    { k:'b', titre:'🎁 Les bonus en route', aide:'Tous les 2 monstres tombés : 1 bonus parmi 3. Avant le Gardien (2 phases) : 1 bonus doré parmi 3, plus fort mais avec un prix. Les mêmes tirages pour tout le monde aujourd’hui.' } ];
+}
+function lanceFolle() {
+  window.cryptEgal = true; duJour = false;
+  S = C.nouvelleFolle(jour()); S.fdefis = defisFolle(); S.folleEssai = folleDuJour() ? 'libre' : 'compte';
+  oublie(); folleSel = null; folleFerme = false; S.des.forEach(d => d.neuf = true); visibles().forEach(c => c.neuve = true); sel = null; mode = null; son('melange'); dessine(); annonceFolle();
+}
+// l'annonce du jour : une grande carte avec la règle et le héros
+function annonceFolle() {
+  const r = C.REGLES_FOLLES[S.fr], P = C.POUVOIRS[S.heros];
+  fenetre(`<div class="annonce"><button class="x" onclick="fenetre('')" aria-label="Fermer">✕</button><h2>🃏 Aujourd’hui à la Crypte folle</h2>
+    <div class="fondA"><div class="re">${r.e}</div><div class="rn">${r.n}</div><div class="rd">${r.d}</div></div>
+    <div class="hj"><img src="portraits/${S.heros}.webp" alt=""><div><b style="color:var(--or)">🎭 ${HER[S.heros].n}</b>, imposé aujourd’hui pour tout le monde<br><small>⚡ ${P.n} : ${P.d} · ❤ ${S.pv} PV</small></div></div>
+    <p style="font-size:.92em;margin:4px 0">${defisJourTexte(C.FOLLE_DEFIS, S.fdefis, null, ' · ')}</p>
+    <div class="moust" style="text-align:left"><img src="ui/moustache.webp" alt=""><p style="margin:4px 0">« ${MOUST_FOLLE[S.fr]} »</p></div>
+    <button class="go" onclick="fenetre('')">🃏 Entrer dans la crypte</button></div>`);
+}
+// les règles du mode
+function reglesFolle() {
+  fenetre(`<button class="x" onclick="fenetre('')" aria-label="Fermer">✕</button><h2>🃏 La Crypte folle</h2>
+    <div class="moust"><img src="ui/moustache.webp" alt=""><p>« La crypte, mais un peu dérangée. Chaque jour une règle folle, la même pour tout le monde. Miaou ! »</p></div>
+    <ol><li>Mêmes gestes que la Crypte : <b>lance</b> tes dés, <b>pose-les</b> sur les sceaux ; un monstre aux sceaux tous brisés tombe.</li>
+      <li><b>3 colonnes de 3 cartes</b>, puis le <b>Gardien en 2 phases</b>.</li>
+      <li>Le <b>héros est imposé</b> (le même pour tous, stats de base), et la <b>règle folle</b> change chaque jour.</li>
+      <li>Tous les <b>2 monstres tombés</b> : <b>1 bonus parmi 3</b>. Avant le Gardien : <b>1 bonus doré</b> parmi 3, plus fort, mais avec un prix.</li>
+      <li><b>Score</b> = points des monstres + vie restante (×5) + rapidité (20 par tour en dessous de 15) + 100 par défi du jour réussi.</li>
+      <li>Ton <b>premier essai du jour</b> rapporte de l’XP et de l’or, comme le flash ; ensuite, rejoue pour ton record.</li></ol>
+    <h3 style="color:var(--or);margin:10px 0 4px">Les 12 règles folles</h3>
+    <div class="leg">${Object.values(C.REGLES_FOLLES).map(r => `<span style="font-size:22px;text-align:center">${r.e}</span><span><b>${r.n}</b> : ${r.d}</span>`).join('')}</div>
+    <h3 style="color:var(--or);margin:10px 0 4px">Les bonus en route</h3>
+    <div class="leg">${Object.values(C.BONUS_FOLLES).map(b => `<span style="font-size:22px;text-align:center">${b.e}</span><span><b>${b.n}</b> : ${b.d}</span>`).join('')}</div>
+    <button class="go" onclick="fenetre('')">À l’attaque !</button>`);
+}
+function objectifsFolle() { const L = S.fdefis || [];
+  fenetre(`<button class="x" onclick="fenetre('')" aria-label="Fermer">✕</button><h2>⭐ Les défis du jour</h2><p>★ : vaincre la Crypte folle.</p>${L.map(k => { const d = C.FOLLE_DEFIS[k], ok = d.ok(S); return `<p>${ok ? '✅' : '☆'} +★ et +100 points : ${d.e} <b>${d.n}</b></p>`; }).join('')}<p class="doux" style="text-align:center;color:var(--doux)">Les mêmes pour tout le monde aujourd’hui. Récompense (1re partie du jour) : +10 XP, puis +5 XP et 🪙 5 par étoile, à récupérer dans 📜 le carnet.</p>`); }
+// la ligne du haut : la règle du jour et les bonus déjà pris (un toucher = la liste)
+function folleHTML() { const r = C.REGLES_FOLLES[S.fr];
+  return `<div class="folleL" onclick="bonusPrisFen()"><span class="r">${r.e} ${r.n}</span>${(S.fpris || []).map(k => `<span class="b">${C.BONUS_FOLLES[k].e}</span>`).join('')}${S.fdores ? `<span class="b d">${C.DORES_FOLLES[S.fdores].e}</span>` : ''}</div>`; }
+function bonusPrisFen() { const r = C.REGLES_FOLLES[S.fr];
+  fenetre(`<button class="x" onclick="fenetre('')" aria-label="Fermer">✕</button><h2>🃏 Ta Crypte folle</h2><p><b>${r.e} ${r.n}</b> : ${r.d}</p>
+    ${(S.fpris || []).length ? S.fpris.map(k => `<p>${C.BONUS_FOLLES[k].e} <b>${C.BONUS_FOLLES[k].n}</b> : ${C.BONUS_FOLLES[k].d}</p>`).join('') : '<p style="color:var(--doux)">Pas encore de bonus : fais tomber 2 monstres !</p>'}
+    ${S.fdores ? `<p>🌟 ${C.DORES_FOLLES[S.fdores].e} <b>${C.DORES_FOLLES[S.fdores].n}</b> : ${C.DORES_FOLLES[S.fdores].d}, mais ${C.DORES_FOLLES[S.fdores].prix}.</p>` : ''}
+    <button class="go" onclick="fenetre('')">Compris</button>`); }
+// le choix d'un bonus : 3 grandes cartes ; on touche une carte, puis « Prendre ce bonus » (confirmation)
+function choixFolleFen() {
+  if (!S || !S.choix || S.fin) return; const Ch = S.choix, dore = Ch.dore;
+  const L = Ch.offre.map((k, i) => { const B = dore ? C.DORES_FOLLES[k] : C.BONUS_FOLLES[k];
+    return `<button class="${folleSel === i ? 'on' : ''}" onclick="folleSel=${i};choixFolleFen()">${dore ? `<img class="ic" src="ui/bonus-dore.webp?v=1" alt="" onerror="this.outerHTML='<span class=ic>${B.e}</span>'">` : `<span class="ic">${B.e}</span>`}<span><b>${dore ? B.e + ' ' : ''}${B.n}</b><small>${B.d}${dore ? '' : ''}</small>${dore ? `<span class="prix">⚠ Mais : ${B.prix}</span>` : ''}</span></button>`; }).join('');
+  fenetre(`<button class="x" onclick="folleFerme=true;fenetre('')" aria-label="Fermer">✕</button><h2>${dore ? '🌟 Un bonus doré avant le Gardien' : `🎁 Choisis ton bonus (n° ${Ch.n})`}</h2>
+    <p style="text-align:center;color:var(--doux);margin:2px 0">${dore ? 'Plus fort, mais il a un prix. Un seul !' : 'Deux monstres sont tombés : prends-en un, il dure toute la partie.'}</p>
+    <div class="bonusF ${dore ? 'dore' : ''}">${L}</div>
+    <button class="go" ${folleSel == null ? 'disabled style="opacity:.45"' : ''} onclick="prendBonusF()">${folleSel == null ? 'Touche un bonus' : '✔ Prendre ce bonus'}</button>`);
+}
+function prendBonusF() {
+  if (folleSel == null || !S || !S.choix) return; const Ch = S.choix, k = Ch.offre[folleSel], B = Ch.dore ? C.DORES_FOLLES[k] : C.BONUS_FOLLES[k];
+  if (!C.prendFolle(S, folleSel)) return; folleSel = null; folleFerme = false; oublie();
+  son(Ch.dore ? 'ultime' : 'magie'); bulle(`${B.e} ${B.n} !`); fenetre(''); dessine();
+}
+// la phrase de Moustache sur le « build » de la partie
+function phraseBuild() {
+  const P = S.fpris || [], f = {}; P.forEach(k => { const x = C.BONUS_FOLLES[k].f; f[x] = (f[x] || 0) + 1; });
+  let t;
+  if (!P.length) t = 'Aucun bonus ? Tu aimes souffrir, toi.';
+  else if (P.includes('six') && (P.includes('de') || S.fr === 'explosif')) t = 'Tout sur les 6 ? Audacieux.';
+  else { const top = Object.entries(f).sort((a, b) => b[1] - a[1])[0][0];
+    t = { '🎲':'Des dés, encore des dés : la chance, ça se provoque !', '🛡':'Tout en armure : prudent comme un vieux chat.', '✦':'De la magie partout : les runes t’aiment bien.', '⛓':'Des combos en cascade : joli travail d’horloger.', '🪙':'Le butin avant tout : un vrai pirate !' }[top]; }
+  if (S.fRisque) t += ' Et ce bonus doré… quel cran !';
+  return t + ' Miaou.';
+}
+// la fin de partie : le score détaillé, les records, la récompense du 1er essai du jour, les compteurs des succès
+function finFolle() {
+  const F = C.scoreFolle(S), et = C.etoilesFolle(S), gagne = S.fin === 'gagne', D = lireF(), j = jour();
+  D.parties++; D.record = Math.max(D.record | 0, F.total);
+  if (gagne) { D.victoires++; D.reglesG = [...new Set((D.reglesG || []).concat(S.fr))]; D.herosG = [...new Set((D.herosG || []).concat(S.heros))];
+    if (S.pv >= 40) D.intact = (D.intact | 0) + 1; if (S.tour <= 7) D.eclair = (D.eclair | 0) + 1; if (S.fRisque) D.risque = (D.risque | 0) + 1; }
+  if (S.chaineMax >= 3) D.carambolage = (D.carambolage | 0) + 1;
+  let E = D.j[j], recTxt = '';
+  if (!E) { E = D.j[j] = { gagne, etoiles:et, score:F.total, meilleur:F.total, regle:S.fr, heros:S.heros, tours:S.tour, pv:S.pv }; D.jours = (D.jours | 0) + 1;
+    if (S.folleEssai === 'compte') { const xp = 10 + 5 * et, or = 5 * et; E.rec = { xp, or }; E.recup = false;
+      recTxt = `<p style="text-align:center">🃏 <b>Crypte folle du jour comptée</b> : +${xp} XP${or ? ` · 🪙 +${or}` : ''} <b>à récupérer</b> dans 📜 le carnet de la Guilde.</p>`; } }
+  else { const nouveau = F.total > (E.meilleur | 0); E.meilleur = Math.max(E.meilleur | 0, F.total); recTxt = `<p style="text-align:center;color:var(--doux)">🃏 Essai pour le plaisir : ton essai du jour était déjà compté.${nouveau ? ' <b style="color:var(--or)">Nouveau record du jour !</b>' : ''}</p>`; }
+  if (gagne && F.nd >= 2 && !E.parfait) { E.parfait = true; D.parfaits = (D.parfaits | 0) + 1; }
+  Object.keys(D.j).sort().slice(0, -60).forEach(k => delete D.j[k]);
+  ecrireF(D);
+  if (S.folleEssai === 'compte') { if (typeof guildeEvt === 'function') try { guildeEvt('crypte_folle', 1); if (gagne) guildeEvt('boss', 1, { heros:S.heros, voie:S.heros, egal:true }); } catch (e) {} }
+  if (FOLLE_AMIS && typeof amisJourGarde === 'function') try { amisJourGarde('folle', j, F.total, et); } catch (e) {}
+  try { localStorage.removeItem(CLE_PARTIE); } catch (e) {}
+  if (gagne) { son('victoire'); try { GM.jingle('victoire'); } catch (e) {} } else { try { GM.jingle('defaite'); } catch (e) {} }
+  dessine();
+  const P = S.fpris || [];
+  fenetre(`<button class="x" onclick="fenetre('');S=null;accueil({ mode:'folle' })" aria-label="Fermer">✕</button><h2>${gagne ? '🏆 La Crypte folle est à toi !' : '☠ La folie t’a eu…'}</h2>
+    <p style="text-align:center;font-size:2em;margin:2px 0">${gagne ? '★'.repeat(et) + '☆'.repeat(3 - et) : ''}</p>
+    <div class="scoreF"><span>💀 Monstres (${S.tombes}, chaîne ×${S.chaineMax})</span><b>${F.monstres}</b><span>❤ Vie restante</span><b>${F.vie}</b><span>⏱ Rapidité (${S.tour} tours)</span><b>${F.rapidite}</b><span>⭐ Défis du jour (${F.nd}/2)</span><b>${F.defis}</b><span class="t">Score</span><b class="t">${F.total}</b></div>
+    <p style="text-align:center;font-size:.92em;color:var(--doux);margin:4px 0">Meilleur du jour : <b>${E.meilleur}</b> · record : <b>${D.record}</b></p>
+    <p style="font-size:.88em;text-align:center;margin:4px 0">${defisJourTexte(C.FOLLE_DEFIS, S.fdefis || [], gagne ? S : null)}${gagne ? '' : '<br><span style="color:var(--doux)">Les étoiles et les défis se gagnent seulement avec une victoire.</span>'}</p>
+    <div class="moust"><img src="ui/moustache.webp" alt=""><p style="margin:4px 0">${P.map(k => C.BONUS_FOLLES[k].e).join(' ')}${S.fdores ? ' ' + C.DORES_FOLLES[S.fdores].e : ''}<br>« ${phraseBuild()} »</p></div>
+    ${recTxt}
+    ${FOLLE_AMIS && typeof amisJourListe === 'function' ? amisJourListe('folle', j) : '<p style="text-align:center;color:var(--doux);font-size:.85em">👥 Le classement entre amis arrive bientôt.</p>'}
+    <button class="go" onclick="fenetre('');S=null;accueil({ mode:'folle' })">Retour à l’entrée de la crypte</button>`);
 }
 const D_PAL = () => { const ren = lireRen(), i = D_.palierDe(ren); return D_.PALIERS[i].n; };
 function accueil(o) { S = null; if (typeof DR !== 'undefined') DR = null; choixH = haValide(choixH, ZEPH_OK()); CFG.ouvre(defCrypte(), o); }
@@ -669,7 +827,7 @@ descenteAccueil = function () { accueil({ mode:'descente' }); };
 { const _d = dessine; dessine = function () { const r = _d.apply(this, arguments); if (typeof S !== 'undefined' && S) guideMode('crypte'); return r; }; }
 { const _a = descenteAccueil; descenteAccueil = function () { const r = _a.apply(this, arguments); guideMode('descente'); return r; }; }
 // 22/11 (menu rangé par envie) : la porte « Partir à l’aventure » ouvre directement la Descente (crypte.html#descente)
-if (location.hash === '#descente') descenteAccueil(); else accueil(location.hash === '#jour' ? { mode:'jour' } : location.hash === '#flash' ? { mode:'flash' } : null);
+if (location.hash === '#descente') descenteAccueil(); else accueil(location.hash === '#jour' ? { mode:'jour' } : location.hash === '#flash' ? { mode:'flash' } : location.hash === '#folle' ? { mode:'folle' } : null);
 if (typeof AMIS !== 'undefined' && AMIS.carte) setTimeout(() => { if (!S && !DR && AMIS.etat && CFG.etape === 1) accueil(); }, 2500);
 { const _e = descenteEcran; descenteEcran = function () { const r = _e.apply(this, arguments); if (DR && DR.ecran === 'carte') guideMode('descente-carte'); return r; }; }
 </script>
