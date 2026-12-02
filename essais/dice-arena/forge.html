@@ -72,7 +72,9 @@ let onglet = P.get('o') === 'fabrication' || location.hash === '#fabrication' ? 
 let enPage = false;
 const _fen = fhFen;
 fhFen = function (h) { if (!enPage) return _fen(h); if (!h) { _fen(''); dessine(); return; } const z = $('zone'); if (z) z.innerHTML = h; };
-FH.apres = () => { const r = document.querySelector('.fh-ress'); if (r) r.outerHTML = fhRess(); };
+FH.apres = () => { const r = document.querySelector('.fh-ress'); if (r) r.outerHTML = fhRess();
+  // 02/12 (l'utilisateur : « une fois la fabrication faite il reste l'étiquette verte ») : le nombre de fusions possibles se recompte après chaque forge
+  const b = [...document.querySelectorAll('.onglets button')].find(x => /Fabrication/.test(x.textContent)); if (b) { const nf = groupesFusion().length, pt = b.querySelector('.pt'); if (pt && !nf) pt.remove(); else if (pt) pt.textContent = nf; else if (nf) b.insertAdjacentHTML('beforeend', `<span class="pt">${nf}</span>`); } };
 function dessine() {
   const nf = groupesFusion().length;
   $('app').innerHTML = `<div class="haut"><a href="${retour}">‹ Retour</a><h1>⚒ Le Forgeron</h1><span></span></div>

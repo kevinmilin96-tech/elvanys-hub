@@ -601,7 +601,7 @@ function defCrypte() {
         pas:() => [`${vj.e} Plateau : ${vj.n}`, `${rj.e} ${rj.n}`, j ? `Ton record du jour : ${j.score} ${'★'.repeat(j.etoiles)}` : 'Pas encore tentée'],
         partie:() => pg && pg.duJour ? { texte:`${haEsc(herosS(pg.S).nom)} · tour ${pg.S.tour} · ❤ ${pg.S.pv}`, reprendre:'reprend()', abandonner:"localStorage.removeItem('guilde-crypte-partie')" } : null },
       { k:'flash', e:'⚡', n:'Flash du jour', img:'menu-recu/mode-flash.webp?v=1',
-        desc:() => '≈ 3 minutes : 3 petites colonnes, puis le Gardien, avec 30 PV. La même pour tout le monde aujourd’hui. Ton premier essai compte (étoiles, panneau « Aujourd’hui ») ; ensuite, rejoue pour le plaisir.',
+        desc:() => '≈ 3 minutes : 3 petites colonnes, puis le Gardien, avec 30 PV. La même pour tout le monde aujourd’hui. Ton premier essai compte (étoiles, panneau « Aujourd’hui ») ; ensuite, rejoue pour le plaisir.' + `<br><b>⭐ Les 3 étoiles :</b> ${defisJourTexte(C.FLASH_DEFIS, defisJourTire('crypte', C.FLASH_DEFIS))}`, /* 02/12 : les étoiles se voient avant de lancer */
         pas:() => { const f = flashDuJour(); return f ? [`Aujourd’hui : ${f.gagne ? '★'.repeat(f.etoiles) + '☆'.repeat(3 - f.etoiles) : 'perdu'}`, 'Rejouable pour le plaisir'] : ['Pas encore tenté aujourd’hui']; },
         partie:() => pg && pg.S.flash ? { texte:`⚡ ${haEsc(herosS(pg.S).nom)} · tour ${pg.S.tour} · ❤ ${pg.S.pv}`, reprendre:'reprend()', abandonner:"localStorage.removeItem('guilde-crypte-partie')" } : null },
       { k:'folle', e:'🃏', n:'La Crypte folle (essai)', img:FOLLE_IMG, sansHeros:true,
