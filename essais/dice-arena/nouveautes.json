@@ -1,5 +1,9 @@
 [
 {
+"v": "20261202-180926",
+"m": "La Crypte folle : compare ton score du jour avec tes amis"
+},
+{
 "v": "20261202-180437",
 "m": "Nouveau mode à essayer dans la Crypte : 🃏 la Crypte folle, une règle folle et un héros imposé chaque jour, des bonus à choisir en route, et ses propres succès"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-151424",
 "m": "Défense : touche une tour, un demi-cercle d'icônes s'ouvre ; une flèche verte montre les tours qu'on peut améliorer"
-},
-{
-"v": "20261130-150507",
-"m": "La nouvelle Défense de la porte : niveaux sans limite, paires de dés qui brillent, Salve, fusion à distance, boss toutes les 3 vagues, parades prévues (l'ancienne reste disponible)"
 }
 ]
