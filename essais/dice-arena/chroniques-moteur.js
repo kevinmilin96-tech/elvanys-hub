@@ -1773,7 +1773,7 @@ const GARD_TXT_CH = {
 // PALCH=m2,m3,m4,m5,b2,b3,b4,b5 (variable d'environnement) pour essayer d'autres chiffres au simulateur.
 const PAL_CH = (e => { const d = { m:[0, 0, 3, 5, 7, 9], b:[0, 0, 6, 9, 12, 15] }; if (!e) return d; const v = e.split(',').map(Number); return { m:[0, 0].concat(v.slice(0, 4)), b:[0, 0].concat(v.slice(4, 8)) }; })(typeof process !== 'undefined' && process.env && process.env.PALCH);
 // la force des monstres à chaque palier (même mesure que forceSuiveuse de heros-etoiles.js) : choix fait seul, réglé au simulateur. FSPAL=f2,f3,f4,f5 pour essayer.
-const FS_PAL = (e => e ? [0, 0].concat(e.split(',').map(Number)) : [0, 0, 2.4, 4.3, 5.4, 6.8])(typeof process !== 'undefined' && process.env && process.env.FSPAL);
+const FS_PAL = (e => e ? [0, 0].concat(e.split(',').map(Number)) : [0, 0, 2.4, 4.3, 5.0, 6.8])(typeof process !== 'undefined' && process.env && process.env.FSPAL);
 const fsPalier = k => Math.round((FS_PAL[Math.min(5, k)] + .5 * Math.max(0, k - 5)) * 100) / 100;
 function palierCh(k) { k = Math.max(1, k | 0); const e = Math.max(0, k - 5), i = Math.min(5, k); return { m:PAL_CH.m[i] + e, b:PAL_CH.b[i] + 2 * e }; }
 function palierMonstre(S, m, B) { if ((S.palier | 0) < 2 || !B || B.immobile || B.armure) return; const v = palierCh(S.palier).m * (B.elite || B.leviers ? 2 : 1); if (v > 0) m.sceaux.push(sceau('tot', v)); }

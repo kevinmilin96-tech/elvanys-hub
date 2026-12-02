@@ -116,7 +116,7 @@ function panFinCombat() {
 //   • Palier II et plus : les héros lisent ENFIN leurs stats (bonusHerosPvE + panoplies, comme l'Odyssée : sinon le palier serait un mur
 //     que la progression ne fait jamais tomber), les ennemis suivent le palier (PAL_INV : vie ×, coups ×), le pouvoir à 6 pièces agit.
 // PAL_INV réglé au simulateur (outils/simuler-gardiens-invasion.mjs) : ≈ 40 % à l'entrée d'un palier, ≈ 90 % très monté.
-const PAL_INV = { k:[[1, 1], [1.5, 1.3], [1.8, 1.45], [2.1, 1.6], [2.4, 1.75]], pente:[.3, .1] };
+const PAL_INV = { k:[[1, 1], [1.9, 1.4], [2.3, 1.55], [2.5, 1.62], [2.8, 1.72]], pente:[.3, .1] }; // réglé le 02/12 (simulateur, voir Equilibrage-personnages.md)
 function palierInvasion(k) { const T = PAL_INV.k; k = Math.max(1, k | 0); const d = T[Math.min(k, T.length) - 1], e = Math.max(0, k - T.length); return [d[0] + PAL_INV.pente[0] * e, d[1] + PAL_INV.pente[1] * e].map(x => Math.round(x * 100) / 100); }
 // les stats d'un héros de l'équipe (id de progression : la voie, ou l'id du héros d'aventure)
 function invStatsHeros(P, id) {
