@@ -363,24 +363,33 @@ function panVictoire(mode, k, opts = {}) {
 // 02/12 : RATTRAPAGE DES GARDIENS, une seule fois (règle du 30/11 : ce qui a été fait avant compte). Avant le 29/11, chaque Odyssée
 // gagnée battait déjà le boss de fin du palier I (le Gardien I n'a pas de mécanique en plus) : on ouvre le palier II et on donne
 // ce qu'aurait donné le 1er Gardien battu (15 marques du palier I + une pièce sûre de la panoplie I), pour l'Odyssée et la Route du Titan.
+// 02/12 (soir, Gardiens des Chroniques et de l'Invasion) : même chose pour les Chroniques (succès « scenarios ») et l'Invasion (succès « invasions »),
+// avec une AUTRE clé (guilde-gardiens-rattrapage-2) : la première a déjà tourné chez l'utilisateur pour l'Odyssée, on ne la redonne pas.
+const GARD_RATTRAPAGES = [
+  ['guilde-gardiens-rattrapage', [['odyssee', 'odys', 'l’Odyssée'], ['odyssee-route', 'route', 'la Route du Titan']]],
+  ['guilde-gardiens-rattrapage-2', [['chroniques', 'scenarios', 'les Chroniques'], ['invasion', 'invasions', 'l’Invasion']]],
+];
 function gardiensRattrapage() {
-  const CLE = 'guilde-gardiens-rattrapage'; if (typeof localStorage === 'undefined' || localStorage.getItem(CLE) || typeof succesValeur !== 'function' || typeof SUCCES === 'undefined') return null;
-  const G = gardiensBattus(), P = panDuPalier(1), faits = [];
-  [['odyssee', 'odys', 'l’Odyssée'], ['odyssee-route', 'route', 'la Route du Titan']].forEach(([mode, id, nom]) => {
-    let n = 0; try { const s = SUCCES.find(x => x[0] === id); if (s) n = succesValeur(s) | 0; } catch (e) {}
-    if (!n || (G[mode] || {})[1]) return;
-    G[mode] = G[mode] || {}; G[mode][1] = Date.now(); const B = { mode, nom, n, marques:donneMarques(1, PAN_GAIN.gardien1), piece:null };
-    if (P && !P.pasEncore) { const manque = EQ_CASES.map(c => c.k).filter(s => !panPossede(P.k, s)); const r = panDonne(P.k, manque.length ? manque[Math.floor(Math.random() * manque.length)] : null); if (r) { if (r.doublon) B.marques += r.marques; else B.piece = r.piece; } }
-    if (typeof Paliers !== 'undefined' && Paliers.ouvertMode(mode) < 2) Paliers.ouvrirSuivant(mode, 1);
-    faits.push(B); });
-  try { localStorage.setItem(PAN_CLE_G, JSON.stringify(G)); localStorage.setItem(CLE, JSON.stringify({ quand:new Date().toISOString(), faits:faits.map(b => ({ mode:b.mode, n:b.n, marques:b.marques, piece:b.piece ? 1 : 0 })) })); } catch (e) {}
-  return faits.length ? faits : null;
+  if (typeof localStorage === 'undefined' || typeof succesValeur !== 'function' || typeof SUCCES === 'undefined') return null; let tous = [];
+  GARD_RATTRAPAGES.forEach(([CLE, MODES]) => { if (localStorage.getItem(CLE)) return;
+    const G = gardiensBattus(), P = panDuPalier(1), faits = [];
+    MODES.forEach(([mode, id, nom]) => {
+      let n = 0; try { const s = SUCCES.find(x => x[0] === id); if (s) n = succesValeur(s) | 0; } catch (e) {}
+      if (!n || (G[mode] || {})[1]) return;
+      G[mode] = G[mode] || {}; G[mode][1] = Date.now(); const B = { mode, nom, n, marques:donneMarques(1, PAN_GAIN.gardien1), piece:null };
+      if (P && !P.pasEncore) { const manque = EQ_CASES.map(c => c.k).filter(s => !panPossede(P.k, s)); const r = panDonne(P.k, manque.length ? manque[Math.floor(Math.random() * manque.length)] : null); if (r) { if (r.doublon) B.marques += r.marques; else B.piece = r.piece; } }
+      if (typeof Paliers !== 'undefined' && Paliers.ouvertMode(mode) < 2) Paliers.ouvrirSuivant(mode, 1);
+      faits.push(B); });
+    try { localStorage.setItem(PAN_CLE_G, JSON.stringify(G)); localStorage.setItem(CLE, JSON.stringify({ quand:new Date().toISOString(), faits:faits.map(b => ({ mode:b.mode, n:b.n, marques:b.marques, piece:b.piece ? 1 : 0 })) })); } catch (e) {}
+    tous = tous.concat(faits); });
+  return tous.length ? tous : null;
 }
-// le message de la Forge, une seule fois (le rattrapage tourne tout seul au chargement de chaque page, voir plus bas)
+// le message de la Forge, une seule fois par rattrapage (le rattrapage tourne tout seul au chargement de chaque page, voir plus bas)
 function gardiensRattrapageMessage() {
-  try { const o = JSON.parse(localStorage.getItem('guilde-gardiens-rattrapage') || 'null'); if (!o || o.vu || !(o.faits || []).length) return null;
-    o.vu = 1; localStorage.setItem('guilde-gardiens-rattrapage', JSON.stringify(o));
-    const NOMS = { odyssee:'l’Odyssée', 'odyssee-route':'la Route du Titan' }; return o.faits.map(f => ({ nom:NOMS[f.mode] || f.mode, n:f.n, marques:f.marques, piece:f.piece | 0 })); } catch (e) { return null; }
+  const NOMS = { odyssee:'l’Odyssée', 'odyssee-route':'la Route du Titan', chroniques:'les Chroniques', invasion:'l’Invasion' }; let l = [];
+  GARD_RATTRAPAGES.forEach(([CLE]) => { try { const o = JSON.parse(localStorage.getItem(CLE) || 'null'); if (!o || o.vu || !(o.faits || []).length) return;
+    o.vu = 1; localStorage.setItem(CLE, JSON.stringify(o)); l = l.concat(o.faits.map(f => ({ nom:NOMS[f.mode] || f.mode, n:f.n, marques:f.marques, piece:f.piece | 0 }))); } catch (e) {} });
+  return l.length ? l : null;
 }
 if (typeof window !== 'undefined' && typeof document !== 'undefined') window.addEventListener('DOMContentLoaded', () => { try { gardiensRattrapage(); } catch (e) {} });
 // le petit bloc de l'écran de fin (marques, pièces, palier ouvert)

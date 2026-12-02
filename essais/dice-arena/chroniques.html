@@ -39,6 +39,7 @@
   .c.peint.stal { background:rgba(255,40,40,.28) !important; } .c .stal-ic { color:#ff5a3a; font-weight:bold; animation:clign .5s infinite alternate; } @keyframes clign { to { opacity:.35; } }
   .c.peint .o.q { font-size:calc(var(--t) * .6); opacity:1; filter:drop-shadow(0 0 4px #000); } .c.peint .o.q.off { opacity:.35; filter:grayscale(1); }
   .c.peint .o.braise-sol { font-size:calc(var(--t) * .6); opacity:1; animation:clign .8s infinite alternate; }
+  .jeton .gard { position:absolute; bottom:-14%; right:-16%; font-size:calc(var(--t) * .22); background:#3a2f12; border:1px solid #f3c96b; border-radius:1cqw; padding:0 .3cqw; white-space:nowrap; } /* 02/12 : le Gardien */
   .jeton .cara { position:absolute; bottom:-14%; left:-14%; font-size:calc(var(--t) * .24); background:#000c; border-radius:1cqw; padding:0 .3cqw; }
   .c.couloir { filter:brightness(.8) saturate(.8); }
   /* 15/11 soir : le Labyrinthe des Runes a son sol et ses murs (s'ils sont déjà peints ; sinon ceux des Terres brûlées) */
@@ -618,9 +619,9 @@ async function creerSalle(nomDonne) {
   const moi = cpt ? cpt : { id:'j' + Math.random().toString(36).slice(2, 10), nom };
   const joueurs = [{ id:moi.id, nom:moi.nom, heros:[] }];
   S = null; L = { code:'', version:0, joueurs, moi, dernier:'' };
-  LOB = { scen:scenChoisi, camp:chPre.camp, sansIni:chPre.sansIni, equipe:choisis.slice(0, 4).map(entreeLobby).filter(Boolean), hote:moi.id };
+  LOB = { scen:scenChoisi, camp:chPre.camp, sansIni:chPre.sansIni, palier:chPre.palier || 1, equipe:choisis.slice(0, 4).map(entreeLobby).filter(Boolean), hote:moi.id };
   if (chPre.carte) { const mc = MES_CARTES.find(x => x.id === chPre.carte); if (mc) { LOB.scen = 'carte'; LOB.carte = { id:mc.id, titre:mc.titre, regles:mc.regles }; } chPre.carte = null; } // 28/11
-  chPre.camp = null; chPre.sansIni = false; // 23/11 : choisis dans le configurateur, une seule fois
+  chPre.camp = null; chPre.sansIni = false; chPre.palier = 1; // 23/11 : choisis dans le configurateur, une seule fois
   try { const { statut, d } = await api('POST', API, { mode:'chroniques', etat:{ lobby:LOB }, joueurs });
     if (statut !== 200) { bulle(d.message || 'Impossible de créer la salle.', true); L = null; LOB = null; return; }
     L.code = d.code; L.version = d.version;
@@ -789,7 +790,12 @@ function boutique() {
     <div class="choixh"><button onclick="fenetre('')">Fermer</button></div>`);
 }
 function faitPause() { fenetre(''); const r = K.pause(S); if (typeof r === 'string') { bulle(r, true, true); return; } son('soin'); resultat(r); bulle('🔥 Pause au feu de camp : +4 PV pour chacun, −3 grains', false, true); }
-function voirBut() { fenetre(`<h2>🎯 Le but</h2><p>${butTexte()}</p><div class="choixh"><button onclick="fenetre('')">Fermer</button></div>`); }
+// 02/12 : le Gardien du palier (chroniques-moteur.js gardienInfo) : ses mécaniques et ce que font les panoplies contre elles
+function gardienHTML(court) { const g = K.gardienInfo && K.gardienInfo(S); if (!g) return '';
+  return `<div style="margin:8px 0;padding:6px 8px;border-radius:10px;background:#2a2416;border:1px solid #7a6a3a;font-size:.92em">${typeof Paliers !== 'undefined' ? Paliers.ico(g.k, 1.6) : '👑'}<b style="color:var(--or)">Gardien du palier ${g.nom}</b>${g.meca.length ? '' : ' : le battre ouvre le palier II.'}`
+    + g.meca.map(m => `<br>${m.e} <b>${m.n}</b>${m.etat ? ` <i>(${m.etat})</i>` : ''} : ${m.d}${court ? '' : `<br><small style="color:var(--doux)">🛡 ${m.pan}</small>`}`).join('')
+    + (g.monstres && !court ? `<br><small style="color:var(--doux)">🏔 À ce palier : chaque monstre a un sceau « Σ ${g.monstres.m} » de plus (élites ${2 * g.monstres.m}), le boss « Σ ${g.monstres.b} » à chaque phase.</small>` : '') + '</div>'; }
+function voirBut() { fenetre(`<h2>🎯 Le but</h2><p>${butTexte()}</p>${gardienHTML()}<div class="choixh"><button onclick="fenetre('')">Fermer</button></div>`); }
 function voirJournal() { fenetre(`<h2>📜 Le journal</h2><div class="journal" style="max-height:60vh">${S.journal.slice(0, 40).map(l => `<div>${l}</div>`).join('')}</div><div class="choixh"><button onclick="fenetre('')">Fermer</button></div>`); }
 function dessine() {
   if (S && !S.fin && fini(actif)) { const n = libres()[0]; if (n != null) actif = n; }
@@ -894,7 +900,7 @@ function dessine() {
       if (d && (F.aTerre || (S.runePrete && !S.runePrise)) && Math.max(Math.abs(h.x - x), Math.abs(h.y - y)) <= 1) cl += ' cible'; }
     const mm = B || m;
     if (mm && vu && (B || vueForcee || eclaire(x, y))) { const it = mm.entrave >= R.tour ? '🌵' : mm.it === 'frappe' ? `⚔${mm.att}` : mm.it === 'garde' ? '🛡' : mm.it === 'soin' ? '💚' : mm.it === 'fuit' ? '🏃' : mm.it === 'remonte' ? '⏳' : mm.it === 'levier' ? '🎚' : mm.it === 'elan' ? '⚡' : mm.it === 'charge' ? `⚡${mm.att + 2}` : mm.it === 'gros' ? `💥${mm.att + 2}` : mm.it === 'hesite' ? '💬' : mm.it === 'cachee' ? '🌋' : mm.it === 'fonce' ? `💨${mm.att}` : ''; const it2 = B && B.dort ? '💤' : B && B.b === 'roihiver' && K.bossIntouchable(S, B) ? '💠' : it;
-      inner += `<div class="jeton ${B ? 'boss' : ''}" id="j-${mm.id}" style="--c:${B ? '#ff7a4a' : K.BETES[mm.b].elite ? '#f3c96b' : '#8a98b8'}"><img src="portraits/m-${imgBete(mm)}.webp" alt="" onerror="this.onerror=null;this.src='portraits/m-coucou.webp'"><span class="it">${it2}</span><span class="sc">🔒${mm.sceaux.filter(s => !s.ok).length}</span>${S.scen === 'brulees' && R.v2 && !B && K.BETES[mm.b].elite && mm.carT !== R.tour ? '<span class="cara" title="Carapace : le premier coup du tour ne compte pas">🪨</span>' : ''}${B && B.feu ? '<span class="cara" title="Bouclier de feu">🔥</span>' : ''}</div>`;
+      inner += `<div class="jeton ${B ? 'boss' : ''}" id="j-${mm.id}" style="--c:${B ? '#ff7a4a' : K.BETES[mm.b].elite ? '#f3c96b' : '#8a98b8'}"><img src="portraits/m-${imgBete(mm)}.webp" alt="" onerror="this.onerror=null;this.src='portraits/m-coucou.webp'"><span class="it">${it2}</span><span class="sc">🔒${mm.sceaux.filter(s => !s.ok).length}</span>${S.scen === 'brulees' && R.v2 && !B && K.BETES[mm.b].elite && mm.carT !== R.tour ? '<span class="cara" title="Carapace : le premier coup du tour ne compte pas">🪨</span>' : ''}${B && B.feu ? '<span class="cara" title="Bouclier de feu">🔥</span>' : ''}${B && S.gard && S.gard.k >= 2 ? `<span class="gard" title="Gardien du palier">👑${(K.gardienInfo(S).meca || []).map(x => x.e).join('')}</span>` : ''}</div>`;
       if (d && !d.pas && K.aPortee(S, h, mm)) cl += ' cible'; }
     if ((mur === 'O' || mur === 'o') && R.plan === 2 && R.statuesOk && !h.flamme) cl += ' autel-cible'; // 16/11 soir : on voit qu'on peut toucher le feu
     if (d && vu && (p && !p.ouverte || (o && (o.meuble && !o.fouille || o.t === 'levier' || o.t === 'livre')) || mur === 'A') && K.dist(h, { x, y }) === 1 || (d && vu && mur === 'T' && !R.statuesOk && R.salle[c] && R.salle[K.cle(h.x, h.y)] === R.salle[c])) cl += ' cible';
@@ -1101,6 +1107,7 @@ function resultat(r) {
       if (e.t === 'forgeron') { son(e.quoi === 'rune' ? 'rune' : 'soin'); bulle(S.journal[0], false, true); }
       if (e.t === 'reliquaire') { son('ultime'); setTimeout(() => bulle(S.journal.find(l => l.startsWith('💥')) || '💥 Le reliquaire éclate !', false, true), 400); }
       if (e.t === 'rune') { son('gros'); flash('j-boss'); }
+      if (e.t === 'souffleG') { son('ultime'); bulle('💫 Le Gardien se relève : second souffle !'); } if (e.t === 'protG') { son('magie'); bulle('🛡 Le Gardien se protège : 2 sceaux de plus !'); } if (e.t === 'renfortG') { son('gros'); bulle('📯 Les renforts du Gardien arrivent !'); } // 02/12
       if (e.t === 'pouvoir') setTimeout(() => animPw(e), 60);
     });
     if (S.fin) return finPartie(); dessine(); setTimeout(montreRecits, 700); return true; }
@@ -1280,7 +1287,7 @@ function amiMenu(i) {
 }
 function infoMonstre(m) {
   const it = { frappe:`⚔ va frapper (${m.att})`, garde:'🛡 va refermer un de ses sceaux', soin:'💚 va réparer un autre monstre', fuit:'🏃 va s’enfuir', remonte:'⏳ reprend son souffle', levier:'🎚 va remonter un levier', elan:'⚡ prend son élan', charge:`⚡ IL CHARGE : au début de votre prochain tour, AVANT que vous jouiez, il frappera ${m.att + 2} chaque héros collé à lui. Pour l’éviter : ne finissez pas votre tour collé à lui (éloignez-vous), ou protégez-vous (le bouclier encaisse)`, gros:`💥 GROS COUP : frappe de ${m.att + 2}, sauf si vous lui brisez un sceau avant`, hesite:'💬 il hésite : il ne frappera pas ce tour', rien:'ne fait rien', cachee:'🌋 sous la lave : on ne peut pas la frapper ce tour-ci (elle sort un tour sur deux)', fonce:`💨 fonce en ligne droite sur le héros le plus LOIN et frappe (${m.att}, +2 s’il a couru 3 cases)` }[m.it] || '';
-  fenetre(`<h2>${m.n}</h2><p style="text-align:center">Ce tour-ci : <b>${it}</b>.</p><div class="sceaux">${m.sceaux.map(s => `<div class="sx ${s.ok ? 'ok' : ''}">${sceauTxt(s, m.sceaux)}</div>`).join('')}</div>${(() => { // 17/11 (l'utilisateur : « = 0, on fait comment ? ») : ce que demande chaque sorte de sceau, sous les sceaux
+  fenetre(`<h2>${m.n}</h2>${m.id === 'boss' ? gardienHTML() : ''}<p style="text-align:center">Ce tour-ci : <b>${it}</b>.</p><div class="sceaux">${m.sceaux.map(s => `<div class="sx ${s.ok ? 'ok' : ''}">${sceauTxt(s, m.sceaux)}</div>`).join('')}</div>${(() => { // 17/11 (l'utilisateur : « = 0, on fait comment ? ») : ce que demande chaque sorte de sceau, sous les sceaux
       const T = new Set(m.sceaux.filter(z => !z.ok).map(z => z.t)), D = { dbl:'<b>Jumeaux</b> : le premier se brise avec n’importe quel dé ; l’autre demande ensuite <b>la même valeur</b> (« = 4 »).', min:(v => `<b>≥ ${v}</b> : un dé de ${v} ou plus.`)(Math.min(...m.sceaux.filter(z => !z.ok && z.t === 'min').map(z => z.v))), tot:'<b>Σ</b> : plusieurs dés dont le total fait au moins ce chiffre.', ex:'<b>Chiffre seul</b> : exactement ce dé.', pair:'<b>Pair</b> : un dé pair.', imp:'<b>Impair</b> : un dé impair.' };
       const l = [...T].map(t => D[t]).filter(Boolean); return l.length ? `<p style="font-size:.88em;color:var(--doux);margin:.3em 0">${l.join('<br>')}</p>` : ''; })()}<p style="color:var(--doux);font-size:.9em">${m.id === 'boss' ? 'Il frappe au contact (une case autour, diagonales comprises), un tour sur deux.' : `Il avance de ${(K.BETES[m.b] || {}).mv || 1} case${((K.BETES[m.b] || {}).mv || 1) > 1 ? 's' : ''} par tour vers le héros le plus proche et frappe au contact (une case autour, diagonales comprises), seulement quand sa salle est dévoilée.`}</p>${Object.keys(K.CAPA).filter(k => (K.BETES[m.b] || {})[k] || (k === 'carapace' && S.scen === 'brulees' && S.R.v2 && m.id !== 'boss' && (K.BETES[m.b] || {}).elite)).map(k => `<p style="font-size:.9em;margin:4px 0">✦ ${K.CAPA[k]}</p>`).join('')}${m.b === 'reinesal' ? '<p style="font-size:.9em;margin:4px 0">✦ Elle plonge dans la lave un tour sur deux (on ne peut pas la frapper) ; des stalactites tombent (⚠ annoncées un tour avant, −3 à qui reste dessous).</p>' : m.b === 'chaman' ? '<p style="font-size:.9em;margin:4px 0">✦ Il ne bouge pas. Tant que ses 4 runes brûlent, il referme un sceau par rune (deux au plus) à chaque tour : éteignez-les dans le bon ordre (la bibliothèque le dit). Il appelle des gobelins un tour sur deux.</p>' : m.b === 'golemmagma' ? '<p style="font-size:.9em;margin:4px 0">✦ Il fonce sur le héros le plus LOIN. Les cristaux bleus de sa grotte le refroidissent : un dé juste à côté d’un cristal fait sauter un de ses sceaux.</p>' : ''}<p style="color:var(--doux);font-size:.9em">Choisis un dé, puis touche le monstre pour poser le dé sur un sceau. Tous ses sceaux brisés : il tombe.</p><button class="go" onclick="fenetre('')">Compris</button>`);
 }
@@ -1424,11 +1431,12 @@ function finPartie() {
   sauve(); const gagne = S.fin === 'gagne'; let objet = null, niv = [];
   // 17/11 : chacun reçoit ses récompenses sur son téléphone, une seule fois (avant : le 1er téléphone notait « fait » dans la partie partagée)
   const cleFin = 'guilde-chron-fini-' + (S.graine || '') + '-' + S.tours; let dejaFait = false; try { dejaFait = !!localStorage.getItem(cleFin); localStorage.setItem(cleFin, '1'); } catch (e) {}
+  if (typeof ECRAN !== 'undefined' && ECRAN) dejaFait = true; // 02/12 : l'écran de la table (lecture seule) ne gagne rien
   if (S.essai || S.scen === 'atelier') dejaFait = true; // 29/11 (lot 1, défaut du relevé) : l'essai d'une carte de l'Atelier des cartes ne donne AUCUNE récompense (c'est un essai)
   if (!dejaFait && L && typeof succesCompte === 'function') { succesCompte('en_ligne'); if (gagne) succesCompte('chron_amis'); } // 22/11 : les succès
   if (!dejaFait) S.heros.forEach(z => { if (z.av && avTrouve(z.av)) { const g = avGagneXP(z.av, gagne ? 120 : 40, gagne); if (g) niv.push(nomH(z)); } });
   if (niv.length) setTimeout(() => bulle(`⬆ Niveau gagné : ${niv.join(', ')} ! (à forger dans la Forge des héros)`), 900);
-  if (gagne) { son('victoire'); try { GM.jingle('victoire'); } catch (e) {} if (!dejaFait) S.heros.forEach((z, i) => { if (L && !mesHeros().includes(i)) return; if (typeof guildeEvt === 'function') guildeEvt('boss', 1, { heros:z.av || z.id }); }); objet = dejaFait ? null : butinArmurerie(S.sablier > 0 ? 3 : 1, S.score);
+  if (gagne) { son('victoire'); try { GM.jingle('victoire'); } catch (e) {} if (!dejaFait) S.heros.forEach((z, i) => { if (L && !mesHeros().includes(i)) return; if (typeof guildeEvt === 'function') guildeEvt('boss', 1, { heros:z.av || z.id }); }); objet = dejaFait ? null : butinArmurerie(S.sablier > 0 ? 3 : 1, S.score, (S.palier | 0) >= 2 && typeof Paliers !== 'undefined' ? Paliers.par(S.palier).butin : 0, S.palier || 0); // 02/12 : au palier II et plus, plus de chance de butin
     if (S.scen === 'crypte' && typeof briseurHiver === 'function') briseurHiver();
     if ((S.scen === 'cloitre' || S.scen === 'refectoire' || S.scen === 'cellules' || S.scen === 'crypte') && !S.aventure && !dejaFait && typeof guildeEvt === 'function') { guildeEvt('chapitre_saison', 1, { sansXP:true }); if (typeof gagneXP === 'function') gagneXP(150, 'Chapitre de la saison'); } // 26/11 : le chapitre joué en salle compte pour la quête de saison
     try { const D = JSON.parse(localStorage.getItem(CLE) || '{}'); D.horloger = (D.horloger || 0) + 1; if (S.sablier > 0 && (S.scen || 'horloger') === 'horloger' && !S.textes) D.gardiens = true; localStorage.setItem(CLE, JSON.stringify(D)); } catch (e) {} }
@@ -1449,14 +1457,15 @@ function finPartie() {
     if (typeof donneRessources === 'function') donneRessources(0, pou, true); // 16/11 : la poussière de rune en plus (pour monter les héros)
     butin = `<p style="text-align:center">⚒ Pour tes héros : 🪙 +${or} or · 🔹 +${pou} poussière de rune${g.length ? ` · ${g.map(p => `<b style="color:${EQ_RARE[p.r].c}">${EQ_CASES.find(c => c.k === p.slot).e} ${p.nom}</b>`).join(', ')}` : ''}</p>`; }
   // 29/11 (lot 4 partie 2) : une victoire d'aventure (les Chroniques n'ont pas encore leurs paliers : palier I) : 2 marques, une chance de pièce de la panoplie des Lanternes
-  if (gagne && !dejaFait && typeof panVictoire === 'function') { const B = panVictoire('chroniques', 1); if (B) butin += panTexteFin(B); }
+  // 02/12 : les Gardiens des Chroniques : un scénario avec un boss (S.gard) = le Gardien du palier battu (ouvre le palier suivant la 1re fois, ici, sur CE téléphone)
+  if (gagne && !dejaFait && typeof panVictoire === 'function') { const B = panVictoire('chroniques', S.gard ? S.gard.k : 1, { gardien:!!S.gard }); if (B) butin += panTexteFin(B); }
   fenetre(gagne ? `<h2>${SCT().gagne[0]}</h2>${(S.scen || 'horloger') === 'horloger' ? '<img src="decor/chron-horloger-fin.webp?v=1" alt="" style="width:100%;border-radius:12px;margin:2px 0 8px;display:block">' : ''}<div class="moust"><img src="ui/moustache.webp" alt=""><div class="lu">${SCT().gagne[1]}</div></div>
       <p style="text-align:center">Score : <b style="color:var(--or)">${S.score}</b> · ${S.tours} tours${(S.scen || 'horloger') === 'horloger' && !S.textes ? ` · ⌛ ${S.sablier} grains${S.sablier > 0 ? '<br>🏅 Titre « <b>Gardiens du temps</b> » : le sablier n’est jamais tombé à zéro !' : ''}` : ''}</p>
       <p style="text-align:center">✨ Chaque héros gagne des éclats et de l’XP${objet ? ` · 🎒 <b>${objet}</b> rejoint l’armurerie` : ''}.</p>${butin}${gagne && S.scen === 'crypte' && !S.aventure && typeof epilogueS1 === 'function' ? '<button class="go" onclick="fenetre(\'\');epilogueS1(fin)">📖 L’épilogue de la saison</button>' : ''}${campagne}${salleBt}<button class="${campagne || salleBt || (gagne && S.scen === 'crypte') ? 'sec' : 'go'}" onclick="fin()">Retour à la Guilde</button>`
     : `<h2>${SCT().perdu ? SCT().perdu[0] : (S.scen || 'horloger') === 'horloger' && !S.textes ? '❄ Figés…' : '💀 Défaite…'}</h2><div class="moust"><img src="ui/moustache.webp" alt=""><div class="lu">${SCT().perdu ? SCT().perdu[1] : (S.scen || 'horloger') === 'horloger' && !S.textes ? '« Figés. Tous. Comme des statues. Très jolies, d’ailleurs. L’Horloger vous remonte comme des jouets… On réessaie ? »' : '« Tout le monde à terre… On se relève, on souffle, et on y retourne. Moi, je garde la porte. »'}</div></div>
       ${L ? (estHote() ? '<button class="go" onclick="retourSalle()">↩ Revenir dans la salle d’attente</button>' : '<p style="text-align:center;color:var(--doux)">L’hôte peut ramener tout le monde dans la salle d’attente.</p>') : '<button class="go" onclick="recommence()">↺ Repartir de la dernière porte ouverte</button>'}<button class="sec" onclick="fin()">Abandonner</button>`, false);
 }
-function recommence() { if (!S.passage) { const h = S.heros.map(z => z.id); S = K.nouvelle(h, 'chron-' + Date.now(), S.scen); } else S = JSON.parse(S.passage); actif = 0; sel = null; centrer = true; fenetre(''); dessine(); }
+function recommence() { if (!S.passage) { const h = S.heros.map(z => z.id); S = K.nouvelle(h, 'chron-' + Date.now(), S.scen, { palier:S.palier || 1 }); } else S = JSON.parse(S.passage); actif = 0; sel = null; centrer = true; fenetre(''); dessine(); }
 function fin() { try { localStorage.removeItem(CLE_PARTIE); } catch (e) {} if (L) quitterSalle(); S = null; fenetre(''); accueil(); }
 
 // ------------------------------------------------------------------ LA CAMPAGNE (15/11 soir, étape 4 de l'ordre validé) : les 3 scénarios à la suite,
@@ -1513,7 +1522,7 @@ const nomChoix = k => k.startsWith('av:') ? ((avTrouve(k.slice(3)) || {}).nom ||
 function versMoteur(k) {
   if (!k.startsWith('av:')) return k;
   const a = avTrouve(k.slice(3)); if (!a) return null; const s = avStats(a);
-  return { voie:a.voie, nom:a.nom, pv:s.pv, faces:s.faces, bonusF:s.bonus, desPlus:s.desPlus, talents:s.talents, av:a.id, c:a.couleur, portrait:avPortrait(a), att:s.att || 0, def:s.def || 0, agi:s.agi || 0, fs:typeof forceSuiveuse === 'function' ? forceSuiveuse(a.id) : 1, pwSet:typeof pwPourMoteur === 'function' ? pwPourMoteur(a.id) : null };
+  return { voie:a.voie, nom:a.nom, pv:s.pv, faces:s.faces, bonusF:s.bonus, desPlus:s.desPlus, talents:s.talents, av:a.id, c:a.couleur, portrait:avPortrait(a), att:s.att || 0, def:s.def || 0, agi:s.agi || 0, fs:typeof forceSuiveuse === 'function' ? forceSuiveuse(a.id) : 1, pwSet:typeof pwPourMoteur === 'function' ? pwPourMoteur(a.id) : null, pan6:typeof panCombat === 'function' ? panCombat(a.id).pan6 : [] }; // 02/12 : panoplies complètes (Gardiens)
 }
 const equipeChoisie = () => choisis.map(versMoteur).filter(Boolean);
 function basculeHeros(k) { if (choisis.includes(k)) choisis = choisis.filter(x => x !== k); else if (choisis.length < 4) choisis.push(k); else { bulle('4 héros au plus', true); return; } son('choisir'); accueil(); }
@@ -1570,7 +1579,7 @@ function entreeLobby(k) { const e0 = entreeLobby0(k); if (e0) { const q = eqCopi
 function entreeLobby0(k) {
   const id = 'e' + Math.random().toString(36).slice(2, 8);
   if (k.startsWith('av:')) { const a = avTrouve(k.slice(3)); if (!a) return null; return { id, cle:k, owner:L.moi.id, nom:a.nom, img:avPortrait(a), sec:avPortraitSecours(a), c:a.couleur, m:versMoteur(k) }; }
-  return { id, cle:k, owner:L.moi.id, nom:H[k].n, img:`portraits/${k}.webp`, sec:`portraits/${k}.webp`, c:(H[k] || {}).c, m:{ g:k, B:typeof bonusHerosPvE === 'function' ? bonusHerosPvE(k) : { pv:0 }, fs:typeof forceSuiveuse === 'function' ? forceSuiveuse(k) : 1, pwSet:typeof pwPourMoteur === 'function' ? pwPourMoteur(k) : null } };
+  return { id, cle:k, owner:L.moi.id, nom:H[k].n, img:`portraits/${k}.webp`, sec:`portraits/${k}.webp`, c:(H[k] || {}).c, m:{ g:k, B:Object.assign(typeof bonusHerosPvE === 'function' ? bonusHerosPvE(k) : { pv:0 }, { pan6:typeof panCombat === 'function' ? panCombat(k).pan6 : [] }), fs:typeof forceSuiveuse === 'function' ? forceSuiveuse(k) : 1, pwSet:typeof pwPourMoteur === 'function' ? pwPourMoteur(k) : null } };
 }
 const nomJoueur = id => (L.joueurs.find(j => j.id === id) || {}).nom || '?';
 function ajouteLobby(k) {
@@ -1579,6 +1588,19 @@ function ajouteLobby(k) {
   lobbyPousse(X => { if (X.equipe.some(x => x.id === e.id)) return; if (X.equipe.some(x => x.owner === e.owner && x.cle === e.cle)) return; if (X.equipe.length < 4) X.equipe.push(e); });
 }
 function retireLobby(eid) { son('choisir'); lobbyPousse(X => { X.equipe = X.equipe.filter(x => x.id !== eid); }); }
+// 02/12 : LE PALIER DE LA SALLE (Gardiens des Chroniques) : l'hôte le choisit parmi ceux qu'il a ouverts (Gardiens battus + Puissance de SES héros) ;
+// il voyage dans la partie (S.palier). Les scénarios sans boss, la campagne et les cartes de l'atelier : palier I.
+function palierLobbyOuverts() { if (typeof Paliers === 'undefined') return [1]; const miens = (LOB.equipe || []).filter(e => e.owner === L.moi.id).map(e => e.cle);
+  return Paliers.ouverts(miens.length ? miens : choisis.slice(), 'aventure', 'chroniques').map(p => p.k).filter(k => k <= 5 || Paliers.ouvertMode('chroniques') >= k); }
+function choixPalierLobby(k) { if (!estHote()) return; son('choisir'); if (typeof Paliers !== 'undefined') Paliers.choisir('chroniques', k); lobbyPousse(X => { X.palier = k; }); }
+function palierLobbyHTML(hote) {
+  if (typeof Paliers === 'undefined') return ''; const k = LOB.palier || 1, compte = LOB.camp == null && !LOB.carte && typeof chPalierScen === 'function' && chPalierScen(LOB.scen);
+  const tete = `<h3 style="color:var(--or);margin:3cqw 0 1.5cqw">🏔 Le palier${hote ? '' : ' <small style="color:var(--doux);font-weight:normal">(choisi par l’hôte)</small>'}</h3>`;
+  if (!compte) return tete + '<p class="sous">Palier I : ce scénario n’a pas de Gardien (seuls l’Horloger, les Terres brûlées, le Labyrinthe et la Crypte du Roi ont des paliers).</p>';
+  const info = `<p class="sous">👑 Le boss de fin est le <b>Gardien du palier ${Paliers.par(k).n}</b>${k >= 2 ? ` · ${Paliers.par(k).meca} · monstres plus solides` : ''}. Le battre ouvre le palier suivant chez chaque joueur qui gagne.</p>`;
+  if (!hote) return tete + `<p class="gros" style="text-align:center;padding:2cqw;border:1px solid #45457a;border-radius:3cqw">${Paliers.ico(k)}Palier ${Paliers.nom(k)}</p>` + info;
+  const ok = palierLobbyOuverts(); return tete + `<div class="choixH" style="grid-template-columns:repeat(5, 1fr)">${Paliers.TABLE.slice(0, 5).map(p => `<button class="${p.k === k ? 'on' : ''}" ${ok.includes(p.k) ? `onclick="choixPalierLobby(${p.k})"` : 'disabled'} style="font-size:3.2cqw">${Paliers.ico(p, 1.4)}${ok.includes(p.k) ? '' : '🔒 '}${p.n}</button>`).join('')}</div>` + info;
+}
 function choixScenLobby(scen, camp) { if (!estHote()) return; son('choisir'); lobbyPousse(X => { X.scen = scen; X.camp = camp == null ? null : camp; delete X.carte; }); }
 function salleAttente() {
   if (!L || !LOB) return; if (typeof CFG !== 'undefined' && CFG.ferme) CFG.ferme(); // 28/11 : le configurateur resté ouvert (arrivée par « Créer un salon ») bloquait le défilement
@@ -1605,6 +1627,7 @@ function salleAttente() {
       ${c ? `<button class="${LOB.camp === c.chap ? 'on' : ''}" onclick="choixScenLobby('${CHAPITRES[c.chap].scen}', ${c.chap})" style="font-size:3.4cqw">📜 Campagne · ${CHAPITRES[c.chap].titre}<small>la suite de ta campagne</small></button>`
         : `<button class="${LOB.camp === 'nouvelle' ? 'on' : ''}" onclick="choixScenLobby('horloger', 'nouvelle')" style="font-size:3.4cqw">📜 Commencer la campagne<small>3 chapitres à la suite</small></button>`}</div>${mesCartesLobby()}`
       : `<p class="gros" style="text-align:center;padding:3cqw;border:1px solid #45457a;border-radius:3cqw">${titreScen}</p>`}
+    ${palierLobbyHTML(hote)}
     <h3 style="color:var(--or);margin:3cqw 0 1.5cqw">⚔ L’équipe (${LOB.equipe.length}/4)</h3>
     ${LOB.equipe.length ? LOB.equipe.map(e => `<div style="display:flex;align-items:center;gap:3cqw;background:#1c1c36;border:1px solid ${e.owner === L.moi.id ? 'var(--ok)' : '#45457a'};border-radius:3cqw;padding:2cqw;margin:1.5cqw 0">${img(e.img, e.sec, e.c)}<div style="flex:1"><b>${e.nom}</b><br><small style="color:var(--doux)">${e.owner === L.moi.id ? '✅ joué par toi' : '👤 joué par ' + nomJoueur(e.owner)}</small></div>${e.owner === L.moi.id || hote ? `<button class="sec" style="flex:none;width:auto;margin:0" onclick="retireLobby('${e.id}')">Retirer</button>` : ''}</div>`).join('')
       : '<p class="sous">Personne encore : chacun ajoute son héros ci-dessous.</p>'}
@@ -1648,7 +1671,7 @@ async function lanceSalle() {
   else if (LOB.camp != null) chap = LOB.camp;
   const scen = chap != null ? CHAPITRES[chap].scen : LOB.scen, c = chap != null ? lireCamp() : null;
   if (LOB.carte && chap == null) { const r = await partieCarteSalle(LOB.carte.id, LOB.equipe.map(e => e.m)); if (!r) return; S = r; } else // 28/11 : une carte de l'atelier
-  S = K.nouvelle(LOB.equipe.map(e => e.m), 'chron-' + Date.now(), scen);
+  S = K.nouvelle(LOB.equipe.map(e => e.m), 'chron-' + Date.now(), scen, { palier:chap != null ? 1 : LOB.palier || 1 }); // 02/12 : le palier choisi par l'hôte voyage dans la partie (S.palier, S.gard)
   S.hote = LOB.hote; S.equipeLob = LOB.equipe; S.heros.forEach((h, i) => { const e = LOB.equipe[i]; if (e && e.eq) h.eq = e.eq; });
   S.sansIni = !!LOB.sansIni;
   if (chap != null) { S.campagne = chap; S.heros.forEach((h, i) => { h.pvmax += 2 * chap; h.pv += 2 * chap; if (c && c.sacs[i]) h.sac = c.sacs[i].slice(); }); }
@@ -1664,7 +1687,7 @@ function retourSalle() {
 }
 
 function commence() {
-  if (!choisis.length) return; S = K.nouvelle(equipeChoisie(), 'chron-' + Date.now(), scenChoisi); pointDePassage(); actif = 0; sel = null; centrer = true; son('portail'); dessine();
+  if (!choisis.length) return; S = K.nouvelle(equipeChoisie(), 'chron-' + Date.now(), scenChoisi, { palier:typeof chPalier !== 'undefined' ? chPalier : 1 }); pointDePassage(); // 02/12 : le palier (Gardiens) actif = 0; sel = null; centrer = true; son('portail'); dessine();
   dialogue(SCT().titre, [SCT().ouverture, SCT().entree()]);
 }
 function reprend() { const g = gardee(); if (!g) return; S = g; actif = Math.max(0, S.heros.findIndex(z => !z.aTerre)); sel = null; centrer = true; dessine(); }

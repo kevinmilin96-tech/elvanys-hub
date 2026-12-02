@@ -23,6 +23,8 @@ const eni = () => { const e = JS('guilde-enigmes', {}); return Object.keys(e).fi
 const serie = () => { let best = 0, n = 0, prev = null; eni().forEach(([k]) => { const t = Date.parse(k + 'T12:00:00Z'); n = prev !== null && Math.round((t - prev) / 864e5) === 1 ? n + 1 : 1; prev = t; best = Math.max(best, n); }); return best; };
 const herosE = () => { try { return Object.values(lireEtoiles().heros || {}); } catch (e) { return []; } };
 const CF = () => JS('guilde-crypte-folle', {}); // 02/12 : la Crypte folle
+// 02/12 : le plus haut palier (II à V) dont le Gardien est battu dans un mode (guilde-gardiens, heros-etoiles.js)
+const gMax = mode => { const G = JS('guilde-gardiens', {})[mode] || {}; return Math.max(0, ...Object.keys(G).map(Number).filter(k => k >= 2 && k <= 5)); };
 const pieces = () => { try { return avSac().pieces || []; } catch (e) { return []; } };
 
 // [id, famille, nom, description, paliers, valeur(), titre final [emblème, nom]]
@@ -54,6 +56,7 @@ const SUCCES = [
 
   ['actes', 'inv', 'Actes de l’Invasion', 'L’Éveil de l’Abîme, le Réveil des Primordiaux.', [1, 2], () => { const i = JS('guilde-invasion', {}); return (i.eveil ? 1 : 0) + (i.reveil ? 1 : 0); }, ['⚔️', 'Rempart des actes']],
   ['grandsboss', 'inv', 'Grands boss', 'Colosse des racines, Kraken, Ignaros.', [1, 2, 3], () => { const i = JS('guilde-invasion', {}); return ['colosseracines', 'kraken', 'ignaros'].filter(k => i[k]).length; }, ['🐉', 'Tueur de géants']],
+  ['gardiens_inv', 'inv', 'Gardiens de l’Invasion', 'Battre le Gardien d’un palier de l’Invasion : le palier II, puis III, IV et V (le plus haut compte).', [2, 3, 4, 5], () => gMax('invasion'), ['👑', 'Gardien de l’Invasion']], // 02/12
   ['invasions', 'inv', 'Invasions gagnées', 'Gagner un acte de l’Invasion.', [1, 5, 15, 30, 60], () => ev('invasion_acte'), ['🛡️', 'Bouclier de la Guilde']],
   ['defense', 'inv', 'Défense de la porte', 'Gagner la Défense de la porte.', [1, 5, 15, 30, 60], () => JS('guilde-defense', []).filter(x => x.gagne).length, ['🏯', 'Gardien de la porte']],
   ['vagues', 'inv', 'Vagues sans fin', 'La vague la plus haute tenue en mode sans fin.', [10, 20, 30, 40, 50], () => JS('guilde-defense-sansfin', {}).vague | 0, ['🌊', 'Inébranlable']],
@@ -71,6 +74,7 @@ const SUCCES = [
 
   ['scenarios', 'chron', 'Scénarios gagnés', 'Gagner un scénario des Chroniques.', [1, 5, 15, 30, 60], () => JS('guilde-chroniques', {}).horloger | 0, ['📜', 'Héros des Chroniques']],
   ['campagnes', 'chron', 'Campagnes finies', 'Finir les trois chapitres à la suite.', [1, 3, 5], () => JS('guilde-chroniques', {}).campagnes | 0, ['📖', 'Conteur de légendes']],
+  ['gardiens_chron', 'chron', 'Gardiens des Chroniques', 'Battre le Gardien d’un palier des Chroniques : le palier II, puis III, IV et V (le plus haut compte).', [2, 3, 4, 5], () => gMax('chroniques'), ['👑', 'Gardien des Chroniques']], // 02/12
   ['plusieurs', 'chron', 'À plusieurs', 'Gagner les Chroniques avec au moins un ami.', [1, 5, 15, 30, 60], () => ev('chron_amis'), ['🤝', 'Frère d’armes']],
 
   ['enigmes', 'enigme', 'Énigmes résolues', 'Résoudre l’énigme du jour.', [1, 10, 50, 100, 365], () => eni().length, ['🧩', 'Grand Sphinx']],
