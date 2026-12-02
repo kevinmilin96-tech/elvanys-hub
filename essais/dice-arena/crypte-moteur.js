@@ -581,7 +581,7 @@ const REGLES_FOLLES = {
   envers:     { e:'🙃', n:'Le monde à l’envers', d:'Les sceaux « ou plus » deviennent « ou moins », et l’inverse (≥ 5 devient ≤ 2, ≤ 3 devient ≥ 4…).' },
   miroir:     { e:'🪞', n:'Le miroir', d:'Chaque dé posé sur un monstre se pose aussi sur le monstre voisin (à gauche, sinon à droite), si un de ses sceaux l’accepte.' },
   explosif:   { e:'💥', n:'Les dés explosifs', d:'Un 6 posé brise aussi un sceau du monstre voisin ; un 1 posé te fait perdre 1 PV.' },
-  sieste:     { e:'🐌', n:'La sieste des monstres', d:'3 dés par tour seulement, mais les monstres n’agissent qu’un tour sur deux (les tours pairs).' },
+  sieste:     { e:'🐌', n:'La sieste des monstres', d:'4 dés par tour seulement (au lieu de 5), mais les monstres n’agissent qu’un tour sur deux (les tours pairs).' },
   aimant:     { e:'🧲', n:'L’aimant', d:'Briser un sceau « exactement » brise aussi tous les autres sceaux de la même valeur exacte, sur les monstres visibles.' },
   brule:      { e:'🔥', n:'Le sol brûle', d:'Tu perds 2 PV à chaque fin de tour, mais chaque monstre tombé te soigne de 4.' },
   toutourien: { e:'🎰', n:'Tout ou rien', d:'Aucune relance ; un tour où tu poses tous tes dés sur des sceaux (sans creuset ni besace) = +1 Rune.' },
