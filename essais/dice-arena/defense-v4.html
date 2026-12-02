@@ -224,6 +224,15 @@
   .cc .nuage4 { position:absolute; inset:0; border-radius:10px; background:radial-gradient(circle at 30% 40%, #7dff6a66, transparent 55%), radial-gradient(circle at 70% 60%, #4fd94a66, transparent 55%); animation:nuage4 2.4s ease-in-out infinite; pointer-events:none; }
   .cc .nuage4 b { position:absolute; right:2px; bottom:1px; font-size:9px; color:#d6ffc0; text-shadow:0 0 3px #000; }
   @keyframes nuage4 { 50% { transform:scale(1.08); opacity:.75; } }
+  /* 02/12 : les allées transformées (une image du chemin entier) et le rayon qui les transforme */
+  .allee4 { position:absolute; z-index:0; border-radius:8px; background-size:cover; background-position:center; box-shadow:0 0 0 2px #0006, 0 0 12px #0008; pointer-events:none; }
+  .allee4.neuf { animation:alleeIn .8s ease-out; }
+  .allee4.autel { background:linear-gradient(180deg, #ffe9a8cc, #d9a84acc 50%, #ffe9a8cc); box-shadow:0 0 0 2px #ffd76b, 0 0 18px #ffd76baa; }
+  .allee4 .alleeE { position:absolute; top:2px; left:3px; font-size:13px; filter:drop-shadow(0 0 2px #000); }
+  @keyframes alleeIn { from { clip-path:inset(0 0 100% 0); filter:brightness(2.2); } to { clip-path:inset(0 0 0 0); filter:none; } }
+  .rayon4 { border-radius:10px; transform-origin:top; animation:rayon4 1.5s ease-out forwards; --r1:#bfe8ff; --r2:#3aa0ff; background:linear-gradient(90deg, transparent, var(--r1) 30%, #fff 50%, var(--r1) 70%, transparent); box-shadow:0 0 30px 8px var(--r2), 0 0 60px 16px var(--r2); }
+  .rayon4.marais { --r1:#7fe0c0; --r2:#1f8a6a; } .rayon4.foret { --r1:#b6e86a; --r2:#3f8a2a; } .rayon4.autel { --r1:#fff1b0; --r2:#ffb53a; }
+  @keyframes rayon4 { 0% { transform:scaleY(0); opacity:1; } 35% { transform:scaleY(1); opacity:1; } 70% { opacity:.9; filter:brightness(1.6); } 100% { transform:scaleY(1); opacity:0; } }
   .cc.place4 { box-shadow:inset 0 0 0 2px #ffd76b !important; background:#ffd76b2a !important; animation:pulseLD 1s infinite; }
   .rc.vise4 { box-shadow:0 0 0 3px #ff3a2a, 0 0 14px #ff3a2a !important; } .rc.vise4::before { content:'👊'; position:absolute; top:-10px; left:-6px; z-index:5; font-size:15px; text-shadow:0 0 5px #ff3a2a; }
   .rc .spec4 { position:absolute; top:-6px; right:-4px; z-index:4; font-size:.7em; background:#3a1a6acc; border:1px solid #c084fc; border-radius:7px; padding:0 3px; color:#f0e0ff; }
@@ -449,9 +458,15 @@ function tourHTML(t, c) {
   const S = specDe4(t), ev = eveilDe4(t), A = ameliorations4(D, c), fl = A.ok ? `<span class="fleche4">⬆${A.paire ? '<small>+2</small>' : ''}</span>` : '';
   return `<div data-tour="1" class="rc ${pDe ? 'paireT' : ''} ${ok || fus ? 'ok4' : ''} ${mode && mode.k === 'deplace' ? 'dep4' : ''} ${selTour === c ? 'sel' : ''} ${vise ? 'vise4' : pareT ? 'pare4' : ''} ${t.surchT === D.tour ? 'surch' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"><img class="canon" src="tours/canon-${D.heros}-${Math.min(3, t.niv)}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${Math.min(3, t.niv)}.webp?v=2'" alt=""><span class="sorte">${SORTES4[t.v].e}<small>${t.niv}</small>${S ? '<i>🔱</i>' : ''}</span>${t.et ? `<span class="et4">${'★'.repeat(t.et)}</span>` : ''}${ev ? `<span class="eveil4">🌟${ev}</span>` : ''}${fl}${pr}<span class="pw">${fmt4(puissance4(D, c, t))}</span></div>`;
 }
+// 02/12 : une allée transformée = UNE image du chemin entier (decor/allee-<terrain>.webp), de l'entrée à la porte
+const ALLEE_IMG = { marais:'decor/allee-marais.webp?v=1', lac:'decor/allee-lac.webp?v=1', foret:'decor/allee-foret.webp?v=1' };
+const posAllee = col => `left:${PD.voies[col] - PD.largeur_chemin / 2}%;width:${PD.largeur_chemin}%;top:${PD.chemin_haut}%;height:${PD.chemin_bas - PD.chemin_haut}%`;
+const ALLEES_VUES = {}; // l'apparition (en fondu, de haut en bas) une seule fois par allée transformée, pas à chaque rafraîchissement
+function alleeHTML(col) { const T = D.terrain[cleT4(0, col)]; if (!T || !T.allee) return ''; const im = ALLEE_IMG[T.k], neuf = ALLEES_VUES[col] !== T.k; ALLEES_VUES[col] = T.k;
+  return `<div class="allee4 ${T.k} ${neuf ? 'neuf' : ''}" style="${posAllee(col)};${im ? `background-image:url('${im}')` : ''}"><span class="alleeE">${TUILES4[T.k].e}</span></div>`; }
 function caseHTML(r, col) {
-  const T = D.terrain[cleT4(r, col)], N = D.nuages[cleT4(r, col)], pl = placeT && placeTuileOk4(D, r, col);
-  return `<div class="cc ${pl ? 'place4' : ''}" style="${posCC(r, col)}" onclick="toucheChemin(${r}, ${col})">${T ? `<span class="tuile4 ${T.k} ${groupe4(D, r, col) ? 'groupe' : ''}">${TUILES4[T.k].i}${T.k === 'pont' ? (T.dir < 0 ? '◀' : '▶') : ''}</span>` : ''}${N ? `<span class="nuage4"><b>☁${N.t}</b></span>` : ''}${D.monstres.filter(m => m.row === r && m.col === col).map(monstreHTML).join('')}</div>`;
+  const T = D.terrain[cleT4(r, col)], N = D.nuages[cleT4(r, col)], pl = placeT && ALLEE_OK4(col);
+  return `<div class="cc ${pl ? 'place4' : ''}" style="${posCC(r, col)}" onclick="toucheChemin(${r}, ${col})">${T && !T.allee ? `<span class="tuile4 ${T.k} ${groupe4(D, r, col) ? 'groupe' : ''}">${TUILES4[T.k].i}${T.k === 'pont' ? (T.dir < 0 ? '◀' : '▶') : ''}</span>` : ''}${N ? `<span class="nuage4"><b>☁${N.t}</b></span>` : ''}${D.monstres.filter(m => m.row === r && m.col === col).map(monstreHTML).join('')}</div>`;
 }
 function bandeHTML() {
   const P = prochaines4(D), me = METEO4[D.meteo] || METEO4.clair;
@@ -470,7 +485,7 @@ function rendu() {
       <div class="bloc blocU ${ultOk ? 'pret' : ''}" onclick="confUltime()">⚡ ${ultOk ? '<b>Ultime prêt !</b>' : `Ultime ${Math.min(D.jauge, DEF4.jaugeMax)}/${DEF4.jaugeMax}`}<div class="barre jauge"><i style="width:${Math.min(100, D.jauge / DEF4.jaugeMax * 100)}%"></i></div></div></div>
     <div class="droiteD"><button class="menuD" onclick="menu4()">☰</button><span class="p">${D.jourD ? '🗓️ ' : ''}🌊 ${D.sansFin ? `${D.vague + 1} ♾` : `${Math.min(D.vague + 1, VAGUES4.length)}/${VAGUES4.length}`}</span><span class="p pcB" id="pcP" onclick="relevePC()">◆ ${D.pc} PC</span></div></div>
   ${bandeHTML()}
-  <div class="zoneP"><div class="plateauD"><div class="cheminD">${[0, 1, 2, 3].map(r => [0, 1, 2].map(col => caseHTML(r, col)).join('')).join('')}</div>
+  <div class="zoneP"><div class="plateauD"><div class="cheminD">${[0, 1, 2].map(alleeHTML).join('')}${[0, 1, 2, 3].map(r => [0, 1, 2].map(col => caseHTML(r, col)).join('')).join('')}</div>
     <div class="rempartD">${D.rempart.map((t, c) => c >= 9 && !(D.orCols || []).includes(c - 9) ? '' : c === D.geanteCase ? `<div class="rc geantePart" data-c="${c}" style="${posRC(c)}" onclick="ficheT(${D.geanteDe})">🏰</div>` : t && t.geante ? tourHTML(t, c).replace('class="rc ', 'class="rc geante4 ') : tourHTML(t, c)).join('')}</div>
     <div class="porte porteD" id="porte" style="left:${PD.porte[0]}%;top:${PD.porte[1]}%">🚪 ${D.porte}/${D.porteMax}</div>${prevHTML()}</div></div>
   ${ordresHTML()}${savoirBar()}
@@ -669,11 +684,10 @@ function toucheCase(c) {
 }
 function toucheChemin(r, col) {
   if (anim) return;
-  if (placeT) { if (!placeTuileOk4(D, r, col)) { dis('Une tuile se pose sur la 1re rangée, ou contre une tuile déjà posée (cases dorées).', true); return rendu(); }
-    const k = placeT; if (TUILES4[k].dir) return fenetre(`<h2>${TUILES4[k].e} ${TUILES4[k].n}</h2><p>Les monstres qui y entrent passent sur quel chemin ?</p><div class="chemins3">${col > 0 ? `<button onclick="fermer();posePont(${r},${col},-1)">◀ Chemin ${col}</button>` : ''}${col < 2 ? `<button onclick="fermer();posePont(${r},${col},1)">Chemin ${col + 2} ▶</button>` : ''}</div>`);
-    return confirme(`${TUILES4[k].e} Poser ${TUILES4[k].n.toLowerCase()} ici ?`, TUILES4[k].d, () => { placeT = null; agit(() => poserTuile4(D, k, r, col, 1)); }); }
+  if (placeT) { const k = placeT; // 02/12 : le rayon sur l'allée entière
+    return confirme(`${TUILES4[k].e} Rayon sur l’allée ${col + 1} ?`, `Toute l’allée devient : <b>${TUILES4[k].n.toLowerCase()}</b>. ${TUILES4[k].d}`, () => { placeT = null; agit(() => rayonAllee4(D, k, col)); }); }
   const T = D.terrain[cleT4(r, col)], N = D.nuages[cleT4(r, col)];
-  if (T || N) { fenetre(`${T ? `<h2>${TUILES4[T.k].e} ${TUILES4[T.k].n}${groupe4(D, r, col) ? ` · ${TUILES4[T.k].groupe.n}` : ''}</h2><p>${TUILES4[T.k].d}</p>${groupe4(D, r, col) ? `<p>✨ ${TUILES4[T.k].groupe.d}</p>` : ''}` : ''}${N ? `<h2>☁ Nuage toxique</h2><p>Encore ${N.t} tour(s) : ${fmt4(N.pw)} dégâts (+ 4 % de sa vie) à chaque monstre qui y passe, et il ressort Empoisonné ☠ (Fumant 🔥 + nuage = un nouveau nuage).</p>` : ''}<div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`); }
+  if (T || N) { fenetre(`${T ? `<h2>${TUILES4[T.k].e} ${TUILES4[T.k].n}${T.allee ? ` · allée ${col + 1}` : ''}${groupe4(D, r, col) ? ` · ${TUILES4[T.k].groupe.n}` : ''}</h2><p>${TUILES4[T.k].d}</p>${groupe4(D, r, col) ? `<p>✨ ${TUILES4[T.k].groupe.d}</p>` : ''}` : ''}${N ? `<h2>☁ Nuage toxique</h2><p>Encore ${N.t} tour(s) : ${fmt4(N.pw)} dégâts (+ 4 % de sa vie) à chaque monstre qui y passe, et il ressort Empoisonné ☠ (Fumant 🔥 + nuage = un nouveau nuage).</p>` : ''}<div class="choixh"><button class="or" onclick="fermer()">Compris</button></div>`); }
 }
 function posePont(r, col, dir) { placeT = null; agit(() => poserTuile4(D, 'pont', r, col, dir)); }
 const confirme = (titre, txt, f, plus) => { window.__ok = () => { fermer(); f(); }; fenetre(`<h2>${titre}</h2><p>${txt}</p><div class="choixh"><button onclick="fermer();annule()">Annuler</button>${plus || ''}<button class="or" onclick="__ok()">✔ Valider</button></div>`); };
@@ -874,8 +888,8 @@ function suiteFile() {
     son('rune'); return fenetre(`<h2>🔱 ${SORTES4[t.v].e} ${SORTES4[t.v].n} niveau ${t.niv}</h2><p class="doux">Choisis sa voie. C’est définitif. Son pouvoir « ${POUV4[t.v].n} » sera prêt au prochain tour : il part avec ta ✨ Salve.</p><div class="choix4">${['a', 'b'].map(v => `<button onclick="fen.innerHTML='';choisirSpec4(D,'${v}');rendu()"><span class="be">🔱</span><b>${S[v].n}</b><small>${S[v].d}</small></button>`).join('')}</div>`); }
   if (f.type === 'relique') { son('coffre'); if (f.boss) { document.body.classList.add('ralenti'); setTimeout(() => document.body.classList.remove('ralenti'), 2400); }
     return fenetre(`<h2>🏺 ${f.boss ? `${MONSTRES4[f.boss].n} vaincu !` : 'Le chef de vague tombe !'}</h2><p class="doux">Choisis une relique (elle change une règle pour toute la partie)${f.carte && D.cartes.length < 3 ? ' ; une carte tombe aussi dans ta main' : ''}.</p><div class="choix4">${f.opts.map(k => `<button onclick="fen.innerHTML='';choisirRelique4(D,'${k}');rendu()"><span class="be">${RELIQUES4[k].e}</span><b>${RELIQUES4[k].n}</b><small>${RELIQUES4[k].d}</small></button>`).join('')}</div>`); }
-  if (f.type === 'tuile') { const cases = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) if (placeTuileOk4(D, r, c)) cases.push(1); if (!cases.length) { passerTuile4(D); return suiteFile(); }
-    return fenetre(`<h2>🧱 Entre deux vagues : une tuile de chemin</h2><p class="doux">Choisis-en une, puis pose-la sur la 1re rangée ou contre une tuile déjà posée. Trois tuiles pareilles qui se touchent = un bonus.</p><div class="choix4">${f.opts.map(k => `<button onclick="fen.innerHTML='';placeT='${k}';dis('Touche une case dorée du chemin pour poser : ${TUILES4[k].n}.');rendu()"><span class="be">${TUILES4[k].e}</span><b>${TUILES4[k].n}</b><small>${TUILES4[k].d}${TUILES4[k].groupe ? `<br>✨ ×3 : ${TUILES4[k].groupe.n}` : ''}</small></button>`).join('')}</div><div class="choixh"><button onclick="fen.innerHTML='';passerTuile4(D);rendu()">Ne rien poser</button></div>`); }
+  if (f.type === 'tuile') { son('rune'); // 02/12 : un rayon sur une allée entière (rayonAllee4 de defense-v4-moteur.js)
+    return fenetre(`<h2>🌈 Entre deux vagues : le rayon</h2><p class="doux">Choisis un terrain, puis touche l’<b>allée</b> à transformer : un grand rayon la change tout entière, de l’entrée à la porte. C’est gratuit ; une allée déjà transformée peut être recouverte.</p><div class="choix4">${f.opts.map(k => `<button onclick="fen.innerHTML='';placeT='${k}';dis('Touche l’allée à transformer : ${TUILES4[k].n.toLowerCase()}.');rendu()"><span class="be">${TUILES4[k].e}</span><b>${TUILES4[k].n}</b><small>${TUILES4[k].d}</small></button>`).join('')}</div><div class="choixh"><button onclick="fen.innerHTML='';passerTuile4(D);rendu()">Pas de rayon</button></div>`); }
 }
 
 // ---------------------------------------------------------------- les animations : on rejoue les effets du moteur sur l'écran d'avant
@@ -928,6 +942,8 @@ function joue(fx, fin) {
     else if (f.t === 'frappeTour') { const to = elT(f.c); if (to) { at(0, () => { to.style.animation = 'tremble .4s'; fxA('reacL', centre(to)[0], centre(to)[1], 1100, '👊 −1 niveau', '--rc:#ff3a2a'); son('griffe'); }); wait(380); } }
     else if (f.t === 'porte') { at(0, () => { document.body.classList.add('secoue'); setTimeout(() => document.body.classList.remove('secoue'), 400); son('porte-frappee'); const p = document.getElementById('porte'); if (p) fxA('fxA dg', centre(p)[0], centre(p)[1] - 20, 900, '-' + (f.n > 99 ? '💥' : f.n), 'position:fixed;transform:translate(-50%,0)'); }); wait(260); }
     else if (f.t === 'incendie' || f.t === 'bombe') { const cc = app.querySelectorAll('.cheminD .cc')[f.r * 3 + f.col]; if (cc) { const p = centre(cc); at(0, () => { fxA('reacF incendie', p[0], p[1], 800); son('gros'); }); wait(180); } }
+    else if (f.t === 'rayon') { at(0, () => { const z = app.querySelector('.plateauD'); if (!z) return; const r = z.getBoundingClientRect(), L = r.left + r.width * (PD.voies[f.col] - PD.largeur_chemin / 2) / 100, W = r.width * PD.largeur_chemin / 100;
+        const e = fxA('fxA rayon4 ' + f.k, L, r.top + r.height * PD.chemin_haut / 100, 1500, '', `width:${W}px;height:${r.height * (PD.chemin_bas - PD.chemin_haut) / 100}px`); son('gros'); if (navigator.vibrate) try { navigator.vibrate([40, 30, 90]); } catch (er) {} }); wait(1300); }
     else if (f.t === 'tempete') { at(0, () => { const z = app.querySelector('.cheminD'); if (z) { const r = z.getBoundingClientRect(); for (let i = 0; i < 4; i++) arcEclair([r.left + Math.random() * r.width, r.top], [r.left + Math.random() * r.width, r.bottom]); } son('magie'); }); wait(250); }
     else if (f.t === 'ordre' || f.t === 'carte') { wait(80); }
     // 📚 lot C : le Savoir de la Garde
