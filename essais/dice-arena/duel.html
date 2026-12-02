@@ -920,6 +920,7 @@ function degats(k, n, ignore) {
   if (S.fini || n <= 0) return;
   if (typeof pwDegats === 'function') { n = pwDegats(k, n); if (n <= 0 || S.fini) { fin(); return; } } // 22/11 : les pouvoirs du build (pouvoirs-duel.js)
   if (typeof gardienDegats === 'function') { n = gardienDegats(k, n); if (n <= 0 || S.fini) { fin(); return; } } // 29/11 (lot 4) : la rage du Gardien, les panoplies (gardiens.js)
+  if (S.coop && S.invFd > 1 && !k.u && S.equipe && S.equipe.includes(k.J) && !S.equipe.includes(S.acteur)) n = Math.round(n * S.invFd); // 02/12 : Invasion à un palier II+ (gardiens.js PAL_INV)
   if (S.ody) { // Odyssée : reliques du héros
     if (S.acteur === S.J && k.J === S.O && S.J.reliques.includes('brassards')) { n += 2; log('💪 Brassards de la Guilde : +2 dégâts.'); }
     if (k.J === S.J && !k.u && S.ody.fd > 1 && S.acteur !== S.J) n = Math.round(n * S.ody.fd); // 27/11 soir : les coups des ennemis suivent le héros monté (suiviOdyssee)
@@ -1036,6 +1037,7 @@ function fin() { if (S.fini) return;
       if (autre && S.O.pv > 0 && S.cohesion >= COHESION.relever) { S.cohesion -= COHESION.relever; h.aTerre = false; h.pv = RELEVE_PV; log(`🤝 ${autre.nom} relève ${h.nom} grâce à la Cohésion : ${h.nom} revient avec ${RELEVE_PV} PV (−${COHESION.relever} 🤝, reste ${S.cohesion}).`);
         fx({ t:'annonce', txt:`💀 ${h.nom} est à terre…<br><small>🤝 ${autre.nom} le relève grâce à la Cohésion (−${COHESION.relever} 🤝) : ${h.nom} revient avec ${RELEVE_PV} PV</small>`, html:true }); fx({ t:'soin', c:ref({ J:h }), n:RELEVE_PV, pv:h.pv }); }
       else { fx({ t:'annonce', txt:`💀 ${h.nom} est à terre !<br><small>${autre ? `Pas assez de Cohésion pour le relever (${COHESION.relever} 🤝). Il ne joue plus : ${autre.nom} continue seul.` : ''}</small>`, html:true }); if (autre) log(`${h.nom} reste à terre (Cohésion ${S.cohesion}/${COHESION.relever}) : il ne joue plus tant qu’on ne le relève pas (👥 → Relever).`); } } });
+    if (S.O.pv <= 0 && S.equipe.some(h => !h.aTerre) && typeof gardienSouffle === 'function' && gardienSouffle()) return; // 02/12 : le Gardien V de l'Invasion se relève
     if (S.O.pv <= 0) S.fini = 'gagne'; else if (S.equipe.every(h => h.aTerre)) S.fini = 'perdu'; return; }
   if (S.O.pv <= 0 && S.J.pv > 0 && typeof gardienSouffle === 'function' && gardienSouffle()) return; // 29/11 (lot 4) : le second souffle du Gardien V
   if (S.J.pv <= 0 || S.O.pv <= 0) S.fini = S.J.pv > 0 ? 'gagne' : 'perdu'; }
@@ -1716,11 +1718,13 @@ function partieCampement() {
         const h = HEROS[sv.choix]; if (h && h.phases) { h.garde = h.phases[0].garde; h.pouvoir = h.phases[0].pouvoir; }
         S = sv; S.J = S.equipe[sv.jIdx >= 0 ? sv.jIdx : 0] || S.equipe[0]; delete S.jIdx; delete S.quand;
         if (HEROS[S.O.id] && HEROS[S.O.id].phases) { const ph = S.O.phase || 0; S.O.phase = 0; phaseBoss(S.O); if (!S.O.phase) S.O.phase = ph; }
+        if (S.gardien && typeof PASTILLES !== 'undefined' && typeof GARD_PAST !== 'undefined') Object.assign(PASTILLES, GARD_PAST); // 02/12
         FX = []; fxApres = []; fxOn = false; sel = []; attaquant = null; ciblage = null; arreteMusique(); log('↩ Combat repris.'); sessionStorage.setItem('guilde-inv-actif', '1'); rendu(); return; }
       localStorage.removeItem('guilde-invasion-combat'); } } catch (e) { console.warn('[invasion] reprise', e); }
   // 15/11 soir : un HÉROS D'AVENTURE 'av:<id>' (heros-aventure.js) joue sa voie, avec son nom et son portrait (supprimé → Maëlle)
   const avA = cfg && typeof haInfo === 'function' ? haInfo(cfg.a) : null, avB = cfg && typeof haInfo === 'function' ? haInfo(cfg.b) : null;
   if (cfg && typeof haVoie === 'function') { cfg.a = haVoie(cfg.a); cfg.b = haVoie(cfg.b); }
+  const idsInv = cfg ? [avA ? avA.id : cfg.a, avB ? avB.id : cfg.b] : []; // 02/12 : les ids de progression (stats au palier II et plus)
   if (!cfg || !HEROS[cfg.a] || !HEROS[cfg.b]) { location.href = 'campement.html'; return; }
   const boss = HEROS[cfg.boss] ? cfg.boss : 'colosseracines', h = HEROS[boss]; if (h.phases) { h.garde = h.phases[0].garde; h.pouvoir = h.phases[0].pouvoir; }
   try { sessionStorage.setItem('guilde-inv-actif', '1'); } catch (e) {} // 23/11 : un rechargement de la page en plein combat le reprend
@@ -1733,6 +1737,7 @@ function partieCampement() {
   S.O.desMax = 5; (h.renforts || []).forEach(r => invoque(S.O, { ...r }));
   mainDeDepart(A, 4); mainDeDepart(B, 4); B.pc = 2;
   log(`⚔️ L’Invasion : ${A.nom} et ${B.nom} contre ${S.O.nom}. Salle : ${S.salle.n}. ${S.salle.d}`);
+  if (typeof invasionPalier === 'function') invasionPalier(cfg.palier || 1, idsInv); // 02/12 : le palier choisi (campement.html) et le Gardien (gardiens.js)
   sel = []; attaquant = null; ciblage = null;
   debutTour(A); rendu(); regles(true);
 }
@@ -1764,12 +1769,13 @@ function finSuiteCamp() {
   rendu();
 }
 // Campement joué par l'ordinateur des deux côtés (équilibrage) : les deux héros en auto, cohésion dépensée simplement
-function simuleCamp(a, b, boss) {
+function simuleCamp(a, b, boss, palier) { // 02/12 : palier (Gardiens de l'Invasion) ; les stats des héros viennent de bonusHerosPvE (le simulateur la remplace)
   localStorage.setItem('guilde-campement', JSON.stringify({ a, b, modeB:'ordi', boss:boss || 'colosseracines' }));
   const cfg = lireCampement(); const bs = cfg.boss, h = HEROS[bs]; h.garde = h.phases[0].garde; h.pouvoir = h.phases[0].pouvoir;
   const A = joueur(a, true, true), B = joueur(b, true, true); A.qui = 'toi'; B.qui = 'compagnon';
   S = { J:A, O:joueur(h.vagues ? h.vagues[0] : bs, true), salle:SALLES[0], log:[], fini:null, auto:true, coop:true, equipe:[A, B], cohesion:COHESION.depart, vagues:h.vagues || null, vague:0, seve:h.seve ? 100 : undefined };
   S.O.desMax = 5; (h.renforts || []).forEach(r => invoque(S.O, { ...r })); mainDeDepart(A, 4); mainDeDepart(B, 4); B.pc = 2;
+  if (palier && typeof invasionPalier === 'function') invasionPalier(palier, [a, b]);
   debutTour(A);
   for (let n = 0; n < 60 && !S.fini; n++) {
     const t = S.equipe.find(x => x.aTerre); if (t && S.cohesion >= COHESION.relever) { S.cohesion -= COHESION.relever; t.aTerre = false; t.pv = 12; }
@@ -1780,7 +1786,7 @@ function simuleCamp(a, b, boss) {
     if (S.J.aTerre) S.J = S.equipe.find(x => !x.aTerre);
     joueOrdi(); if (S.fini) break; S.J = S.equipe.find(x => !x.aTerre); debutTour(S.J);
   }
-  return { gagne:S.fini === 'gagne', vague:(S.vague || 0) + 1, tours:A.tours, boss:Math.max(0, S.O.pv), a:Math.max(0, A.pv), b:Math.max(0, B.pv), racines:S.O.front.length };
+  return { gagne:S.fini === 'gagne', vague:(S.vague || 0) + 1, souffle:!!S.gSouffle, tours:A.tours, boss:Math.max(0, S.O.pv), a:Math.max(0, A.pv), b:Math.max(0, B.pv), racines:S.O.front.length };
 }
 function cohesionAct(q) {
   if (!S || !S.coop || S.fini || roule) return;
@@ -2435,7 +2441,7 @@ function journalCombat() {
 function montrerFin() {
   journalCombat();
   if (S.ody) { finOdyssee(); return; }
-  if (S.coop) { if (S.enregistre) return; S.enregistre = true; if (S.fini === 'gagne') { typeof guildeEvt === 'function' && guildeEvt('invasion_acte', 1); if (!S.auto && typeof donneEclats === 'function' && typeof ECLATS_INVASION !== 'undefined') S.equipe.forEach(h => donneEclats(h.id, ECLATS_INVASION)); if (!S.auto && typeof panVictoire === 'function') S.panFin = panVictoire('invasion', 1); /* 29/11 (lot 4) : une victoire d'aventure au palier I (l'Invasion n'a pas encore ses paliers) */ } // 29/11 (lot 1) : des éclats aux deux héros if (S.fini === 'gagne' && S.choix) { try { const v = JSON.parse(localStorage.getItem('guilde-invasion') || '{}'); v[S.choix] = (v[S.choix] || 0) + 1; localStorage.setItem('guilde-invasion', JSON.stringify(v)); } catch (e) {} } arreteMusique(1.2); son(S.fini === 'gagne' ? 'victoire' : 'defaite'); effetImage(S.fini === 'gagne' ? 'victoire' : 'defaite', document.getElementById('app'), 2.2);
+  if (S.coop) { if (S.enregistre) return; S.enregistre = true; if (S.fini === 'gagne') { typeof guildeEvt === 'function' && guildeEvt('invasion_acte', 1); if (!S.auto && typeof donneEclats === 'function' && typeof ECLATS_INVASION !== 'undefined') S.equipe.forEach(h => donneEclats(h.id, Math.round(ECLATS_INVASION * (S.palierK >= 2 && typeof Paliers !== 'undefined' ? Paliers.par(S.palierK).recompense : 1)))); if (!S.auto && typeof panVictoire === 'function') S.panFin = panVictoire('invasion', S.palierK || 1, { gardien:true }); /* 02/12 : le boss de fin est le Gardien du palier (ouvre le suivant la 1re fois) */ } /* 29/11 (lot 1) : des éclats aux deux héros ; 02/12 : ce commentaire « // » mangeait la fin de la ligne (progression des actes, musique, son) */ if (S.fini === 'gagne' && S.choix) { try { const v = JSON.parse(localStorage.getItem('guilde-invasion') || '{}'); v[S.choix] = (v[S.choix] || 0) + 1; localStorage.setItem('guilde-invasion', JSON.stringify(v)); } catch (e) {} } arreteMusique(1.2); son(S.fini === 'gagne' ? 'victoire' : 'defaite'); effetImage(S.fini === 'gagne' ? 'victoire' : 'defaite', document.getElementById('app'), 2.2);
     chronique([(CHRON_CAMP_B[S.O.id] || CHRON_CAMP)[S.fini === 'gagne' ? 'victoire' : 'defaite']], () => fenetre(`<h2>${S.fini === 'gagne' ? '🏆 Le boss est tombé !' : '💀 Le campement est perdu…'}</h2><p>${S.equipe.map(h => `${h.nom} : ${h.aTerre ? 'à terre' : h.pv + ' PV'}`).join(' · ')} · ${S.O.nom} : ${Math.max(0, S.O.pv)} PV · ${S.equipe[0].tours} tours.</p>${S.panFin && typeof panTexteFin === 'function' ? panTexteFin(S.panFin) : ''}<div class="choixh"><button onclick="location.href='campement.html'">🔥 Rejouer</button><button onclick="location.href='menu.html'">⌂ Menu</button></div>`)); return; }
   enregistrePartie();
   jingleFin();

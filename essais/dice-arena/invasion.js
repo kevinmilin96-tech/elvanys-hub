@@ -71,7 +71,9 @@ function vagueSuivante() {
   S.vague++; const id = S.vagues[S.vague], h = HEROS[id];
   if (h.phases) { h.garde = h.phases[0].garde; h.pouvoir = h.phases[0].pouvoir; }
   const O = joueur(id, true); O.desMax = 5; (h.renforts || []).forEach(r => invoque(O, { ...r })); if (h.jumeaux) { O.g = [PV_GARDE, PV_GARDE]; O.viseG = 0; }
+  if (typeof invasionEnnemi === 'function') invasionEnnemi(O); // 02/12 : la vague suit le palier (gardiens.js)
   S.O = O; S.cohesion = Math.min(COHESION.max, S.cohesion + 2);
+  if (S.vague === S.vagues.length - 1 && typeof gardienPrepare === 'function') gardienPrepare(S.palierK || 1); // 02/12 : la dernière vague est le Gardien du palier
   S.equipe.forEach(x => { x.souillure = 0; });
   log(`🌊 Vague ${S.vague + 1} : ${O.nom} ! (Souillure retirée, +2 Cohésion)`);
   fx({ t:'annonce', txt:`🌊 Vague ${S.vague + 1} : ${O.nom}` });

@@ -113,7 +113,7 @@
     // ---------------------------------------------------------------- LOT 3a (29/11) : la RÉCOLTE branchée (Crypte au hasard, Descente, Fosse, Défense)
     // Les modes dont le palier change vraiment la partie : le choix du palier y est visible pour tous. (Lot 3b : rempart, expedition, tour, chasse.)
     // 29/11 (lot 4 partie 2) : l'AVENTURE branchée : l'Odyssée (Saison 1 et la Grande aventure, Sans fin, Route) lit le palier, son boss de fin est le Gardien
-    AVENTURE_OUVERTE:['odyssee', 'odyssee-sansfin', 'odyssee-route'],
+    AVENTURE_OUVERTE:['odyssee', 'odyssee-sansfin', 'odyssee-route', 'invasion', 'chroniques'], // 02/12 : + l'Invasion et les Chroniques (leurs Gardiens)
     RECOLTE_OUVERTE:['crypte', 'descente', 'fosse', 'defense', 'rempart', 'expeditions', 'tour', 'chasse'],
     // Rendements doux : à partir de la 15e partie de récolte du JOUR (tous les modes de récolte comptés ENSEMBLE : choix le plus simple, à valider),
     // les récompenses passent à 70 %. Coffre du jour : la 1re partie GAGNÉE du jour, dans CHAQUE mode, double la récompense de fin.

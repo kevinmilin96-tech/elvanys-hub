@@ -573,7 +573,7 @@ function placeRoi(S) {
 const dansCrypte = (S, z) => { const C0 = S.R.crypte; return !!(C0 && z && z.x >= C0.x && z.x < C0.x + C0.w && z.y >= C0.y && z.y < C0.y + C0.h); };
 // le Roi se réveille quand un héros entre dans la crypte (alors Bran commence à forger)
 function eveilRoi(S) { const R = S.R, Bo = R.boss; if (!Bo || !Bo.dort || !S.heros.some(h => !h.aTerre && dansCrypte(S, h))) return [];
-  Bo.dort = false; R.vu[cle(Bo.x, Bo.y)] = 1; log(S, '👑 Sur son trône de glace, le ROI DE L’HIVER ouvre les yeux. « La forge… encore la forge. Cette fois, je l’éteins pour de bon. » À l’enclume, Bran saisit son marteau : « Tenez-le loin de moi trois tours, et la rune sera prête ! »'); return [{ t:'roiEveil' }]; }
+  Bo.dort = false; R.vu[cle(Bo.x, Bo.y)] = 1; gardienReveil(S); log(S, '👑 Sur son trône de glace, le ROI DE L’HIVER ouvre les yeux. « La forge… encore la forge. Cette fois, je l’éteins pour de bon. » À l’enclume, Bran saisit son marteau : « Tenez-le loin de moi trois tours, et la rune sera prête ! »'); return [{ t:'roiEveil' }]; }
 // toucher Bran avec un dé (chapitre 4) : le relever (le dé entier) ou prendre la rune quand elle est prête (un pas)
 function forgeron(S, hi, idDe, quoi) {
   const h = S.heros[hi], R = S.R, F = R.forgeron, d = h.des.find(z => z.id === idDe); if (!F) return 'Bran n’est pas là.'; if (!d) return 'Choisis d’abord un dé.'; if (h.aTerre) return `${nm(h)} est à terre.`;
@@ -587,7 +587,7 @@ function forgeron(S, hi, idDe, quoi) {
 function runeCoeur(S, hi, idDe) {
   const h = S.heros[hi], R = S.R, Bo = R.boss; if (!h.rune) return 'Ce héros ne porte pas la rune.'; if (!Bo || Bo.b !== 'roihiver' || !phasesDe(S)[Bo.phase].coeur) return 'La rune ne sert qu’au cœur de glace, quand il se montre.';
   if (!contact(S, h, Bo)) return 'Il faut être au contact du Roi.'; if (!prendDe(h, idDe)) return 'Choisis d’abord un dé.';
-  h.rune = false; Bo.sceaux.forEach(brise); log(S, `🔥 ${nm(h)} plante la rune de braise dans le cœur de glace du Roi !`); const ev = [{ t:'rune', h:hi }]; ev.push(...verifieMonstre(S, Bo)); return { ok:true, ev };
+  h.rune = false; S.runeQui = hi; Bo.sceaux.forEach(brise); log(S, `🔥 ${nm(h)} plante la rune de braise dans le cœur de glace du Roi !`); const ev = [{ t:'rune', h:hi }]; ev.push(...verifieMonstre(S, Bo)); return { ok:true, ev };
 }
 // le cœur est-il hors d'atteinte ? (phase « cœur de glace » : seulement si le reliquaire n'est pas brisé)
 const bossIntouchable = (S, m) => m === S.R.boss && !!phasesDe(S)[m.phase] && phasesDe(S)[m.phase].intouchable && !(phasesDe(S)[m.phase].coeur && S.R.reliquaireBrise);
@@ -669,6 +669,7 @@ function sceauxBoss(S, k) {
   if (n <= 1) L.splice(-2, 2); else if (n === 2) L.pop(); else if (n >= 4) L.push(sceau('min', 4));
   if (k === 2 && S.livre) L.pop();
   if ((S.fs || 1) > 1.05 && !S.ancien) L.push(sceau('tot', Math.round(SUIVI_CH.boss * (S.fs - 1)))); // 27/11 : le boss suit la force des héros
+  if ((S.palier | 0) >= 2 && !S.ancien) L.push(sceau('tot', palierCh(S.palier).b)); // 02/12 : le boss suit le palier (Gardiens des Chroniques)
   if (n >= 2 && !S.ancien) L.push(sceau('tot', GRANDIT.boss * (n - 1))); // 17/11 (équilibrage mesuré) : l'Horloger grandit avec chaque héros en plus du premier
   if (S.scen === 'labyrinthe' && n <= 1 && L.length > 2) L.pop(); // 27/11 : plus de sceau en moins seul dans la Saison 1 (trop facile) // seul dans un grand labyrinthe : un sceau de moins
   return L;
@@ -721,6 +722,7 @@ function nouvelle(heros, s, scen, opts = {}) {
   if (!opts.sansBonus) { const F = heros.map(src => { const f = src && typeof src === 'object' && src.fs; if (f) return +f;
       const id = typeof src === 'string' ? src : src && (src.av || src.__g); return typeof racine.forceSuiveuse === 'function' && id ? +racine.forceSuiveuse(id) || 1 : 1; });
     S.fs = Math.max(1, Math.round(F.reduce((t, f) => t + f, 0) / Math.max(1, F.length) * 100) / 100); }
+  gardienDebutPartie(S, heros, scen, opts); // 02/12 : le palier et le Gardien (scénarios avec un boss seulement)
   S.pre = S.heros.length >= 2 ? 'groupe' : 'solo';
   S.heros.forEach((z, i) => { const src = heros[i]; let set = src && typeof src === 'object' && src.pwSet || null;
     if (!set && !opts.sansPouvoirs && typeof racine.pwPourMoteur === 'function') set = racine.pwPourMoteur(typeof src === 'string' ? src : (src.__g || src.av || src.voie));
@@ -806,7 +808,7 @@ function suitForce(S, m, B) {
   else for (let i = 0; i < Math.min(3, Math.floor(f / SUIVI_CH.ord)); i++) m.sceaux.push(sceau('min', 3));
 }
 function grandit(S, m) {
-  if (!m || m.grandi || !S.nbHeros || S.ancien) return; m.grandi = true; const B = BETES[m.b], n = S.nbHeros; if (!B || B.boss) return; suitForce(S, m, B); if (B.immobile || n < 2) return;
+  if (!m || m.grandi || !S.nbHeros || S.ancien) return; m.grandi = true; const B = BETES[m.b], n = S.nbHeros; if (!B || B.boss) return; suitForce(S, m, B); palierMonstre(S, m, B); if (B.immobile || n < 2) return;
   if (B.elite || B.leviers) { m.sceaux.push(sceau('tot', GRANDIT.elite * (n - 1))); if (!S.R.v2) m.att += GRANDIT.eliteAtt; } // 28/11 : pas de coup en plus dans les Terres brûlées v2 (les monstres y jouent entre les héros)
   else for (let i = GRANDIT.ordDes - 1; i < n; i++) m.sceaux.push(sceau('any'));
 }
@@ -1012,7 +1014,8 @@ function bouger(S, hi, idDe, x, y) {
   voir(S); { const R = S.R, ici = R.salle[cle(x, y)]; if (!R.lus) R.lus = Object.assign({}, R.vuSalle); if (ici && !R.lus[ici]) { R.lus[ici] = true; ev.push({ t:'salle', salle:ici }); } }
   ev.push(...suitAubin(S)); ev.push(...eveilRoi(S)); ev.push(...brVues(S)); return { ok:true, ev };
 }
-function frapper(S, hi, idDe, mid, k) {
+function frapper(S, hi, idDe, mid, k) { const r = frapper0(S, hi, idDe, mid, k); return gardienFrappe(S, hi, mid, r); } // 02/12 : Brise-garde (Forge de Bran) contre le Gardien
+function frapper0(S, hi, idDe, mid, k) {
   const h = S.heros[hi], d = h.des.find(z => z.id === idDe), R = S.R;
   const m = mid === 'boss' ? R.boss : R.monstres.find(z => z.id === mid); if (!d || !m) return 'Rien à frapper.';
   if (d.pas) return 'Un dé 👣 (des pas qui restent) sert à marcher ou à agir, pas à frapper.';
@@ -1057,7 +1060,7 @@ function verifieMonstre(S, m) {
   if (S.objectif === 'vaincre' && !R.monstres.length && !R.boss) { S.fin = 'gagne'; S.score += 100; log(S, S.scen === 'entrainement' ? '🏆 Le Rouagelin est vaincu : entraînement réussi !' : '🏆 L’embuscade est repoussée !'); }
   return ev;
 }
-function bossPhaseSuivante(S, ev) {
+function bossPhaseSuivante0(S, ev) {
   const R = S.R, P = phasesDe(S), roi = R.boss.b === 'roios';
   if (R.boss.b === 'roihiver') return phaseHiver(S, ev);
   if (R.boss.b === 'titan' && estBR(S)) return titanPhase(S, ev);
@@ -1247,6 +1250,7 @@ function reveilBoss(S) {
   const sc = SCEN[S.scen || 'horloger'], Bb = BETES[sc.boss];
   R.boss = { id:'boss', b:sc.boss, n:Bb.n, img:Bb.img, x:pos[0], y:pos[1], att:(S.nbHeros || 4) <= 2 ? 2 : (S.nbHeros || 4) >= 4 ? 4 : 3, phase:0, sceaux:sceauxBoss(S, 0), repos:false, it:'frappe' };
   if (estBR(S)) { recit(S, 'titan'); R.boss.feu = false; }
+  gardienReveil(S); // 02/12
   log(S, S.scen === 'labyrinthe' ? '✦ Les trois fragments s’emboîtent sur l’autel… les os du sol se mettent à claquer : LE ROI DES OS se lève de son trône !' : S.scen === 'brulees' ? '🔥 Les trois braises rallument le grand brasier… LE TITAN DE FEU en sort, furieux !' : '⏰ Les trois rouages tournent… L’HORLOGER se réveille, furieux !');
 }
 function repousse(S, m, h, n) { for (let i = 0; i < n; i++) { const dx = Math.sign(m.x - h.x), dy = Math.sign(m.y - h.y); const nx = m.x + (Math.abs(m.x - h.x) >= Math.abs(m.y - h.y) ? dx || 1 : 0), ny = m.y + (Math.abs(m.x - h.x) < Math.abs(m.y - h.y) ? dy || 1 : 0); if (libre(S, nx, ny, m) && !herosEn(S, nx, ny)) { m.x = nx; m.y = ny; } } }
@@ -1447,6 +1451,7 @@ function finTour(S) {
     if (c.pnj || c.aubin) { if (contact(S, m, c)) { const perdu = c.aubin ? blesseAubin(S, m.att + plus) : blesseForgeron(S, m.att + plus); ev.push({ t:'frappeA', m:m.id, v:perdu, qui:c.aubin ? 'aubin' : 'bran' }); log(S, `⚔ ${m.n} frappe ${c.aubin ? 'frère Aubin' : 'Bran'} (−${perdu}).`); } continue; }
     if (contact(S, m, c)) { const perdu = blesseHeros(S, c, Math.max(0, m.att + plus - pwMoinsCoup(S, c))); ev.push({ t:'frappe', m:m.id, h:S.heros.indexOf(c), v:perdu }); log(S, `⚔ ${m.n} frappe ${nm(c)} (−${perdu}${pourquoi.length ? ' : ' + pourquoi.join(', ') : ''}).`); pwApresCoup(S, m, c, ev); }
   }
+  if (R.boss && !S.fin) gardienAvantBoss(S, ev); // 02/12 : la rage du Gardien, l'écorce de la Sève
   if (R.boss && !S.fin && (S.mur === R.tour || R.boss.entrave >= R.tour)) log(S, S.mur === R.tour ? '🧱 Le mur de lumière tient : le boss ne frappe pas ce tour.' : '🌵 Le boss est entravé : il ne fait rien ce tour.');
   else if (R.boss && !S.fin) {
     const Bo = R.boss;
@@ -1738,7 +1743,102 @@ function transmuter(S, hi, idDe) {
   if (h.id !== 'zephine' || !pwA(h, 'passif', 'A')) return 'Seule Zéphine (Transmutation) sait retourner un dé.'; if (h.transT === S.R.tour) return 'Une fois par tour.';
   const av = d.v; d.v = 7 - d.v; d.mod = true; h.transT = S.R.tour; log(S, `🔄 Transmutation : le ${av} de Zéphine devient un ${d.v}.`); return { ok:true, ev:[pwEv(h, hi, 'passif', ['h' + hi])] };
 }
-const API = { construitPlan, departPlan, voir, entracte, eau, brVues, RECITS_BR, ZONE_DE, PHASES_TITAN, BRULEES, objUn, objE, axeN, verifieMonstre, forgeron, runeCoeur, bossIntouchable, dansCrypte, PHASES_HIVER, aubin, parler, suitAubin, dansClocher, LEVIERS_C, JAUGE_ULT, GRANDIT, miseAJour:S => { if (S && S.R && S.R.plan === 2) { elargitPortes(S); majBibliotheque(S); majBibliotheque3(S); majBibliotheque5(S); majAutel2(S); } return S; }, benir, ETAL, acheter, pause, echanger, prendreEscalier, moitiesPorte, presDePorte, rectSalle, etageDe, COULOIRS_Z2, CAPA, phasesDe, grilleOuverte, contact, pasDe, aPortee, SAC, utiliser, SCEN, HEROS_C, BETES, PHASES, SALLES, OBJETS, MEUBLE_N, nouvelle, atteignables, bouger, frapper, proteger, soigner, donner, relever, fouiller, agir, ouvrir,
+
+// =============================================================================================== 02/12 : LES GARDIENS DES CHRONIQUES (paliers II à V)
+// Scénario validé le 02/12 (gardiens-chroniques-invasion-proposition.html) : les 4 mécaniques de l'Odyssée (gardiens.js), adaptées au plateau.
+// Seulement les scénarios avec un boss (GARD_SCEN), hors cartes de l'atelier, aventures en scènes et campagne. Un palier commun à TOUTES les Chroniques
+// (clé de mode « chroniques ») ; en ligne, l'hôte le choisit et il voyage dans la partie partagée (S.palier, S.gard).
+//   II  🛡 se protège : au début de sa DERNIÈRE phase, il se couvre de 2 sceaux de plus (« ≥ 4 », une fois)
+//   III 💢 enragé : 3 tours après son réveil il frappe +1, puis encore +1 tous les 3 tours
+//   IV  📯 renforts : à chaque phase brisée, 2 monstres « renfort » du scénario arrivent près de lui
+//   V   💫 second souffle : la 1re fois qu'il tombe, il revient à sa dernière phase, ses sceaux à refaire
+//   Runes noires (VI et plus) : les quatre à la fois
+// Palier II et plus : la force suivie est retirée (S.fs = 1) et chaque monstre a un sceau « Σ » de plus (palierCh) ; le boss aussi, à chaque phase.
+// Palier I : RIEN ne change au jeu (S.gard existe seulement pour dire « Gardien du palier I » et compter la victoire).
+// Les panoplies complètes (pouvoir à 6 pièces, h.pan6) contre ces mécaniques, version plateau (choix faits seul, à valider) :
+//   Forge de Bran : une fois par tour, frapper le Gardien casse aussi un de ses sceaux du « se protège »
+//   Sève : tant qu'il est enragé, le héros reçoit 1 bouclier d'écorce juste avant le tour des monstres
+//   Granit : chaque fois que des renforts arrivent, +2 de bouclier
+//   Rouages : quand il se relève, il revient avec un sceau de moins
+const GARD_SCEN = ['horloger', 'brulees', 'labyrinthe', 'crypte'];
+const GARD_CH = { prot:[['min', 4], ['min', 4]], rageApres:3, ragePas:3, renfort:2, granit:2, seve:1 };
+const GARD_M = k => (k | 0) >= 6 ? ['prot', 'rage', 'renfort', 'souffle'] : ({ 2:['prot'], 3:['rage'], 4:['renfort'], 5:['souffle'] })[k | 0] || [];
+const GARD_TXT_CH = {
+  prot:['🛡', 'Se protège', 'Au début de sa dernière phase, il se couvre de 2 sceaux de plus (« ≥ 4 »), une fois.', 'La Forge de Bran complète : une fois par tour, frapper le Gardien casse aussi un de ces sceaux.'],
+  rage:['💢', 'Enragé', '3 tours après son réveil, il frappe +1, puis encore +1 tous les 3 tours.', 'La Sève complète : tant qu’il est enragé, 1 bouclier d’écorce avant chaque tour des monstres.'],
+  renfort:['📯', 'Renforts', 'À chaque phase brisée, 2 monstres du scénario arrivent près de lui.', 'Le Granit complet : +2 de bouclier chaque fois que des renforts arrivent.'],
+  souffle:['💫', 'Second souffle', 'La première fois qu’il tombe, il revient à sa dernière phase, ses sceaux à refaire.', 'Les Rouages complets : il revient avec un sceau de moins.'],
+};
+// le sceau « Σ » du palier : monstres ordinaires, élites (double), boss (à chaque phase). Réglé au simulateur (outils/simuler-chroniques.mjs PALIER=k).
+// PALCH=m2,m3,m4,m5,b2,b3,b4,b5 (variable d'environnement) pour essayer d'autres chiffres au simulateur.
+const PAL_CH = (e => { const d = { m:[0, 0, 3, 4, 5, 6], b:[0, 0, 6, 8, 10, 12] }; if (!e) return d; const v = e.split(',').map(Number); return { m:[0, 0].concat(v.slice(0, 4)), b:[0, 0].concat(v.slice(4, 8)) }; })(typeof process !== 'undefined' && process.env && process.env.PALCH);
+function palierCh(k) { k = Math.max(1, k | 0); const e = Math.max(0, k - 5), i = Math.min(5, k); return { m:PAL_CH.m[i] + e, b:PAL_CH.b[i] + 2 * e }; }
+function palierMonstre(S, m, B) { if ((S.palier | 0) < 2 || !B || B.immobile || B.armure) return; const v = palierCh(S.palier).m * (B.elite || B.leviers ? 2 : 1); if (v > 0) m.sceaux.push(sceau('tot', v)); }
+const estPan6 = (h, k) => !!(h && !h.aTerre && (h.pan6 || []).includes(k));
+function gardienDebutPartie(S, heros, scen, opts) {
+  if (!GARD_SCEN.includes(scen) || opts.plan || scen === 'atelier') return;
+  const k = opts.sansBonus ? 1 : Math.max(1, opts.palier | 0);
+  if (k >= 2) { S.palier = k; S.fs = 1; } // au palier II et plus, les monstres suivent le palier, plus la force des héros (comme l'Odyssée)
+  S.gard = { k, m:GARD_M(k), rev:null, prot:false, souffle:false, rage:0 };
+  // le pouvoir à 6 pièces des panoplies (h.pan6) : donné par la salle d'attente (B.pan6), par l'écran (pan6) ou lu ici
+  S.heros.forEach((z, i) => { const src = heros[i]; let p6 = src && typeof src === 'object' ? (src.pan6 || (src.__B && src.__B.pan6)) : null;
+    if (!p6 && !opts.sansBonus && typeof racine.panCombat === 'function') { const id = typeof src === 'string' ? src : src && (src.av || src.__g); try { if (id) p6 = racine.panCombat(id).pan6; } catch (e) {} }
+    if (k >= 2 && p6 && p6.length) z.pan6 = p6.slice(); });
+}
+// le boss se réveille (reveilBoss, eveilRoi) : il devient le Gardien du palier
+function gardienReveil(S) {
+  const G = S.gard; if (!G || G.rev != null || !S.R.boss) return; G.rev = S.R.tour; const Bo = S.R.boss; Bo.att0 = Bo.att;
+  log(S, `👑 ${Bo.n} est le Gardien du palier ${palierNom(G.k)}${G.m.length ? ' : ' + G.m.map(x => GARD_TXT_CH[x][0] + ' ' + GARD_TXT_CH[x][1].toLowerCase()).join(', ') : ''}. Battez-le pour ouvrir le palier suivant.`);
+}
+const RN_CH = ['I', 'II', 'III', 'IV', 'V'];
+const palierNom = k => (k | 0) >= 6 ? 'Rune noire ' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][(k | 0) - 6] : RN_CH[Math.max(1, k | 0) - 1];
+// la rage du moment (0 = pas encore)
+function gardienRageCh(S) { const G = S.gard; if (!G || !G.m.includes('rage') || G.rev == null) return 0; const t = S.R.tour - G.rev; return t >= GARD_CH.rageApres ? 1 + Math.floor((t - GARD_CH.rageApres) / GARD_CH.ragePas) : 0; }
+// à la fin du tour des héros, juste avant le boss : la rage (son attaque monte), l'écorce de la Sève
+function gardienAvantBoss(S, ev) {
+  const G = S.gard, Bo = S.R.boss; if (!G || !Bo || Bo.dort || G.k < 2) return; if (G.rev == null) gardienReveil(S); if (Bo.att0 == null) Bo.att0 = Bo.att;
+  const r = gardienRageCh(S); if (r !== G.rage) { if (r > G.rage) log(S, `💢 ${Bo.n} est ENRAGÉ : il frappe +${r} !`); G.rage = r; }
+  Bo.att = Bo.att0 + r;
+  if (r > 0) S.heros.filter(h => estPan6(h, 'seve')).forEach(h => { h.bouclier = (h.bouclier || 0) + GARD_CH.seve; log(S, `🌳 Racines patientes : ${nm(h)} reçoit ${GARD_CH.seve} bouclier d’écorce.`); });
+}
+// une phase du boss vient d'être brisée (il est encore debout) : la protection (dernière phase), les renforts
+function gardienPhase(S, Bo, ev) {
+  const G = S.gard, R = S.R, P = phasesDe(S), last = P.length - 1;
+  if (G.m.includes('renfort')) { const b = (SCEN[S.scen] || {}).renfort || 'gobelin'; let n = 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1], [2, 0], [-2, 0], [0, 2], [0, -2]]) { if (n >= GARD_CH.renfort) break; const x = Bo.x + dx, y = Bo.y + dy;
+      if (libre(S, x, y) && !herosEn(S, x, y)) { const m = ajouteMonstre(S, b, x, y); m.renfortG = true; m.it = 'frappe'; R.vu[cle(x, y)] = 1; n++; } }
+    if (n) { log(S, `📯 ${Bo.n} appelle des renforts : ${n} ${BETES[b].n}${n > 1 ? 's' : ''} arrivent près de lui !`); ev.push({ t:'renfortG' });
+      S.heros.filter(h => estPan6(h, 'granit')).forEach(h => { h.bouclier = (h.bouclier || 0) + GARD_CH.granit; log(S, `🪨 Rempart vivant : ${nm(h)} +${GARD_CH.granit} de bouclier.`); }); } }
+  if (G.m.includes('prot') && !G.prot && Bo.phase === last) { G.prot = true; GARD_CH.prot.forEach(([t0, v]) => { const s = sceau(t0, v); s.gard = 1; Bo.sceaux.push(s); });
+    log(S, `🛡 ${Bo.n} se protège : 2 sceaux de plus (« ≥ 4 ») pour sa dernière phase !`); ev.push({ t:'protG' }); }
+}
+// la phase du boss brisée (verifieMonstre, reliquaire, pouvoirs) : les mécaniques du Gardien, puis le second souffle
+function bossPhaseSuivante(S, ev) {
+  const R = S.R, Bo = R.boss, G = S.gard; if (!G || !Bo || G.k < 2) return bossPhaseSuivante0(S, ev);
+  const ph0 = Bo.phase, sc0 = S.score, froid0 = S.froid, out = bossPhaseSuivante0(S, ev);
+  if (R.boss === Bo && Bo.phase > ph0) gardienPhase(S, Bo, ev);
+  else if (!R.boss && S.fin === 'gagne' && G.m.includes('souffle') && !G.souffle && S.heros.some(h => !h.aTerre)) {
+    G.souffle = true; R.boss = Bo; S.fin = null; S.score = sc0; S.froid = froid0;
+    const last = phasesDe(S).length - 1; Bo.phase = last; Bo.sceaux = sceauxBoss(S, last);
+    const rou = S.heros.some(h => estPan6(h, 'rouages')); if (rou && Bo.sceaux.length > 1) Bo.sceaux.pop();
+    if (Bo.b === 'roihiver' && !R.reliquaireBrise) { const q = S.heros[S.runeQui] && !S.heros[S.runeQui].aTerre ? S.heros[S.runeQui] : S.heros.find(h => !h.aTerre); if (q) { q.rune = true; log(S, `🔥 La rune de braise retombe, encore chaude : ${nm(q)} la reprend.`); } }
+    log(S, `💫 ${Bo.n} se relève (second souffle) : il revient à sa dernière phase, ses sceaux sont à refaire !${rou ? ' ⏳ Le temps rattrapé (Rouages) : un sceau de moins.' : ''}`);
+    ev.push({ t:'souffleG' }, { t:'phase', m:'boss' }); }
+  return out;
+}
+// après un coup sur le Gardien : Brise-garde (Forge de Bran à 6 pièces), une fois par tour
+function gardienFrappe(S, hi, mid, r) {
+  const G = S.gard, R = S.R, Bo = R.boss, h = S.heros[hi]; if (!r || r.ok !== true || mid !== 'boss' || !G || !Bo || !G.prot || !estPan6(h, 'bran') || G.brT === R.tour) return r;
+  const s = Bo.sceaux.find(z => z.gard && !z.ok); if (!s) return r; G.brT = R.tour; brise(s); log(S, `🔨 Brise-garde (Forge de Bran) : ${nm(h)} casse aussi un sceau de protection du Gardien.`);
+  r.ev = (r.ev || []).concat(verifieMonstre(S, Bo)); return r;
+}
+// pour l'écran : les lignes du Gardien (but, fiche du boss)
+function gardienInfo(S) {
+  const G = S && S.gard; if (!G) return null; const r = gardienRageCh(S);
+  return { k:G.k, nom:palierNom(G.k), meca:G.m.map(x => ({ k:x, e:GARD_TXT_CH[x][0], n:GARD_TXT_CH[x][1], d:GARD_TXT_CH[x][2], pan:GARD_TXT_CH[x][3],
+    etat:x === 'rage' ? (r ? `enragé +${r}` : G.rev == null ? 'pas encore réveillé' : `enragé dans ${Math.max(1, GARD_CH.rageApres - (S.R.tour - G.rev))} tour(s)`) : x === 'prot' ? (G.prot ? 'protégé' : 'à sa dernière phase') : x === 'souffle' ? (G.souffle ? 'utilisé' : 'pas encore') : '' })), monstres:G.k >= 2 ? palierCh(G.k) : null };
+}
+const API = { gardienInfo, GARD_SCEN, GARD_TXT_CH, palierCh, construitPlan, departPlan, voir, entracte, eau, brVues, RECITS_BR, ZONE_DE, PHASES_TITAN, BRULEES, objUn, objE, axeN, verifieMonstre, forgeron, runeCoeur, bossIntouchable, dansCrypte, PHASES_HIVER, aubin, parler, suitAubin, dansClocher, LEVIERS_C, JAUGE_ULT, GRANDIT, miseAJour:S => { if (S && S.R && S.R.plan === 2) { elargitPortes(S); majBibliotheque(S); majBibliotheque3(S); majBibliotheque5(S); majAutel2(S); } return S; }, benir, ETAL, acheter, pause, echanger, prendreEscalier, moitiesPorte, presDePorte, rectSalle, etageDe, COULOIRS_Z2, CAPA, phasesDe, grilleOuverte, contact, pasDe, aPortee, SAC, utiliser, SCEN, HEROS_C, BETES, PHASES, SALLES, OBJETS, MEUBLE_N, nouvelle, atteignables, bouger, frapper, proteger, soigner, donner, relever, fouiller, agir, ouvrir,
   finTour, visible, accepte, coutEchange, voisins, dist, herosEn, cle, libre, reveille, pwInfo, lancerPouvoir, transmuter, trouveCombo, PW_CO, COMBOS };
 // 28/11 : les cartes écrites à la main, lues par la recopie dans le format de l'atelier (outils/cartes-recopie.mjs)
 API._MAIN = { RECTS, NOMS_S, SALLES_LU, COULOIRS_Z2, LIENS2, ETAGES2, PORTES, DEBORDE, GRILLE, DALLE, AUTEL_S, STATUES, VEUT_S, MEUBLES, ROUAGES_CACHES, LEVIERS, LIVRE, AXE, MARCHAND, DEPART, MONSTRES_DEPART, GRILLE_BRULEES, BRULEES };
