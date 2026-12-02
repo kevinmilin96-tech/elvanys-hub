@@ -1498,6 +1498,8 @@ function finTour(S) {
         ev.push({ t:'runePrete', h:q ? S.heros.indexOf(q) : -1 }); }
       else log(S, `🔨 Bran frappe l’enclume${ma ? ', Maëlle tient la pince à côté de lui' : ''} : la rune avance (${S.forge}/3).`); } }
   S.sablier = Math.max(0, S.sablier - 1); if (S.sablier === 0) log(S, '⌛ Le sablier est vide : le temps se fige, chaque héros a un dé de moins.');
+  // 02/12 (l'utilisateur) : l'Horloger, au palier II et plus, perd aussi quand son sablier est vide (il était trop doux à tous les paliers)
+  if (S.scen === 'horloger' && (S.palier | 0) >= 2 && S.sablier <= 0 && !S.fin) { S.fin = 'perdu'; S.fin2 = 'sablier'; log(S, '🌑 Le sablier est vide : la Grande Horloge sonne minuit, et l’Horloger ne se réveillera plus jamais.'); return ev; }
   if (estBR(S) && S.sablier <= 0 && !S.fin) { S.fin = 'perdu'; S.fin2 = 'sablier'; log(S, '🌑 Le sablier est vide : le grand brasier s’éteint, et avec lui le feu de toute l’île.'); return ev; } // 28/11 : sablier vide = défaite
   if (!debout().length) { S.fin = 'perdu'; log(S, '❄ Tous les héros sont à terre…'); return ev; }
   R.frappeurs = {}; voir(S);
@@ -1784,6 +1786,7 @@ function gardienDebutPartie(S, heros, scen, opts) {
   // au palier II et plus, les monstres suivent le PALIER, plus la force des héros (comme l'Odyssée) : la « force suivie » (S.fs) devient celle
   // du palier (FS_PAL, ≈ la force d'un héros qui vient d'ouvrir ce palier) ; un héros plus monté que l'entrée du palier a donc l'avantage
   if (k >= 2) { S.palier = k; S.fs = fsPalier(k); }
+  if (k >= 2 && scen === 'horloger') S.sablier += +(globalThis.HORL_SAB != null ? globalThis.HORL_SAB : 5); // 02/12 : au palier II et plus le sablier vide fait perdre : l'Horloger reçoit plus de grains
   S.gard = { k, m:GARD_M(k), rev:null, prot:false, souffle:false, rage:0 };
   // le pouvoir à 6 pièces des panoplies (h.pan6) : donné par la salle d'attente (B.pan6), par l'écran (pan6) ou lu ici
   S.heros.forEach((z, i) => { const src = heros[i]; let p6 = src && typeof src === 'object' ? (src.pan6 || (src.__B && src.__B.pan6)) : null;
