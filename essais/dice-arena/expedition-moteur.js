@@ -102,7 +102,7 @@ function nouvelleExpedition(heros, graine) {
   nouvelleOffre(X); return X;
 }
 const hasardX = X => { X.tirage = (X.tirage || 0) + 1; return rngDe(X.graine + '/x/' + X.tirage); };
-const tailleOffre = X => X.heros === 'oria' ? 5 : 4;
+const tailleOffre = X => (X.heros === 'oria' ? 5 : 4) + (X.capRecru ? 1 : 0); // 02/12 : Recruteur avisé
 function nouvelleOffre(X) {
   const R = hasardX(X), tier = Math.min(3, 1 + Math.floor(X.escale / 2));
   const pool = Object.keys(RECRUES).filter(k => RECRUES[k].t <= tier);
@@ -226,6 +226,11 @@ function combatExp(campJ, campE, R) {
   if (od) { J.liste.forEach(u => { const o = od.u[u.id] || {}, t = od.tous || {}, a = (o.a || 0) + (t.a || 0), v = (o.v || 0) + (t.v || 0); u.a += a; u.v += v; u.vmax += v; if (o.sur) u.coupSur = true; }); }
   // 27/11 soir : la progression du capitaine (expedition-v4.js) : coup de maître, cri de ralliement au 1er round
   { const X = campJ.X; if (X && (X.capMaitre || X.capCri)) J.liste.forEach(u => { if (u.role === 'capitaine' && X.capMaitre) u.maitre = X.capMaitre; if (X.capCri && u.rang === 'av') { u.a += X.capCri; u.criB = X.capCri; } }); }
+  // 02/12 : les 10 nouvelles améliorations du capitaine (expedition-v4.js, AMELIO_CAP)
+  { const X = campJ.X; if (X && X.v === 4) J.liste.forEach(u => {
+    if (X.capLames && u.role === 'lame') u.a += X.capLames; if (X.capTir && u.tireur) u.a += X.capTir;
+    if (X.capRation) { u.v += X.capRation; u.vmax += X.capRation; }
+    if (u.role === 'capitaine') { if (X.capCharge) u.charge = true; if (X.capEpines) u.epines = (u.epines || 0) + X.capEpines; if (X.capSoin) u.soigneur = (u.soigneur || 0) + 1; if (X.capPoison) u.poison = (u.poison || 0) + 1; } }); }
   // 14/11 : l'écran affiche les forces réelles au début du combat (familles, ordres, Tambours… compris)
   ev.push({ t:'depart', l:[...J.liste, ...E.liste].map(u => ({ id:u.id, a:u.a + (u.tambourBonus || 0), v:u.v, sur:!!u.coupSur, o:od && od.u[u.id] ? 1 : 0 })) });
   const vivants = C => C.liste.filter(u => !u.mort);
@@ -398,7 +403,7 @@ function rangePlateau(X) {
 // Lame de devant, 3-4 sur les attaquants, 1-2 sur le Rempart de devant (ou le capitaine). Sert à l'équilibrage.
 function piloteOrdres(X, R) {
   const d = () => 1 + Math.floor(R() * 6); let ds = [d(), d(), d()];
-  for (let k = 0; k < 2; k++) ds = ds.map(v => v <= 2 && R() < .7 ? d() : v);
+  for (let k = 0; k < 2 + (X.capOeil || 0); k++) ds = ds.map(v => v <= 2 && R() < .7 ? d() : v); // 02/12 : Œil du capitaine
   const crew = [...X.plateau.av.map(u => u && { u, av:true }), ...X.plateau.ar.map(u => u && { u, av:false })].filter(Boolean); if (!crew.length) { X.ordres = null; return; }
   const att = x => (x.u.a + (x.u.bonusA || 0)) * (x.av || x.u.role === 'tireur' ? 1 : .3), u = {};
   [...ds].sort((a, b) => b - a).forEach(v => { const b = v <= 2 ? { v:3 } : v <= 4 ? { a:2 } : { sur:true };

@@ -299,6 +299,7 @@ joueEscale = function (X, R) {
   if (!X.fini && X.regle === 'bourse') { X.or += 2; res.gain = (res.gain || 0) + 2; }
   if (!X.fini && X.regle === 'tempete') { X.or += 3; res.gain = (res.gain || 0) + 3; }
   if (res.gagne && esc.type === 'elite') { X.or += 4; res.elite = '+4 💰 (prime de l’élite)'; }
+  if (res.gagne && X.capBourse) { X.or += 2; res.gain = (res.gain || 0) + 2; res.bourse = '+2 💰 (bourse du quartier-maître)'; } // 02/12
   if (res.gagne && !X.fini && esc.type !== 'boss') { X.capChoix = offreCapitaine(X); res.capChoix = true; } // 27/11 soir : le capitaine progresse
   // 19/11 (décision de l'utilisateur) : perdre contre le boss = FIN DU VOYAGE (plus de nouvel essai avec les cœurs qui restent)
   // 24/11 (décision de l'utilisateur) : le boss aussi se rejoue tant qu'il reste des cœurs (comme tous les combats)
@@ -392,21 +393,33 @@ function finVoyageMeta(X) {
 // (a) après chaque combat gagné (sauf le boss) : 1 petite amélioration parmi 3 ; (b) une escale « ⚒ La forge du capitaine » sur la carte, où l'on paie
 // pour une grosse amélioration. (c) Le héros monté compte : son capitaine part avec une partie de ce que le héros a gagné (PV, attaque), et les
 // monstres suivent un peu (EXP_SUIVI), pour qu'un héros très monté garde une avance sans tout écraser. Réglé au simulateur (Equilibrage-personnages.md).
+// 02/12 (validé par l'utilisateur : capitaine-proposition.html) : 15 améliorations en 4 familles (f) ; un tirage = 3 de familles différentes ;
+// une amélioration « une seule fois » ne revient plus (ok). Les effets de combat sont lus par combatExp (expedition-moteur.js, X.cap…).
 const AMELIO_CAP = {
-  atq:   { e:'⚔', n:'Bras de fer', d:'+1 attaque', f:c => { c.bonusA += 1; } },
-  vie:   { e:'❤', n:'Cuir épais', d:'+5 vie', f:c => { c.bonusV += 5; } },
-  maitre:{ e:'🎯', n:'Coup de maître', d:'sa 1re frappe de chaque combat fait +3 (cumulable)', f:(c, X) => { X.capMaitre = (X.capMaitre || 0) + 3; } },
-  cri:   { e:'📣', n:'Cri de ralliement', d:'au 1er round, toute ta rangée de devant +1 attaque (cumulable, 2 au plus)', ok:X => (X.capCri || 0) < 2, f:(c, X) => { X.capCri = (X.capCri || 0) + 1; } },
-  garde: { e:'🛡', n:'Mur de boucliers', d:'tes Remparts et le capitaine +2 vie (pour tout le voyage)', f:(c, X) => { toutes(X).filter(u => u.key === 'capitaine' || (RECRUES[u.key] || {}).role === 'rempart').forEach(u => { u.bonusV += 2; }); } },
+  atq:   { f:'devant', e:'⚔', n:'Bras de fer', d:'+1 attaque', f2:c => { c.bonusA += 1; } },
+  cri:   { f:'devant', e:'📣', n:'Cri de ralliement', d:'au 1er round, toute ta rangée de devant +1 attaque (cumulable, 2 au plus)', ok:X => (X.capCri || 0) < 2, f2:(c, X) => { X.capCri = (X.capCri || 0) + 1; } },
+  garde: { f:'devant', e:'🛡', n:'Mur de boucliers', d:'tes Remparts et le capitaine +2 vie (pour tout le voyage)', f2:(c, X) => { toutes(X).filter(u => u.key === 'capitaine' || (RECRUES[u.key] || {}).role === 'rempart').forEach(u => { u.bonusV += 2; }); } },
+  lance: { f:'devant', e:'🗡', n:'Fer de lance', d:'tes Lames +1 attaque pour tout le voyage (même celles recrutées après)', ok:X => (X.capLames || 0) < 2, f2:(c, X) => { X.capLames = (X.capLames || 0) + 1; } },
+  abord: { f:'devant', e:'🐗', n:'À l’abordage !', d:'le capitaine charge : il frappe en premier au 1er round (une seule fois)', ok:X => !X.capCharge, f2:(c, X) => { X.capCharge = 1; } },
+  vie:   { f:'tenir', e:'❤', n:'Cuir épais', d:'+5 vie', f2:c => { c.bonusV += 5; } },
+  ration:{ f:'tenir', e:'🍖', n:'Ration de marin', d:'tout l’équipage +1 vie pour tout le voyage (même les recrues d’après)', ok:X => (X.capRation || 0) < 3, f2:(c, X) => { X.capRation = (X.capRation || 0) + 1; } },
+  epines:{ f:'tenir', e:'🌵', n:'Peau d’épines', d:'qui frappe le capitaine perd 1 vie (cumulable, 2 au plus)', ok:X => (X.capEpines || 0) < 2, f2:(c, X) => { X.capEpines = (X.capEpines || 0) + 1; } },
+  chir:  { f:'tenir', e:'🩹', n:'Chirurgien de bord', d:'à chaque round, le capitaine soigne de 1 l’allié le plus blessé (une seule fois)', ok:X => !X.capSoin, f2:(c, X) => { X.capSoin = 1; } },
+  maitre:{ f:'ordres', e:'🎯', n:'Coup de maître', d:'sa 1re frappe de chaque combat fait +3 (cumulable)', f2:(c, X) => { X.capMaitre = (X.capMaitre || 0) + 3; } },
+  oeil:  { f:'ordres', e:'🎲', n:'Œil du capitaine', d:'+1 relance quand il donne ses ordres avant l’escale (2 au plus)', ok:X => (X.capOeil || 0) < 2, f2:(c, X) => { X.capOeil = (X.capOeil || 0) + 1; } },
+  tir:   { f:'ordres', e:'🏹', n:'Ordre de tir', d:'tes Tireurs +1 attaque pour tout le voyage', ok:X => (X.capTir || 0) < 2, f2:(c, X) => { X.capTir = (X.capTir || 0) + 1; } },
+  poison:{ f:'ordres', e:'☠', n:'Lame empoisonnée', d:'la cible du capitaine perd 1 vie par round (une seule fois)', ok:X => !X.capPoison, f2:(c, X) => { X.capPoison = 1; } },
+  bourse:{ f:'butin', e:'💰', n:'Bourse du quartier-maître', d:'+2 💰 après chaque combat gagné (une seule fois)', ok:X => !X.capBourse, f2:(c, X) => { X.capBourse = 1; } },
+  recru: { f:'butin', e:'🔍', n:'Recruteur avisé', d:'le recruteur propose une recrue de plus au port (une seule fois)', ok:X => !X.capRecru, f2:(c, X) => { X.capRecru = 1; } },
 };
 let FORGE_CAP = { lame:3, armure:15 }, PRIX_FORGE_CAP = { lame:6, armure:5 };
 let EXP_SUIVI = { vie:0.15, cap:0.6 }; // vie des monstres : +15 % du gain de force ; le capitaine reçoit 60 % des PV gagnés par le héros
 const capitaineDe = X => toutes(X).find(u => u && u.key === 'capitaine');
 function offreCapitaine(X) { const R = hasardX(X), l = Object.keys(AMELIO_CAP).filter(k => !AMELIO_CAP[k].ok || AMELIO_CAP[k].ok(X)); const o = [];
-  while (o.length < 3 && l.length) o.push(l.splice(Math.floor(R() * l.length), 1)[0]); return o; }
+  while (o.length < 3 && l.length) { const k = l.splice(Math.floor(R() * l.length), 1)[0]; if (o.some(x => AMELIO_CAP[x].f === AMELIO_CAP[k].f) && l.some(y => !o.some(x => AMELIO_CAP[x].f === AMELIO_CAP[y].f))) continue; o.push(k); } return o; } // une famille par choix (s'il en reste)
 function choisitCapitaine(X, i) { const k = X.capChoix && X.capChoix[i], c = capitaineDe(X); X.capChoix = null; if (!k || !c) return null;
-  AMELIO_CAP[k].f(c, X); (X.capAmelio = X.capAmelio || []).push(k); X.journal.push(`${AMELIO_CAP[k].e} Le capitaine progresse : ${AMELIO_CAP[k].n} (${AMELIO_CAP[k].d}).`); return k; }
-const piloteCap = X => { const l = X.capChoix || []; const pref = ['atq', 'vie', 'maitre', 'cri', 'garde']; let b = 0; l.forEach((k, i) => { if (pref.indexOf(k) < pref.indexOf(l[b])) b = i; }); return b; };
+  AMELIO_CAP[k].f2(c, X); (X.capAmelio = X.capAmelio || []).push(k); X.journal.push(`${AMELIO_CAP[k].e} Le capitaine progresse : ${AMELIO_CAP[k].n} (${AMELIO_CAP[k].d}).`); return k; }
+const piloteCap = X => { const l = X.capChoix || []; const pref = ['atq', 'lance', 'vie', 'ration', 'maitre', 'bourse', 'cri', 'tir', 'garde', 'abord', 'chir', 'poison', 'epines', 'recru', 'oeil']; let b = 0; l.forEach((k, i) => { if (pref.indexOf(k) < pref.indexOf(l[b])) b = i; }); return b; };
 // le héros monté (statsHeros / forceSuiveuse de heros-etoiles.js) : b = bonusHerosPvE(id), f = forceSuiveuse(id)
 function appliqueHerosExp(X, b, f) { const c = capitaineDe(X); if (!c || !b) return;
   const v = Math.round(EXP_SUIVI.cap * (b.pv || 0) + 2 * (b.bouclier || 0) / 3), a = (b.att || 0) + ((b.main || 0) > 0 ? 1 : 0);
