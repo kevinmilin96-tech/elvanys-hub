@@ -1,5 +1,9 @@
 [
 {
+"v": "20261202-154520",
+"m": "Tes parties d’avant comptent encore plus : les Odyssées gagnées avant les paliers ouvrent le palier II (marques et pièce de la panoplie I), la Défense d’essai compte dans le Savoir, et tes Duels d’équipages d’avant comptent pour le succès"
+},
+{
 "v": "20261202-151809",
 "m": "Équipement : toute l’amélioration est maintenant sur la case du héros (comme AFK Journey) ; tes +N sont rendus en or, le forgeron vend moins cher"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-120057",
 "m": "Défense v4 : tu peux garder les pouvoirs des tours en réserve (touche le ✨, ou tout garder dans ☰)"
-},
-{
-"v": "20261130-115340",
-"m": "Défense v4 sans fin : l'Éveil, tes tours au niveau 7 continuent de monter avec une paire de dés"
 }
 ]

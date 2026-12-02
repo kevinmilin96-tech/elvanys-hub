@@ -49,7 +49,7 @@ const SUCCES = [
   // le voyage normal n'en a pas) : les flashs à ★★★ déjà gardés comptent au départ, puis chaque nouveau.
   ['exp3', 'exp', 'Expédition parfaite', 'Finir le flash du jour des Expéditions avec ★★★.', [1, 5, 10, 30, 60], () => baseEv('exp3', () => Object.values(meta4().flash || {}).filter(f => f && f.etoiles >= 3).length, 'exp_3etoiles'), ['🌟', 'Capitaine sans faute']],
   ['mers', 'exp', 'Mers conquises', 'Gagner un voyage sur chaque mer.', [1, 2, 3], () => Object.keys(meta4().mers || {}).length, ['🌊', 'Seigneur des trois mers']],
-  ['equipages', 'exp', 'Duel d’équipages', 'Gagner des Duels d’équipages contre l’ordinateur.', [1, 5, 15, 30, 60], () => ev('eq_gagne'), ['🏴‍☠️', 'Amiral de la Guilde']],
+  ['equipages', 'exp', 'Duel d’équipages', 'Gagner des Duels d’équipages contre l’ordinateur.', [1, 5, 15, 30, 60], () => baseEv('equipages', () => JS('guilde-duel-equipages-records', []).filter(r => r.gagne && String(r.quand || '') < '2026-11-22T14:09').length, 'eq_gagne'), ['🏴‍☠️', 'Amiral de la Guilde']] /* 02/12 : les duels gagnés avant le compteur (créé le 22/11) comptent */,
 
   ['actes', 'inv', 'Actes de l’Invasion', 'L’Éveil de l’Abîme, le Réveil des Primordiaux.', [1, 2], () => { const i = JS('guilde-invasion', {}); return (i.eveil ? 1 : 0) + (i.reveil ? 1 : 0); }, ['⚔️', 'Rempart des actes']],
   ['grandsboss', 'inv', 'Grands boss', 'Colosse des racines, Kraken, Ignaros.', [1, 2, 3], () => { const i = JS('guilde-invasion', {}); return ['colosseracines', 'kraken', 'ignaros'].filter(k => i[k]).length; }, ['🐉', 'Tueur de géants']],

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261202-152916"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261202-154520"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -74,13 +74,13 @@
 <main id="app"></main>
 <script src="musique.js?v=13b9d888ed"></script>
 <script src="rang.js?v=1ef029be13"></script>
-<script src="heros-etoiles.js?v=48dd459a02"></script>
+<script src="heros-etoiles.js?v=9cd3532051"></script>
 <script src="paliers.js?v=3ffdfc8f6f"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="aventuriers.js?v=5f7c8cf9d2"></script>
 <script src="pouvoirs-heros.js?v=04c20f667f"></script>
 <script src="fiche-heros.js?v=f8b08f7b87"></script>
-<script src="savoir-garde.js?v=9a5893328d"></script>
+<script src="savoir-garde.js?v=e4cd45ac98"></script>
 <script>
 // =============================================================================================== LA CONSTELLATION ET LE SAVOIR (30/11 ~21 h, demande de l'utilisateur)
 // La page des pouvoirs était trop chargée : les POUVOIRS restent seuls dans pouvoirs.html ; ici, deux onglets :
@@ -182,7 +182,7 @@ function savoirHTML() {
     meds += `<button class="med cache ${rev ? 'rev' : ''} ${E.rang ? 'on' : ''} ${Cc.bientot && rev ? 'bientot' : ''} ${rev && !E.rang && E.ouvert && lib >= E.cout ? 'peut' : ''}" style="${pct(x, y)};--bc:#b98cff" onclick="savFiche('${Cc.k}')">${rev ? icoS(Cc.k, Cc.e) : icoS('cache', '❔')}</button>`; });
   const hist = (d.hist || []).slice(0, 6);
   return `<div class="sav" id="savoir"><div class="sav-h">${icoS('savoir', '📚')}<h2>Le Savoir de la Garde</h2><span class="pp">${lib}<br><small style="font-weight:normal;font-size:.72em">à dépenser</small></span></div>
-    ${R ? `<p class="ratt">🎁 <b>Tes parties d’avant comptent !</b> ${R.victD} victoire${R.victD > 1 ? 's' : ''} de la Défense, ${R.nivR} niveau${R.nivR > 1 ? 'x' : ''} du Rempart gagné${R.nivR > 1 ? 's' : ''}, tes records sans fin (${R.sfD} et ${R.sfR} vagues) : <b>+${R.n} points de savoir</b> (une seule fois, ${SAVOIR.RATTRAPE_MAX} au plus).</p>` : ''}
+    ${R && R.complement ? `<p class="ratt">🎁 <b>Tes parties de la Défense d’essai comptent aussi !</b> Celles jouées quand la nouvelle Défense était encore une page à part : <b>+${R.n} points de savoir</b> (une seule fois, ${SAVOIR.RATTRAPE_MAX} au plus en tout).</p>` : ''}${R && !R.complement ? `<p class="ratt">🎁 <b>Tes parties d’avant comptent !</b> ${R.victD} victoire${R.victD > 1 ? 's' : ''} de la Défense, ${R.nivR} niveau${R.nivR > 1 ? 'x' : ''} du Rempart gagné${R.nivR > 1 ? 's' : ''}, tes records sans fin (${R.sfD} et ${R.sfR} vagues) : <b>+${R.n} points de savoir</b> (une seule fois, ${SAVOIR.RATTRAPE_MAX} au plus).</p>` : ''}
     <p class="aide">Un arbre <b>commun à la Défense de la porte et au Rempart des runes</b>, et à tous tes héros. Tu gagnes des points en tenant des vagues ; chaque compétence a 3 rangs (1, 2 puis 3 points). Le <b>sommet</b> d’une branche (10 points) s’ouvre quand tu as dépensé ${SAVOIR.SOMMET_SEUIL} points dans cette branche. Les <b>racines ❔</b> sont des compétences cachées : un exploit de vague les révèle. Rien de tout ça ne compte au défi du jour (chances égales).</p>
     <div class="arbre"><svg viewBox="0 0 100 150" preserveAspectRatio="none">${lignes}</svg>${meds}</div>
     <p class="aide" style="text-align:center">🧮 Gagnés : <b>${d.gagne}</b> · dépensés : <b>${dep}</b> · à dépenser : <b>${lib}</b></p>

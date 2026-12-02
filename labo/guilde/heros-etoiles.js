@@ -220,7 +220,7 @@ function groupesFusion() { const G = {}; avSac().pieces.forEach(p => { if (p.r >
 function fusionnePiece(slot, r) {
   const s = avSac(), g = s.pieces.filter(p => p.slot === slot && p.r === r).sort((a, b) => !!porteurDe(a.id) - !!porteurDe(b.id)).slice(0, 3); if (g.length < 3 || r >= EQ_RARE.length - 1) return null; // 01/12 : les pièces non portées d'abord (plus de +N à comparer)
   const d = lireEtoiles(), porteur = Object.keys(d.heros).find(id => g.some(p => (d.heros[id].gear || {})[slot] === p.id));
-  const n = { id:'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot, nom:g[0].nom, r:r + 1, niv:1 }; /* 01/12 : plus de +N à garder, il est sur la case */ { const pp = g.find(p => p.pan); if (pp) { n.pan = pp.pan; n.nom = pp.nom; } } // 29/11 (lot 4) : la fusion est permise, la pièce reste de sa panoplie
+  const n = { id:'eq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), slot, nom:g[0].nom, r:r + 1, niv:1, fu:1 }; /* 02/12 : la pièce dit qu'elle vient d'une fusion (pour un rattrapage futur) */ /* 01/12 : plus de +N à garder, il est sur la case */ { const pp = g.find(p => p.pan); if (pp) { n.pan = pp.pan; n.nom = pp.nom; } } // 29/11 (lot 4) : la fusion est permise, la pièce reste de sa panoplie
   /* 01/12 : cet appel était resté collé derrière un commentaire (jamais lancé) */ if (typeof guildeEvt === 'function') guildeEvt('forge_fusion'); else if (typeof succesCompte === 'function') succesCompte('forge_fusion'); // 27/11 : compte aussi pour la quête de la semaine // 22/11 : succès « Forgeron »
   s.pieces = s.pieces.filter(p => !g.includes(p)); s.pieces.push(n); avSacEcrire(s);
   Object.values(d.heros).forEach(h => { if (h.gear && g.some(p => h.gear[slot] === p.id)) h.gear[slot] = null; });
@@ -360,6 +360,29 @@ function panVictoire(mode, k, opts = {}) {
   if (P && !P.pasEncore && Math.random() < (opts.chance != null ? opts.chance : PAN_CHANCE)) prend(panDonne(P.k));
   return B;
 }
+// 02/12 : RATTRAPAGE DES GARDIENS, une seule fois (règle du 30/11 : ce qui a été fait avant compte). Avant le 29/11, chaque Odyssée
+// gagnée battait déjà le boss de fin du palier I (le Gardien I n'a pas de mécanique en plus) : on ouvre le palier II et on donne
+// ce qu'aurait donné le 1er Gardien battu (15 marques du palier I + une pièce sûre de la panoplie I), pour l'Odyssée et la Route du Titan.
+function gardiensRattrapage() {
+  const CLE = 'guilde-gardiens-rattrapage'; if (typeof localStorage === 'undefined' || localStorage.getItem(CLE) || typeof succesValeur !== 'function' || typeof SUCCES === 'undefined') return null;
+  const G = gardiensBattus(), P = panDuPalier(1), faits = [];
+  [['odyssee', 'odys', 'l’Odyssée'], ['odyssee-route', 'route', 'la Route du Titan']].forEach(([mode, id, nom]) => {
+    let n = 0; try { const s = SUCCES.find(x => x[0] === id); if (s) n = succesValeur(s) | 0; } catch (e) {}
+    if (!n || (G[mode] || {})[1]) return;
+    G[mode] = G[mode] || {}; G[mode][1] = Date.now(); const B = { mode, nom, n, marques:donneMarques(1, PAN_GAIN.gardien1), piece:null };
+    if (P && !P.pasEncore) { const manque = EQ_CASES.map(c => c.k).filter(s => !panPossede(P.k, s)); const r = panDonne(P.k, manque.length ? manque[Math.floor(Math.random() * manque.length)] : null); if (r) { if (r.doublon) B.marques += r.marques; else B.piece = r.piece; } }
+    if (typeof Paliers !== 'undefined' && Paliers.ouvertMode(mode) < 2) Paliers.ouvrirSuivant(mode, 1);
+    faits.push(B); });
+  try { localStorage.setItem(PAN_CLE_G, JSON.stringify(G)); localStorage.setItem(CLE, JSON.stringify({ quand:new Date().toISOString(), faits:faits.map(b => ({ mode:b.mode, n:b.n, marques:b.marques, piece:b.piece ? 1 : 0 })) })); } catch (e) {}
+  return faits.length ? faits : null;
+}
+// le message de la Forge, une seule fois (le rattrapage tourne tout seul au chargement de chaque page, voir plus bas)
+function gardiensRattrapageMessage() {
+  try { const o = JSON.parse(localStorage.getItem('guilde-gardiens-rattrapage') || 'null'); if (!o || o.vu || !(o.faits || []).length) return null;
+    o.vu = 1; localStorage.setItem('guilde-gardiens-rattrapage', JSON.stringify(o));
+    const NOMS = { odyssee:'l’Odyssée', 'odyssee-route':'la Route du Titan' }; return o.faits.map(f => ({ nom:NOMS[f.mode] || f.mode, n:f.n, marques:f.marques, piece:f.piece | 0 })); } catch (e) { return null; }
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') window.addEventListener('DOMContentLoaded', () => { try { gardiensRattrapage(); } catch (e) {} });
 // le petit bloc de l'écran de fin (marques, pièces, palier ouvert)
 function panTexteFin(B) {
   if (!B) return ''; const P = panDuPalier(B.k), nom = typeof Paliers !== 'undefined' ? Paliers.nom(B.k) : B.k;
