@@ -32,7 +32,10 @@ const gPaire = vs => { const c = {}; return gVals(vs).some(v => (c[v] = (c[v] ||
 const gBrelan = vs => { const c = {}; return gVals(vs).some(v => (c[v] = (c[v] || 0) + 1) >= 3); };
 const gSuite3 = vs => { const s = new Set(gVals(vs)); return [1, 2, 3, 4].some(a => s.has(a) && s.has(a + 1) && s.has(a + 2)); };
 const gA = m => !!(S && S.gardien && S.gardien.m.includes(m));
-const pan6 = k => !!(S && S.panAv && S.J && (S.J.pan6 || []).includes(k));
+const pan6 = (k, H) => !!(S && S.panAv && (H || S.J) && ((H || S.J).pan6 || []).includes(k));
+// 02/12 (Gardiens de l'Invasion) : dans l'Invasion (S.coop), « le héros » = chacun des deux héros de l'équipe
+const gHeros = J => !!J && S && (J === S.J || (S.coop && (S.equipe || []).includes(J)));
+const gDebout = () => S.coop ? (S.equipe || []).filter(h => !h.aTerre) : [S.J];
 // la rage du moment (1 = pas en rage)
 function gardienRage() { if (!gA('rage') || !S.O) return 1; const t = S.O.tours || 0; if (t < GARD_REG.rageTour || S.gCalme === t) return 1;
   return Math.round((GARD_REG.rage0 + GARD_REG.ragePas * Math.floor((t - GARD_REG.rageTour) / 2)) * 100) / 100; }
@@ -57,7 +60,7 @@ function gardienEffets(P) {
 // dans degats(), avant les boucliers : la rage, la Forge de Bran (4 et 6), le Granit (6) ; renvoie les dégâts
 function gardienDegats(k, n) {
   if (!S || S.fini) return n; const J = S.J, O = S.O, contreO = S.acteur === J && k.J === O && !k.u;
-  if (S.acteur === O && k.J === J) { const r = gardienRage(); if (r > 1) n = Math.round(n * r); }
+  if (S.acteur === O && gHeros(k.J)) { const r = gardienRage(); if (r > 1) n = Math.round(n * r); }
   if (contreO) {
     if (pan6('bran') && gPaire(S.derVs) && S.brTour !== J.tours && (O.bouclier || O.gardeB)) { S.brTour = J.tours; const b = (O.bouclier || 0) + (O.gardeB || 0); O.bouclier = 0; O.gardeB = 0;
       log(`🔨 Brise-garde (Forge de Bran) : la paire casse tout le bouclier de ${O.nom} (${b}).`); if (!S.auto) fx({ t:'annonce', txt:'🔨 Brise-garde !' }); }
@@ -76,32 +79,64 @@ function gardienApres(Jc) {
     const v = Math.max(3, Math.round(O.pvMax * GARD_REG.renfortV)), a = GARD_REG.renfortA + Math.floor(Math.min(S.gardien.k, 6) / 2);
     for (let i = 0; i < 2; i++) invoque(O, { n:'Serviteur du Gardien', a, v, renfortG:true });
     log(`📯 ${O.nom} appelle des renforts : 2 serviteurs (${a} / ${v}).`); if (!S.auto) fx({ t:'annonce', txt:'📯 Les renforts arrivent !' });
-    if (pan6('granit')) { S.J.bouclier = (S.J.bouclier || 0) + 2 * GARD_REG.renfortBouclier; log(`🪨 Rempart vivant : +${2 * GARD_REG.renfortBouclier} de bouclier (3 par renfort).`); } }
+    gDebout().filter(H => pan6('granit', H)).forEach(H => { H.bouclier = (H.bouclier || 0) + 2 * GARD_REG.renfortBouclier; log(`🪨 Rempart vivant${S.coop ? ' (' + H.nom + ')' : ''} : +${2 * GARD_REG.renfortBouclier} de bouclier (3 par renfort).`); }); }
 }
 // au début du tour : la recharge de la protection ; l'écorce de la Sève
 function gardienDebut(J) {
   if (!S || !S.gardien) return;
   if (J === S.O && gA('prot') && S.gProt) J.bouclier = (J.bouclier || 0) + GARD_REG.protRecharge;
   if (J === S.O && gA('rage') && J.tours === GARD_REG.rageTour && S.gCalme !== J.tours) { log(`💢 ${J.nom} entre en rage : ses coups font +20 %.`); if (!S.auto) fx({ t:'annonce', txt:`💢 ${J.nom} entre en rage !` }); }
-  if (J === S.J && pan6('seve') && gardienEnRage()) { const b = Math.max(1, Math.round(J.pvMax * GARD_REG.ecorce)); J.bouclier = (J.bouclier || 0) + b; log(`🌳 Racines patientes : bouclier d’écorce ${b}.`); }
+  if (gHeros(J) && pan6('seve', J) && gardienEnRage()) { const b = Math.max(1, Math.round(J.pvMax * GARD_REG.ecorce)); J.bouclier = (J.bouclier || 0) + b; log(`🌳 Racines patientes : bouclier d’écorce ${b}.`); }
 }
 // après chaque action posée (S.derVs) : un brelan calme le Gardien enragé pour son prochain tour (Sève à 6 pièces)
 function gardienPose(J, vs) {
-  if (!S || J !== S.J || !gA('rage') || !pan6('seve') || !gBrelan(vs) || S.gCalme === (S.O.tours || 0) + 1) return;
+  if (!S || !gHeros(J) || J === S.O || !gA('rage') || !pan6('seve', J) || !gBrelan(vs) || S.gCalme === (S.O.tours || 0) + 1) return;
   if (!gardienEnRage()) return; S.gCalme = (S.O.tours || 0) + 1; log(`🌳 Racines patientes : le brelan calme ${S.O.nom} pour son prochain tour.`); if (!S.auto) fx({ t:'annonce', txt:'🌳 Le Gardien se calme un tour' });
 }
 // dans fin() : le second souffle (renvoie true si le Gardien s'est relevé)
 function gardienSouffle() {
-  if (!S || !gA('souffle') || S.gSouffle || S.O.pv > 0 || S.J.pv <= 0) return false; const O = S.O; S.gSouffle = true;
-  const rou = pan6('rouages'), p = rou ? GARD_REG.souffleRouages : GARD_REG.souffle; O.pv = Math.max(1, Math.round(O.pvMax * p));
+  if (!S || !gA('souffle') || S.gSouffle || S.O.pv > 0 || !gDebout().some(h => h.pv > 0)) return false; const O = S.O; S.gSouffle = true;
+  const rou = gDebout().some(h => pan6('rouages', h)), p = rou ? GARD_REG.souffleRouages : GARD_REG.souffle; O.pv = Math.max(1, Math.round(O.pvMax * p));
   O.poison = 0; O.saigne = 0; O.handicap = 0; O.souillure = 0; O.gel = 0;
   if (typeof HEROS !== 'undefined' && HEROS[O.id] && HEROS[O.id].phases && typeof phaseBoss === 'function') phaseBoss(O);
-  log(`💫 ${O.nom} se relève (second souffle) avec ${O.pv} PV et perd ses malus !${rou ? ' ⏳ Le temps rattrapé (Rouages) : il ne revient qu’avec 20 %, et tu rejoues ton tour.' : ''}`);
-  if (!S.auto) fx({ t:'annonce', txt:`💫 ${O.nom} se relève !${rou ? '<br><small>⏳ Le temps rattrapé : tu rejoues ton tour</small>' : ''}`, html:true });
-  if (rou) S.gRejoue = true; return true;
+  log(`💫 ${O.nom} se relève (second souffle) avec ${O.pv} PV et perd ses malus !${rou ? (S.coop ? ' ⏳ Le temps rattrapé (Rouages) : il ne revient qu’avec 20 %.' : ' ⏳ Le temps rattrapé (Rouages) : il ne revient qu’avec 20 %, et tu rejoues ton tour.') : ''}`);
+  if (!S.auto) fx({ t:'annonce', txt:`💫 ${O.nom} se relève !${rou ? (S.coop ? '<br><small>⏳ Le temps rattrapé : seulement 20 % de sa vie</small>' : '<br><small>⏳ Le temps rattrapé : tu rejoues ton tour</small>') : ''}`, html:true });
+  if (rou && !S.coop) S.gRejoue = true; return true; // dans l'Invasion, pas de tour rejoué (deux héros) : seulement 20 %
 }
 // juste avant d'écrire le résultat d'un combat gagné : le Feu de camp (Lanternes à 6 pièces)
 function panFinCombat() {
   if (!S || S.fini !== 'gagne' || !pan6('lanternes')) return; const J = S.J, a = J.pv; J.pv = Math.min(J.pvMax, J.pv + Math.max(1, Math.round(J.pvMax * GARD_REG.feuCamp)));
   if (J.pv > a) log(`🏮 Feu de camp (Lanternes) : ${J.nom} reprend ${J.pv - a} PV.`);
+}
+// =============================================================================================== 02/12 : L'INVASION À UN PALIER (les Gardiens de l'Invasion)
+// Scénario validé le 02/12 (gardiens-chroniques-invasion-proposition.html) : le palier se choisit sur la page de l'Invasion (campement.html, clé de
+// mode « invasion », un palier commun à toute l'Invasion). Le boss de fin du combat (la dernière vague d'un acte, ou le grand boss) est le Gardien,
+// avec les 4 mécaniques de l'Odyssée telles quelles. À deux héros, le même palier pour les deux.
+//   • Palier I : RIEN ne change (les héros gardent leurs stats de base, comme avant) ; seul le 👑 « Gardien du palier I » s'affiche.
+//   • Palier II et plus : les héros lisent ENFIN leurs stats (bonusHerosPvE + panoplies, comme l'Odyssée : sinon le palier serait un mur
+//     que la progression ne fait jamais tomber), les ennemis suivent le palier (PAL_INV : vie ×, coups ×), le pouvoir à 6 pièces agit.
+// PAL_INV réglé au simulateur (outils/simuler-gardiens-invasion.mjs) : ≈ 40 % à l'entrée d'un palier, ≈ 90 % très monté.
+const PAL_INV = { k:[[1, 1], [1.9, 1.4], [2.3, 1.55], [2.5, 1.62], [2.8, 1.72]], pente:[.3, .1] }; // réglé le 02/12 (simulateur, voir Equilibrage-personnages.md)
+function palierInvasion(k) { const T = PAL_INV.k; k = Math.max(1, k | 0); const d = T[Math.min(k, T.length) - 1], e = Math.max(0, k - T.length); return [d[0] + PAL_INV.pente[0] * e, d[1] + PAL_INV.pente[1] * e].map(x => Math.round(x * 100) / 100); }
+// les stats d'un héros de l'équipe (id de progression : la voie, ou l'id du héros d'aventure)
+function invStatsHeros(P, id) {
+  if (!P || !id || typeof bonusHerosPvE !== 'function') return; const b = bonusHerosPvE(id), L = [];
+  if (b.pv) { P.pv += b.pv; P.pvMax += b.pv; L.push(`❤ +${b.pv}`); } if (b.bouclier) { P.bouclier = (P.bouclier || 0) + b.bouclier; L.push(`🛡 ${b.bouclier}`); }
+  if (b.pc) { P.pc = Math.min(6, P.pc + b.pc); L.push(`+${b.pc} PC`); } if (b.relance) { P.relanceRang = (P.relanceRang || 0) + b.relance; L.push(`+${b.relance} relance`); }
+  if (b.main && typeof pioche === 'function') { pioche(P, b.main); L.push(`+${b.main} carte${b.main > 1 ? 's' : ''}`); }
+  if (typeof panCombat === 'function') { const pc = panCombat(id); P.relance1 = pc.relance1; P.briseB = pc.briseB; P.soinPct = pc.soinPct; P.pan6 = pc.pan6;
+    (pc.pan6 || []).forEach(k => { if (typeof panDe === 'function' && panDe(k)) L.push(`🛡 ${panDe(k).n6}`); }); }
+  if (L.length) log(`⭐ ${P.nom} : ${L.join(' · ')}.`);
+}
+// un ennemi de l'Invasion à ce palier (le boss au début, chaque nouvelle vague)
+function invasionEnnemi(O) {
+  if (!S || !S.invPal || S.invPal[0] <= 1 || !O) return; const f = S.invPal[0];
+  O.pvMax = Math.round(O.pvMax * f); O.pv = O.pvMax; if (O.g) { O.g = O.g.map(v => Math.round(v * f)); O.pv = O.g[0] + O.g[1]; O.pvMax = O.pv; }
+}
+// juste après la création du combat (duel.html partieCampement, simuleCamp) ; ids = les ids de progression des deux héros
+function invasionPalier(k, ids) {
+  if (!S || !S.coop) return; k = Math.max(1, k | 0); S.palierK = k; S.panAv = k >= 2;
+  if (k >= 2) { const pt = palierInvasion(k); S.invPal = pt; S.invFd = pt[1]; S.equipe.forEach((P, i) => invStatsHeros(P, (ids || [])[i]));
+    invasionEnnemi(S.O); log(`🏔 Palier ${typeof Paliers !== 'undefined' ? Paliers.nom(k) : k} : ennemis ×${String(pt[0]).replace('.', ',')} de vie, coups ×${String(pt[1]).replace('.', ',')} ; vos héros jouent avec leurs stats.`); }
+  if (!S.vagues || S.vagues.length <= 1) gardienPrepare(k);
 }

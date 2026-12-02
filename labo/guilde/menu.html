@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261202-181240"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261202-193710"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -8,7 +8,7 @@
 <title>La Guilde des Runes</title>
 <script>
 // Même mécanisme que le Duel : une nouvelle version = rechargement tout seul à l'ouverture (publier.sh change VERSION).
-const VERSION = '20261202-181240';
+const VERSION = '20261202-193710';
 fetch('version.txt?t=' + Date.now(), { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if (v && v !== VERSION && !sessionStorage.getItem('recharge-menu-' + v)) { sessionStorage.setItem('recharge-menu-' + v, '1'); location.replace('menu.html?v=' + v); }
@@ -210,13 +210,13 @@ fetch('version.txt?t=' + Date.now(), { cache:'no-store' }).then(r => r.ok ? r.te
 <script src="semaine.js?v=17bb6dac69"></script>
 <script src="musique.js?v=13b9d888ed"></script>
 <script src="rang.js?v=1ef029be13"></script>
-<script src="succes.js?v=33a41a2548"></script>
+<script src="succes.js?v=d7a9156379"></script>
 <script src="profil.js?v=70ab7ebda8"></script>
 <script>window.AMIS_SANS_BOUTON = true; /* 15/11 : un seul bouton en haut à gauche (profil + amis) */</script>
 <script src="amis.js?v=8f7ac74551"></script>
-<script src="heros-etoiles.js?v=9cd3532051"></script>
-<script src="paliers.js?v=3ffdfc8f6f"></script>
-<script src="donnees.js?v=20261202-181240"></script>
+<script src="heros-etoiles.js?v=4fa0aa4a08"></script>
+<script src="paliers.js?v=946e016231"></script>
+<script src="donnees.js?v=20261202-193710"></script>
 <script src="menu-envie.js?v=d5059a0f2d"></script>
 <script>
 // 26/11 : LE DÉCOR D'HIVER de la Saison 1 (Almanach) : de la neige qui tombe sur le menu, seulement pendant la saison (jamais sur les écrans de jeu)

@@ -1,5 +1,9 @@
 [
 {
+"v": "20261202-193710",
+"m": "Les Chroniques et l’Invasion ont leurs paliers II à V : bats le Gardien d’un palier pour ouvrir le suivant (et tes victoires d’avant comptent)"
+},
+{
 "v": "20261202-180926",
 "m": "La Crypte folle : compare ton score du jour avec tes amis"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-161309",
 "m": "Le Rempart enrichi : roue des éléments, tours sans niveau maximum, menu en demi-cercle au ralenti, Salve, ordres, sans fin et défi du jour ; et beaucoup de corrections de la Défense"
-},
-{
-"v": "20261130-151424",
-"m": "Défense : touche une tour, un demi-cercle d'icônes s'ouvre ; une flèche verte montre les tours qu'on peut améliorer"
 }
 ]

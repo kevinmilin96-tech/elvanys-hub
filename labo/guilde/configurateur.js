@@ -150,7 +150,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp
   CFG.choix = (k, v) => { const o = CFG.opts[CFG.mode] = CFG.opts[CFG.mode] || {}; o[k] = v; garde(); bip('choisir');
     if (k === 'palier' && typeof Paliers !== 'undefined') Paliers.choisir(Paliers.modeDe(CFG.def, CFG.mode), v); CFG.dessine(); };
   // 29/11 (lot 1 du plan des modes) : les options du jeu + l'option commune « 🏔 Palier » en tête (paliers.js, visible en mode atelier seulement)
-  const optionsDe = m => { const D = CFG.def, L = D.options ? D.options(m) : [], p = typeof Paliers !== 'undefined' && D.paliers ? Paliers.option(D, m) : null; return p ? [p].concat(L) : L; };
+  const optionsDe = m => { const D = CFG.def, L = D.options ? D.options(m) : []; let p = typeof Paliers !== 'undefined' && D.paliers ? Paliers.option(D, m) : null; if (p && D.paliersFiltre) p = D.paliersFiltre(m, p); /* 02/12 : un scénario sans boss garde le palier I (Chroniques) */ return p ? [p].concat(L) : L; };
   // les options du mode, avec leur valeur (gardée, ou celle par défaut)
   CFG.valeurs = function () {
     const L = optionsDe(CFG.mode), o = CFG.opts[CFG.mode] || {}, r = {};

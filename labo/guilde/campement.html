@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261202-181240"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261202-193710"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -23,6 +23,9 @@
   .boss .e { font-size:2.6em; } .boss small { color:var(--doux); display:block; }
   .go { display:block; width:100%; margin:14px 0 6px; background:linear-gradient(135deg, #ff7a3a, #b7832a); color:#1d1626; font-weight:bold; border:0; border-radius:14px; padding:12px; font-size:1.05em; }
   .go:disabled { opacity:.4; }
+  .pal { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; } .pal button { background:#1d1b3a; color:#fff; border:2px solid #4b4580; border-radius:12px; padding:6px 4px; font-size:.82em; line-height:1.25; }
+  .pal button.sel { border-color:#7dffb0; box-shadow:0 0 8px #7dffb0; } .pal button:disabled { opacity:.45; } .pal small { display:block; color:var(--doux); font-size:.85em; }
+  .pal-d { background:#1d2a1d; border:1px solid #3f8a3a; border-radius:10px; padding:6px 8px; margin-top:6px; font-size:.88em; }
   .lien { background:#2a2650; color:#fff; border:2px solid #4b4580; border-radius:12px; padding:8px; width:100%; margin-top:6px; }
 </style>
 </head>
@@ -33,6 +36,8 @@
 <script src="heros-aventure.js?v=bc9fc1b924"></script>
 <script src="musique.js?v=13b9d888ed"></script>
 <script src="rang.js?v=1ef029be13"></script>
+<script src="heros-etoiles.js?v=4fa0aa4a08"></script>
+<script src="paliers.js?v=946e016231"></script>
 <script src="donnees.js?v=911da28260"></script>
 <script src="odyssee.js?v=95f236db2e"></script>
 <script src="chronique.js?v=ecf982cfcc"></script>
@@ -67,8 +72,18 @@ function repriseInv() {
 function oublieInv() { if (!confirm('Abandonner ce combat ? Il sera effacé.')) return; localStorage.removeItem('guilde-invasion-combat'); location.reload(); }
 const repriseHTML = () => !INV_SV ? '' : `<div style="background:#14322a;border:2px solid #7dffb0;border-radius:14px;padding:10px 12px;margin:10px 0;text-align:center">
   <button class="go" style="margin:0;background:linear-gradient(#5fdc8f,#2f9e5f);color:#062012" onclick="repriseInv()">▶ Reprendre ton combat</button>
-  <div class="doux" style="margin-top:6px">${HEROS[INV_SV.choix].nom}${INV_SV.vagues ? ` · vague ${(INV_SV.vague || 0) + 1}` : ''} · ${(INV_SV.equipe || []).map(h => haEsc(h.nom)).join(' et ')} · ❤ ${(INV_SV.equipe || []).map(h => Math.max(0, h.pv)).join(' / ')}</div>
+  <div class="doux" style="margin-top:6px">${HEROS[INV_SV.choix].nom}${INV_SV.palierK >= 2 && typeof Paliers !== 'undefined' ? ` · 🏔 palier ${Paliers.par(INV_SV.palierK).n}` : ''}${INV_SV.vagues ? ` · vague ${(INV_SV.vague || 0) + 1}` : ''} · ${(INV_SV.equipe || []).map(h => haEsc(h.nom)).join(' et ')} · ❤ ${(INV_SV.equipe || []).map(h => Math.max(0, h.pv)).join(' / ')}</div>
   <a href="#" onclick="oublieInv();return false" style="color:#c9c1ea;font-size:.85em">✕ abandonner ce combat</a></div>`;
+// 02/12 : LE PALIER (Gardiens de l'Invasion) : commun à toute l'Invasion (clé de mode « invasion »), ouvert par le Gardien du palier d'avant,
+// et par la Puissance des DEUX héros (celle du plus faible) ; le même palier pour les deux. Palier I = comme avant (stats de base).
+const PAL_DEF = { paliers:'aventure', jeu:'invasion', herosId:() => [C.a, C.b].filter(Boolean) };
+const palOpt = () => typeof Paliers === 'undefined' || !C.a ? null : Paliers.option(PAL_DEF, null);
+function palierValide() { const o = palOpt(); if (!o) { C.palier = 1; return null; } const ok = o.choix.filter(c => !c.dis);
+  if (!ok.some(c => c.v === C.palier)) { const ch = Paliers.choisi('invasion'); C.palier = ok.some(c => c.v === ch) ? ch : (ok.some(c => c.v === o.def) ? o.def : 1); } return o; }
+function choixPalier(v) { C.palier = v; if (typeof Paliers !== 'undefined') Paliers.choisir('invasion', v); dessine(); }
+const palierHTML = () => { const o = palierValide(); if (!o) return ''; const c = o.choix.find(x => x.v === C.palier);
+  return `<h2>3. 🏔 Le palier</h2><p class="doux">${o.aide}</p><div class="pal">${o.choix.map(x => `<button class="${x.v === C.palier ? 'sel' : ''}" ${x.dis ? 'disabled' : ''} onclick="choixPalier(${x.v})">${x.dis ? '🔒 ' : ''}${x.n.replace(/ · /, '<small>') + (x.n.includes(' · ') ? '</small>' : '')}</button>`).join('')}</div>
+  ${c ? `<div class="pal-d">${c.d}${C.palier >= 2 ? '<br>⭐ À ce palier, tes deux héros jouent avec leurs stats (niveau, rang, équipement, panoplies).' : '<br>Palier I : chacun joue avec ses stats de base, comme avant.'}<br>👑 Le boss de fin est le <b>Gardien du palier ${Paliers.par(C.palier).n}</b> : le battre une fois ouvre le palier suivant pour toute l’Invasion.</div>` : ''}`; };
 function dessine() {
   const b = HEROS[C.boss];
   document.getElementById('app').innerHTML = `<h1>⚔️ L’Invasion</h1>
@@ -78,6 +93,7 @@ function dessine() {
   <h2>1. Ton héros</h2><div class="heros6">${ORDRE.map(id => id === 'zephine' && !ZOK() ? `<button disabled style="opacity:.5"><img src="${IMG(id)}" alt="" style="filter:grayscale(1)">🔒 ${HEROS[id].nom}<br><small>Fais le tutoriel</small></button>` : `<button class="${C.a === id ? 'sel' : ''}" onclick="C.a='${id}';if(C.b===C.a)C.b=null;dessine()"><img src="${IMG(id)}" alt="">${HEROS[id].nom}</button>`).join('')}${avC('a')}</div>
   <h2>2. Le second héros</h2><div class="modes"><button class="${C.modeB === 'ordi' ? 'sel' : ''}" onclick="C.modeB='ordi';dessine()">🤖 Un compagnon (ordinateur)</button><button class="${C.modeB === 'humain' ? 'sel' : ''}" onclick="C.modeB='humain';dessine()">📱 Un ami, sur ce téléphone</button></div>
   <div class="heros6">${ORDRE.map(id => `<button class="${C.b === id ? 'sel' : ''}" ${C.a === id || (id === 'zephine' && !ZOK()) ? 'disabled' : ''} onclick="C.b='${id}';dessine()"><img src="${IMG(id)}" alt="">${HEROS[id].nom}</button>`).join('')}${avC('b')}</div>
+  ${palierHTML()}
   <button class="go" ${C.a && C.b ? '' : 'disabled'} onclick="localStorage.setItem('guilde-campement', JSON.stringify(C));chronique([(CHRON_CAMP_B[C.boss] || CHRON_CAMP).intro(haEsc(nomC(C.a)), haEsc(nomC(C.b)))], () => location.href='duel.html?campement=1')">🔥 Au feu de camp !</button>${INV_SV ? '<p class="doux" style="text-align:center">⚠ Ton combat gardé sera remplacé par cette nouvelle partie.</p>' : ''}
 `;
   GM.retour('menu.html#invasion'); // 22/11 (l'utilisateur) : le retour en haut à gauche, vers l'Invasion ; plus de « ⌂ Menu » en bas

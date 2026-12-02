@@ -107,13 +107,13 @@
         aide:`${typeof icoPuiss === 'function' ? icoPuiss() : '⚡'} Puissance ${pt(pu)}${fam === 'aventure' ? ` · ${(g => g ? `prochain Gardien à battre : palier ${g.palier.n}` : 'tous les Gardiens battus')(P.gardien(mode))}` : ''}${noire ? '' : ' · après le palier V viennent 10 paliers de Runes noires'}`,
         choix:vus.map(p => { const r = P.raison(p, h, fam, mode);
           return { v:p.k, dis:!!r, n:`${P.ico(p)}${p.n}${p.k === c.k ? ' ★ Conseillé' : ''}${r ? ` · ${r}` : ''}`,
-            d:`<b>${P.nom(p)}</b> · monstres plus solides · récompenses ×${String(p.recompense).replace('.', ',')}${p.butin ? ` · butin +${Math.round(p.butin * 100)}&nbsp;%` : ''} · cases d’équipement jusqu’à +${P.nivMax(p)}${p.k >= 3 ? ` · pièces trouvées au moins ${EQ_RARE[Math.min(3, p.k - 2)].n}s` : ''}${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${p.meca}` : ''}` }; }).concat(noire ? [] : [{ v:6, dis:true, n:`${P.ico(6)}Runes noires I à X · après le palier V`,
+            d:`<b>${P.nom(p)}</b> · monstres plus solides · récompenses ×${String(p.recompense).replace('.', ',')}${p.butin ? ` · butin +${Math.round(p.butin * 100)}&nbsp;%` : ''} · cases d’équipement jusqu’à +${P.nivMax(p)}${p.k >= 3 ? ` · pièces trouvées au moins ${EQ_RARE[Math.min(3, p.k - 2)].n}s` : ''}${fam === 'aventure' && p.k > 1 ? ` · Gardien : ${def.mecaTxt ? def.mecaTxt(p) : p.meca}` : ''}` }; }).concat(noire ? [] : [{ v:6, dis:true, n:`${P.ico(6)}Runes noires I à X · après le palier V`,
             d:`Après le palier V viennent 10 paliers de Runes noires (Puissance ${pt(TABLE[5].req)} à ${pt(TABLE[TABLE.length - 1].req)}), toujours plus durs, toujours mieux payés.` }]) };
     },
     // ---------------------------------------------------------------- LOT 3a (29/11) : la RÉCOLTE branchée (Crypte au hasard, Descente, Fosse, Défense)
     // Les modes dont le palier change vraiment la partie : le choix du palier y est visible pour tous. (Lot 3b : rempart, expedition, tour, chasse.)
     // 29/11 (lot 4 partie 2) : l'AVENTURE branchée : l'Odyssée (Saison 1 et la Grande aventure, Sans fin, Route) lit le palier, son boss de fin est le Gardien
-    AVENTURE_OUVERTE:['odyssee', 'odyssee-sansfin', 'odyssee-route'],
+    AVENTURE_OUVERTE:['odyssee', 'odyssee-sansfin', 'odyssee-route', 'invasion', 'chroniques'], // 02/12 : + l'Invasion et les Chroniques (leurs Gardiens)
     RECOLTE_OUVERTE:['crypte', 'descente', 'fosse', 'defense', 'rempart', 'expeditions', 'tour', 'chasse'],
     // Rendements doux : à partir de la 15e partie de récolte du JOUR (tous les modes de récolte comptés ENSEMBLE : choix le plus simple, à valider),
     // les récompenses passent à 70 %. Coffre du jour : la 1re partie GAGNÉE du jour, dans CHAQUE mode, double la récompense de fin.
