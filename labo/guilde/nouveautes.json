@@ -1,5 +1,9 @@
 [
 {
+"v": "20261202-151809",
+"m": "Équipement : toute l’amélioration est maintenant sur la case du héros (comme AFK Journey) ; tes +N sont rendus en or, le forgeron vend moins cher"
+},
+{
 "v": "20261201-201500",
 "m": "Le dé fou a sa 6e face, et le Prestige céleste son vrai blason"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-115340",
 "m": "Défense v4 sans fin : l'Éveil, tes tours au niveau 7 continuent de monter avec une paire de dés"
-},
-{
-"v": "20261130-114427",
-"m": "Défense v4 : convertir une tour en une autre sorte, et deux ordres de plus (Miasme ☠, Orage ⛈)"
 }
 ]
