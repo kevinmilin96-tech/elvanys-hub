@@ -72,7 +72,7 @@ function repriseInv() {
 function oublieInv() { if (!confirm('Abandonner ce combat ? Il sera effacé.')) return; localStorage.removeItem('guilde-invasion-combat'); location.reload(); }
 const repriseHTML = () => !INV_SV ? '' : `<div style="background:#14322a;border:2px solid #7dffb0;border-radius:14px;padding:10px 12px;margin:10px 0;text-align:center">
   <button class="go" style="margin:0;background:linear-gradient(#5fdc8f,#2f9e5f);color:#062012" onclick="repriseInv()">▶ Reprendre ton combat</button>
-  <div class="doux" style="margin-top:6px">${HEROS[INV_SV.choix].nom}${INV_SV.vagues ? ` · vague ${(INV_SV.vague || 0) + 1}` : ''} · ${(INV_SV.equipe || []).map(h => haEsc(h.nom)).join(' et ')} · ❤ ${(INV_SV.equipe || []).map(h => Math.max(0, h.pv)).join(' / ')}</div>
+  <div class="doux" style="margin-top:6px">${HEROS[INV_SV.choix].nom}${INV_SV.palierK >= 2 && typeof Paliers !== 'undefined' ? ` · 🏔 palier ${Paliers.par(INV_SV.palierK).n}` : ''}${INV_SV.vagues ? ` · vague ${(INV_SV.vague || 0) + 1}` : ''} · ${(INV_SV.equipe || []).map(h => haEsc(h.nom)).join(' et ')} · ❤ ${(INV_SV.equipe || []).map(h => Math.max(0, h.pv)).join(' / ')}</div>
   <a href="#" onclick="oublieInv();return false" style="color:#c9c1ea;font-size:.85em">✕ abandonner ce combat</a></div>`;
 // 02/12 : LE PALIER (Gardiens de l'Invasion) : commun à toute l'Invasion (clé de mode « invasion »), ouvert par le Gardien du palier d'avant,
 // et par la Puissance des DEUX héros (celle du plus faible) ; le même palier pour les deux. Palier I = comme avant (stats de base).
