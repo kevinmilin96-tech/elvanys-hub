@@ -696,7 +696,7 @@ const coulH = z => z.c || (H[z.id] || {}).c;
 const imgH = (z, cl) => `<img ${cl || ''} src="${z.portrait || `portraits/${z.id}.webp`}" onerror="this.onerror=null;this.src='portraits/${z.id}.webp'" alt="">`;
 
 // ------------------------------------------------------------------ le dessin
-const SCX = { ex:s => `${s.v}`, min:s => `≥ ${s.v}`, max:s => `≤ ${s.v}`, pair:() => '<small>pair</small>', imp:() => '<small>impair</small>', tot:s => `Σ ${s.reste}`, any:() => '✶' };
+const SCX = { ex:s => `${s.v}`, min:s => `${s.v}<small> ou +</small>`, max:s => `${s.v}<small> ou −</small>`, pair:() => '<small>pair</small>', imp:() => '<small>impair</small>', tot:s => `Σ ${s.reste}`, any:() => '✶' };
 function sceauTxt(s, L) { if (s.ok) return s.t === 'tot' ? `Σ ${s.val}` : (s.val || '✓'); if (s.t === 'dbl') { const j = L.find(x => x !== s && x.t === 'dbl' && x.g === s.g && x.ok); return j && j.val ? `= ${j.val}` : j ? '<small>jumeau · tout dé</small>' : '<small>jumeau</small>'; } return SCX[s.t](s); }
 const OBJ_E = { bouclier:'🛡️', cle:'🔧', lunettes:'👓' };
 function invH(z) { return (z.porte ? K.objE(S) : '') + (z.objet ? OBJ_E[z.objet] : '') + (z.sac || []).map(it => K.SAC[it].e).join('') + (z.flamme ? '🔥' : ''); }
