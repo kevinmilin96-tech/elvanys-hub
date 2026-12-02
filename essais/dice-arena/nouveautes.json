@@ -1,5 +1,9 @@
 [
 {
+"v": "20261202-160331",
+"m": "Expéditions : ton capitaine a maintenant 15 améliorations possibles en 4 familles (devant, tenir le coup, ordres, butin) ; chaque choix t’en propose 3 de familles différentes"
+},
+{
 "v": "20261202-154520",
 "m": "Tes parties d’avant comptent encore plus : les Odyssées gagnées avant les paliers ouvrent le palier II (marques et pièce de la panoplie I), la Défense d’essai compte dans le Savoir, et tes Duels d’équipages d’avant comptent pour le succès"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-120239",
 "m": "Défense v4 : le marais mouille les monstres à chaque tour, et dit quand il ne prend pas"
-},
-{
-"v": "20261130-120057",
-"m": "Défense v4 : tu peux garder les pouvoirs des tours en réserve (touche le ✨, ou tout garder dans ☰)"
 }
 ]

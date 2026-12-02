@@ -236,7 +236,7 @@ function comboOrdres(ds) { const s = [...ds].sort((a, b) => a - b);
   if (s[0] === s[1] || s[1] === s[2]) return { a:1, t:'Paire : tout l’équipage +1 ⚔' };
   if (s[1] === s[0] + 1 && s[2] === s[1] + 1) return { v:3, t:'Suite : tout l’équipage +3 ❤' };
   return null; }
-function ordres() { OD = { des:[0, 0, 0], sur:[null, null, null], sel:null, relances:2, lance:false }; dessineOrdres(); }
+function ordres() { OD = { des:[0, 0, 0], sur:[null, null, null], sel:null, relances:2 + (X.capOeil || 0), lance:false }; /* 02/12 : Œil du capitaine */ dessineOrdres(); }
 async function lancerOrdres() {
   const quoi = OD.lance ? OD.des.map((v, i) => OD.sel === i || (OD.sel === null && OD.sur[i] === null) ? i : -1).filter(i => i >= 0) : [0, 1, 2];
   if (OD.lance) { if (!OD.relances || !quoi.length) return; OD.relances--; }
