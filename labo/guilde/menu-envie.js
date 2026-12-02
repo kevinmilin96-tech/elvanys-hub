@@ -35,6 +35,9 @@ function envieRendezVous() {
   L.push(['flashcrypte', '⚡', 'Le flash de la Crypte', fc ? et(fc) : '3 minutes, le même pour tous' + prix, !!fc, "envieVa('crypte.html#flash')"]);
   const fe = ((ENV_J('guilde-expedition4-meta', {}) || {}).flash || {})[envJourUTC()];
   L.push(['flashvoyage', '⚡', 'Le flash des Expéditions', fe ? et(fe) : '3 combats, le même pour tous' + prix, !!fe, "envieVa('expedition-v4.html?flash=1')"]);
+  // 02/12 : la Crypte folle (case essai) : sa récompense du 1er essai du jour se récupère dans le carnet, comme les flashs
+  const cf = ((ENV_J('guilde-crypte-folle', {}) || {}).j || {})[envJourLocal()];
+  L.push(['folle', '🃏', 'La Crypte folle (essai)', cf ? et(cf) : 'Une règle folle, des bonus en route' + prix, !!cf, "envieVa('crypte.html#folle')"]);
   const cr = (ENV_J('guilde-crypte', {}).jours || {})[envJourLocal()];
   L.push(['crypte', '🪦', 'La crypte du jour', cr ? `Score ${cr.score}` : 'La même crypte pour tout le monde', !!cr, "envieVa('crypte.html#jour')"]);
   const ile = ENV_J('guilde-odyssee-records', []).find(r => String(r.graine || '').startsWith('jour-' + envJourUTC()) /* 25/11 : « jour-AAAA-MM-JJ-givre » sur le Givre et l'Abîme */);

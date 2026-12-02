@@ -22,12 +22,13 @@ const baseEv = (id, base, k) => { const d = D(); if (d.base[id] == null) { d.bas
 const eni = () => { const e = JS('guilde-enigmes', {}); return Object.keys(e).filter(k => e[k] && e[k].ok).sort().map(k => [k, e[k]]); };
 const serie = () => { let best = 0, n = 0, prev = null; eni().forEach(([k]) => { const t = Date.parse(k + 'T12:00:00Z'); n = prev !== null && Math.round((t - prev) / 864e5) === 1 ? n + 1 : 1; prev = t; best = Math.max(best, n); }); return best; };
 const herosE = () => { try { return Object.values(lireEtoiles().heros || {}); } catch (e) { return []; } };
+const CF = () => JS('guilde-crypte-folle', {}); // 02/12 : la Crypte folle
 const pieces = () => { try { return avSac().pieces || []; } catch (e) { return []; } };
 
 // [id, famille, nom, description, paliers, valeur(), titre final [emblème, nom]]
 const FAMILLES = [['arene', '⚔️', 'L’Arène'], ['odyssee', '🏰', 'L’Odyssée'], ['exp', '⛵', 'Les Expéditions'], ['inv', '🛡', 'L’Invasion et la Défense'],
   ['crypte', '🪦', 'La Crypte, la Descente, la Fosse'], ['chron', '📜', 'Les Chroniques'], ['enigme', '🧩', 'L’énigme du jour'], ['heros', '🧙', 'Les héros et la collection'],
-  ['amis', '👥', 'Les amis'], ['guilde', '🌟', 'La Guilde'], ['garde', '📚', 'Les vagues (Savoir de la Garde)']];
+  ['amis', '👥', 'Les amis'], ['folle', '🃏', 'La Crypte folle'], ['guilde', '🌟', 'La Guilde'], ['garde', '📚', 'Les vagues (Savoir de la Garde)']];
 const SUCCES = [
   ['duels', 'arene', 'Duels gagnés', 'Gagner des duels contre l’ordinateur.', [5, 25, 50, 100, 250], () => baseEv('duels', () => parties().filter(p => p.resultat === 'gagne' && p.ordi).length, 'duel_arene'), ['⚔️', 'Gladiateur de l’Arène']],
   ['tousheros', 'arene', 'Tous les héros', 'Gagner au moins un duel avec chacun des héros de la Guilde.', [1, 2, 3, 4, 6], () => new Set(parties().filter(p => p.resultat === 'gagne').map(p => p.moi).concat(D().max.heros_duel || [])).size, ['🎭', 'Maître des six voies']],
@@ -82,6 +83,19 @@ const SUCCES = [
   ['niveaux', 'heros', 'Niveaux des héros', 'La somme des niveaux de tous tes héros.', [50, 150, 300, 600, 1000], () => herosE().reduce((t, h) => t + (h.niv | 0), 0), ['📈', 'Entraîneur de la Guilde']],
   ['forgeron', 'heros', 'Forgeron', 'Fusionner des pièces à la Forge.', [1, 10, 25, 50, 100], () => ev('forge_fusion'), ['⚒', 'Maître forgeron']],
   ['legendaire', 'heros', 'Légendaire', 'Avoir des pièces d’équipement légendaires ou mythiques.', [1, 3, 6, 12, 36], () => pieces().filter(p => (p.r | 0) >= 3).length, ['💎', 'Trésor vivant']],
+
+  // 02/12 (l'utilisateur : « sa propre famille de succès, des victoires ET des plus difficiles ») : LA CRYPTE FOLLE (crypte.html, clé guilde-crypte-folle).
+  // Seuils réglés au simulateur (outils/simuler-crypte-folle.mjs, Crypte-folle-rapport.md) : PV ≥ 40 ≈ 13 % des victoires, ≤ 7 tours ≈ 8 %.
+  ['fou', 'folle', 'Fou de la crypte', 'Jouer la Crypte folle, des jours différents.', [1, 7, 30, 100], () => (CF().jours | 0), ['🃏', 'Fou de la crypte']],
+  ['follewin', 'folle', 'Victoires folles', 'Gagner la Crypte folle.', [1, 5, 15, 30, 60], () => (CF().victoires | 0), ['🎪', 'Maître de la folie']],
+  ['folies', 'folle', 'Toutes les folies', 'Gagner avec chacune des 12 règles folles.', [3, 6, 9, 12], () => (CF().reglesG || []).length, ['🌀', 'Collectionneur de folies']],
+  ['visages', 'folle', 'Tous les visages', 'Gagner avec chacun des 6 héros imposés.', [2, 4, 6], () => (CF().herosG || []).length, ['🎭', 'Mille visages']],
+  ['egratignure', 'folle', 'Sans une égratignure', 'Gagner la Crypte folle avec 40 PV ou plus.', [1, 5, 15], () => (CF().intact | 0), ['🛡', 'Intouchable']],
+  ['eclairfou', 'folle', 'L’éclair fou', 'Gagner la Crypte folle en 7 tours ou moins.', [1, 5, 15], () => (CF().eclair | 0), ['⚡', 'Éclair fou']],
+  ['toutor', 'folle', 'Tout pour l’or', 'Gagner après avoir pris le bonus doré le plus risqué des trois.', [1, 5], () => (CF().risque | 0), ['🪙', 'Joueur de l’or']],
+  ['carambolage', 'folle', 'Grand carambolage', 'Faire tomber 3 monstres ou plus dans le même tour.', [1, 5, 15], () => (CF().carambolage | 0), ['💥', 'Roi du carambolage']],
+  ['scorefou', 'folle', 'Score légendaire', 'Ton meilleur score à la Crypte folle.', [700, 1000, 1400], () => (CF().record | 0), ['👑', 'Légende de la Crypte folle']],
+  ['parfait', 'folle', 'Parfait', 'Gagner en réussissant les 2 défis du jour, le même jour.', [1, 7, 30], () => (CF().parfaits | 0), ['🌟', 'Fou parfait']],
 
   ['coeurs', 'amis', 'Cœurs envoyés', 'Envoyer un cœur à tes amis, chaque jour.', [10, 50, 150, 300, 500], () => +(localStorage.getItem('guilde-coeurs-env') || 0), ['💝', 'Cœur de la Guilde']],
   ['enligne', 'amis', 'Parties en ligne', 'Finir des parties avec des amis.', [1, 10, 25, 50, 100], () => ev('en_ligne'), ['🌐', 'Âme de la Guilde']],
