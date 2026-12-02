@@ -48,7 +48,7 @@ function entrainementChroniques() {
     { c:'Choisis le <b>5</b>.', cible:eDe(5), ok:() => eSel(5) || eH().y <= 8, montre:eLibre },
     { c:'Avance devant la porte (le chemin évite le piège ⚠ tout seul).', cible:eCase(4, 8), ok:() => eH().y <= 8, montre:eLibre },
     { c:'Tu n’as fait qu’un pas : les 4 pas qui restent deviennent un petit dé <b>👣 4</b>. Il sert à marcher ou à fouiller encore. Et maintenant : ouvrir une porte <b>juste à côté de soi</b>, c’est <b>GRATUIT</b>. Touche la porte.', cible:eCase(4, 7), ok:() => S.R.portes['4,7'].ouverte, montre:eLibre },
-    { c:'Comme à HeroQuest : une salle reste noire tant qu’on n’a pas ouvert sa porte, puis elle se dévoile en entier. Au fond : un <b>levier</b> et une porte de bronze 🔒. Prends ton <b>👣 4</b>…', g:'Un levier ! Enfin un mécanisme que je comprends.', cible:ePas, ok:() => eSelPas() || eH().y <= 4, montre:eLibre },
+    { c:'Une salle reste noire tant qu’on n’a pas ouvert sa porte, puis elle se dévoile en entier. Au fond : un <b>levier</b> et une porte de bronze 🔒. Prends ton <b>👣 4</b>…', g:'Un levier ! Enfin un mécanisme que je comprends.', cible:ePas, ok:() => eSelPas() || eH().y <= 4, montre:eLibre },
     { c:'…et va juste devant la porte de bronze.', cible:eCase(4, 4), ok:() => eH().y <= 4, montre:eLibre },
     { c:'Ce levier affiche « <b>≥ 4</b> » : il demande un dé de <b>4, 5 ou 6</b>. Ton 2 ne suffirait pas ; ton 4, oui. Choisis le <b>4</b>…', cible:eDe(4), ok:() => eSel(4) || S.R.bronze, montre:eLibre },
     { c:'…et touche le levier.', cible:eCase(5, 4), ok:() => S.R.bronze, montre:eLibre },

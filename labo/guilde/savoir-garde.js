@@ -43,7 +43,7 @@ const CACHEES = [
   { k:'dep30', e:'🚩', n:'Départ à la vague 30', d:'Pareil, à la vague 30.', i:'Tiens jusqu’à la vague 30 en sans fin…', cout:12 },
   { k:'brise', e:'💥', n:'Brise-Fléau', d:'Le Fléau n’est plus immunisé aux états après le premier coup qu’il reçoit (gel, brûlure, poison…).', i:'Abats le Fléau une première fois…', cout:8 },
   { k:'echo', e:'🔔', n:'L’Écho du Rempart', d:'Au Rempart, les pouvoirs des tours (la Salve) se rechargent 25 % plus vite.', i:'Trois étoiles sur les 5 niveaux du premier monde du Rempart…', cout:6 },
-  { k:'auto', e:'🤖', n:'La Garde automatique', d:'Le mode automatique façon AFK Arena : tu règles ton rempart, la partie se joue toute seule en accéléré. Bientôt !', i:'Tiens jusqu’à la vague 25 sans que la porte perde un seul PV…', cout:10, bientot:true } ];
+  { k:'auto', e:'🤖', n:'La Garde automatique', d:'Le mode automatique : tu règles ton rempart, la partie se joue toute seule en accéléré. Bientôt !', i:'Tiens jusqu’à la vague 25 sans que la porte perde un seul PV…', cout:10, bientot:true } ];
 // les DÉPARTS AVANCÉS : le budget = ce qu'un bon joueur a normalement à cette vague (mesuré au simulateur le 30/11, voir le compte rendu)
 const DEPARTS = {
   defense:{ 10:{ tours:9, niveaux:130, pc:5, porte:15 }, 20:{ tours:9, niveaux:230, pc:8, porte:17 }, 30:{ tours:9, niveaux:330, pc:8, porte:18 } }, // bon joueur mesuré : 9 tours, 123 / 211 / 284 niveaux, +10 % pour les reliques qu'on n'a pas

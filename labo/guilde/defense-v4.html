@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261202-204033"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261202-212228"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -271,7 +271,8 @@
   .choix4 { display:grid; gap:7px; margin:8px 0; } .choix4 button { display:grid; grid-template-columns:auto 1fr; column-gap:9px; text-align:left; background:#120f1f; color:#fff; border:2px solid #3e3370; border-radius:13px; padding:8px 10px; }
   .choix4 button .be { grid-row:span 2; font-size:1.8em; align-self:center; } .choix4 button small { color:var(--doux); line-height:1.3; } .choix4 button.on { border-color:var(--or); background:#3a2f12; }
   .chemins3 { display:flex; gap:8px; margin:8px 0; } .chemins3 button { flex:1; background:#120f1f; color:#fff; border:2px solid #3e3370; border-radius:12px; padding:8px 4px; font-size:.85em; }
-  .chemins3 button.on { border-color:var(--or); }
+  .chemins3 button.on { border-color:#6be38a; box-shadow:0 0 8px #6be38a88; }
+  .apO { display:block; margin:2px 0 4px; } .apO span { display:block; font-size:.92em; color:#c9c1ea; } .apO span.top { color:#9ff0b5; }
   .stat4 { display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; font-size:.86em; margin:8px 0; } .stat4 b { color:var(--or); }
   .main4 { display:flex; gap:4px; } .main4 button { background:#f6efdc; color:#2b2117; border:2px solid #b89a5e; border-radius:9px; padding:2px 6px; font-size:.75em; }
   #app.jeu .acts { grid-template-columns:repeat(5, 1fr); }
@@ -367,7 +368,7 @@
 <script>window.AMIS_SANS_BOUTON = true; /* lot A : le défi du jour se compare entre amis */</script>
 <script src="amis.js?v=8f7ac74551"></script>
 <script src="entrainement.js?v=824e2ffe6e"></script>
-<script src="savoir-garde.js?v=e4cd45ac98"></script>
+<script src="savoir-garde.js?v=907b526bb0"></script>
 <script src="defense-v4-moteur.js?v=77e9d4daf2"></script>
 <script>
 // =============================================================================================== LA DÉFENSE DE LA PORTE · l'ÉCRAN (v4 du 29-30/11, devenue « la » Défense au lot A du 30/11)
@@ -520,11 +521,30 @@ function ordresHTML() {
     <button class="ligne1 ordreB ${D.ordre && D.ordre !== h ? 'fait' : ''}" ${D.ordre ? 'disabled' : ''} onclick="listeOrdres()">${fait && !fait.heros ? `<b>${fait.e}</b> ${fait.n} ✔` : `${D.ordre ? '<b>📣</b> 1 ordre par tour : au prochain' : `<b>📣</b> Ordres · ${DEF4.coutOrdre} PC`}`}</button>
     <button class="ligne1 salveB ${nS ? 'pret' : ''}" onclick="salve()"><b>✨</b> Salve (${nS})</button></div>`;
 }
+// 02/12 (l'utilisateur : « je dois revenir lire la roue des éléments pour savoir si un ennemi sera affecté ») : chaque ordre DIT ce qu'il fera,
+// chemin par chemin, avec les monstres d'aujourd'hui (predit4 du moteur) ; le meilleur chemin est en vert
+const ORDRE_EL4 = { gel:'givre', braises:'feu', miasme:'poison', orage:'foudre' };
+function apercuOrdre4(k, c) {
+  const O = ORDRES4[k], ms = D.monstres.filter(m => m.col === c && !m.sous); if (!ms.length) return { txt:'aucun monstre', score:-1 };
+  const el = ORDRE_EL4[k];
+  if (!el) { if (k === 'concentre') { const n = [0, 1, 2].filter(r => D.rempart[r * 3 + c]).length; return { txt:`${ms.length} monstre${ms.length > 1 ? 's' : ''} · ${n} tour${n > 1 ? 's' : ''} qui tire${n > 1 ? 'nt' : ''} +50 %`, score:n ? ms.length + n : -1 }; }
+    if (k === 'lianes') { const n = ms.filter(m => !MONSTRES4[m.t].boss && !m.elite).length; return { txt:n ? `${n} monstre${n > 1 ? 's' : ''} collé${n > 1 ? 's' : ''}` : 'rien (boss ou élites)', score:n || -1 }; }
+    return { txt:`${ms.length} monstre${ms.length > 1 ? 's' : ''}`, score:ms.length }; }
+  const reac = {}; let res = 0, sans = 0;
+  ms.forEach(m => { const p = predit4(D, m, el); if (p && p.resiste) res++; else { const r = p && (p.k || p.reac); if (r && REACT4[r]) reac[r] = (reac[r] || 0) + 1; else sans++; } });
+  const nR = Object.values(reac).reduce((a, b) => a + b, 0);
+  const bouts = Object.entries(reac).map(([r, n]) => `<b>${REACT4[r].e} ${REACT4[r].n} ×${n}</b>`);
+  if (sans) bouts.push(`${sans} touché${sans > 1 ? 's' : ''} sans réaction`); if (res) bouts.push(`🚫 ${res} insensible${res > 1 ? 's' : ''}`);
+  return { txt:bouts.join(' · '), score:nR * 3 + sans };
+}
+const meilleurChemin4 = k => { let b = -1, bs = -1; [0, 1, 2].forEach(c => { if (inutileOrdre4(D, k, c)) return; const a = apercuOrdre4(k, c); if (a.score > bs) { bs = a.score; b = c; } }); return b; };
+const apercuLignes4 = k => { if (!ORDRES4[k].col) return ''; const b = meilleurChemin4(k);
+  return `<span class="apO">${[0, 1, 2].map(c => `<span class="${c === b ? 'top' : ''}">${c === b ? '✅ ' : ''}Chemin ${c + 1} : ${apercuOrdre4(k, c).txt}</span>`).join('')}</span>`; };
 function listeOrdres() {
   if (anim || D.ordre) return;
   const ligne = k => { const O = ORDRES4[k], inu = inutileOrdre4(D, k, null), cout = coutOrdre4(D, k), cher = D.pc < cout;
-    return `<button class="${O.heros ? 'heros' : ''}" ${inu || cher ? 'disabled' : ''} onclick="fermer();ficheOrdre('${k}')"><span class="be">${O.e}</span><b>${O.n}</b><span class="cout">${cout ? `${cout} PC` : 'gratuit'}</span><small>${O.d}${inu ? `<br><span class="non">✖ Pas utile maintenant : ${inu}.</span>` : cher ? `<br><span class="non">✖ Il te faut ${cout} PC (tu en as ${D.pc}).</span>` : ''}</small></button>`; };
-  fenetre(`<h2>📣 Un ordre pour ce tour</h2><p class="doux">Un seul ordre par tour. Les ordres communs coûtent ${DEF4.coutOrdre} PC ; celui de ton héros est gratuit (un tour sur trois). Un ordre qui ne servirait à rien est grisé.</p>
+    return `<button class="${O.heros ? 'heros' : ''}" ${inu || cher ? 'disabled' : ''} onclick="fermer();ficheOrdre('${k}')"><span class="be">${O.e}</span><b>${O.n}</b><span class="cout">${cout ? `${cout} PC` : 'gratuit'}</span><small>${inu ? '' : apercuLignes4(k)}${O.d}${inu ? `<br><span class="non">✖ Pas utile maintenant : ${inu}.</span>` : cher ? `<br><span class="non">✖ Il te faut ${cout} PC (tu en as ${D.pc}).</span>` : ''}</small></button>`; };
+  fenetre(`<h2>📣 Un ordre pour ce tour</h2><p class="doux">Un seul ordre par tour. Les ordres communs coûtent ${DEF4.coutOrdre} PC ; celui de ton héros est gratuit (un tour sur trois). Un ordre qui ne servirait à rien est grisé. Sous chaque ordre : ce qu’il fera sur chaque chemin, avec les monstres de maintenant (✅ = le meilleur chemin).</p>
     <div class="listeO">${D.ordres.map(ligne).join('')}</div><div class="choixh"><button onclick="fermer()">Fermer</button></div>`);
 }
 
@@ -639,10 +659,10 @@ document.addEventListener('click', e => { if (Date.now() - sansClic < 450) { e.s
 // ---------------------------------------------------------------- les gestes
 function lance() { if (anim || lances4(D)) return; son('relance');
   const ds = [...app.querySelectorAll('.des .de')]; ds.forEach(e => { e.classList.remove('cacheD'); e.classList.add('tourneD'); e.innerHTML = `<img src="${FACE(D.heros, 1 + Math.floor(Math.random() * 6))}" alt="">`; });
-  let n = 0; const tm = setInterval(() => { ds.forEach(e => { e.firstChild.src = FACE(D.heros, 1 + Math.floor(Math.random() * 6)); }); if (++n >= 7) { clearInterval(tm); lancer4(D); son('poser'); dis('Choisis un dé : bâtis (case verte), monte une tour pareille, ou vends-le.'); rendu(); } }, 90); }
+  let n = 0; const tm = setInterval(() => { ds.forEach(e => { e.firstChild.src = FACE(D.heros, 1 + Math.floor(Math.random() * 6)); }); if (++n >= 7) { clearInterval(tm); lancer4(D); son('poser'); dis(D.des.some(d => d.gele) ? '🧊 Le blizzard du Roi de l’Hiver a gelé un de tes dés (celui avec ❄) : tant que le Roi est là, il en gèle un à chaque tour. Un dé gelé ne sert qu’à être vendu (+1 PC).' : 'Choisis un dé : bâtis (case verte), monte une tour pareille, ou vends-le.'); rendu(); } }, 90); }
 function toucheDe(i) { const d = D.des[i]; if (anim || !d || d.pose) return; mode = null; selTour = -1;
   if (sel.includes(d)) sel = sel.filter(x => x !== d); else sel.push(d); son('choisir');
-  if (sel.length === 1) { const el = elDe(sel[0]); dis(sel[0].gele ? '🧊 Dé gelé : il ne sert qu’à être vendu.' : el ? `${ELEMS4[el].e} ${SORTES4[sel[0].v].n} : regarde ce qu’il ferait à chaque monstre, puis touche une case.` : `${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} : neutre, elle consomme un état pour un coup plus fort.`); }
+  if (sel.length === 1) { const el = elDe(sel[0]); dis(sel[0].gele ? '🧊 Gelé par le blizzard du Roi de l’Hiver (il gèle un de tes dés à chaque tour tant qu’il est là) : ce dé ne sert qu’à être vendu, +1 PC.' : el ? `${ELEMS4[el].e} ${SORTES4[sel[0].v].n} : regarde ce qu’il ferait à chaque monstre, puis touche une case.` : `${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} : neutre, elle consomme un état pour un coup plus fort.`); }
   else if (sel.length === 2 && sel[0].v === sel[1].v) { const ok = D.rempart.some(t => paireOk4(D, sel, t));
     dis(ok ? `🎲🎲 Une paire de ${sel[0].v} : touche une ${SORTES4[sel[0].v].n.toLowerCase()} (cadre violet) : +2 niveaux pour le prix d’un. Ou Vendre / Relancer.` : `🎲🎲 Une paire de ${sel[0].v} : touche une case libre (verte) : ${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} bâtie directement au niveau 2. Ou Vendre / Relancer.`); }
   else dis(sel.length ? `${sel.length} dés : Vendre ou Relancer.` : ''); rendu(); }
@@ -677,7 +697,7 @@ function toucheCase(c) {
       return fenetre(`<h2>${SORTES4[t.v].e} ${SORTES4[t.v].n} niveau ${t.niv} : un dé de ${t.v}</h2><div class="choix4">
         <button ${D.pc >= cout ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>batir4(D, D.des[${d.i}], ${c}))"><span class="be">⬆</span><b>Niveau ${t.niv + 1} (${cout} PC)</b><small>${niv}</small></button>
         <button ${sOk && D.pc >= DEF4.coutBatir ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'surcharge'))"><span class="be">⚡</span><b>Surcharge (${DEF4.coutBatir} PC)</b><small>${sOk ? 'Elle tire trois fois ce tour, puis 3 tours de recharge.' : `En recharge : encore ${t.surchP - D.tour} tour(s).`}</small></button>
-        <button ${eOk && D.pc >= DEF4.coutBatir ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'etoile'))"><span class="be">★</span><b>Étoile (${DEF4.coutBatir} PC)</b><small>${eOk ? `+25 % pour toujours (${t.et || 0}/${DEF4.etoilesMax}).` : 'Deux étoiles au plus.'}</small></button></div><p class="doux">Tu as ${D.pc} PC.</p><div class="choixh"><button onclick="fermer()">Annuler</button></div>`); }
+        <button ${eOk && D.pc >= DEF4.coutBatir ? '' : 'disabled'} onclick="fermer();sel=[];agit(()=>maxi4(D, D.des[${d.i}], ${c}, 'etoile'))"><span class="be">★</span><b>Étoile (${DEF4.coutBatir} PC)</b><small>${eOk ? `+25 % pour toujours (${t.et || 0}/${DEF4.etoilesMax}).` : `✖ Cette tour a déjà ses ${DEF4.etoilesMax} étoiles : c’est le maximum.`}</small></button></div><p class="doux">Tu as ${D.pc} PC.</p><div class="choixh"><button onclick="fermer()">Annuler</button></div>`); }
     dis(`Ce dé de ${un.v} ne va pas sur cette ${SORTES4[t.v].n.toLowerCase()} (elle monte avec un ${t.v}).`, true); return rendu(); }
   if (t) return ouvreRad(c);
   dis('Choisis d’abord un dé.'); rendu();
@@ -814,7 +834,7 @@ function ficheM(id) {
 function ficheOrdre(k) {
   if (anim || D.ordre) return; const O = ORDRES4[k], cout = coutOrdre4(D, k), cT = cout ? `<b>Coût : ${cout} PC</b> (tu en as ${D.pc}).` : '<b>Gratuit</b> (l’ordre de ton héros).';
   const inu = inutileOrdre4(D, k, null); if (inu) { dis(`${O.n} ne servirait à rien : ${inu}.`, true); return rendu(); }
-  if (O.col) return fenetre(`<h2>${O.e} ${O.n}</h2><p>${O.d}</p><p>${cT}</p><p class="doux">Sur quel chemin ? (un seul ordre par tour)</p><div class="chemins3">${[0, 1, 2].map(c => { const x = inutileOrdre4(D, k, c); return `<button ${x ? 'disabled' : ''} onclick="fermer();agit(()=>ordre4(D,'${k}',${c}))">Chemin ${c + 1}<br><small>${x || `${D.monstres.filter(m => m.col === c && !m.sous).length} monstre(s)`}</small></button>`; }).join('')}</div><div class="choixh"><button onclick="fermer()">Annuler</button></div>`);
+  if (O.col) return fenetre(`<h2>${O.e} ${O.n}</h2><p>${O.d}</p><p>${cT}</p><p class="doux">Sur quel chemin ? (un seul ordre par tour)</p><div class="chemins3">${[0, 1, 2].map(c => { const x = inutileOrdre4(D, k, c); return `<button ${x ? 'disabled' : ''} onclick="fermer();agit(()=>ordre4(D,'${k}',${c}))" class="${!x && c === meilleurChemin4(k) ? 'on' : ''}">${!x && c === meilleurChemin4(k) ? '✅ ' : ''}Chemin ${c + 1}<br><small>${x || apercuOrdre4(k, c).txt}</small></button>`; }).join('')}</div><div class="choixh"><button onclick="fermer()">Annuler</button></div>`);
   if (O.tour) return confirme(`${O.e} ${O.n}`, `${O.d}<br>${cT}<br>Puis touche la tour.`, () => { mode = { k:'ordreTour', o:k }; dis('Touche la tour qui monte.'); rendu(); });
   confirme(`${O.e} ${O.n}`, `${O.d}<br>${cT}<br><small class="doux">Un seul ordre par tour.</small>`, () => agit(() => ordre4(D, k)));
 }

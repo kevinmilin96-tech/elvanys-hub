@@ -212,7 +212,7 @@ function descenteEcran() {
   }
   if (DR.ecran === 'relique') { const RL = D.RELIQUES;
     corps = `<div class="moust"><img src="ui/moustache.webp" alt=""><p>« ${DR.salle.boss ? 'Le boss gardait un trésor ancien' : 'L’élite portait quelque chose de précieux'} ! Une seule relique… mais elle te suivra toute la descente. »</p></div>
-      <div class="salles">${DR.salle.offre.map((id, k) => `<button onclick="reliqueD(${k})" style="border-color:${RL[id].boss ? '#ffd76b' : '#c084fc'};${RL[id].boss ? 'box-shadow:0 0 12px #ffd76b88' : ''}"><span class="e">${RL[id].e}</span><span><b>${RL[id].n}${RL[id].boss ? ' · majeure' : ''}</b><small>${RL[id].d}</small><small style="opacity:.6">inspirée de ${RL[id].src}</small></span></button>`).join('')}</div>
+      <div class="salles">${DR.salle.offre.map((id, k) => `<button onclick="reliqueD(${k})" style="border-color:${RL[id].boss ? '#ffd76b' : '#c084fc'};${RL[id].boss ? 'box-shadow:0 0 12px #ffd76b88' : ''}"><span class="e">${RL[id].e}</span><span><b>${RL[id].n}${RL[id].boss ? ' · majeure' : ''}</b><small>${RL[id].d}</small></span></button>`).join('')}</div>
       <button class="grosbtn b2" onclick="reliqueD(-1)">Ne rien prendre</button>`; }
   if (DR.ecran === 'benediction') { const B = D.BENES, E = D.ECOLES, p = D.prixBene(DR);
     const ecoleTxt = b => b.dbl ? b.dbl.map(ec => E[ec].e + ' ' + E[ec].n).join(' + ') : E[b.ec].e + ' ' + E[b.ec].n;

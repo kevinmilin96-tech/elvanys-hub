@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261202-204033"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261202-212228"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -696,7 +696,7 @@ const coulH = z => z.c || (H[z.id] || {}).c;
 const imgH = (z, cl) => `<img ${cl || ''} src="${z.portrait || `portraits/${z.id}.webp`}" onerror="this.onerror=null;this.src='portraits/${z.id}.webp'" alt="">`;
 
 // ------------------------------------------------------------------ le dessin
-const SCX = { ex:s => `${s.v}`, min:s => `≥ ${s.v}`, max:s => `≤ ${s.v}`, pair:() => '<small>pair</small>', imp:() => '<small>impair</small>', tot:s => `Σ ${s.reste}`, any:() => '✶' };
+const SCX = { ex:s => `${s.v}`, min:s => `${s.v}<small> ou +</small>`, max:s => `${s.v}<small> ou −</small>`, pair:() => '<small>pair</small>', imp:() => '<small>impair</small>', tot:s => `Σ ${s.reste}`, any:() => '✶' };
 function sceauTxt(s, L) { if (s.ok) return s.t === 'tot' ? `Σ ${s.val}` : (s.val || '✓'); if (s.t === 'dbl') { const j = L.find(x => x !== s && x.t === 'dbl' && x.g === s.g && x.ok); return j && j.val ? `= ${j.val}` : j ? '<small>jumeau · tout dé</small>' : '<small>jumeau</small>'; } return SCX[s.t](s); }
 const OBJ_E = { bouclier:'🛡️', cle:'🔧', lunettes:'👓' };
 function invH(z) { return (z.porte ? K.objE(S) : '') + (z.objet ? OBJ_E[z.objet] : '') + (z.sac || []).map(it => K.SAC[it].e).join('') + (z.flamme ? '🔥' : ''); }
@@ -1747,7 +1747,7 @@ else if (ESSAI) essaiAtelier(ESSAI); else if (sessionStorage.getItem('chron-en-j
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="guides-modes.js?v=e111523360"></script>
 <script src="entrainement.js?v=824e2ffe6e"></script>
-<script src="chroniques-entrainement.js?v=2855db80cd"></script>
+<script src="chroniques-entrainement.js?v=55f695e7ad"></script>
 <script>
 // 15/11 : le guide de Moustache de ce mode (guides-modes.js)
 { const _a = accueil; accueil = function () { const r = _a.apply(this, arguments); guideMode('chroniques'); return r; }; }

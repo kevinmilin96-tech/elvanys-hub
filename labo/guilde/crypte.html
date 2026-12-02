@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261202-204033"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261202-212228"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -92,6 +92,7 @@
   .plateau { display:flex; justify-content:center; gap:2.4cqw; margin:3cqw 0 2cqw; min-height:16cqw; flex-wrap:wrap; }
   .de { position:relative; width:14cqw; height:14cqw; border:0; padding:0; background:none; transition:transform .15s; }
   .de img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 1cqw 1.2cqw #000a); }
+  .de.interdit img { filter:grayscale(1) brightness(.55); } /* 02/12 : Pair ou impair, dés qui ne se posent pas ce tour */
   .de.sel { transform:translateY(-3cqw) scale(1.08); } .de.sel img { filter:drop-shadow(0 0 2cqw var(--ok)) drop-shadow(0 1cqw 1cqw #000); }
   .de .g { position:absolute; top:-1cqw; right:-1cqw; font-size:3cqw; }
   .de.roule { animation:roule .45s; }
@@ -224,8 +225,8 @@ function sceauHTML(s, S_, ici, etat) {
   if (s.ok) t = s.t === 'tot' ? `Σ ${s.val}` : (s.val || '✓');
   else switch (s.t) {
     case 'ex': t = `${s.v}`; break;
-    case 'min': t = `≥ ${s.v}`; break;
-    case 'max': t = `≤ ${s.v}`; break;
+    case 'min': t = `${s.v}<small> ou +</small>`; break; // 02/12 : « ≥ » n'était pas compris
+    case 'max': t = `${s.v}<small> ou −</small>`; break;
     case 'pair': t = '<small>pair</small>'; break;
     case 'imp': t = '<small>impair</small>'; break;
     case 'tot': t = `Σ ${s.reste}`; break;
@@ -317,7 +318,7 @@ function dessine() {
       <div class="bloc besace"><h4>🎒 Besace</h4><div class="cases">${besace}</div></div>
       <div class="bloc runes"><button ${S.runes ? '' : 'disabled'} class="${mode === 'rune' ? 'on' : ''}" onclick="modeRune()">✦</button><small>${S.runes} Rune${S.runes > 1 ? 's' : ''}</small></div>
     </div>
-    <div class="plateau" id="plateau">${S.aLancer ? S.des.map(d => `<button class="de cache" onclick="lanceDes()"></button>`).join('') : S.des.map(d => `<button class="de ${sel === d.id ? 'sel' : ''} ${d.neuf ? 'roule' : ''} ${d.c ? 'c-' + d.c : ''}" onclick="choisit('${d.id}')"><img src="faces-${S.heros}/face-${d.v}.webp" alt="${d.v}">${S.bonusF && S.bonusF[d.v - 1] ? `<span class="fb">+${S.bonusF[d.v - 1]}</span>` : ''}${d.garde ? '<span class="g">🎒</span>' : ''}${d.gel ? '<span class="gz">❄</span>' : ''}${d.c ? `<span class="cc">${C.COULEURS[d.c].e}</span>` : ''}</button>`).join('')}</div>
+    <div class="plateau" id="plateau">${S.aLancer ? S.des.map(d => `<button class="de cache" onclick="lanceDes()"></button>`).join('') : S.des.map(d => `<button class="de ${S.folle && S.fr === 'parite' && d.v % 2 !== S.tour % 2 ? 'interdit' : ''} ${sel === d.id ? 'sel' : ''} ${d.neuf ? 'roule' : ''} ${d.c ? 'c-' + d.c : ''}" onclick="choisit('${d.id}')"><img src="faces-${S.heros}/face-${d.v}.webp" alt="${d.v}">${S.bonusF && S.bonusF[d.v - 1] ? `<span class="fb">+${S.bonusF[d.v - 1]}</span>` : ''}${d.garde ? '<span class="g">🎒</span>' : ''}${d.gel ? '<span class="gz">❄</span>' : ''}${d.c ? `<span class="cc">${C.COULEURS[d.c].e}</span>` : ''}</button>`).join('')}</div>
     ${btnEffet()}
     ${combosHTML()}<div class="consigne">${consigne()}</div>
     <div class="actions">${S.choix ? `<button class="lancer" onclick="folleFerme=false;choixFolleFen()">${S.choix.dore ? '🌟 Choisir ton bonus doré' : '🎁 Choisir ton bonus'}</button>` : S.aLancer ? `<button class="lancer" onclick="lanceDes()">🎲 Lancer les dés</button>` : `${histo.length ? '<button class="annule" onclick="annule()" title="Annuler le dernier dé posé">↩</button>' : ''}<button onclick="relance()" ${S.relance && S.des.some(d => !d.garde) ? '' : 'disabled'}>🎲 Relancer (${S.relance})</button><button class="fin" onclick="finTour()">Fin du tour ▶</button>`}</div>
@@ -362,6 +363,8 @@ function consigne() {
   if (mode === 'cible') return '🔨 Touche le <b>monstre</b> à frapper.';
   if (sel) { const d = S.des.find(x => x.id === sel); return 'Pose ce dé : un <b>sceau en vert</b>, le <b>creuset</b> (case de sa valeur) ou la <b>besace</b>' + (d && d.c ? ', ou utilise son <b>effet</b> (bouton doré).' : '.') + (C.plafond(S) && d && d.v >= 5 ? ' <span style="color:#ff9a7a">⛓ Chaînes lourdes : pas de 5 ni de 6 sur les sceaux !</span>' : ''); }
   if (!S.des.length) return 'Plus de dés : touche <b>Fin du tour</b>.';
+  // 02/12 (l'utilisateur ne comprenait pas pourquoi son 6 ne se posait pas) : la règle « Pair ou impair » dite à chaque tour
+  if (S.folle && S.fr === 'parite') return S.tour % 2 ? '🌗 <b>Tour impair</b> : seuls tes dés <b>impairs</b> (1, 3, 5) se posent sur les sceaux. Les pairs (grisés) attendent : creuset, besace, ou le tour suivant.' : '🌗 <b>Tour pair</b> : seuls tes dés <b>pairs</b> (2, 4, 6) se posent sur les sceaux. Les impairs (grisés) attendent : creuset, besace, ou le tour suivant.';
   return 'Touche un dé, puis l’endroit où le poser.';
 }
 
@@ -601,7 +604,7 @@ function defCrypte() {
         pas:() => [`${vj.e} Plateau : ${vj.n}`, `${rj.e} ${rj.n}`, j ? `Ton record du jour : ${j.score} ${'★'.repeat(j.etoiles)}` : 'Pas encore tentée'],
         partie:() => pg && pg.duJour ? { texte:`${haEsc(herosS(pg.S).nom)} · tour ${pg.S.tour} · ❤ ${pg.S.pv}`, reprendre:'reprend()', abandonner:"localStorage.removeItem('guilde-crypte-partie')" } : null },
       { k:'flash', e:'⚡', n:'Flash du jour', img:'menu-recu/mode-flash.webp?v=1',
-        desc:() => '≈ 3 minutes : 3 petites colonnes, puis le Gardien, avec 30 PV. La même pour tout le monde aujourd’hui. Ton premier essai compte (étoiles, panneau « Aujourd’hui ») ; ensuite, rejoue pour le plaisir.',
+        desc:() => '≈ 3 minutes : 3 petites colonnes, puis le Gardien, avec 30 PV. La même pour tout le monde aujourd’hui. Ton premier essai compte (étoiles, panneau « Aujourd’hui ») ; ensuite, rejoue pour le plaisir.' + `<br><b>⭐ Les 3 étoiles :</b> ${defisJourTexte(C.FLASH_DEFIS, defisJourTire('crypte', C.FLASH_DEFIS))}`, /* 02/12 : les étoiles se voient avant de lancer */
         pas:() => { const f = flashDuJour(); return f ? [`Aujourd’hui : ${f.gagne ? '★'.repeat(f.etoiles) + '☆'.repeat(3 - f.etoiles) : 'perdu'}`, 'Rejouable pour le plaisir'] : ['Pas encore tenté aujourd’hui']; },
         partie:() => pg && pg.S.flash ? { texte:`⚡ ${haEsc(herosS(pg.S).nom)} · tour ${pg.S.tour} · ❤ ${pg.S.pv}`, reprendre:'reprend()', abandonner:"localStorage.removeItem('guilde-crypte-partie')" } : null },
       { k:'folle', e:'🃏', n:'La Crypte folle (essai)', img:FOLLE_IMG, sansHeros:true,
@@ -814,7 +817,7 @@ if (typeof GM !== 'undefined') { try { GM.musique('carte') /* 16/11 soir : la pi
 // 22/11 : le premier accueil est lancé après descente-ecran.js (le configurateur montre aussi la Descente)
 </script>
 <script src="configurateur.js?v=0173c64966"></script>
-<script src="descente-ecran.js?v=7947a31df8"></script>
+<script src="descente-ecran.js?v=b02015c2c3"></script>
 <script src="guide.js?v=ec1d97f2b8"></script>
 <script src="guides-modes.js?v=e111523360"></script>
 <script>
