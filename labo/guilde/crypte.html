@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261202-203226"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261202-203631"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -655,7 +655,7 @@ const FOLLE_CLE = 'guilde-crypte-folle';
 // le classement entre amis demande que le serveur du labo connaisse ce mode (accord de l'utilisateur avant) : prêt, mais éteint
 const FOLLE_AMIS = true; // 02/12 : allumé (accord de l'utilisateur, serveur du labo mis à jour)
 // l'image de la carte du mode : en attendant la sienne (menu-recu/mode-crypte-folle.webp), celle de la Crypte avec un filtre violet
-const FOLLE_IMG = 'menu-recu/mode-crypte.webp?folle=1';
+const FOLLE_IMG = 'menu-recu/mode-crypte-folle.webp?v=1'; // 02/12 : son image reçue
 const lireF = () => { try { return Object.assign({ jours:0, parties:0, victoires:0, record:0, j:{} }, JSON.parse(localStorage.getItem(FOLLE_CLE) || '{}')); } catch (e) { return { jours:0, parties:0, victoires:0, record:0, j:{} }; } };
 const ecrireF = d => { try { localStorage.setItem(FOLLE_CLE, JSON.stringify(d)); } catch (e) {} };
 const folleDuJour = () => lireF().j[jour()] || null;

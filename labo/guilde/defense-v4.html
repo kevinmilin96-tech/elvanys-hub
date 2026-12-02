@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261202-203226"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261202-203631"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -227,7 +227,7 @@
   /* 02/12 : les allées transformées (une image du chemin entier) et le rayon qui les transforme */
   .allee4 { position:absolute; z-index:0; border-radius:8px; background-size:cover; background-position:center; box-shadow:0 0 0 2px #0006, 0 0 12px #0008; pointer-events:none; }
   .allee4.neuf { animation:alleeIn .8s ease-out; }
-  .allee4.autel { background:linear-gradient(180deg, #ffe9a8cc, #d9a84acc 50%, #ffe9a8cc); box-shadow:0 0 0 2px #ffd76b, 0 0 18px #ffd76baa; }
+  .allee4.autel { box-shadow:0 0 0 2px #ffd76b, 0 0 18px #ffd76baa; }
   .allee4 .alleeE { position:absolute; top:2px; left:3px; font-size:13px; filter:drop-shadow(0 0 2px #000); }
   @keyframes alleeIn { from { clip-path:inset(0 0 100% 0); filter:brightness(2.2); } to { clip-path:inset(0 0 0 0); filter:none; } }
   .rayon4 { border-radius:10px; transform-origin:top; animation:rayon4 1.5s ease-out forwards; --r1:#bfe8ff; --r2:#3aa0ff; background:linear-gradient(90deg, transparent, var(--r1) 30%, #fff 50%, var(--r1) 70%, transparent); box-shadow:0 0 30px 8px var(--r2), 0 0 60px 16px var(--r2); }
@@ -459,7 +459,7 @@ function tourHTML(t, c) {
   return `<div data-tour="1" class="rc ${pDe ? 'paireT' : ''} ${ok || fus ? 'ok4' : ''} ${mode && mode.k === 'deplace' ? 'dep4' : ''} ${selTour === c ? 'sel' : ''} ${vise ? 'vise4' : pareT ? 'pare4' : ''} ${t.surchT === D.tour ? 'surch' : ''}" data-c="${c}" style="${posRC(c)}" onclick="toucheCase(${c})"><img class="canon" src="tours/canon-${D.heros}-${Math.min(3, t.niv)}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${Math.min(3, t.niv)}.webp?v=2'" alt=""><span class="sorte">${SORTES4[t.v].e}<small>${t.niv}</small>${S ? '<i>🔱</i>' : ''}</span>${t.et ? `<span class="et4">${'★'.repeat(t.et)}</span>` : ''}${ev ? `<span class="eveil4">🌟${ev}</span>` : ''}${fl}${pr}<span class="pw">${fmt4(puissance4(D, c, t))}</span></div>`;
 }
 // 02/12 : une allée transformée = UNE image du chemin entier (decor/allee-<terrain>.webp), de l'entrée à la porte
-const ALLEE_IMG = { marais:'decor/allee-marais.webp?v=1', lac:'decor/allee-lac.webp?v=1', foret:'decor/allee-foret.webp?v=1' };
+const ALLEE_IMG = { marais:'decor/allee-marais.webp?v=1', lac:'decor/allee-lac.webp?v=1', foret:'decor/allee-foret.webp?v=2', autel:'decor/allee-autel.webp?v=1' }; // 02/12 : forêt et allée sacrée peintes
 const posAllee = col => `left:${PD.voies[col] - PD.largeur_chemin / 2}%;width:${PD.largeur_chemin}%;top:${PD.chemin_haut}%;height:${PD.chemin_bas - PD.chemin_haut}%`;
 const ALLEES_VUES = {}; // l'apparition (en fondu, de haut en bas) une seule fois par allée transformée, pas à chaque rafraîchissement
 function alleeHTML(col) { const T = D.terrain[cleT4(0, col)]; if (!T || !T.allee) return ''; const im = ALLEE_IMG[T.k], neuf = ALLEES_VUES[col] !== T.k; ALLEES_VUES[col] = T.k;
