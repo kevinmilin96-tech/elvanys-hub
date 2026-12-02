@@ -386,7 +386,7 @@ function fhCaseMigreFen() {
   const nomH = h => { try { return fhInfo(h).nom; } catch (e) { return h; } }, nomC = k => (EQ_CASES.find(c => c.k === k) || { n:k }).n;
   const coffre = B.pieces.filter(p => !p.porte), doubles = B.pieces.filter(p => p.porte);
   fhFen(`<h2>📈 Nouveau : tout est sur la case</h2>
-    <p>Comme dans AFK Journey, <b>l’amélioration est maintenant sur la case</b> de ton héros, plus sur la pièce. La pièce que tu poses prend le niveau de la case (jusqu’au maximum de sa rareté). Changer de pièce ne fait plus rien perdre, et le forgeron vend ses pièces <b>moins cher</b>.</p>
+    <p><b>L’amélioration est maintenant sur la case</b> de ton héros, plus sur la pièce. La pièce que tu poses prend le niveau de la case (jusqu’au maximum de sa rareté). Changer de pièce ne fait plus rien perdre, et le forgeron vend ses pièces <b>moins cher</b>.</p>
     ${B.cases.length ? `<div class="fh-bloc"><h4>📈 Tes cases sont montées</h4><ul class="fh-bonus">${B.cases.map(c => `<li class="on">✅ ${nomH(c.h)} · ${nomC(c.k)} : +${c.de} → <b>+${c.a}</b></li>`).join('')}</ul></div>` : ''}
     ${B.or ? `<div class="fh-bloc"><h4>🪙 Tu récupères ${puissTxt(B.or)} pièces d’or</h4><p class="doux" style="margin:0 0 4px">Ce qu’avaient coûté les améliorations qui ne servent plus :</p><ul class="fh-bonus">${coffre.map(p => `<li class="on">🎒 ${p.nom} ${EQ_RARE[p.r].n} +${p.niv} (dans le coffre) : <b>${puissTxt(p.or)} 🪙</b></li>`).join('')}${doubles.map(p => `<li class="on">🔁 ${p.nom} +${p.niv} : payé deux fois (sur la pièce et sur la case) : <b>${puissTxt(p.or)} 🪙</b></li>`).join('')}</ul></div>` : ''}
     <p class="doux">Rien n’est perdu : tes héros gardent exactement la même force. Pour monter une case : fiche du héros, touche la case, « ⬆ Monter la case ».</p>
