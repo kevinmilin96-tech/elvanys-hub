@@ -1772,13 +1772,18 @@ const GARD_TXT_CH = {
 // le sceau « Σ » du palier : monstres ordinaires, élites (double), boss (à chaque phase). Réglé au simulateur (outils/simuler-chroniques.mjs PALIER=k).
 // PALCH=m2,m3,m4,m5,b2,b3,b4,b5 (variable d'environnement) pour essayer d'autres chiffres au simulateur.
 const PAL_CH = (e => { const d = { m:[0, 0, 3, 4, 5, 6], b:[0, 0, 6, 8, 10, 12] }; if (!e) return d; const v = e.split(',').map(Number); return { m:[0, 0].concat(v.slice(0, 4)), b:[0, 0].concat(v.slice(4, 8)) }; })(typeof process !== 'undefined' && process.env && process.env.PALCH);
+// la force des monstres à chaque palier (même mesure que forceSuiveuse de heros-etoiles.js) : choix fait seul, réglé au simulateur. FSPAL=f2,f3,f4,f5 pour essayer.
+const FS_PAL = (e => e ? [0, 0].concat(e.split(',').map(Number)) : [0, 0, 2.2, 3.6, 4.8, 6.2])(typeof process !== 'undefined' && process.env && process.env.FSPAL);
+const fsPalier = k => Math.round((FS_PAL[Math.min(5, k)] + .5 * Math.max(0, k - 5)) * 100) / 100;
 function palierCh(k) { k = Math.max(1, k | 0); const e = Math.max(0, k - 5), i = Math.min(5, k); return { m:PAL_CH.m[i] + e, b:PAL_CH.b[i] + 2 * e }; }
 function palierMonstre(S, m, B) { if ((S.palier | 0) < 2 || !B || B.immobile || B.armure) return; const v = palierCh(S.palier).m * (B.elite || B.leviers ? 2 : 1); if (v > 0) m.sceaux.push(sceau('tot', v)); }
 const estPan6 = (h, k) => !!(h && !h.aTerre && (h.pan6 || []).includes(k));
 function gardienDebutPartie(S, heros, scen, opts) {
   if (!GARD_SCEN.includes(scen) || opts.plan || scen === 'atelier') return;
   const k = opts.sansBonus ? 1 : Math.max(1, opts.palier | 0);
-  if (k >= 2) { S.palier = k; S.fs = 1; } // au palier II et plus, les monstres suivent le palier, plus la force des héros (comme l'Odyssée)
+  // au palier II et plus, les monstres suivent le PALIER, plus la force des héros (comme l'Odyssée) : la « force suivie » (S.fs) devient celle
+  // du palier (FS_PAL, ≈ la force d'un héros qui vient d'ouvrir ce palier) ; un héros plus monté que l'entrée du palier a donc l'avantage
+  if (k >= 2) { S.palier = k; S.fs = fsPalier(k); }
   S.gard = { k, m:GARD_M(k), rev:null, prot:false, souffle:false, rage:0 };
   // le pouvoir à 6 pièces des panoplies (h.pan6) : donné par la salle d'attente (B.pan6), par l'écran (pan6) ou lu ici
   S.heros.forEach((z, i) => { const src = heros[i]; let p6 = src && typeof src === 'object' ? (src.pan6 || (src.__B && src.__B.pan6)) : null;
@@ -1838,7 +1843,7 @@ function gardienInfo(S) {
   return { k:G.k, nom:palierNom(G.k), meca:G.m.map(x => ({ k:x, e:GARD_TXT_CH[x][0], n:GARD_TXT_CH[x][1], d:GARD_TXT_CH[x][2], pan:GARD_TXT_CH[x][3],
     etat:x === 'rage' ? (r ? `enragé +${r}` : G.rev == null ? 'pas encore réveillé' : `enragé dans ${Math.max(1, GARD_CH.rageApres - (S.R.tour - G.rev))} tour(s)`) : x === 'prot' ? (G.prot ? 'protégé' : 'à sa dernière phase') : x === 'souffle' ? (G.souffle ? 'utilisé' : 'pas encore') : '' })), monstres:G.k >= 2 ? palierCh(G.k) : null };
 }
-const API = { gardienInfo, GARD_SCEN, GARD_TXT_CH, palierCh, construitPlan, departPlan, voir, entracte, eau, brVues, RECITS_BR, ZONE_DE, PHASES_TITAN, BRULEES, objUn, objE, axeN, verifieMonstre, forgeron, runeCoeur, bossIntouchable, dansCrypte, PHASES_HIVER, aubin, parler, suitAubin, dansClocher, LEVIERS_C, JAUGE_ULT, GRANDIT, miseAJour:S => { if (S && S.R && S.R.plan === 2) { elargitPortes(S); majBibliotheque(S); majBibliotheque3(S); majBibliotheque5(S); majAutel2(S); } return S; }, benir, ETAL, acheter, pause, echanger, prendreEscalier, moitiesPorte, presDePorte, rectSalle, etageDe, COULOIRS_Z2, CAPA, phasesDe, grilleOuverte, contact, pasDe, aPortee, SAC, utiliser, SCEN, HEROS_C, BETES, PHASES, SALLES, OBJETS, MEUBLE_N, nouvelle, atteignables, bouger, frapper, proteger, soigner, donner, relever, fouiller, agir, ouvrir,
+const API = { gardienInfo, GARD_SCEN, GARD_TXT_CH, palierCh, fsPalier, reveilBoss, construitPlan, departPlan, voir, entracte, eau, brVues, RECITS_BR, ZONE_DE, PHASES_TITAN, BRULEES, objUn, objE, axeN, verifieMonstre, forgeron, runeCoeur, bossIntouchable, dansCrypte, PHASES_HIVER, aubin, parler, suitAubin, dansClocher, LEVIERS_C, JAUGE_ULT, GRANDIT, miseAJour:S => { if (S && S.R && S.R.plan === 2) { elargitPortes(S); majBibliotheque(S); majBibliotheque3(S); majBibliotheque5(S); majAutel2(S); } return S; }, benir, ETAL, acheter, pause, echanger, prendreEscalier, moitiesPorte, presDePorte, rectSalle, etageDe, COULOIRS_Z2, CAPA, phasesDe, grilleOuverte, contact, pasDe, aPortee, SAC, utiliser, SCEN, HEROS_C, BETES, PHASES, SALLES, OBJETS, MEUBLE_N, nouvelle, atteignables, bouger, frapper, proteger, soigner, donner, relever, fouiller, agir, ouvrir,
   finTour, visible, accepte, coutEchange, voisins, dist, herosEn, cle, libre, reveille, pwInfo, lancerPouvoir, transmuter, trouveCombo, PW_CO, COMBOS };
 // 28/11 : les cartes écrites à la main, lues par la recopie dans le format de l'atelier (outils/cartes-recopie.mjs)
 API._MAIN = { RECTS, NOMS_S, SALLES_LU, COULOIRS_Z2, LIENS2, ETAGES2, PORTES, DEBORDE, GRILLE, DALLE, AUTEL_S, STATUES, VEUT_S, MEUBLES, ROUAGES_CACHES, LEVIERS, LIVRE, AXE, MARCHAND, DEPART, MONSTRES_DEPART, GRILLE_BRULEES, BRULEES };
