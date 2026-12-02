@@ -1597,7 +1597,7 @@ function palierLobbyHTML(hote) {
   if (typeof Paliers === 'undefined') return ''; const k = LOB.palier || 1, compte = LOB.camp == null && !LOB.carte && typeof chPalierScen === 'function' && chPalierScen(LOB.scen);
   const tete = `<h3 style="color:var(--or);margin:3cqw 0 1.5cqw">🏔 Le palier${hote ? '' : ' <small style="color:var(--doux);font-weight:normal">(choisi par l’hôte)</small>'}</h3>`;
   if (!compte) return tete + '<p class="sous">Palier I : ce scénario n’a pas de Gardien (seuls l’Horloger, les Terres brûlées, le Labyrinthe et la Crypte du Roi ont des paliers).</p>';
-  const info = `<p class="sous">👑 Le boss de fin est le <b>Gardien du palier ${Paliers.par(k).n}</b>${k >= 2 ? ` · ${Paliers.par(k).meca} · monstres plus solides` : ''}. Le battre ouvre le palier suivant chez chaque joueur qui gagne.</p>`;
+  const info = `<p class="sous">👑 Le boss de fin est le <b>Gardien du palier ${Paliers.par(k).n}</b>${k >= 2 ? ` · ${typeof chMecaTxt === 'function' ? chMecaTxt(k) : Paliers.par(k).meca} · monstres plus solides` : ''}. Le battre ouvre le palier suivant chez chaque joueur qui gagne.</p>`;
   if (!hote) return tete + `<p class="gros" style="text-align:center;padding:2cqw;border:1px solid #45457a;border-radius:3cqw">${Paliers.ico(k)}Palier ${Paliers.nom(k)}</p>` + info;
   const ok = palierLobbyOuverts(); return tete + `<div class="choixH" style="grid-template-columns:repeat(5, 1fr)">${Paliers.TABLE.slice(0, 5).map(p => `<button class="${p.k === k ? 'on' : ''}" ${ok.includes(p.k) ? `onclick="choixPalierLobby(${p.k})"` : 'disabled'} style="font-size:3.2cqw">${Paliers.ico(p, 1.4)}${ok.includes(p.k) ? '' : '🔒 '}${p.n}</button>`).join('')}</div>` + info;
 }

@@ -7,6 +7,8 @@ const CLE_EQUIPE = 'guilde-chroniques-equipe';
 var chPre = { camp:null, sansIni:false, apporte:false, palier:1 }; // 02/12 : palier = le palier choisi pour la salle (l'hôte)
 var chPalier = 1; // 02/12 : le palier de la partie lancée sur ce téléphone (Gardiens des Chroniques)
 // 02/12 : les scénarios où le palier compte (ceux qui ont un boss : chroniques-moteur.js GARD_SCEN)
+// la mécanique du Gardien d'un palier, telle qu'elle se joue sur le plateau (chroniques-moteur.js GARD_TXT_CH)
+const chMecaTxt = k => { const T = typeof CHRON !== 'undefined' && CHRON.GARD_TXT_CH; if (!T) return ''; const m = k >= 6 ? Object.keys(T) : [{ 2:'prot', 3:'rage', 4:'renfort', 5:'souffle' }[k]].filter(Boolean); return m.map(x => `${T[x][1].toLowerCase()} (${T[x][2].replace(/\.$/, '').toLowerCase()})`).join(', '); };
 const chPalierScen = k => !!k && typeof CHRON !== 'undefined' && (CHRON.GARD_SCEN || []).includes(k); // ce que le configurateur prépare pour creerSalle() et rejoindre()
 
 (function () {
@@ -47,6 +49,7 @@ function defChron() {
   return { jeu:'chroniques', herosId:() => choisis.slice(),
     // 02/12 : le palier (Gardiens des Chroniques) : une partie sur ce téléphone, ou une salle que l'on crée (l'hôte choisit) ; ailleurs palier I
     paliers:m => m === 'partie' || (m === 'ligne' && ((CFG.opts.ligne || {}).action || 'creer') === 'creer') ? 'aventure' : null,
+    mecaTxt:p => chMecaTxt(p.k), // 02/12 : les mécaniques du Gardien, version plateau
     paliersFiltre:(m, p) => { const sc = (CFG.opts[m] || {}).scen || scenChoisi; if (chPalierScen(sc)) return p;
       return { k:'palier', titre:'🏔 Palier', verrou:'palier I seulement', aide:`Ce scénario n’a pas de boss à la fin : il se joue au palier I. Les paliers II à V et leurs Gardiens : le Sommeil de l’Horloger, les Terres brûlées, le Labyrinthe des Runes et la Crypte du Roi.` }; }, titre:'📜 Les Chroniques', retour:'menu.html', regles:'regles()', racine:'app',
     heros:() => {
