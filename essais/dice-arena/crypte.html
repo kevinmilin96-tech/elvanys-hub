@@ -436,7 +436,7 @@ let occupe = false;
 async function finTour() {
   if (!S || S.fin || occupe) return;
   const avant = S.pv; mode = null; sel = null;
-  if (S.des.length && !confirm(`Il te reste ${S.des.length} dé${S.des.length > 1 ? 's' : ''} pas posé${S.des.length > 1 ? 's' : ''} : ils seront perdus. Finir le tour quand même ?`)) return;
+  if (S.des.length && !confirm(`Il te reste ${S.des.length} dé${S.des.length > 1 ? 's' : ''} pas posé${S.des.length > 1 ? 's' : ''} : ${S.des.length > 1 ? 'ils seront perdus' : 'il sera perdu'}. Finir le tour quand même ?`)) return; // 03/12 : accord au singulier
   // 15/11 : chaque monstre agit à son tour, avec son geste (retour de l'utilisateur)
   occupe = true; dessine();
   for (const x of C.intentions(S)) {

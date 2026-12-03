@@ -813,7 +813,7 @@ function savoirBar() { if (!D || D.fini || !D.savoir || !D.savoir.actif) return 
   if (D.pari) B.push('<span>🐱 Pari en cours</span>');
   return B.length ? `<div class="sgBar4">${B.join('')}</div>` : ''; }
 function choixSorte4(titre, cb) { SAVOIR.choix(titre, '', [1, 2, 3, 4, 5, 6].map(v => ({ v, e:SORTES4[v].e, n:SORTES4[v].n, img:`tours/${DE_IMG4[v]}.webp?v=2` })), v => { if (v) cb(v); }, { non:'Annuler' }); }
-function lanceDepart() { const n = D.prep ? D.prep.niveaux : 0; confirme('▶ Lancer la vague ?', n ? `Il te reste <b>${n} niveaux</b> non placés : ils seront perdus.` : 'Ton rempart est prêt.', () => { prepFin4(D); son('vague'); rendu(); }); }
+function lanceDepart() { const n = D.prep ? D.prep.niveaux : 0; confirme('▶ Lancer la vague ?', n ? (n > 1 ? `Il te reste <b>${n} niveaux</b> non placés : ils seront perdus.` : 'Il te reste <b>1 niveau</b> non placé : il sera perdu.') : 'Ton rempart est prêt.', () => { prepFin4(D); son('vague'); rendu(); }); }
 function deFouUI() { if (anim || !deFouPret4(D)) return; const face = 1 + Math.floor(Math.random() * 6); SAVOIR.lanceDeFou(face, () => agit(() => { const r = deFou4(D, face); return typeof r === 'string' ? r : null; })); }
 function faceUI() { const d = sel[0]; if (!d) return; SAVOIR.choix(`🎯 Face au choix (${D.faces})`, `Ce dé de ${d.v} devient…`, [1, 2, 3, 4, 5, 6].filter(v => v !== d.v).map(v => ({ v, e:SORTES4[v].e, n:`${v} · ${DE_NOM4[v]}`, img:`tours/${DE_IMG4[v]}.webp?v=2` })), v => { if (!v) return; const e = choisirFace4(D, d, v); sel = []; dis(e || `🎯 Le dé est devenu un ${v}.`, !!e); son('choisir'); rendu(); }, { non:'Annuler' }); }
 // le départ : sans fin + départs avancés possèdés → où commencer ?
