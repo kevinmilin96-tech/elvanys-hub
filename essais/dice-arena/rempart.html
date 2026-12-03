@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261203-193947"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
+<head><meta name="guilde-version" content="20261203-194216"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -486,7 +486,7 @@ function htmlCase(t, i) {
   if (t.puits) return `<div class="tour">${S.heros === 'pip' ? hbImg(i) : ''}<img class="pu" src="decor/obj-puits-runes.webp?v=1" alt=""></div>`; // 27/11 : image reçue
   if (t.rune) return `<div class="tour"><div class="runeT"><img src="${FACE(S.heros, t.paire)}" alt=""></div><span class="so">${P.EFFET_PAIRE[t.paire].e}<small>${t.rv}</small></span></div>`;
   const n = Math.min(3, t.niv), hb = '', fl = flecheDe(t, i), ev = P.eveil(t); // 30/11 (lot B) : le portrait du héros sur les tours est retiré
-  const TI = TOUR_IMG[t.v], TE = t.evo && imgPrete(`tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=1`, () => S && rafraichit()); return `<div class="tour">${hb}${TI ? `<img class="tr" src="${TE ? `tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=1` : `tours/${TI}.webp?v=2`}" alt="">` : `<img class="canon" src="tours/canon-${S.heros}-${n}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${n}.webp?v=2'" alt="">`}${t.evo ? '<span class="evoB">⭐</span>' : ''}${t.noye > 0 ? '<span class="noyeI">🌊</span>' : ''}${t.assomme > 0 ? '<span class="assI">🦑</span>' : ''}${t.reforge > 0 ? `<span class="rfg">⚒ ${Math.ceil(t.reforge)}</span>` : ''}<span class="so n${Math.min(4, t.niv)}">${P.SORTES[t.v].e} <b>${t.niv}</b>${t.et ? `<i class="ets">★${t.et}</i>` : ''}</span>${ev ? `<span class="eveilB">🌟${ev > 1 ? ev : ''}</span>` : ''}${fl ? `<button class="flv ${fl.p2 ? 'p2' : ''}" onpointerdown="event.stopPropagation();event.preventDefault();flecheV(${i})">${fl.txt}</button>` : ''}${P.pouvoirPret(t) ? `<span class="resB">${S.reserve[t.v] ? '🔒' : '✨'}</span>` : t.niv >= P.R.nivMax && t.spe ? `<span class="spe ok">${t.spe.toUpperCase()}</span>` : ''}</div>`;
+  const TI = TOUR_IMG[t.v], TE = t.evo && imgPrete(`tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=2`, () => S && rafraichit()); return `<div class="tour">${hb}${TI ? `<img class="tr" src="${TE ? `tours/rempart3-evo-${SORTE_K[t.v]}.webp?v=2` : `tours/${TI}.webp?v=2`}" alt="">` : `<img class="canon" src="tours/canon-${S.heros}-${n}.webp?v=2" onerror="this.onerror=null;this.src='tours/canon-maelle-${n}.webp?v=2'" alt="">`}${t.evo ? '<span class="evoB">⭐</span>' : ''}${t.noye > 0 ? '<span class="noyeI">🌊</span>' : ''}${t.assomme > 0 ? '<span class="assI">🦑</span>' : ''}${t.reforge > 0 ? `<span class="rfg">⚒ ${Math.ceil(t.reforge)}</span>` : ''}<span class="so n${Math.min(4, t.niv)}">${P.SORTES[t.v].e} <b>${t.niv}</b>${t.et ? `<i class="ets">★${t.et}</i>` : ''}</span>${ev ? `<span class="eveilB">🌟${ev > 1 ? ev : ''}</span>` : ''}${fl ? `<button class="flv ${fl.p2 ? 'p2' : ''}" onpointerdown="event.stopPropagation();event.preventDefault();flecheV(${i})">${fl.txt}</button>` : ''}${P.pouvoirPret(t) ? `<span class="resB">${S.reserve[t.v] ? '🔒' : '✨'}</span>` : t.niv >= P.R.nivMax && t.spe ? `<span class="spe ok">${t.spe.toUpperCase()}</span>` : ''}</div>`;
 }
 function caseOk(i) {
   if (!sel) return false; const t = S.cases[i];
@@ -949,7 +949,7 @@ const RAR_TXT = k => P.RARETES[P.AMELIO[k].r].n;
 // 29/11 : l'illustration de chaque carte (cartes-rempart/<clé>.webp), l'émoji en attendant ; idem objets de la besace, surprises, sorts, tours évoluées
 const SORTE_K = { 1:'givre', 2:'poison', 3:'archers', 4:'canon', 5:'foudre', 6:'grande' };
 const illCarte = (k, cls = 'em') => imgOu(`cartes-rempart/${k}.webp?v=1`, `<span class="${cls}">${P.AMELIO[k].e}</span>`, `class="ill ${cls}"`);
-[...Object.keys(P.OBJETS), 'joker'].forEach(k => imgPrete(`decor/besace-${k}.webp?v=1`)); Object.values(SORTE_K).forEach(k => imgPrete(`tours/rempart3-evo-${k}.webp?v=1`));
+[...Object.keys(P.OBJETS), 'joker'].forEach(k => imgPrete(`decor/besace-${k}.webp?v=1`)); Object.values(SORTE_K).forEach(k => imgPrete(`tours/rempart3-evo-${k}.webp?v=2`));
 const icoObjet = k => imgPrete(`decor/besace-${k}.webp?v=1`, () => S && rafraichit()) ? `<img class="ico" src="decor/besace-${k}.webp?v=1" alt="">` : (k === 'joker' ? '🃏' : P.OBJETS[k].e);
 function carteHTML(k, j, contre) { const A = P.AMELIO[k];
   const plus = [A.evo ? `⭐ Peut faire évoluer ta ${P.SORTES[A.evo].n.toLowerCase()} niveau 4 : ${P.EVOS[A.evo].n}` : '', A.duo ? `✦ Duo ${A.duo.map(f => P.FAMILLES[f]).join(' + ')}` : '', A.fam ? P.FAMILLES[A.fam] : '', (A.contre || []).includes(contre) ? `🛡 Contre : ${P.MONSTRES[contre] ? P.MONSTRES[contre].n : contre}` : ''].filter(Boolean);

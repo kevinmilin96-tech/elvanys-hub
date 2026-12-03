@@ -1,5 +1,9 @@
 [
 {
+"v": "20261203-194216",
+"m": "Nouvelles images : la marque du palier IV, le heaume du Givre, les médailles Légendaire + et Mythique +, et trois tours évoluées du Rempart (glace, baliste, grande tour)"
+},
+{
 "v": "20261202-212228",
 "m": "Corrections : les ordres de la Défense disent ce qu’ils feront sur chaque chemin, le dé gelé et l’étoile au maximum sont expliqués, les étoiles des flashs se voient avant de jouer, les sceaux disent « 5 ou + », et la Crypte folle grise les dés interdits par « Pair ou impair »"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-194833",
 "m": "Expéditions : l’écran de fin s’affiche de nouveau après le boss (on restait bloqué)"
-},
-{
-"v": "20261130-161803",
-"m": "Défense : le défi « chaîne ×4 » dit clairement qu'il faut 4 réactions dans le même tour"
 }
 ]
