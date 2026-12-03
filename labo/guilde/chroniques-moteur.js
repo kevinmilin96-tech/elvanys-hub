@@ -1773,9 +1773,11 @@ const GARD_TXT_CH = {
 };
 // le sceau « Σ » du palier : monstres ordinaires, élites (double), boss (à chaque phase). Réglé au simulateur (outils/simuler-chroniques.mjs PALIER=k).
 // PALCH=m2,m3,m4,m5,b2,b3,b4,b5 (variable d'environnement) pour essayer d'autres chiffres au simulateur.
-const PAL_CH = (e => { const d = { m:[0, 0, 3, 5, 7, 9], b:[0, 0, 6, 9, 12, 15] }; if (!e) return d; const v = e.split(',').map(Number); return { m:[0, 0].concat(v.slice(0, 4)), b:[0, 0].concat(v.slice(4, 8)) }; })(typeof process !== 'undefined' && process.env && process.env.PALCH);
+const PAL_CH = (e => { const d = { m:[0, 0, 3, 4, 7, 9], b:[0, 0, 6, 7, 12, 15] }; /* 03/12 : palier III adouci (+4 / +7 au lieu de +5 / +9 : c'était un mur, 7-10 % à l'entrée) */ if (!e) return d; const v = e.split(',').map(Number); return { m:[0, 0].concat(v.slice(0, 4)), b:[0, 0].concat(v.slice(4, 8)) }; })(typeof process !== 'undefined' && process.env && process.env.PALCH);
 // la force des monstres à chaque palier (même mesure que forceSuiveuse de heros-etoiles.js) : choix fait seul, réglé au simulateur. FSPAL=f2,f3,f4,f5 pour essayer.
-const FS_PAL = (e => e ? [0, 0].concat(e.split(',').map(Number)) : [0, 0, 2.4, 4.3, 5.0, 6.8])(typeof process !== 'undefined' && process.env && process.env.FSPAL);
+const FS_PAL = (e => e ? [0, 0].concat(e.split(',').map(Number)) : [0, 0, 2.7, 3.6, 4.8, 6.5] /* 03/12 : relissé (avant 2,4 · 4,3 · 5,0 · 6,8) avec le pilote corrigé : ≈ 40 % à l'entrée de chaque palier, Terres brûlées */)(typeof process !== 'undefined' && process.env && process.env.FSPAL);
+// 03/12 : les scénarios plus doux que les Terres brûlées aux paliers (Labyrinthe, Crypte : 93-100 % à l'entrée) : leurs monstres suivent une force de palier plus haute. PALSCEN='{"labyrinthe":1.4}' pour essayer.
+const PAL_SCEN = (e => Object.assign({ labyrinthe:3, crypte:2.3 }, e ? JSON.parse(e) : {}))(typeof process !== 'undefined' && process.env && process.env.PALSCEN);
 const fsPalier = k => Math.round((FS_PAL[Math.min(5, k)] + .5 * Math.max(0, k - 5)) * 100) / 100;
 function palierCh(k) { k = Math.max(1, k | 0); const e = Math.max(0, k - 5), i = Math.min(5, k); return { m:PAL_CH.m[i] + e, b:PAL_CH.b[i] + 2 * e }; }
 function palierMonstre(S, m, B) { if ((S.palier | 0) < 2 || !B || B.immobile || B.armure) return; const v = palierCh(S.palier).m * (B.elite || B.leviers ? 2 : 1); if (v > 0) m.sceaux.push(sceau('tot', v)); }
@@ -1785,7 +1787,7 @@ function gardienDebutPartie(S, heros, scen, opts) {
   const k = opts.sansBonus ? 1 : Math.max(1, opts.palier | 0);
   // au palier II et plus, les monstres suivent le PALIER, plus la force des héros (comme l'Odyssée) : la « force suivie » (S.fs) devient celle
   // du palier (FS_PAL, ≈ la force d'un héros qui vient d'ouvrir ce palier) ; un héros plus monté que l'entrée du palier a donc l'avantage
-  if (k >= 2) { S.palier = k; S.fs = fsPalier(k); }
+  if (k >= 2) { S.palier = k; S.fs = Math.round((1 + (fsPalier(k) - 1) * (PAL_SCEN[scen] || 1)) * 100) / 100; } // 03/12 : × le renfort du scénario (PAL_SCEN)
   if (k >= 2 && scen === 'horloger') S.sablier += +(globalThis.HORL_SAB != null ? globalThis.HORL_SAB : 5); // 02/12 : au palier II et plus le sablier vide fait perdre : l'Horloger reçoit plus de grains
   S.gard = { k, m:GARD_M(k), rev:null, prot:false, souffle:false, rage:0 };
   // le pouvoir à 6 pièces des panoplies (h.pan6) : donné par la salle d'attente (B.pan6), par l'écran (pan6) ou lu ici

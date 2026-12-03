@@ -1,5 +1,9 @@
 [
 {
+"v": "20261203-203838",
+"m": "Chroniques : les paliers II à V sont mieux réglés (le palier III n'est plus un mur ; le Labyrinthe et la Crypte du Roi sont plus corsés aux paliers)"
+},
+{
 "v": "20261203-194216",
 "m": "Nouvelles images : la marque du palier IV, le heaume du Givre, les médailles Légendaire + et Mythique +, et trois tours évoluées du Rempart (glace, baliste, grande tour)"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-200251",
 "m": "Duel : les pouvoirs de ton héros et de l’adversaire dans le menu ☰ ; Forgeron et Pouvoirs : tous les héros visibles sans glisser"
-},
-{
-"v": "20261130-194833",
-"m": "Expéditions : l’écran de fin s’affiche de nouveau après le boss (on restait bloqué)"
 }
 ]
