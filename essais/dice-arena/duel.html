@@ -2097,9 +2097,12 @@ function rendu() {
   // 14/11 : si le dessin ou l'enregistrement échoue (mémoire du téléphone pleine…), la suite du tour part QUAND MÊME (avant : « Fin du tour » restait bloqué)
   try { dessine(); } catch (x) { console.error(x); }
   try { bandeauFinDuel(); } catch (x) {}
-  try { if (S.ody && !S.fini) localStorage.setItem('guilde-combat', JSON.stringify(S)); } catch (x) { console.error(x); }
+  // 03/12 (chasse aux bugs) : après un Sort ciblé, J.dernierSort.k contient le héros lui-même (boucle) : JSON.stringify échouait et la sauvegarde
+  // du combat (Odyssée, Invasion) n'était plus faite jusqu'au tour suivant. On garde le Sort sans sa cible (après une reprise, Écho choisit sa cible tout seul).
+  const sansBoucle = (cle, v) => cle === 'dernierSort' && v ? { key:v.key, vs:v.vs } : v;
+  try { if (S.ody && !S.fini) localStorage.setItem('guilde-combat', JSON.stringify(S, sansBoucle)); } catch (x) { console.error(x); }
   // 22/11 (carte de l'application : « l'Invasion n'a pas de reprise ») : le combat de l'Invasion est gardé aussi ; S.J est un des héros de S.equipe (on note lequel)
-  try { if (S.coop && !S.auto) { if (S.fini) localStorage.removeItem('guilde-invasion-combat'); else localStorage.setItem('guilde-invasion-combat', JSON.stringify(Object.assign({}, S, { jIdx:S.equipe.indexOf(S.J), quand:Date.now() }))); } } catch (x) { console.error(x); }
+  try { if (S.coop && !S.auto) { if (S.fini) localStorage.removeItem('guilde-invasion-combat'); else localStorage.setItem('guilde-invasion-combat', JSON.stringify(Object.assign({}, S, { jIdx:S.equipe.indexOf(S.J), quand:Date.now() }), sansBoucle)); } } catch (x) { console.error(x); }
   const f = fxApres.shift(); if (f && !S.fini) setTimeout(() => { try { f(); } catch (x) { signaleErreur(x); finTourDe = null; } }, 350);
 }
 // 14/11 (l'utilisateur : « le titre sur le portrait cache la vie et l'Ultime ») : sur l'écran unique, le nom (et le titre du profil)
