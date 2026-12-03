@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261203-203838"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261203-204750"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -369,7 +369,7 @@
 <script src="amis.js?v=8f7ac74551"></script>
 <script src="entrainement.js?v=824e2ffe6e"></script>
 <script src="savoir-garde.js?v=907b526bb0"></script>
-<script src="defense-v4-moteur.js?v=77e9d4daf2"></script>
+<script src="defense-v4-moteur.js?v=43255c85a3"></script>
 <script>
 // =============================================================================================== LA DÉFENSE DE LA PORTE · l'ÉCRAN (v4 du 29-30/11, devenue « la » Défense au lot A du 30/11)
 // On y arrive par le configurateur de la Défense (defense.html : 6 vagues, Défi du jour, Sans fin ; l'ancienne Défense est gardée de côté là-bas),
@@ -495,7 +495,7 @@ function rendu() {
   <div class="acts">
     <button class="ultA ${ultOk ? 'pret' : ''}" onclick="confUltime()">⚡ Ultime<br><small>${ultOk ? H.ultime.n : `${Math.min(D.jauge, DEF4.jaugeMax)}/${DEF4.jaugeMax}`}</small></button>
     <button ${sel.length ? '' : 'disabled'} onclick="confVendre()">◆ Vendre<br><small>+1 PC / dé</small></button>
-    <button ${(D.relance || D.relB > 0) && sel.length ? '' : 'disabled'} onclick="relance()">🎲 Relancer<br><small>${D.relance} restante${D.relance > 1 ? 's' : ''}${D.relB > 0 ? ` +${D.relB}🔥` : ''}</small></button>
+    ${sel.length === 1 && sel[0].gele ? `<button ${D.pc >= 1 ? '' : 'disabled'} onclick="confDegele()">🔥 Dégeler<br><small>1 PC</small></button>` : `<button ${(D.relance || D.relB > 0) && sel.length ? '' : 'disabled'} onclick="relance()">🎲 Relancer<br><small>${D.relance} restante${D.relance > 1 ? 's' : ''}${D.relB > 0 ? ` +${D.relB}🔥` : ''}</small></button>`}
     <button ${D.cartes.length ? '' : 'disabled'} onclick="mainCartes()">🃏 Cartes<br><small>${D.cartes.length}/3</small></button>
     <button class="fin" style="grid-column:auto" onclick="confFin()">Fin du tour ▶</button></div>`;
   app.classList.add('jeu');
@@ -659,10 +659,10 @@ document.addEventListener('click', e => { if (Date.now() - sansClic < 450) { e.s
 // ---------------------------------------------------------------- les gestes
 function lance() { if (anim || lances4(D)) return; son('relance');
   const ds = [...app.querySelectorAll('.des .de')]; ds.forEach(e => { e.classList.remove('cacheD'); e.classList.add('tourneD'); e.innerHTML = `<img src="${FACE(D.heros, 1 + Math.floor(Math.random() * 6))}" alt="">`; });
-  let n = 0; const tm = setInterval(() => { ds.forEach(e => { e.firstChild.src = FACE(D.heros, 1 + Math.floor(Math.random() * 6)); }); if (++n >= 7) { clearInterval(tm); lancer4(D); son('poser'); dis(D.des.some(d => d.gele) ? '🧊 Le blizzard du Roi de l’Hiver a gelé un de tes dés (celui avec ❄) : tant que le Roi est là, il en gèle un à chaque tour. Un dé gelé ne sert qu’à être vendu (+1 PC).' : 'Choisis un dé : bâtis (case verte), monte une tour pareille, ou vends-le.'); rendu(); } }, 90); }
+  let n = 0; const tm = setInterval(() => { ds.forEach(e => { e.firstChild.src = FACE(D.heros, 1 + Math.floor(Math.random() * 6)); }); if (++n >= 7) { clearInterval(tm); lancer4(D); son('poser'); dis(D.des.some(d => d.gele) ? '🧊 Le blizzard du Roi de l’Hiver a gelé un de tes dés (celui avec ❄) : tant que le Roi est là, il en gèle un à chaque tour. Un dé gelé se vend (+1 PC) ou se dégèle (🔥, 1 PC).' : 'Choisis un dé : bâtis (case verte), monte une tour pareille, ou vends-le.'); rendu(); } }, 90); }
 function toucheDe(i) { const d = D.des[i]; if (anim || !d || d.pose) return; mode = null; selTour = -1;
   if (sel.includes(d)) sel = sel.filter(x => x !== d); else sel.push(d); son('choisir');
-  if (sel.length === 1) { const el = elDe(sel[0]); dis(sel[0].gele ? '🧊 Gelé par le blizzard du Roi de l’Hiver (il gèle un de tes dés à chaque tour tant qu’il est là) : ce dé ne sert qu’à être vendu, +1 PC.' : el ? `${ELEMS4[el].e} ${SORTES4[sel[0].v].n} : regarde ce qu’il ferait à chaque monstre, puis touche une case.` : `${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} : neutre, elle consomme un état pour un coup plus fort.`); }
+  if (sel.length === 1) { const el = elDe(sel[0]); dis(sel[0].gele ? '🧊 Gelé par le blizzard du Roi de l’Hiver (il gèle un de tes dés à chaque tour tant qu’il est là) : ce dé ne sert qu’à être vendu (+1 PC)… ou 🔥 Dégeler pour 1 PC.' : el ? `${ELEMS4[el].e} ${SORTES4[sel[0].v].n} : regarde ce qu’il ferait à chaque monstre, puis touche une case.` : `${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} : neutre, elle consomme un état pour un coup plus fort.`); }
   else if (sel.length === 2 && sel[0].v === sel[1].v) { const ok = D.rempart.some(t => paireOk4(D, sel, t));
     dis(ok ? `🎲🎲 Une paire de ${sel[0].v} : touche une ${SORTES4[sel[0].v].n.toLowerCase()} (cadre violet) : +2 niveaux pour le prix d’un. Ou Vendre / Relancer.` : `🎲🎲 Une paire de ${sel[0].v} : touche une case libre (verte) : ${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} bâtie directement au niveau 2. Ou Vendre / Relancer.`); }
   else dis(sel.length ? `${sel.length} dés : Vendre ou Relancer.` : ''); rendu(); }
@@ -711,6 +711,7 @@ function toucheChemin(r, col) {
 }
 function posePont(r, col, dir) { placeT = null; agit(() => poserTuile4(D, 'pont', r, col, dir)); }
 const confirme = (titre, txt, f, plus) => { window.__ok = () => { fermer(); f(); }; fenetre(`<h2>${titre}</h2><p>${txt}</p><div class="choixh"><button onclick="fermer();annule()">Annuler</button>${plus || ''}<button class="or" onclick="__ok()">✔ Valider</button></div>`); };
+function confDegele() { const d = sel[0]; if (!d || !d.gele) return; confirme('🔥 Dégeler ce dé ?', `Ton dé de <b>${d.v}</b> (${SORTES4[d.v].e} ${SORTES4[d.v].n}) redevient utilisable ce tour-ci : bâtir, monter une tour, faire une paire…<br>Coût : <b>1&nbsp;PC</b> (tu en as ${D.pc}). Le blizzard en regèlera un au prochain tour tant que le Roi est là.`, () => { agit(() => degeler4(D, d)); son('choisir'); dis('🔥 Dé dégelé : il sert de nouveau.'); rendu(); }); }
 function confVendre() { if (!sel.length) return; const ds = sel.slice(); confirme(`◆ Vendre ${ds.length} dé${ds.length > 1 ? 's' : ''} ?`, `<div class="venteD">${ds.map(d => { const c = DE_COUL4[d.v]; return `<div class="de habille" style="--d1:${c[0]};--d2:${c[1]};--d3:${c[2]}"><img class="tdi" src="tours/${DE_IMG4[d.v]}.webp?v=2" alt=""><span class="pips"><img src="${FACE(D.heros, d.v)}" alt="${d.v}"></span><span class="nomD">${SORTES4[d.v].e} ${DE_NOM4[d.v]}</span></div>`; }).join('')}</div>Tu vends : <b>${ds.map(d => `${SORTES4[d.v].e} ${DE_NOM4[d.v]} (${d.v})`).join(', ')}</b>.<br>+${ds.length} PC (${DEF4.pcMax} au plus ; tu en as ${D.pc}).`, () => { sel = []; agit(() => vendre4(D, ds)); son('vendre'); }); }
 function relance() { const e = relancer4(D, sel); sel = []; son('relance'); dis(e || 'Relancé.', !!e); rendu(); }
 function confFin() { if (anim) return; if (!lances4(D)) return dis('Lance d’abord tes dés 🎲.', true), rendu();

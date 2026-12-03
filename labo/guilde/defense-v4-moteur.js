@@ -349,7 +349,7 @@ function debutTour4(D) {
   if (D.doreV != null && D.doreV === D.vague && D.doreFait !== D.vague) { D.doreFait = D.vague; D.des[0].dore = true; log4(D, '🌟 Dé doré : un de tes dés compte pour 2 niveaux ce tour.'); }
   D.relance = DEF4.relances; D.deplace = false; D.ordre = null; D.mod = {};
   D.rempart.forEach(t => { if (t) t.tmp = 0; });
-  if (D.monstres.some(m => MONSTRES4[m.t].blizzard)) { const d = D.des[Math.floor(D.rng() * 5)]; d.gele = true; log4(D, '🧊 Le blizzard du Roi de l’Hiver gèle un de tes dés (il ne sert plus qu’à être vendu).'); }
+  if (D.monstres.some(m => MONSTRES4[m.t].blizzard)) { const d = D.des[Math.floor(D.rng() * 5)]; d.gele = true; log4(D, '🧊 Le blizzard du Roi de l’Hiver gèle un de tes dés (il ne sert plus qu’à être vendu, ou dégelé pour 1 PC).'); }
   // les ordres : tous les ordres communs (1 PC) + celui du héros quand il est rechargé (gratuit, un tour sur trois)
   const oh = (D.ordreH || 0) <= D.tour; D.ordres = [...(oh ? [ORDRE_HEROS4[D.heros]] : []), ...ORDRES_COMMUNS4];
   intentions4(D);
@@ -783,7 +783,7 @@ function finTour4(D) {
 // ---------------------------------------------------------------- les actions du joueur (renvoient un message d'erreur, ou rien si c'est fait)
 const okDe4 = (D, d) => !D.fini && lances4(D) && d && !d.pose && !d.gele;
 function batir4(D, d, c) {
-  if (!okDe4(D, d)) return d && d.gele ? 'Ce dé est gelé : il ne sert qu’à être vendu.' : 'Choisis un dé.';
+  if (!okDe4(D, d)) return d && d.gele ? 'Ce dé est gelé : vends-le (+1 PC) ou dégèle-le (🔥, 1 PC).' : 'Choisis un dé.';
   const t = D.rempart[c]; if (!t && !caseOk4(D, c)) return c === D.geanteCase ? 'La tour géante occupe cette case.' : 'Pas de case ici.';
   if (t && t.v !== d.v) return `Cette ${SORTES4[t.v].n.toLowerCase()} monte avec un dé de ${t.v}.`;
   const cout = t ? coutNiv4(t) : DEF4.coutBatir;
@@ -831,6 +831,8 @@ function convertir4(D, c, v) { const t = D.rempart[c], cout = DEF4.coutConv || 2
   log4(D, `🔄 ${avant} convertie en ${SORTES4[v].n} niveau ${t.niv} (−${cout} PC).`); fx4(D, { t:'batit', c }); }
 function demolir4(D, c) { const t = D.rempart[c]; if (!t || D.fini) return 'Pas de tour ici.'; D.rempart[c] = null; if (t.geante) { D.geanteCase = null; D.geanteDe = null; } const g = 1 + sv4(D, 'macon'); gainPC4(D, g, 'tour démolie'); log4(D, `🔨 ${SORTES4[t.v].n} démolie (+${g} PC).`); fx4(D, { t:'batit', c }); }
 const surchargePrete4 = (D, t) => !!t && t.niv >= DEF4.nivVoie && (t.surchP || 0) <= D.tour;
+// 03/12 (choix de l'utilisateur) : un dé gelé par le blizzard peut être DÉGELÉ pour 1 PC (sinon il ne sert qu'à être vendu)
+function degeler4(D, d) { if (!d || !d.gele || d.pose || !lances4(D)) return 'Choisis un dé gelé.'; if (D.pc < 1) return 'Il faut 1 PC pour le dégeler.'; D.pc -= 1; d.gele = false; log4(D, `🔥 Tu dégèles ton dé de ${d.v} (−1 PC) : il sert de nouveau.`); }
 function vendre4(D, ds) { if (!ds.length || ds.some(d => d.pose) || !lances4(D)) return 'Choisis des dés.'; ds.forEach(d => { d.pose = true; }); const g = gainPC4(D, ds.length, `${ds.length} dé${ds.length > 1 ? 's' : ''} vendu${ds.length > 1 ? 's' : ''}`); log4(D, `◆ Vente : +${g} PC${g < ds.length ? ` (${DEF4.pcMax} au plus)` : ''}.`); }
 function relancer4(D, ds) { if (!D.relance && !(D.relB > 0)) return 'Plus de relance ce tour.'; if (!ds.length || ds.some(d => d.pose || d.gele)) return 'Choisis des dés libres (pas gelés).'; ds.forEach(d => { d.v = 1 + Math.floor(D.rng() * 6); }); if (D.relance) D.relance--; else { D.relB--; log4(D, `🔥 Main chaude : relance en plus (il en reste ${D.relB}).`); } }
 // LOT A (30/11, l'utilisateur) : la FUSION de deux tours pareilles du même niveau, PAS FORCÉMENT VOISINES (gratuit) : celle qu'on lâche disparaît, l'autre monte d'un niveau

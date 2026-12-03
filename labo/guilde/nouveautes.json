@@ -1,5 +1,9 @@
 [
 {
+"v": "20261203-204750",
+"m": "Défense : un dé gelé par le blizzard peut être dégelé pour 1 PC (🔥). Chroniques : l'Horloger est plus corsé aux paliers II et plus"
+},
+{
 "v": "20261203-203838",
 "m": "Chroniques : les paliers II à V sont mieux réglés (le palier III n'est plus un mur ; le Labyrinthe et la Crypte du Roi sont plus corsés aux paliers)"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-200538",
 "m": "Panoplies : tes victoires d’aventure d’avant comptent (marques du palier I offertes une fois)"
-},
-{
-"v": "20261130-200251",
-"m": "Duel : les pouvoirs de ton héros et de l’adversaire dans le menu ☰ ; Forgeron et Pouvoirs : tous les héros visibles sans glisser"
 }
 ]

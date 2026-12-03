@@ -1777,7 +1777,7 @@ const PAL_CH = (e => { const d = { m:[0, 0, 3, 4, 7, 9], b:[0, 0, 6, 7, 12, 15] 
 // la force des monstres à chaque palier (même mesure que forceSuiveuse de heros-etoiles.js) : choix fait seul, réglé au simulateur. FSPAL=f2,f3,f4,f5 pour essayer.
 const FS_PAL = (e => e ? [0, 0].concat(e.split(',').map(Number)) : [0, 0, 2.7, 3.6, 4.8, 6.5] /* 03/12 : relissé (avant 2,4 · 4,3 · 5,0 · 6,8) avec le pilote corrigé : ≈ 40 % à l'entrée de chaque palier, Terres brûlées */)(typeof process !== 'undefined' && process.env && process.env.FSPAL);
 // 03/12 : les scénarios plus doux que les Terres brûlées aux paliers (Labyrinthe, Crypte : 93-100 % à l'entrée) : leurs monstres suivent une force de palier plus haute. PALSCEN='{"labyrinthe":1.4}' pour essayer.
-const PAL_SCEN = (e => Object.assign({ labyrinthe:3, crypte:2.3 }, e ? JSON.parse(e) : {}))(typeof process !== 'undefined' && process.env && process.env.PALSCEN);
+const PAL_SCEN = (e => Object.assign({ horloger:1.3, labyrinthe:3, crypte:2.3 }, e ? JSON.parse(e) : {}))(typeof process !== 'undefined' && process.env && process.env.PALSCEN);
 const fsPalier = k => Math.round((FS_PAL[Math.min(5, k)] + .5 * Math.max(0, k - 5)) * 100) / 100;
 function palierCh(k) { k = Math.max(1, k | 0); const e = Math.max(0, k - 5), i = Math.min(5, k); return { m:PAL_CH.m[i] + e, b:PAL_CH.b[i] + 2 * e }; }
 function palierMonstre(S, m, B) { if ((S.palier | 0) < 2 || !B || B.immobile || B.armure) return; const v = palierCh(S.palier).m * (B.elite || B.leviers ? 2 : 1); if (v > 0) m.sceaux.push(sceau('tot', v)); }
