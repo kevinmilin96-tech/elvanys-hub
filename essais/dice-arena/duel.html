@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261204-170325"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261204-170609"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -802,7 +802,7 @@
 // Si le téléphone a gardé une ancienne page en mémoire, elle se recharge toute seule sur la nouvelle.
 // 14/11 : l'Odyssée sans fin a ses propres emplacements (odyssee.js lit SANSFIN)
 const SANSFIN = new URLSearchParams(location.search).get('sansfin') === '1', ROUTE_TITAN = new URLSearchParams(location.search).get('route') === '1', EPREUVE_PAGE = new URLSearchParams(location.search).get('epreuve') === '1', ODY_PAGE = EPREUVE_PAGE ? 'epreuves.html' : 'odyssee.html' + (SANSFIN ? '?sansfin=1' : ROUTE_TITAN ? '?route=1' : '');
-const VERSION = '20261204-170325';
+const VERSION = '20261204-170609';
 fetch('version.txt?t=' + Date.now(), { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if (v && v !== VERSION && !sessionStorage.getItem('recharge-' + v)) { sessionStorage.setItem('recharge-' + v, '1'); { const q = new URLSearchParams(location.search); q.set('v', v); location.replace('duel.html?' + q); } }
@@ -2951,7 +2951,8 @@ async function joueFX() {
   fxOn = true; fxVite = localStorage.getItem('guilde-vitesse') === 'rapide' ? .7 : 1.4; // 13/11 soir : réglage « Vitesse des animations » document.body.classList.add('fxon');
   // 14/11 (l'utilisateur : « je n'arrive pas à appuyer sur Fin du tour ») : une animation qui ne finirait jamais bloquait tout le combat ;
   // chaque animation a maintenant 7 s au plus, puis le jeu continue
-  while (FX.length) { const e = FX.shift(); try { await Promise.race([joue1(e), new Promise(r => setTimeout(r, 7000))]); } catch (x) { console.error(x); signaleErreur(x); } }
+  while (FX.length) { const e = FX.shift(); try { await Promise.race([joue1(e), new Promise(r => setTimeout(r, 7000))]); } catch (x) { console.error(x); signaleErreur(x); }
+    if (S && S.fini && e.t === 'degat' && e.pv === 0) fxVite = Math.min(fxVite, .3); } // 04/12 (chasse aux bugs) : le coup fatal montré, la suite défile vite (la fin de l'Invasion attendait parfois 8 s : créatures qui frappaient un boss à 0 PV)
   fxOn = false; document.body.classList.remove('fxon'); rendu();
 }
 // toucher l'écran pendant les animations les accélère

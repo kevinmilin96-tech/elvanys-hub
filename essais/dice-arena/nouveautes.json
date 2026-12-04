@@ -1,5 +1,9 @@
 [
 {
+"v": "20261204-170609",
+"m": "Invasion et combats : après le coup fatal, les dernières animations défilent vite jusqu'à l'écran de fin"
+},
+{
 "v": "20261204-170325",
 "m": "Corrections : la sauvegarde du combat de l'Odyssée et de l'Invasion ne se perd plus après un Sort ciblé ; la 1re étoile de la Crypte ne se remplit qu'à la victoire ; quelques textes au singulier ; la ligne d'aide de la Défense se lit en entier en la touchant"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-204653",
 "m": "Expéditions : ce qu’on trouve à chaque escale sur la carte, toujours des tireurs au recruteur, le Coup de maître se voit"
-},
-{
-"v": "20261130-201112",
-"m": "Les pouvoirs : la Constellation devient une carte du ciel, tes étoiles s’allument dans 4 figures"
 }
 ]
