@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261203-204750"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261204-170325"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -802,7 +802,7 @@
 // Si le téléphone a gardé une ancienne page en mémoire, elle se recharge toute seule sur la nouvelle.
 // 14/11 : l'Odyssée sans fin a ses propres emplacements (odyssee.js lit SANSFIN)
 const SANSFIN = new URLSearchParams(location.search).get('sansfin') === '1', ROUTE_TITAN = new URLSearchParams(location.search).get('route') === '1', EPREUVE_PAGE = new URLSearchParams(location.search).get('epreuve') === '1', ODY_PAGE = EPREUVE_PAGE ? 'epreuves.html' : 'odyssee.html' + (SANSFIN ? '?sansfin=1' : ROUTE_TITAN ? '?route=1' : '');
-const VERSION = '20261203-204750';
+const VERSION = '20261204-170325';
 fetch('version.txt?t=' + Date.now(), { cache:'no-store' }).then(r => r.ok ? r.text() : '').then(v => {
   v = (v || '').trim();
   if (v && v !== VERSION && !sessionStorage.getItem('recharge-' + v)) { sessionStorage.setItem('recharge-' + v, '1'); { const q = new URLSearchParams(location.search); q.set('v', v); location.replace('duel.html?' + q); } }
@@ -2097,9 +2097,12 @@ function rendu() {
   // 14/11 : si le dessin ou l'enregistrement échoue (mémoire du téléphone pleine…), la suite du tour part QUAND MÊME (avant : « Fin du tour » restait bloqué)
   try { dessine(); } catch (x) { console.error(x); }
   try { bandeauFinDuel(); } catch (x) {}
-  try { if (S.ody && !S.fini) localStorage.setItem('guilde-combat', JSON.stringify(S)); } catch (x) { console.error(x); }
+  // 03/12 (chasse aux bugs) : après un Sort ciblé, J.dernierSort.k contient le héros lui-même (boucle) : JSON.stringify échouait et la sauvegarde
+  // du combat (Odyssée, Invasion) n'était plus faite jusqu'au tour suivant. On garde le Sort sans sa cible (après une reprise, Écho choisit sa cible tout seul).
+  const sansBoucle = (cle, v) => cle === 'dernierSort' && v ? { key:v.key, vs:v.vs } : v;
+  try { if (S.ody && !S.fini) localStorage.setItem('guilde-combat', JSON.stringify(S, sansBoucle)); } catch (x) { console.error(x); }
   // 22/11 (carte de l'application : « l'Invasion n'a pas de reprise ») : le combat de l'Invasion est gardé aussi ; S.J est un des héros de S.equipe (on note lequel)
-  try { if (S.coop && !S.auto) { if (S.fini) localStorage.removeItem('guilde-invasion-combat'); else localStorage.setItem('guilde-invasion-combat', JSON.stringify(Object.assign({}, S, { jIdx:S.equipe.indexOf(S.J), quand:Date.now() }))); } } catch (x) { console.error(x); }
+  try { if (S.coop && !S.auto) { if (S.fini) localStorage.removeItem('guilde-invasion-combat'); else localStorage.setItem('guilde-invasion-combat', JSON.stringify(Object.assign({}, S, { jIdx:S.equipe.indexOf(S.J), quand:Date.now() }), sansBoucle)); } } catch (x) { console.error(x); }
   const f = fxApres.shift(); if (f && !S.fini) setTimeout(() => { try { f(); } catch (x) { signaleErreur(x); finTourDe = null; } }, 350);
 }
 // 14/11 (l'utilisateur : « le titre sur le portrait cache la vie et l'Ultime ») : sur l'écran unique, le nom (et le titre du profil)

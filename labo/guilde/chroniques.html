@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261203-204750"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261204-170325"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -1013,7 +1013,7 @@ function aFini() {
   if (L && pasMonTour()) return;
   if (L && !mesHeros().includes(actif)) { bulle(`${nomH(S.heros[actif])} n’est pas à toi`, true); return; }
   const h = S.heros[actif], n = (h.des || []).length;
-  if (n && lanceOK(actif) && !confirm(`Il reste ${n} dé${n > 1 ? 's' : ''} à ${nomH(h)} : ils seront perdus. ${nomH(h)} a fini ?`)) return;
+  if (n && lanceOK(actif) && !confirm(`Il reste ${n} dé${n > 1 ? 's' : ''} à ${nomH(h)} : ${n > 1 ? 'ils seront perdus' : 'il sera perdu'}. ${nomH(h)} a fini ?`)) return;
   if (!S.finis || S.finis.t !== S.tours) S.finis = { t:S.tours, l:[] };
   S.finis.l.push(actif); h.des = []; sel = null;
   const reste = libres();

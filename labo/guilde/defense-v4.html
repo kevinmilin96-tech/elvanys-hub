@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261203-204750"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261204-170325"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -389,6 +389,8 @@ const posRC = c => { if (c >= 9) { const x = PD.voies[c - 9]; return `left:${x -
 const nomH = () => { const i = D && D.av && typeof haInfo === 'function' ? haInfo('av:' + D.av) : null; return i ? i.nom : (HEROS[D.heros] || {}).nom || D.heros; };
 const imgH = () => { const i = D && D.av && typeof haInfo === 'function' ? haInfo('av:' + D.av) : null; return i && typeof haImg === 'function' ? haImg(i) : `<img src="${IMG(D.heros)}" alt="">`; };
 const dis = (t, e) => { msg = t; err = !!e; };
+// 03/12 (chasse aux bugs) : sur téléphone la ligne d’aide tient sur une ligne et finit par « … » ; un toucher dessus la montre en entier
+function msgEntier(ev, el) { if (ev.target !== el || el.scrollWidth <= el.clientWidth + 2 || !msg) return; fenetre(`<p>${msg}</p><div class="choixh"><button onclick="fermer()">Compris</button></div>`); }
 const son = k => { try { GM.son(k); } catch (e) {} };
 const gros = (t, c) => { const n = document.createElement('div'); n.className = 'grandTitre'; n.style.setProperty('--gc', c || '#f3c96b'); n.textContent = t; document.body.appendChild(n); setTimeout(() => n.remove(), 1600); };
 
@@ -490,7 +492,7 @@ function rendu() {
     <div class="rempartD">${D.rempart.map((t, c) => c >= 9 && !(D.orCols || []).includes(c - 9) ? '' : c === D.geanteCase ? `<div class="rc geantePart" data-c="${c}" style="${posRC(c)}" onclick="ficheT(${D.geanteDe})">🏰</div>` : t && t.geante ? tourHTML(t, c).replace('class="rc ', 'class="rc geante4 ') : tourHTML(t, c)).join('')}</div>
     <div class="porte porteD" id="porte" style="left:${PD.porte[0]}%;top:${PD.porte[1]}%">🚪 ${D.porte}/${D.porteMax}</div>${prevHTML()}</div></div>
   ${ordresHTML()}${savoirBar()}
-  <div class="msg ${err ? 'err' : ''}">${sel.length || selTour >= 0 || mode || placeT ? '<button class="annuleM" onclick="annule()">✖ Annuler</button> ' : ''}${msg}</div>
+  <div class="msg ${err ? 'err' : ''}" onclick="msgEntier(event, this)">${sel.length || selTour >= 0 || mode || placeT ? '<button class="annuleM" onclick="annule()">✖ Annuler</button> ' : ''}${msg}</div>
   <div class="des">${!lan ? D.des.map(() => '<div class="de cacheD" onclick="lance()"></div>').join('') + '<button class="lancerD" onclick="lance()">🎲 Lancer</button>' : D.des.map((d, i) => deHTML(d, i)).join('')}</div>
   <div class="acts">
     <button class="ultA ${ultOk ? 'pret' : ''}" onclick="confUltime()">⚡ Ultime<br><small>${ultOk ? H.ultime.n : `${Math.min(D.jauge, DEF4.jaugeMax)}/${DEF4.jaugeMax}`}</small></button>
@@ -813,7 +815,7 @@ function savoirBar() { if (!D || D.fini || !D.savoir || !D.savoir.actif) return 
   if (D.pari) B.push('<span>🐱 Pari en cours</span>');
   return B.length ? `<div class="sgBar4">${B.join('')}</div>` : ''; }
 function choixSorte4(titre, cb) { SAVOIR.choix(titre, '', [1, 2, 3, 4, 5, 6].map(v => ({ v, e:SORTES4[v].e, n:SORTES4[v].n, img:`tours/${DE_IMG4[v]}.webp?v=2` })), v => { if (v) cb(v); }, { non:'Annuler' }); }
-function lanceDepart() { const n = D.prep ? D.prep.niveaux : 0; confirme('▶ Lancer la vague ?', n ? `Il te reste <b>${n} niveaux</b> non placés : ils seront perdus.` : 'Ton rempart est prêt.', () => { prepFin4(D); son('vague'); rendu(); }); }
+function lanceDepart() { const n = D.prep ? D.prep.niveaux : 0; confirme('▶ Lancer la vague ?', n ? (n > 1 ? `Il te reste <b>${n} niveaux</b> non placés : ils seront perdus.` : 'Il te reste <b>1 niveau</b> non placé : il sera perdu.') : 'Ton rempart est prêt.', () => { prepFin4(D); son('vague'); rendu(); }); }
 function deFouUI() { if (anim || !deFouPret4(D)) return; const face = 1 + Math.floor(Math.random() * 6); SAVOIR.lanceDeFou(face, () => agit(() => { const r = deFou4(D, face); return typeof r === 'string' ? r : null; })); }
 function faceUI() { const d = sel[0]; if (!d) return; SAVOIR.choix(`🎯 Face au choix (${D.faces})`, `Ce dé de ${d.v} devient…`, [1, 2, 3, 4, 5, 6].filter(v => v !== d.v).map(v => ({ v, e:SORTES4[v].e, n:`${v} · ${DE_NOM4[v]}`, img:`tours/${DE_IMG4[v]}.webp?v=2` })), v => { if (!v) return; const e = choisirFace4(D, d, v); sel = []; dis(e || `🎯 Le dé est devenu un ${v}.`, !!e); son('choisir'); rendu(); }, { non:'Annuler' }); }
 // le départ : sans fin + départs avancés possèdés → où commencer ?

@@ -1,5 +1,9 @@
 [
 {
+"v": "20261204-170325",
+"m": "Corrections : la sauvegarde du combat de l'Odyssée et de l'Invasion ne se perd plus après un Sort ciblé ; la 1re étoile de la Crypte ne se remplit qu'à la victoire ; quelques textes au singulier ; la ligne d'aide de la Défense se lit en entier en la touchant"
+},
+{
 "v": "20261203-204750",
 "m": "Défense : un dé gelé par le blizzard peut être dégelé pour 1 PC (🔥). Chroniques : l'Horloger est plus corsé aux paliers II et plus"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-201112",
 "m": "Les pouvoirs : la Constellation devient une carte du ciel, tes étoiles s’allument dans 4 figures"
-},
-{
-"v": "20261130-200538",
-"m": "Panoplies : tes victoires d’aventure d’avant comptent (marques du palier I offertes une fois)"
 }
 ]
