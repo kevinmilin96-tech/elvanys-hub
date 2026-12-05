@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261204-170609"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261205-115126"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex">
@@ -259,7 +259,7 @@
 <script src="progression-modes.js?v=3ef4a777ea"></script>
 <script src="aventuriers.js?v=5f7c8cf9d2"></script>
 <script src="pouvoirs-heros.js?v=04c20f667f"></script>
-<script src="chroniques-moteur.js?v=13f67ba63b"></script>
+<script src="chroniques-moteur.js?v=beeab0e9de"></script>
 <script src="cartes-format.js?v=5d93de01d6"></script>
 <script src="cartes-local.js?v=9b0b41bbce"></script>
 <script src="chroniques-ambiance.js?v=cdc992dc3a"></script>
@@ -795,7 +795,7 @@ function gardienHTML(court) { const g = K.gardienInfo && K.gardienInfo(S); if (!
   return `<div style="margin:8px 0;padding:6px 8px;border-radius:10px;background:#2a2416;border:1px solid #7a6a3a;font-size:.92em">${typeof Paliers !== 'undefined' ? Paliers.ico(g.k, 1.6) : '👑'}<b style="color:var(--or)">Gardien du palier ${g.nom}</b>${g.meca.length ? '' : ' : le battre ouvre le palier II.'}`
     + g.meca.map(m => `<br>${m.e} <b>${m.n}</b>${m.etat ? ` <i>(${m.etat})</i>` : ''} : ${m.d}${court ? '' : `<br><small style="color:var(--doux)">🛡 ${m.pan}</small>`}`).join('')
     + (g.monstres && !court ? `<br><small style="color:var(--doux)">🏔 À ce palier : chaque monstre a un sceau « Σ ${g.monstres.m} » de plus (élites ${2 * g.monstres.m}), le boss « Σ ${g.monstres.b} » à chaque phase.</small>` : '') + '</div>'; }
-function voirBut() { fenetre(`<h2>🎯 Le but</h2><p>${butTexte()}</p>${gardienHTML()}<div class="choixh"><button onclick="fenetre('')">Fermer</button></div>`); }
+function voirBut() { fenetre(`<h2>🎯 Le but</h2><p>${butTexte()}</p>${S && S.heros && S.heros.length === 1 ? '<p>🔨 <b>Seul contre tous</b> : quand tu joues seul, chaque 6 que tu frappes brise DEUX sceaux.</p>' : ''}${gardienHTML()}<div class="choixh"><button onclick="fenetre('')">Fermer</button></div>`); }
 function voirJournal() { fenetre(`<h2>📜 Le journal</h2><div class="journal" style="max-height:60vh">${S.journal.slice(0, 40).map(l => `<div>${l}</div>`).join('')}</div><div class="choixh"><button onclick="fenetre('')">Fermer</button></div>`); }
 function dessine() {
   if (S && !S.fin && fini(actif)) { const n = libres()[0]; if (n != null) actif = n; }

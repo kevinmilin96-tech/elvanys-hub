@@ -1031,7 +1031,10 @@ function frapper0(S, hi, idDe, mid, k) {
   prendDe(h, idDe); remplit(S, h, 1); pose(s, vA); m.dernier = d.v; if (d.v === 6) m.six = R.tour; if (pwB) h.bonusP = 0;
   log(S, `⚔ ${nm(h)} pose un ${d.v}${bonus ? ` +${bonus} (${[h.att ? 'équipement' : '', flam ? 'flamme' : '', d.b ? 'dé forgé' : '', pwB ? 'pouvoir' : ''].filter(Boolean).join(', ')}) = ${vA}` : ''} sur ${m.n}.`);
   const evPw = pwApresFrappe(S, hi, d);
-  if ((h.id === 'maelle' && (d.v === 6 || (d.v === 5 && pwA(h, 'passif', 'C') && pwR(h, 'passif') >= 10))) || (a_t(h, 'brute') && d.v >= (pwR(h, 'passif') >= 10 ? 4 : 5))) { const s2 = m.sceaux.find(z => !z.ok); if (s2) { brise(s2); log(S, `🔨 ${h.id === 'maelle' ? 'Coup de forge (un 6 de Maëlle)' : 'Brute (un 5 ou un 6)'} : un DEUXIÈME sceau se brise !`); } }
+  // 05/12 (choix de l'utilisateur) : QUAND ON JOUE SEUL, un 6 brise DEUX sceaux pour tous les héros (seuls et montés, Oria et Aldric
+  // n'avaient pas assez de force de frappe : 0 % et 3-53 % ; avec la règle 53-100 % pour tous ; les parties à plusieurs ne changent pas)
+  const seul6 = S.heros.length === 1 && d.v === 6 && h.id !== 'maelle';
+  if (seul6 || (h.id === 'maelle' && (d.v === 6 || (d.v === 5 && pwA(h, 'passif', 'C') && pwR(h, 'passif') >= 10))) || (a_t(h, 'brute') && d.v >= (pwR(h, 'passif') >= 10 ? 4 : 5))) { const s2 = m.sceaux.find(z => !z.ok); if (s2) { brise(s2); log(S, `🔨 ${h.id === 'maelle' ? 'Coup de forge (un 6 de Maëlle)' : seul6 ? 'Seul contre tous (un 6)' : 'Brute (un 5 ou un 6)'} : un DEUXIÈME sceau se brise !`); } }
   // 16/11 soir : actions légendaires (comme les boss de D&D 5e) : la 1re fois qu'un héros frappe l'Horloger dans le tour, il riposte (−2, perçant)
   const riposte = m === R.boss && m.b !== 'roios' && !(estBR(S) && (S.nbHeros || 1) <= 1) && !(m.riposte || {})[hi] && contact(S, m, h); /* 28/11 : seul, le Titan ne riposte pas */ if (riposte) { m.riposte = m.riposte || {}; m.riposte[hi] = true; }
   R.frappeurs = R.frappeurs || {}; R.frappeurs[m.id] = (R.frappeurs[m.id] || []); if (!R.frappeurs[m.id].includes(hi)) R.frappeurs[m.id].push(hi);

@@ -1,5 +1,9 @@
 [
 {
+"v": "20261205-115126",
+"m": "Chroniques : quand tu joues seul, chaque 6 qui frappe brise deux sceaux (Seul contre tous)"
+},
+{
 "v": "20261204-170609",
 "m": "Invasion et combats : après le coup fatal, les dernières animations défilent vite jusqu'à l'écran de fin"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261130-204844",
 "m": "Expéditions : le journal détaille chaque coup du capitaine (Frappe, coup de maître…)"
-},
-{
-"v": "20261130-204653",
-"m": "Expéditions : ce qu’on trouve à chaque escale sur la carte, toujours des tireurs au recruteur, le Coup de maître se voit"
 }
 ]
