@@ -761,7 +761,7 @@ function recompenseCombat(r) {
       if (out.pan) r.journal.push(`🏅 +${out.pan.marques} marques du palier${out.pan.ouvert ? ` · palier ${typeof Paliers !== 'undefined' ? Paliers.par(out.pan.ouvert).n : out.pan.ouvert} ouvert !` : ''}${out.pan.pieces.length ? ' · ' + out.pan.pieces.map(p => p.nom).join(', ') : ''}.`); }
     return out; }
   out.draft = draft(hasard(r), cb.type === 'elite' || out.grandDefi ? (out.grandDefi ? 2 : 1) : 0, r.deck, r.heros); if (asc(r, 7)) out.draft = out.draft.slice(0, 2); if (cb.ombre) out.draft2 = draft(hasard(r), 1, r.deck, r.heros); if (cb.anomalie === 3) out.garde2 = true;
-  r.journal.push(`🏆 ${out.ennemi} vaincu : +${or} or${out.fragment ? ', un fragment de rune et une clé' : ''}.`);
+  /* 05/12 : accord féminin (« Salamandre vaincu ») */ r.journal.push(`🏆 Victoire sur ${out.ennemi} : +${or} or${out.fragment ? ', un fragment de rune et une clé' : ''}.`);
   return out;
 }
 function gardeCarte(r, k) { if (!k) return; r.deck.push(k); if (!r.stats.cartesVues.includes(k)) r.stats.cartesVues.push(k); r.journal.push(`🂠 ${CARTES[k].n} rejoint ton deck.`); }

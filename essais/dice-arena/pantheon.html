@@ -47,7 +47,7 @@ function dessine() {
   document.getElementById('app').innerHTML = `
   <h2>📜 Le Tableau d’honneur</h2>
   <p style="color:var(--doux);font-size:.88em">Un héros y est inscrit quand il termine l’Odyssée (l’Abîme du Vide). Il gagne +5 PV pour toutes ses Odyssées suivantes.</p>
-  <div class="honneur">${ORDRE.map(id => { const h = P.heros[id]; return `<div class="hh ${h ? 'ok' : 'non'}"><img src="portraits/${id}.webp" alt=""><b>${HEROS[id].nom}</b><small>${h ? `inscrit le ${new Date(h.quand).toLocaleDateString('fr-FR')}${h.ascMax ? ` · Ascension ${h.ascMax}` : ''}` : 'pas encore'}</small></div>`; }).join('')}</div>
+  <div class="honneur">${/* 05/12 : « Maëlle inscrite le … » */ ''}${ORDRE.map(id => { const h = P.heros[id]; return `<div class="hh ${h ? 'ok' : 'non'}"><img src="portraits/${id}.webp" alt=""><b>${HEROS[id].nom}</b><small>${h ? `inscrit${['maelle', 'oria', 'pip', 'zephine'].includes(id) ? 'e' : ''} le ${new Date(h.quand).toLocaleDateString('fr-FR')}${h.ascMax ? ` · Ascension ${h.ascMax}` : ''}` : 'pas encore'}</small></div>`; }).join('')}</div>
   <h2>🎖 Les titres</h2>
   ${titres.map(([ok, e, n, d]) => `<div class="ligne ${ok ? '' : 'non'}"><div class="e">${ok ? e : '🔒'}</div><div><b>${n}</b><small>${d}</small></div></div>`).join('')}
   <h2>🪞 Les récompenses du défi Brise-Miroir</h2>

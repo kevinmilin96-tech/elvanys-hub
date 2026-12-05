@@ -467,7 +467,9 @@ const ENTRAINEMENTS = [['duel', 'Le Duel (le tutoriel)', 'duel.html?tuto=1'], ['
   const traite = () => {
     document.querySelectorAll('.fenetre > div, .voile-f > .fen, .fh-fen').forEach(f => {
       const voile = f.parentElement; if (!voile) return;
-      const fermable = f.classList.contains('fh-fen') || (voile.getAttribute('onclick') || '').includes('event.target===this');
+      // 05/12 : une fenêtre « à choisir » (Grimoire de la Guilde, fin de combat, énigme…) retire son onclick (f.onclick = null) : elle n'est pas fermable,
+      // donc pas de ✕ (avant : une croix qui ne faisait rien ; sur le Grimoire on restait bloqué à la toucher)
+      const fermable = f.classList.contains('fh-fen') || ((voile.getAttribute('onclick') || '').includes('event.target===this') && voile.onclick !== null);
       if (!fermable) return;
       // le bouton « Fermer » de la fenêtre est caché (pas supprimé) : la croix le déclenche, pour garder ce qu'il fait en plus (redessiner…)
       let fb = null; f.querySelectorAll('button').forEach(b => { if (b.classList.contains('xferme') || b.classList.contains('fh-x')) return; if (/^fermer$/i.test(b.textContent.trim())) { fb = fb || b; b.style.display = 'none'; const p = b.parentElement; if (p && p.classList.contains('choixh') && ![...p.querySelectorAll('button')].some(x => x.style.display !== 'none')) p.style.display = 'none'; } });
