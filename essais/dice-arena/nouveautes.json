@@ -1,5 +1,9 @@
 [
 {
+"v": "20261205-201603",
+"m": "Corrections : les fenêtres où il faut choisir n'ont plus de croix qui ne fait rien ; « Victoire sur … » ; « inscrite au Panthéon » pour les héroïnes"
+},
+{
 "v": "20261205-115126",
 "m": "Chroniques : quand tu joues seul, chaque 6 qui frappe brise deux sceaux (Seul contre tous)"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261201-184502",
 "m": "Nouveau : le Savoir de la Garde, l’arbre de compétences de la Défense et du Rempart (✦ La Constellation et le Savoir)"
-},
-{
-"v": "20261130-204844",
-"m": "Expéditions : le journal détaille chaque coup du capitaine (Frappe, coup de maître…)"
 }
 ]
