@@ -179,6 +179,7 @@
       <div class="section-head">
         <h2 id="apps-title">Vos applications</h2>
         <div class="admin-btns">
+          <button type="button" class="admin-btn" id="ecrans-btn" hidden>📺 Écrans</button>
           <button type="button" class="admin-btn" id="tools-btn" hidden>🧰 Outils</button>
           <button type="button" class="admin-btn" id="admin-btn" hidden>Comptes <span class="admin-badge" id="admin-badge" hidden></span></button>
         </div>
@@ -258,6 +259,17 @@
         <button type="submit" class="btn-main">Voir mes données</button>
       </form>
       <div id="donnees-vue" hidden></div>
+      <button type="button" class="sheet-close" data-close>Fermer</button>
+    </div>
+  </dialog>
+
+  <!-- Les écrans du magasin (07/12, tronc commun) : un seul programme pour tous les écrans reliés, chaque appli y envoie ses
+       diapos ; réglé ici par les administrateurs et les animateurs autorisés (contenu dessiné par ecrans.js, chargé à la demande) -->
+  <dialog class="sheet sheet-wide" id="ecrans-sheet" aria-labelledby="ecrans-title">
+    <div class="sheet-inner">
+      <h2 id="ecrans-title">📺 Les écrans du magasin</h2>
+      <p>Un seul programme pour tous les écrans reliés (salle de pause, bureau…). Chaque application y envoie ses diapos, si elle est synchronisée. Jamais de nom sans l’accord de la personne.</p>
+      <div id="ecrans-body"><p class="admin-empty">Chargement…</p></div>
       <button type="button" class="sheet-close" data-close>Fermer</button>
     </div>
   </dialog>
