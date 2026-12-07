@@ -307,6 +307,8 @@
     show('apps');
     $('#admin-btn').hidden = !acc.admin;
     $('#tools-btn').hidden = !acc.admin;
+    // 07/12 : les écrans du magasin (tronc commun) : administrateurs et animateurs (le serveur vérifie leurs rubriques)
+    $('#ecrans-btn').hidden = !(acc.admin || acc.animateur);
     setBadge(pending);
     // Accès direct : on part tout de suite dans l'application (sauf retour volontaire au hub)
     if (acc.mdp_provisoire) { setTimeout(askNewPassword, 0); return; }
@@ -619,7 +621,7 @@
   });
   // Toucher à côté de la fenêtre la ferme (demande de l'utilisateur, 14/10 : la liste des comptes est longue).
   // Le geste doit commencer ET finir à côté : sélectionner un texte dans la fenêtre ne la ferme pas.
-  ['account-sheet', 'admin-sheet', 'tools-sheet', 'donnees-sheet'].forEach(function (id) {
+  ['account-sheet', 'admin-sheet', 'tools-sheet', 'donnees-sheet', 'ecrans-sheet'].forEach(function (id) {
     var d = document.getElementById(id);
     if (!d) return;
     var downOutside = false;
@@ -1409,6 +1411,23 @@
     openSheet($('#admin-sheet'));
     loadAdmin();
   }
+  // Les écrans du magasin (07/12) : la fenêtre est dessinée par ecrans.js, chargé à la première ouverture (même version que app.js)
+  var ecransCharge = null;
+  $('#ecrans-btn').addEventListener('click', function () {
+    openSheet($('#ecrans-sheet'));
+    if (!ecransCharge) {
+      ecransCharge = new Promise(function (ok, ko) {
+        var me = document.querySelector('script[src*="app.js"]');
+        var sc = document.createElement('script');
+        sc.src = me ? me.getAttribute('src').replace('app.js', 'ecrans.js') : 'ecrans.js';
+        sc.onload = ok; sc.onerror = ko;
+        document.head.appendChild(sc);
+      });
+    }
+    ecransCharge.then(function () { var bo = appById('boost'); window.HubEcrans.ouvrir({ api: api, esc: esc, el: $('#ecrans-body'), ecranUrl: bo && bo.url ? bo.url.replace(/\/+$/, '') + '/ecran' : '' }); })
+      .catch(function () { ecransCharge = null; $('#ecrans-body').innerHTML = '<p class="admin-empty">Impossible de charger les écrans : réessayez.</p>'; });
+  });
+
   // Boîte à outils (15/10) : Kiosque Elvanys, téléchargé depuis le site de Boost de l'entreprise
   $('#tools-btn').addEventListener('click', function () {
     // D5 (18/11) : la boîte à outils est verrouillée comme les comptes (le code bureau du catalogue s'y change)

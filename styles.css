@@ -433,3 +433,30 @@ ul.donnees { margin: 0 0 8px; padding-left: 18px; font-size: 14px; line-height: 
 .donnees-suppr label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; margin: 8px 0; }
 .donnees-suppr textarea { border-radius: 10px; border: 1px solid var(--border); padding: 8px; font: inherit; background: var(--surface); color: inherit; }
 @media (max-width: 560px) { .acc-fields { grid-template-columns: 1fr; } }
+
+/* Les écrans du magasin (07/12, tronc commun) : fenêtre « 📺 Écrans » (ecrans.js) */
+.ecr-bloc { margin: 0 0 18px; padding: 16px; border-radius: 18px; background: var(--soft); border: 1px solid var(--border); }
+.ecr-bloc h3 { margin: 0 0 8px; font-size: 17px; }
+.ecr-note { margin: 6px 0; font-size: 14px; color: var(--muted, inherit); opacity: .9; }
+.ecr-ok { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(20, 184, 166, .14); font-weight: 700; }
+.ecr-relier { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.ecr-relier input { flex: 1; min-width: 140px; min-height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border); font: 800 18px Manrope, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.ecr-liste, .ecr-applis, .ecr-prog { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ecr-liste li, .ecr-applis li, .ecr-prog li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.ecr-liste small, .ecr-applis small, .ecr-prog small { display: block; font-size: 13px; opacity: .75; font-weight: 600; }
+.ecr-applis li.is-off, .ecr-prog li.is-off { opacity: .55; }
+.ecr-sync, .ecr-check { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; cursor: pointer; }
+.ecr-sync input, .ecr-check input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.ecr-app { font-style: normal; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--soft); border: 1px solid var(--border); white-space: nowrap; }
+.ecr-app-boost { background: #ede7fb; color: #4c1d95; border-color: #c9b8f3; }
+.ecr-app-agorys { background: #ffe6dc; color: #b3330d; border-color: #ffbfa6; }
+.ecr-move { display: flex; gap: 4px; flex: none; }
+.ecr-move button { min-width: 38px; }
+.ecr-msg { display: flex; gap: 8px; }
+.ecr-msg input { width: 56px; text-align: center; font-size: 22px; border-radius: 12px; border: 1px solid var(--border); }
+.ecr-msg textarea { flex: 1; border-radius: 12px; border: 1px solid var(--border); padding: 8px 10px; font: 600 15px Manrope, sans-serif; }
+.ecr-date { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
+.ecr-err { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(214, 69, 61, .12); color: #b0322b; font-weight: 700; }
+.ecr-prog .ecr-move { flex-direction: column; gap: 4px; }
+.ecr-prog .ecr-move button { min-width: 36px; min-height: 30px; padding: 0 8px; }
+.ecr-prog li { padding: 8px 10px; }
