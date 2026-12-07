@@ -108,8 +108,8 @@ const CHRON_GIVRE = {
 
 // ----------------------------------------------------------------------------------------------- ACTE III : l'Abîme du Vide (12/11 nuit, textes neufs de Claude, à valider)
 // la page de fin de l'Odyssée (13/11, décision de l'utilisateur), montrée la première fois que l'acte III est gagné
-const CHRON_FIN = h => ({ sur:'L’Odyssée', titre:'Ce qu’on racontera', illu:{ cle:'fin-odyssee', fond:'or', sym:'🌟' }, texte:[
-  `Trois îles. Le feu des Terres brûlées, le froid du Givre, le silence de l’Abîme. ${h} est rentré à la Guilde par la grande porte, et pour une fois, personne n’a rien demandé : on a juste ouvert le livre des héros à une page blanche.`,
+const CHRON_FIN = (h, fe) => ({ sur:'L’Odyssée', titre:'Ce qu’on racontera', illu:{ cle:'fin-odyssee', fond:'or', sym:'🌟' }, texte:[
+  `Trois îles. Le feu des Terres brûlées, le froid du Givre, le silence de l’Abîme. ${h} est rentré${fe ? 'e' : ''} à la Guilde par la grande porte, et pour une fois, personne n’a rien demandé : on a juste ouvert le livre des héros à une page blanche.`,
   'Moustache a raconté l’histoire trois fois le premier soir. À la troisième, il avait vaincu le Roi sans visage tout seul, d’un coup de patte. Personne ne l’a contredit.',
   'Les îles, elles, ne sont pas finies : elles attendent ceux qui veulent monter plus haut. L’Ascension commence.' ],
   cit:'« Héros de l’Odyssée. Ça sonne bien. Moustache, le chat du héros de l’Odyssée, ça sonne bien aussi. »' });

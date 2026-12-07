@@ -24,7 +24,7 @@ const roiDebloque = () => Object.keys(lirePantheon().heros).length > 0;
 function pantheonDepart(r) {
   if (typeof localStorage === 'undefined') return;
   const P = lirePantheon();
-  if (P.heros[r.heros]) { r.pvMax += 5; r.pv += 5; r.journal.push('🏛 Briseur de Néant : +5 PV.'); }
+  if (P.heros[r.heros]) { r.pvMax += 5; r.pv += 5; r.journal.push(`🏛 ${(typeof femR === 'function' ? femR(r) : ['maelle', 'oria', 'pip', 'zephine'].includes(r.heros)) ? 'Briseuse' : 'Briseur'} de Néant : +5 PV.`); /* 07/12 */ }
   if (P.recompenses.includes('neant')) { r.pvMax += 5; r.pv += 5; }
   if (P.recompenses.includes('savoir')) r.remise = 10;
   if (P.recompenses.includes('maitrise')) r.maitrise = true;

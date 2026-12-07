@@ -64,7 +64,16 @@ function ileAventure(heros, acte, etat) {
 }
 const nouvelleAventure = heros => ileAventure(heros, 'brulees', null);
 // le héros est tombé : on recommence l'île en cours, avec ce qu'on avait en y arrivant
-function recommenceIle(r) { const et = r.aventure.retour; et.aventure.essais = (r.aventure.essais || 0) + 1; return ileAventure(odyChoix(r), r.acte, et); }
+function recommenceIle(r) { const et = r.aventure.retour; et.aventure.essais = (r.aventure.essais || 0) + 1; et.aventure.iles = [...(r.aventure.iles || [])]; return ileAventure(odyChoix(r), r.acte, et); }
+// 07/12 (décision de l'utilisateur : un résumé de toute l'aventure sur la page de fin) : chaque île jouée est notée (gagnée, tombée, abandonnée),
+// une seule fois par île tirée (r.graine) ; recopié d'île en île avec r.aventure (etatHeros) et gardé après une seconde chance (recommenceIle)
+const dureeIle = r => Math.max(1, Math.round((r.jeu !== undefined ? r.jeu + Math.min(30 * 60000, Math.max(0, Date.now() - (r.maj || Date.now()))) : Math.min(Date.now() - (r.debut || Date.now()), 3 * 3600000)) / 60000));
+function noteIleAventure(r, res) {
+  const A = r && r.aventure; if (!A) return; A.iles = A.iles || [];
+  if (A.iles.some(x => x.g === String(r.graine))) return;
+  const st = r.stats || {};
+  A.iles.push({ g:String(r.graine), acte:r.acte, ch:A.chapitre, res, cases:st.cases || 0, vic:st.victoires || 0, combats:st.combats || 0, tours:st.tours || 0, min:dureeIle(r) });
+}
 // l'île est finie : niveau +1 (+8 PV max), et on passe à la suivante (après les choix du camp)
 function niveauSuivant(r, bonus) { const A = r.aventure; A.niveau++; r.pvMax += PV_NIVEAU; if (bonus) { A.bonus.push(bonus); if (bonus === 'pv') r.pvMax += 10; } r.pv = r.pvMax; }
 // 16/11 (vu par l'utilisateur : la Grande aventure passée au Givre, et l'île du Givre restait verrouillée au menu) : l'île vaincue compte comme un acte gagné
