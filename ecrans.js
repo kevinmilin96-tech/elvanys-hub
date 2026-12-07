@@ -43,11 +43,35 @@
     html += '<form class="ecr-relier" id="ecr-relier"><input id="ecr-code" maxlength="7" placeholder="Code de l’écran" autocomplete="off" aria-label="Code affiché par l’écran"><button type="submit" class="btn-soft">Relier cet écran</button></form>';
     if ((etat.ecrans || []).length) {
       html += '<ul class="ecr-liste">' + etat.ecrans.map(function (e, i) {
-        return '<li><span>📺 Écran ' + (i + 1) + ' <small>relié le ' + h(fmt(e.paired_at)) + ' · vu ' + h(fmt(e.seen_at)) + '</small></span><button type="button" class="btn-soft" data-detacher="' + h(e.id) + '">Détacher</button></li>';
+        // 07/12 soir : chaque télé choisit ce qu'elle affiche (le diaporama, ou un tableau de bord à cases)
+        var tb = etat.tableaux || { list: [], ecrans: {} };
+        var choix = tb.ecrans[e.id] || '';
+        var sel = '<label class="ecr-affiche">Affiche <select data-affiche="' + h(e.id) + '"><option value="">🎞️ Le diaporama</option>' +
+          tb.list.map(function (t) { return '<option value="' + h(t.id) + '"' + (choix === t.id ? ' selected' : '') + '>🧩 ' + h(t.nom) + '</option>'; }).join('') + '</select></label>';
+        return '<li><span>📺 Écran ' + (i + 1) + ' <small>relié le ' + h(fmt(e.paired_at)) + ' · vu ' + h(fmt(e.seen_at)) + '</small>' + sel + '</span><button type="button" class="btn-soft" data-detacher="' + h(e.id) + '">Détacher</button></li>';
       }).join('') + '</ul>';
     }
     if (etat.mur) html += '<p class="ecr-note">En ce moment, le mur « ' + h(etat.mur.emoji + ' ' + etat.mur.title) + ' » de Boost passe devant le programme.</p>';
     html += '</section>';
+
+    // 1 bis. Les tableaux de bord à cases (07/12 soir)
+    var tb2 = etat.tableaux;
+    if (tb2) {
+      html += '<section class="ecr-bloc"><h3>🧩 Les tableaux de bord</h3><p class="ecr-note">Au lieu du diaporama, une télé peut afficher un tableau fait de cases (calendrier, heure et météo, À la une, Boost…), comme les widgets d’un téléphone. Choisissez ensuite ce qu’affiche chaque télé dans la liste ci-dessus.</p>';
+      if (tb2.list.length) {
+        html += '<ul class="ecr-liste">' + tb2.list.map(function (t) {
+          var n = Object.keys(tb2.ecrans).filter(function (k) { return tb2.ecrans[k] === t.id; }).length;
+          return '<li><span>🧩 ' + h(t.nom) + ' <small>' + (t.orientation === 'portrait' ? 'écran en hauteur' : 'écran en largeur') + ' · ' + t.cases.length + ' case' + (t.cases.length > 1 ? 's' : '') + ' · ' + (n ? 'sur ' + n + ' télé' + (n > 1 ? 's' : '') : 'sur aucune télé') + '</small></span>' +
+            '<span class="ecr-move"><button type="button" class="btn-soft" data-modifier="' + h(t.id) + '">Modifier</button><button type="button" class="btn-soft" data-supprimer="' + h(t.id) + '">Supprimer</button></span></li>';
+        }).join('') + '</ul>';
+      }
+      html += '<button type="button" class="btn-soft" id="ecr-nouveau-tb"' + (tb2.list.length >= tb2.max.tableaux ? ' disabled' : '') + '>＋ Nouveau tableau de bord</button>';
+      html += '<details class="ecr-meteo"><summary>🌦️ Météo des tableaux : ' + h(tb2.meteo.ville || 'coordonnées réglées') + '</summary>' +
+        '<p class="ecr-note">Par défaut, Blaye. Pour un autre magasin : le nom de la ville et ses coordonnées (latitude, longitude ; à copier depuis une carte en ligne).</p>' +
+        '<div class="ecr-meteo-champs"><input id="ecr-ville" maxlength="40" value="' + h(tb2.meteo.ville) + '" placeholder="Ville" aria-label="Ville">' +
+        '<input id="ecr-lat" inputmode="decimal" value="' + h(tb2.meteo.lat) + '" aria-label="Latitude"><input id="ecr-lon" inputmode="decimal" value="' + h(tb2.meteo.lon) + '" aria-label="Longitude">' +
+        '<button type="button" class="btn-soft" id="ecr-meteo-ok">Enregistrer</button></div></details></section>';
+    }
 
     // 2. Les applications
     html += '<section class="ecr-bloc"><h3>Les applications</h3><ul class="ecr-applis">';
@@ -127,10 +151,48 @@
     q('[data-monter]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-monter'); bouger(i, i - 1); }); });
     q('[data-descendre]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-descendre'); bouger(i, i + 1); }); });
     document.getElementById('ecr-texte').addEventListener('input', function (e) { document.getElementById('ecr-compte').textContent = e.target.value.length; });
+    // Tableaux de bord (07/12 soir)
+    q('[data-affiche]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        lireMessage();
+        poster('/api/hub/ecrans/affecter', { ecran: sel.getAttribute('data-affiche'), tableau: sel.value }, sel.value ? 'C’est fait ✓ La télé affiche le tableau de bord dans les secondes qui viennent.' : 'C’est fait ✓ La télé revient au diaporama.');
+      });
+    });
+    q('[data-supprimer]').forEach(function (b) { b.addEventListener('click', function () { if (confirm('Supprimer ce tableau de bord ? Les télés qui l’affichent reviendront au diaporama.')) { lireMessage(); poster('/api/hub/ecrans/tableau-supprimer', { id: b.getAttribute('data-supprimer') }, 'Tableau supprimé.'); } }); });
+    var tbl = function (id) { return id ? (etat.tableaux.list.filter(function (t) { return t.id === id; })[0] || null) : null; };
+    q('[data-modifier]').forEach(function (b) { b.addEventListener('click', function () { editeur(tbl(b.getAttribute('data-modifier'))); }); });
+    var nv = document.getElementById('ecr-nouveau-tb');
+    if (nv) nv.addEventListener('click', function () { editeur(null); });
+    var mo = document.getElementById('ecr-meteo-ok');
+    if (mo) mo.addEventListener('click', function () {
+      lireMessage();
+      poster('/api/hub/ecrans/meteo', { ville: document.getElementById('ecr-ville').value, lat: String(document.getElementById('ecr-lat').value).replace(',', '.'), lon: String(document.getElementById('ecr-lon').value).replace(',', '.') }, 'Météo réglée ✓ (prise en compte dans la demi-heure).');
+    });
     document.getElementById('ecr-enregistrer').addEventListener('click', function () {
       lireMessage();
       poster('/api/hub/ecrans', brouillon, 'Programme enregistré ✓ Les écrans le prennent dans les secondes qui viennent.');
     });
+  }
+
+  // L'éditeur des tableaux de bord : tableaux.js, chargé à la demande (même version que ce fichier)
+  var tbCharge = null;
+  function editeur(tab) {
+    lireMessage();
+    if (!tbCharge) {
+      tbCharge = new Promise(function (ok, ko) {
+        var me = document.querySelector('script[src*="ecrans.js"]');
+        var sc = document.createElement('script');
+        sc.src = me ? me.getAttribute('src').replace('ecrans.js', 'tableaux.js') : 'tableaux.js';
+        sc.onload = ok; sc.onerror = ko;
+        document.head.appendChild(sc);
+      });
+    }
+    tbCharge.then(function () {
+      window.HubTableaux.editer(ctx, etat.tableaux, tab, function (d, note) {
+        if (d) { prendre(d); dessiner(note); } else charger();
+        ctx.el.scrollIntoView && ctx.el.scrollIntoView({ block: 'start' });
+      });
+    }).catch(function () { tbCharge = null; dessiner('', 'Impossible de charger l’éditeur : réessayez.'); });
   }
 
   window.HubEcrans = {
