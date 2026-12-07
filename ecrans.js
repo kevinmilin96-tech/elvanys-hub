@@ -83,7 +83,7 @@
       var etiquette = a ? a.emoji + ' ' + a.nom : '📺 Commun';
       html += '<li class="' + (on && appOn ? '' : 'is-off') + '"><label class="ecr-check"><input type="checkbox" data-diapo="' + h(id) + '"' + (on ? ' checked' : '') + (appOn ? '' : ' disabled') + '>' +
         '<span><b>' + h(c.emoji + ' ' + c.label) + '</b> <i class="ecr-app ecr-app-' + h(c.app) + '">' + h(etiquette) + '</i>' +
-        '<small>' + h(c.hint || '') + (!appOn ? ' · ' + h(a.nom) + ' n’est pas synchronisée' : (on && vide ? ' · rien à montrer en ce moment' : '')) + '</small></span></label>' +
+        '<small>' + h(c.hint || '') + (!appOn ? ' ' + h(a.nom) + ' n’est pas synchronisée.' : (on && vide ? ' · rien à montrer en ce moment' : '')) + '</small></span></label>' +
         '<span class="ecr-move"><button type="button" class="btn-soft" data-monter="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Monter ' + h(c.label) + '">↑</button>' +
         '<button type="button" class="btn-soft" data-descendre="' + i + '"' + (i === brouillon.order.length - 1 ? ' disabled' : '') + ' aria-label="Descendre ' + h(c.label) + '">↓</button></span></li>';
     });
