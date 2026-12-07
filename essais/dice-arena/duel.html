@@ -1021,6 +1021,8 @@ function paraApres(J, avant) {
   if (r) { r.a += da; r.tmp = (r.tmp || 0) + dt; fx({ t:'transforme', c:ref({ J:D, u:r }), txt:`⚡ +${da + dt} attaque`, a0:atk(D, r) - da - dt, v0:r.v, a1:atk(D, r), v1:r.v }); }
 }
 // le boss change de phase (Garde et Pouvoir) quand il passe sous 2/3 puis 1/3 de ses PV
+// 07/12 : à la reprise d'un combat, le boss garde sa phase (Garde et Pouvoir de la phase) sans rejouer l'annonce
+function remetPhase(J) { const h = HEROS[J.id]; if (!h || !h.phases) return; const p = Math.min(J.phase || 0, h.phases.length - 1); h.garde = h.phases[p].garde; h.pouvoir = h.phases[p].pouvoir; }
 function phaseBoss(J) {
   const h = HEROS[J.id], ph = h.phases; let p = 0;
   for (let i = 0; i < ph.length; i++) if (J.pv <= J.pvMax * ph[i].seuil) p = i;
@@ -1477,7 +1479,8 @@ function partieOdyssee() {
   if (!run || !run.combat) { location.href = ODY_PAGE; return; }
   const cb = run.combat;
   // combat déjà commencé sur ce téléphone (rechargement de la page) : on le reprend là où il en était
-  try { const sv = JSON.parse(localStorage.getItem('guilde-combat') || 'null'); if (sv && sv.ody && sv.ody.id === cb.id && !sv.fini) { S = sv; FX = []; fxApres = []; fxOn = false; sel = []; attaquant = null; ciblage = null; if (HEROS[S.O.id].phases) { S.O.phase = 0; phaseBoss(S.O); } rendu(); regles(true); return; } } catch (e) {}
+  // 07/12 : une fin pas encore enregistrée (page rechargée pendant le coup fatal) est reprise aussi ; le rappel « Jouer ▶ » seulement s'il n'a jamais été vu
+  try { const sv = JSON.parse(localStorage.getItem('guilde-combat') || 'null'); if (sv && sv.ody && sv.ody.id === cb.id && !sv.enregistre) { S = sv; FX = []; fxApres = []; fxOn = false; sel = []; attaquant = null; ciblage = null; remetPhase(S.O); reprendSuite(); rendu(); if (!S.rappelVu) regles(true); return; } } catch (e) {}
   prepareCombatOdyssee(run, cb, false);
   rendu(); regles(true);
 }
@@ -1700,26 +1703,37 @@ function finDeMonTour() {
   const libres = S.J.des.filter(d => !d.pose);
   if (libres.length) pose(S.J, 'vendre', libres);
   attaquesRestantes(S.J); if (S.fini) { rendu(); return; }
-  finTour(S.J); sel = []; attaquant = null; ciblage = null; rendu();
+  finTour(S.J); sel = []; attaquant = null; ciblage = null;
   finTourDe = S; const ceS = S;
-  fxApres.push(S.coop ? () => { if (finTourDe === ceS) finTourDe = null; suiteCamp(); } : () => { if (finTourDe === ceS) finTourDe = null; joueOrdi(); if (!S.fini) { fx({ t:'tour', s:'J', nom:'toi' }); debutTour(S.J); } rendu(); });
+  // 07/12 (décision de l'utilisateur : sauver le combat avant les animations) : la suite du tour est marquée (suite = 'camp' ou 'ordi'),
+  // pour qu'une page rechargée pendant les animations la joue ; un seul rendu, APRÈS la mise en file (avant, le 1er rendu sauvait sans la suite)
+  const g = S.coop ? () => { if (finTourDe === ceS) finTourDe = null; suiteCamp(); } : () => { if (finTourDe === ceS) finTourDe = null; suiteOrdi(); };
+  g.suite = S.coop ? 'camp' : 'ordi'; fxApres.push(g);
   rendu();
+}
+function suiteOrdi() { joueOrdi(); if (!S.fini) { fx({ t:'tour', s:'J', nom:'toi' }); debutTour(S.J); } rendu(); }
+// 07/12 : un combat repris (Odyssée, Invasion) dont la suite du tour n'était pas encore jouée (page rechargée pendant les animations) : on la joue
+function reprendSuite() {
+  const su = S.suiteApres; S.suiteApres = null; delete S.finPrevue;
+  if (S.fini || (su !== 'ordi' && su !== 'camp')) return;
+  finTourDe = S; const ceS = S;
+  const g = () => { if (finTourDe === ceS) finTourDe = null; su === 'camp' ? suiteCamp() : suiteOrdi(); }; g.suite = su; fxApres.push(g); // rendu() la sauve puis la joue
 }
 // =============================================================================================== le Campement : rotation héros 1 → héros 2 → boss
 function partieCampement() {
   const cfg = lireCampement();
   // 22/11 : un combat de l'Invasion laissé en cours (page fermée, téléphone éteint) contre le même boss : on propose de le reprendre
   try { const sv = JSON.parse(localStorage.getItem('guilde-invasion-combat') || 'null');
-    if (sv && sv.coop && !sv.fini && cfg && sv.choix === (HEROS[cfg.boss] ? cfg.boss : 'colosseracines') && Date.now() - (sv.quand || 0) < 7 * 864e5) {
+    if (sv && sv.coop && !sv.enregistre && cfg && sv.choix === (HEROS[cfg.boss] ? cfg.boss : 'colosseracines') && Date.now() - (sv.quand || 0) < 7 * 864e5) {
       // 23/11 : plus de fenêtre du navigateur. On reprend si on vient du bouton « ▶ Reprendre ton combat » (campement.html), ou si la page s'est
       // rechargée en plein combat (Android au réveil) ; un lancement par « Au feu de camp ! » est une nouvelle partie
       const veut = sessionStorage.getItem('guilde-invasion-reprendre') || sessionStorage.getItem('guilde-inv-actif'); sessionStorage.removeItem('guilde-invasion-reprendre');
       if (veut) {
         const h = HEROS[sv.choix]; if (h && h.phases) { h.garde = h.phases[0].garde; h.pouvoir = h.phases[0].pouvoir; }
         S = sv; S.J = S.equipe[sv.jIdx >= 0 ? sv.jIdx : 0] || S.equipe[0]; delete S.jIdx; delete S.quand;
-        if (HEROS[S.O.id] && HEROS[S.O.id].phases) { const ph = S.O.phase || 0; S.O.phase = 0; phaseBoss(S.O); if (!S.O.phase) S.O.phase = ph; }
+        remetPhase(S.O);
         if (S.gardien && typeof PASTILLES !== 'undefined' && typeof GARD_PAST !== 'undefined') Object.assign(PASTILLES, GARD_PAST); // 02/12
-        FX = []; fxApres = []; fxOn = false; sel = []; attaquant = null; ciblage = null; arreteMusique(); log('↩ Combat repris.'); sessionStorage.setItem('guilde-inv-actif', '1'); rendu(); return; }
+        FX = []; fxApres = []; fxOn = false; sel = []; attaquant = null; ciblage = null; arreteMusique(); log('↩ Combat repris.'); sessionStorage.setItem('guilde-inv-actif', '1'); reprendSuite(); rendu(); return; }
       localStorage.removeItem('guilde-invasion-combat'); } } catch (e) { console.warn('[invasion] reprise', e); }
   // 15/11 soir : un HÉROS D'AVENTURE 'av:<id>' (heros-aventure.js) joue sa voie, avec son nom et son portrait (supprimé → Maëlle)
   const avA = cfg && typeof haInfo === 'function' ? haInfo(cfg.a) : null, avB = cfg && typeof haInfo === 'function' ? haInfo(cfg.b) : null;
@@ -1759,6 +1773,7 @@ function suiteCamp() {
   if (S.J.aTerre) S.J = S.equipe.find(x => !x.aTerre);
   preparerTourEnnemis(() => { joueOrdi(); finSuiteCamp(); }); // 19/11 : tirage des cibles du livre (1-3-5 / 2-4-6) et Interception, invasion.js
 }
+suiteCamp.suite = 'camp'; // 07/12 : voir reprendSuite
 let preparerTourEnnemis = f => f();
 function finSuiteCamp() {
   if (S.fini) { rendu(); return; }
@@ -2091,18 +2106,27 @@ function sacTxt(J, d) {
   if (J.id === 'oria' && pa(J) === 'A') return `ensuite : ${d.sac.length ? d.sac.slice(0, 2).join(', ') : 'sac neuf'}`;
   return `sac : ${d.sac.length ? [...d.sac].sort().join(' ') : 'neuf au prochain'}`;
 }
+// 03/12 (chasse aux bugs) : après un Sort ciblé, J.dernierSort.k contient le héros lui-même (boucle) : JSON.stringify échouait et la sauvegarde
+// du combat (Odyssée, Invasion) n'était plus faite jusqu'au tour suivant. On garde le Sort sans sa cible (après une reprise, Écho choisit sa cible tout seul).
+const sansBoucle = (cle, v) => cle === 'dernierSort' && v ? { key:v.key, vs:v.vs } : v;
+// 07/12 : la sauvegarde du combat (Odyssée : guilde-combat, Invasion : guilde-invasion-combat). Un combat fini reste gardé tant que sa fin
+// n'est pas enregistrée (récompenses), pour qu'une page rechargée pendant le coup fatal montre quand même la fin ; S.suiteApres = la suite du tour en attente
+function sauveCombat() {
+  if (!S || S.auto) return;
+  S.suiteApres = fxApres[0] && fxApres[0].suite || null;
+  try { if (S.ody && !S.enregistre) localStorage.setItem('guilde-combat', JSON.stringify(S, sansBoucle)); } catch (x) { console.error(x); }
+  // 22/11 (carte de l'application : « l'Invasion n'a pas de reprise ») : le combat de l'Invasion est gardé aussi ; S.J est un des héros de S.equipe (on note lequel)
+  try { if (S.coop) { if (S.enregistre) localStorage.removeItem('guilde-invasion-combat'); else localStorage.setItem('guilde-invasion-combat', JSON.stringify(Object.assign({}, S, { jIdx:S.equipe.indexOf(S.J), quand:Date.now() }), sansBoucle)); } } catch (x) { console.error(x); }
+}
 function rendu() {
   if (!S || S.auto || fxOn) return;
-  if (FX.length) { joueFX(); return; }
+  // 07/12 (décision de l'utilisateur) : le combat est sauvé AVANT les animations (l'action est déjà jouée) ; une page rechargée pendant
+  // les animations reprend l'état d'après, sans les rejouer (avant : retour au début du tour, on pouvait rejouer un tour raté)
+  if (FX.length) { sauveCombat(); joueFX(); return; }
   // 14/11 : si le dessin ou l'enregistrement échoue (mémoire du téléphone pleine…), la suite du tour part QUAND MÊME (avant : « Fin du tour » restait bloqué)
   try { dessine(); } catch (x) { console.error(x); }
   try { bandeauFinDuel(); } catch (x) {}
-  // 03/12 (chasse aux bugs) : après un Sort ciblé, J.dernierSort.k contient le héros lui-même (boucle) : JSON.stringify échouait et la sauvegarde
-  // du combat (Odyssée, Invasion) n'était plus faite jusqu'au tour suivant. On garde le Sort sans sa cible (après une reprise, Écho choisit sa cible tout seul).
-  const sansBoucle = (cle, v) => cle === 'dernierSort' && v ? { key:v.key, vs:v.vs } : v;
-  try { if (S.ody && !S.fini) localStorage.setItem('guilde-combat', JSON.stringify(S, sansBoucle)); } catch (x) { console.error(x); }
-  // 22/11 (carte de l'application : « l'Invasion n'a pas de reprise ») : le combat de l'Invasion est gardé aussi ; S.J est un des héros de S.equipe (on note lequel)
-  try { if (S.coop && !S.auto) { if (S.fini) localStorage.removeItem('guilde-invasion-combat'); else localStorage.setItem('guilde-invasion-combat', JSON.stringify(Object.assign({}, S, { jIdx:S.equipe.indexOf(S.J), quand:Date.now() }), sansBoucle)); } } catch (x) { console.error(x); }
+  sauveCombat();
   const f = fxApres.shift(); if (f && !S.fini) setTimeout(() => { try { f(); } catch (x) { signaleErreur(x); finTourDe = null; } }, 350);
 }
 // 14/11 (l'utilisateur : « le titre sur le portrait cache la vie et l'Ultime ») : sur l'écran unique, le nom (et le titre du profil)
@@ -2289,7 +2313,7 @@ function choix(titre, options, cb) {
 }
 // 14/11 (l'utilisateur : « le comment on joue prend trop de place ») : au début d'une partie, un RAPPEL court ; le ❓ ouvre les règles complètes
 function rappelDebut() {
-  const h = hDe(S.J); if (mullDispo()) S.mullApres = true;
+  const h = hDe(S.J); if (mullDispo()) S.mullApres = true; S.rappelVu = true; // 07/12 : à la reprise d'un combat, le rappel ne revient pas
   fenetre(`<h2>⚔ ${S.J.nom || h.nom} contre ${S.O.nom}</h2>
   <p style="margin:.2em 0 .5em">Le premier à 0 ❤ perd. <b>Ton tour en 3 gestes :</b></p>
   <ol style="margin:0 0 .4em;padding-left:1.3em;line-height:1.45">
@@ -2444,7 +2468,7 @@ function journalCombat() {
 function montrerFin() {
   journalCombat();
   if (S.ody) { finOdyssee(); return; }
-  if (S.coop) { if (S.enregistre) return; S.enregistre = true; if (S.fini === 'gagne') { typeof guildeEvt === 'function' && guildeEvt('invasion_acte', 1); if (!S.auto && typeof donneEclats === 'function' && typeof ECLATS_INVASION !== 'undefined') S.equipe.forEach(h => donneEclats(h.id, Math.round(ECLATS_INVASION * (S.palierK >= 2 && typeof Paliers !== 'undefined' ? Paliers.par(S.palierK).recompense : 1)))); if (!S.auto && typeof panVictoire === 'function') S.panFin = panVictoire('invasion', S.palierK || 1, { gardien:true }); /* 02/12 : le boss de fin est le Gardien du palier (ouvre le suivant la 1re fois) */ } /* 29/11 (lot 1) : des éclats aux deux héros ; 02/12 : ce commentaire « // » mangeait la fin de la ligne (progression des actes, musique, son) */ if (S.fini === 'gagne' && S.choix) { try { const v = JSON.parse(localStorage.getItem('guilde-invasion') || '{}'); v[S.choix] = (v[S.choix] || 0) + 1; localStorage.setItem('guilde-invasion', JSON.stringify(v)); } catch (e) {} } arreteMusique(1.2); son(S.fini === 'gagne' ? 'victoire' : 'defaite'); effetImage(S.fini === 'gagne' ? 'victoire' : 'defaite', document.getElementById('app'), 2.2);
+  if (S.coop) { if (S.enregistre) return; S.enregistre = true; if (!S.auto) try { localStorage.removeItem('guilde-invasion-combat'); } catch (e) {} if (S.fini === 'gagne') { typeof guildeEvt === 'function' && guildeEvt('invasion_acte', 1); if (!S.auto && typeof donneEclats === 'function' && typeof ECLATS_INVASION !== 'undefined') S.equipe.forEach(h => donneEclats(h.id, Math.round(ECLATS_INVASION * (S.palierK >= 2 && typeof Paliers !== 'undefined' ? Paliers.par(S.palierK).recompense : 1)))); if (!S.auto && typeof panVictoire === 'function') S.panFin = panVictoire('invasion', S.palierK || 1, { gardien:true }); /* 02/12 : le boss de fin est le Gardien du palier (ouvre le suivant la 1re fois) */ } /* 29/11 (lot 1) : des éclats aux deux héros ; 02/12 : ce commentaire « // » mangeait la fin de la ligne (progression des actes, musique, son) */ if (S.fini === 'gagne' && S.choix) { try { const v = JSON.parse(localStorage.getItem('guilde-invasion') || '{}'); v[S.choix] = (v[S.choix] || 0) + 1; localStorage.setItem('guilde-invasion', JSON.stringify(v)); } catch (e) {} } arreteMusique(1.2); son(S.fini === 'gagne' ? 'victoire' : 'defaite'); effetImage(S.fini === 'gagne' ? 'victoire' : 'defaite', document.getElementById('app'), 2.2);
     chronique([(CHRON_CAMP_B[S.O.id] || CHRON_CAMP)[S.fini === 'gagne' ? 'victoire' : 'defaite']], () => fenetre(`<h2>${S.fini === 'gagne' ? '🏆 Le boss est tombé !' : '💀 Le campement est perdu…'}</h2><p>${S.equipe.map(h => `${h.nom} : ${h.aTerre ? 'à terre' : h.pv + ' PV'}`).join(' · ')} · ${S.O.nom} : ${Math.max(0, S.O.pv)} PV · ${S.equipe[0].tours} tours.</p>${S.panFin && typeof panTexteFin === 'function' ? panTexteFin(S.panFin) : ''}<div class="choixh"><button onclick="location.href='campement.html'">🔥 Rejouer</button><button onclick="location.href='menu.html'">⌂ Menu</button></div>`)); return; }
   enregistrePartie();
   jingleFin();

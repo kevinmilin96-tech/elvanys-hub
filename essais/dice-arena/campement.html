@@ -63,7 +63,7 @@ const BOSS_VUS = (() => { const b = new URLSearchParams(location.search).get('bo
 { const b = new URLSearchParams(location.search).get('boss'); if (b && HEROS[b]) C.boss = b; if (!BOSS_VUS.includes(C.boss) || !bossOk(C.boss)) C.boss = BOSS_VUS.find(bossOk) || BOSS_VUS[0]; }
 // 23/11 (testeurs : « reprise par une fenêtre du navigateur après avoir rechoisi les héros ») : un combat gardé se reprend d'un toucher, ici
 try { sessionStorage.removeItem('guilde-inv-actif'); } catch (e) {} // revenu sur cette page : un nouveau lancement est une NOUVELLE partie
-const INV_SV = (() => { try { const s = JSON.parse(localStorage.getItem('guilde-invasion-combat') || 'null'); return s && s.coop && !s.fini && HEROS[s.choix] && Date.now() - (s.quand || 0) < 7 * 864e5 ? s : null; } catch (e) { return null; } })();
+const INV_SV = (() => { try { const s = JSON.parse(localStorage.getItem('guilde-invasion-combat') || 'null'); return s && s.coop && !s.enregistre && HEROS[s.choix] && Date.now() - (s.quand || 0) < 7 * 864e5 ? s : null; } catch (e) { return null; } })();
 function repriseInv() {
   let c = null; try { c = JSON.parse(localStorage.getItem('guilde-campement') || 'null'); } catch (e) {}
   c = Object.assign({ a:'maelle', b:'gorm', modeB:'ordi' }, c || {}, { boss:INV_SV.choix });

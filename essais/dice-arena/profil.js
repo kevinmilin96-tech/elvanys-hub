@@ -9,13 +9,28 @@ const JL = (cle, def) => { try { return JSON.parse(localStorage.getItem(cle) || 
 function serieMaxEnigme(eni) { const j = Object.keys(eni || {}).filter(k => eni[k] && eni[k].ok).sort(); let best = 0, n = 0, prev = null;
   for (const k of j) { const t = Date.parse(k + 'T12:00:00Z'); n = prev !== null && Math.round((t - prev) / 864e5) === 1 ? n + 1 : 1; prev = t; if (n > best) best = n; } return best; }
 // titre = [clé, emblème, nom, comment l'obtenir, gagné ?, couleur du cadre]
+// 07/12 (décision de l'utilisateur) : « Briseuse de Néant » pour une héroïne. Le titre suit le portrait du profil : portrait choisi
+// (héroïne, héros d'aventure féminin, avatar « La … ») ; sans portrait choisi, le héros affiché (en combat) ou le dernier héros joué
+const HEROINES = ['maelle', 'oria', 'pip', 'zephine'];
+function genreAv(id) { const a = typeof haInfo === 'function' ? haInfo('av:' + id) : null; if (a) return a.genre === 'f';
+  const b = typeof avTrouve === 'function' ? avTrouve(id) : null; return b ? b.genre === 'f' : null; }
+function profilFem() {
+  try {
+    const por = (JL(PROFIL_CLE, {}) || {}).portrait || '';
+    if (por.startsWith('av:')) { const g = genreAv(por.slice(3)); if (g !== null) return g; }
+    else if (/^avatar-\d\d$/.test(por)) { const x = AVATARS_PROFIL.find(v => 'avatar-' + v[0] === por); if (x) return /^La /.test(x[1]); }
+    else if (por) return HEROINES.includes(por);
+    if (typeof S !== 'undefined' && S && S.J && !S.coop && !S.auto) { if (S.J.av) { const g = genreAv(S.J.av); if (g !== null) return g; } return HEROINES.includes(S.J.id); }
+    const pa = JL('guilde-parties', []); return HEROINES.includes(pa.length ? pa[pa.length - 1].moi : '');
+  } catch (e) { return false; }
+}
 function titresGuilde() {
   const P = typeof lirePantheon === 'function' ? lirePantheon() : { heros:{} }, exp = JL('guilde-expedition2-records', []), inv = JL('guilde-invasion', {});
   const eni = JL('guilde-enigmes', {}), serieMax = serieMaxEnigme(eni), eniDim = Object.keys(eni).filter(k => eni[k].ok && new Date(k + 'T12:00:00').getDay() === 0).length;
   return [
     ['diplome',   '🎓', 'Diplômé de la Guilde', 'Finir le tutoriel avec Moustache.', localStorage.getItem('guilde-tuto') === 'fait', '#f3c96b'],
     ['odyssee',   '🌟', 'Héros de l’Odyssée', 'Libérer les trois îles de l’Odyssée.', !!localStorage.getItem('guilde-odyssee-finie'), '#7cc8ff'],
-    ['neant',     '🌑', 'Briseur de Néant', 'Inscrire un héros au Tableau d’honneur (finir l’Abîme du Vide).', Object.keys(P.heros || {}).length > 0, '#a855f7'],
+    ['neant',     '🌑', profilFem() ? 'Briseuse de Néant' : 'Briseur de Néant', 'Inscrire un héros au Tableau d’honneur (finir l’Abîme du Vide).', Object.keys(P.heros || {}).length > 0, '#a855f7'],
     ['traversee', '🌊', 'Traversée parfaite', 'Vaincre le Titan des Expéditions sans perdre un cœur.', exp.some(r => r.parfait), '#2fd3c4'],
     ['rempart',   '⚔️', 'Rempart de la Guilde', 'Gagner les deux actes de l’Invasion.', !!(inv.eveil && inv.reveil), '#ff6b5a'],
     ['sceaux',    '🔏', 'Gardien des sceaux', 'Gagner 10 Sceaux de la semaine (Duel de la semaine).', Object.keys(JL('guilde-sceaux', {})).length >= 10, '#d08a4a'],
