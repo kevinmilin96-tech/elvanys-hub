@@ -39,26 +39,26 @@
 
     // 1. Les écrans reliés
     html += '<section class="ecr-bloc"><h3>Les écrans reliés (' + (etat.ecrans || []).length + ')</h3>';
-    html += '<p class="ecr-note">Sur la télé ou le PC à relier, ouvrez <b>' + h(ctx.ecranUrl || 'l’adresse « /ecran » du site de Boost') + '</b> : un code de 6 caractères s’affiche. Tapez-le ici.</p>';
+    html += '<p class="ecr-note">Sur la télé ou le PC à relier, ouvrez <b>' + h(ctx.ecranUrl || 'l’adresse « /ecran » du site de Boost') + '</b> : un code de 6 caractères s’affiche. Tapez-le ici.</p>';
     html += '<form class="ecr-relier" id="ecr-relier"><input id="ecr-code" maxlength="7" placeholder="Code de l’écran" autocomplete="off" aria-label="Code affiché par l’écran"><button type="submit" class="btn-soft">Relier cet écran</button></form>';
     if ((etat.ecrans || []).length) {
       html += '<ul class="ecr-liste">' + etat.ecrans.map(function (e, i) {
         return '<li><span>📺 Écran ' + (i + 1) + ' <small>relié le ' + h(fmt(e.paired_at)) + ' · vu ' + h(fmt(e.seen_at)) + '</small></span><button type="button" class="btn-soft" data-detacher="' + h(e.id) + '">Détacher</button></li>';
       }).join('') + '</ul>';
     }
-    if (etat.mur) html += '<p class="ecr-note">En ce moment, le mur « ' + h(etat.mur.emoji + ' ' + etat.mur.title) + ' » de Boost passe devant le programme.</p>';
+    if (etat.mur) html += '<p class="ecr-note">En ce moment, le mur « ' + h(etat.mur.emoji + ' ' + etat.mur.title) + ' » de Boost passe devant le programme.</p>';
     html += '</section>';
 
     // 2. Les applications
     html += '<section class="ecr-bloc"><h3>Les applications</h3><ul class="ecr-applis">';
     (etat.applis || []).forEach(function (a) {
       if (!a.debloquee) {
-        html += '<li class="is-off"><span>' + h(a.emoji + ' ' + a.nom) + '<small>Pas ouverte pour votre entreprise : ses diapos n’apparaissent pas.</small></span></li>';
+        html += '<li class="is-off"><span>' + h(a.emoji + ' ' + a.nom) + '<small>Pas ouverte pour votre entreprise : ses diapos n’apparaissent pas.</small></span></li>';
         return;
       }
       var on = brouillon.applis[a.id] && brouillon.applis[a.id].sync;
       html += '<li><label class="ecr-sync"><input type="checkbox" data-sync="' + h(a.id) + '"' + (on ? ' checked' : '') + '><span>' + h(a.emoji + ' ' + a.nom) +
-        '<small>' + (on ? 'Synchronisée : ses diapos passent sur les écrans.' : 'Pas synchronisée : aucune de ses diapos.') + ' Se règle aussi dans ' + h(a.nom) + '.</small></span></label></li>';
+        '<small>' + (on ? 'Synchronisée : ses diapos passent sur les écrans.' : 'Pas synchronisée : aucune de ses diapos.') + ' Se règle aussi dans ' + h(a.nom) + '.</small></span></label></li>';
     });
     html += '</ul></section>';
 
@@ -66,9 +66,9 @@
     var m = brouillon.message;
     html += '<section class="ecr-bloc"><h3>📣 Message du magasin</h3>' +
       '<div class="ecr-msg"><input id="ecr-emoji" maxlength="4" value="' + h(m.emoji) + '" aria-label="Émoji du message">' +
-      '<textarea id="ecr-texte" maxlength="220" rows="2" placeholder="Ex. Merci à tous pour l’inventaire de dimanche !" aria-label="Texte du message">' + h(m.text) + '</textarea></div>' +
+      '<textarea id="ecr-texte" maxlength="220" rows="2" placeholder="Ex. Merci à tous pour l’inventaire de dimanche !" aria-label="Texte du message">' + h(m.text) + '</textarea></div>' +
       '<label class="ecr-date">Affiché jusqu’au (facultatif) <input type="date" id="ecr-until" value="' + h(m.until) + '"></label>' +
-      '<p class="ecr-note"><span id="ecr-compte">' + m.text.length + '</span> / 220 · signé « Le magasin », jamais un nom.</p></section>';
+      '<p class="ecr-note"><span id="ecr-compte">' + m.text.length + '</span> / 220 · signé « Le magasin », jamais un nom.</p></section>';
 
     // 4. Le programme : toutes les diapos, dans l'ordre
     var secs = Math.round((etat.ms || 15000) / 1000);
@@ -81,15 +81,15 @@
       var on = brouillon.off.indexOf(id) === -1;
       var vide = id === 'message' ? !brouillon.message.text.trim() : !c.now;
       var etiquette = a ? a.emoji + ' ' + a.nom : '📺 Commun';
-      html += '<li class="' + (on && appOn ? '' : 'is-off') + '"><label class="ecr-check"><input type="checkbox" data-diapo="' + h(id) + '"' + (on ? ' checked' : '') + (appOn ? '' : ' disabled') + '>' +
+      html += '<li class="' + (on && appOn ? '' : 'is-off') + '"><label class="ecr-check"><input type="checkbox" data-diapo="' + h(id) + '"' + (on ? ' checked' : '') + (appOn ? '' : ' disabled') + '>' +
         '<span><b>' + h(c.emoji + ' ' + c.label) + '</b> <i class="ecr-app ecr-app-' + h(c.app) + '">' + h(etiquette) + '</i>' +
-        '<small>' + h(c.hint || '') + (!appOn ? ' · ' + h(a.nom) + ' n’est pas synchronisée' : (on && vide ? ' · rien à montrer en ce moment' : '')) + '</small></span></label>' +
+        '<small>' + h(c.hint || '') + (!appOn ? ' · ' + h(a.nom) + ' n’est pas synchronisée' : (on && vide ? ' · rien à montrer en ce moment' : '')) + '</small></span></label>' +
         '<span class="ecr-move"><button type="button" class="btn-soft" data-monter="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Monter ' + h(c.label) + '">↑</button>' +
         '<button type="button" class="btn-soft" data-descendre="' + i + '"' + (i === brouillon.order.length - 1 ? ' disabled' : '') + ' aria-label="Descendre ' + h(c.label) + '">↓</button></span></li>';
     });
     html += '</ol>';
     var passe = (etat.slides || []).map(function (s) { var c = cat(s.kind); return c ? c.emoji + ' ' + c.label : s.kind; });
-    html += '<p class="ecr-note">D’après le programme enregistré, les écrans montrent en ce moment : <b>' + h(passe.length ? passe.join(' · ') : 'l’accueil (aucune diapo à montrer)') + '</b>' + (passe.length > 1 ? ' (un tour en ' + passe.length * secs + ' s)' : '') + '.</p>';
+    html += '<p class="ecr-note">D’après le programme enregistré, les écrans montrent en ce moment : <b>' + h(passe.length ? passe.join(' · ') : 'l’accueil (aucune diapo à montrer)') + '</b>' + (passe.length > 1 ? ' (un tour en ' + passe.length * secs + ' s)' : '') + '.</p>';
     html += '<button type="button" class="btn-main" id="ecr-enregistrer">Enregistrer le programme</button></section>';
 
     ctx.el.innerHTML = html;
@@ -112,7 +112,7 @@
       lireMessage();
       poster('/api/hub/ecrans/relier', { code: document.getElementById('ecr-code').value }, 'Écran relié ✓ Il affiche le programme dans les secondes qui viennent.');
     });
-    q('[data-detacher]').forEach(function (b) { b.addEventListener('click', function () { if (confirm('Détacher cet écran ? Il affichera un nouveau code.')) poster('/api/hub/ecrans/detacher', { ecran: b.getAttribute('data-detacher') }, 'Écran détaché.'); }); });
+    q('[data-detacher]').forEach(function (b) { b.addEventListener('click', function () { if (confirm('Détacher cet écran ? Il affichera un nouveau code.')) poster('/api/hub/ecrans/detacher', { ecran: b.getAttribute('data-detacher') }, 'Écran détaché.'); }); });
     q('[data-sync]').forEach(function (b) { b.addEventListener('change', function () { lireMessage(); brouillon.applis[b.getAttribute('data-sync')] = { sync: b.checked }; dessiner(); }); });
     q('[data-diapo]').forEach(function (b) {
       b.addEventListener('change', function () {

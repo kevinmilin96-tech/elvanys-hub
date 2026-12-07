@@ -457,3 +457,6 @@ ul.donnees { margin: 0 0 8px; padding-left: 18px; font-size: 14px; line-height: 
 .ecr-msg textarea { flex: 1; border-radius: 12px; border: 1px solid var(--border); padding: 8px 10px; font: 600 15px Manrope, sans-serif; }
 .ecr-date { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
 .ecr-err { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(214, 69, 61, .12); color: #b0322b; font-weight: 700; }
+.ecr-prog .ecr-move { flex-direction: column; gap: 4px; }
+.ecr-prog .ecr-move button { min-width: 36px; min-height: 30px; padding: 0 8px; }
+.ecr-prog li { padding: 8px 10px; }
