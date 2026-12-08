@@ -979,6 +979,7 @@
       var f = b.getAttribute('data-filter');
       var n = adminList.filter(function (a) { return inFilter(a, f); }).length;
       b.classList.toggle('is-on', f === adminFilter);
+      b.setAttribute('aria-selected', f === adminFilter ? 'true' : 'false'); // accessibilité (08/12)
       b.textContent = f === 'journal' ? 'Journal' : f === 'candidatures' ? 'Candidatures' + (candPending ? ' (' + candPending + ')' : '') : FILTER_LABEL[f] + ' (' + n + ')';
     });
     $('#admin-search-box').hidden = adminFilter === 'candidatures';
