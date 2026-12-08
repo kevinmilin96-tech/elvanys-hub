@@ -198,7 +198,7 @@
     <footer class="foot">
       <span>Un compte pour toutes les applications du magasin.</span>
       <span>Elvanys</span>
-          <small class="hub-version" style="display:block;margin-top:6px;opacity:.7">Hub · version __VERSION__</small>
+          <small class="hub-version" style="display:block;margin-top:6px">Hub · version __VERSION__</small>
     </footer>
   </div>
 
@@ -357,11 +357,11 @@
         </form>
       </details>
       <div class="admin-filter" role="tablist" id="admin-filter">
-        <button type="button" class="is-on" data-filter="en_attente">En attente</button>
-        <button type="button" data-filter="valide">Validés</button>
-        <button type="button" data-filter="autres">Suspendus / refusés</button>
-        <button type="button" data-filter="candidatures">Candidatures</button>
-        <button type="button" data-filter="journal">Journal</button>
+        <button type="button" role="tab" aria-selected="true" class="is-on" data-filter="en_attente">En attente</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="valide">Validés</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="autres">Suspendus / refusés</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="candidatures">Candidatures</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="journal">Journal</button>
       </div>
       <label class="admin-search" id="admin-search-box">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>

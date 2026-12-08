@@ -557,3 +557,10 @@ ul.donnees { margin: 0 0 8px; padding-left: 18px; font-size: 14px; line-height: 
 .tbh-bas .btn-main { width: 100%; }
 .ecr-liste li { flex-wrap: wrap; }
 .ecr-liste li > span:first-child { min-width: 0; flex: 1 1 200px; }
+
+/* Accessibilité (audit du 08/12) : texte « Ouvrir » de Registrys assez foncé (contraste ≥ 4,5:1, même vert),
+   contour visible au clavier dans la recherche des comptes et sur les boutons (PC). */
+.tile.tone-registrys .tile-go { color: #0b7a58; }
+:root[data-theme="dark"] .tile.tone-registrys .tile-go { color: var(--tone); }
+.admin-search:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+:where(button, a[href], summary, select, [role="tab"]):focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
