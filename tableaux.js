@@ -85,6 +85,7 @@
       html += '<div class="tbh-case tbh-app-' + h(ty.app) + ' tbh-t-' + h(c.taille) + (choisie === i ? ' is-choisie' : '') + '" data-i="' + i + '" tabindex="0" role="button" aria-label="' + h((ty.label || c.type) + ', ' + (vue.tailles[c.taille] || {}).label) + '" style="grid-column:' + (c.x + 1) + ' / span ' + d.w + ';grid-row:' + (c.y + 1) + ' / span ' + d.h + '">' + contenu(c) + '</div>';
     });
     html += '</div></div>';
+    html += '<p class="tbh-grand-btn"><button type="button" class="btn-soft" id="tbh-grand">🔍 Voir en grand</button></p>';
     if (choisie != null && t.cases[choisie]) {
       var c = t.cases[choisie]; var ty2 = type(c.type) || {};
       html += '<div class="tbh-outils"><b>' + h((ty2.emoji || '') + ' ' + (ty2.label || c.type)) + '</b><div class="tbh-tailles" role="group" aria-label="Taille">' +
@@ -111,7 +112,7 @@
     var el = ctx.el;
     var q = function (s) { return el.querySelectorAll(s); };
     document.getElementById('tbh-nom').addEventListener('input', function (e) { t.nom = e.target.value; });
-    document.getElementById('tbh-retour').addEventListener('click', function () { fini(); });
+    document.getElementById('tbh-retour').addEventListener('click', function () { grandFermer(); fini(); });
     q('[data-sens]').forEach(function (b) {
       b.addEventListener('click', function () {
         var s = b.getAttribute('data-sens'); if (s === t.orientation) return;
@@ -151,6 +152,7 @@
     var ret = document.getElementById('tbh-retirer');
     if (ret) ret.addEventListener('click', function () { t.cases.splice(choisie, 1); choisie = null; message(''); dessiner(); });
     document.getElementById('tbh-enregistrer').addEventListener('click', enregistrer);
+    document.getElementById('tbh-grand').addEventListener('click', grand);
     glisser();
   }
 
@@ -192,6 +194,48 @@
     });
   }
 
+  // ---------- « Voir en grand » : l'aperçu en plein écran (même dessin, vraies données), rien ne défile derrière ----------
+  var grandEl = null, grandAvant = null;
+  function grandDessin() {
+    if (!grandEl) return;
+    var g = grille();
+    var tv = '<div class="tbh-tv tbh-grand-tv" style="--cols:' + g.cols + ';--rows:' + g.rows + '">';
+    t.cases.forEach(function (c) {
+      var d = dims(c); var ty = type(c.type) || {};
+      tv += '<div class="tbh-case tbh-app-' + h(ty.app) + ' tbh-t-' + h(c.taille) + '" style="grid-column:' + (c.x + 1) + ' / span ' + d.w + ';grid-row:' + (c.y + 1) + ' / span ' + d.h + '">' + contenu(c) + '</div>';
+    });
+    if (!t.cases.length) tv += '<p class="tbh-grand-vide">Aucune case pour l’instant : ajoutez-en depuis la liste.</p>';
+    tv += '</div>';
+    grandEl.querySelector('.tbh-grand-scene').innerHTML = tv;
+  }
+  function grandFermer() {
+    if (!grandEl) return;
+    var el = grandEl; grandEl = null;
+    try { el.close(); } catch (_) { /* rien */ }
+    el.remove();
+    document.documentElement.style.overflow = grandAvant.html; document.body.style.overflow = grandAvant.body;
+    var b = document.getElementById('tbh-grand'); if (b) b.focus();
+  }
+  function grand() {
+    if (grandEl) return;
+    grandAvant = { html: document.documentElement.style.overflow, body: document.body.style.overflow };
+    document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
+    // Une fenêtre <dialog> ouverte en modale : elle passe au-dessus de la fenêtre des écrans (elle-même une modale)
+    grandEl = document.createElement('dialog');
+    grandEl.className = 'tbh-grand' + (t.orientation === 'portrait' ? ' is-portrait' : ' is-paysage');
+    grandEl.setAttribute('aria-label', 'Aperçu de la télé en grand');
+    grandEl.innerHTML = '<div class="tbh-grand-haut"><b>' + h(t.nom.trim() || 'Aperçu de la télé') + '</b><button type="button" class="tbh-grand-x" aria-label="Fermer">✕</button></div>' +
+      '<p class="tbh-grand-tourne">📱↻ Tourne ton téléphone pour voir en grand</p><div class="tbh-grand-scene"></div>';
+    grandEl.querySelector('.tbh-grand-x').addEventListener('click', grandFermer);
+    grandEl.addEventListener('click', function (e) { if (e.target === grandEl) grandFermer(); });
+    grandEl.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+    grandEl.addEventListener('cancel', function (e) { e.preventDefault(); grandFermer(); });
+    document.body.appendChild(grandEl);
+    if (grandEl.showModal) grandEl.showModal(); else grandEl.setAttribute('open', '');
+    grandDessin();
+    grandEl.querySelector('.tbh-grand-x').focus();
+  }
+
   function enregistrer() {
     t.nom = document.getElementById('tbh-nom').value;
     var corps = { id: t.id || undefined, nom: t.nom, orientation: t.orientation, cases: t.cases.map(function (c) { return { id: c.id, type: c.type, taille: c.taille, x: c.x, y: c.y }; }) };
@@ -208,7 +252,7 @@
       t = tab ? JSON.parse(JSON.stringify(tab)) : { nom: '', orientation: 'paysage', cases: [] };
       fini = retour;
       dessiner();
-      ctx.api('GET', '/api/hub/ecrans/cases').then(function (r) { if (r.status === 200) { donnees = r.data.cases || {}; if (window.HubTableaux.ouvert()) dessiner(); } });
+      ctx.api('GET', '/api/hub/ecrans/cases').then(function (r) { if (r.status === 200) { donnees = r.data.cases || {}; if (window.HubTableaux.ouvert()) dessiner(); grandDessin(); } });
     },
     ouvert: function () { return !!(ctx && ctx.el && ctx.el.querySelector('.tbh')); },
   };
