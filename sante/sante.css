@@ -1,0 +1,57 @@
+/* Santé d'Elvanys (09/12/2026) — téléphone d'abord, thème clair / sombre du Hub */
+:root { --bg: #f2f6fb; --surface: #fff; --soft: #eef3f9; --border: #dde5ef; --text: #0f1d2b; --muted: #526173; --brand: #0e70b5;
+  --vert: #1f9d55; --orange: #d9780f; --rouge: #d63a3a; --gris: #98a6b5; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #0a1622; --surface: #112232; --soft: #172b3e; --border: #22384e; --text: #eef4fa; --muted: #9fb2c5; --brand: #4ea3e6;
+  --vert: #3ccf7f; --orange: #f4a245; --rouge: #ff6b6b; --gris: #6f8296; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 500 15px/1.45 Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif; min-height: 100dvh; }
+.sp { max-width: 760px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.sp-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.sp-top h1 { margin: 0; font-size: 20px; font-weight: 800; text-align: center; }
+.sp-retour, .sp-maj { color: var(--brand); text-decoration: none; font-weight: 700; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; min-height: 44px; display: inline-flex; align-items: center; font-size: 15px; cursor: pointer; }
+.sp-maj { width: 44px; justify-content: center; padding: 0; font-size: 20px; }
+.sp-attente, .sp-vide { color: var(--muted); text-align: center; padding: 30px 10px; }
+.carte { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; }
+.ensemble { display: flex; gap: 14px; align-items: center; }
+.ensemble .p { width: 46px; height: 46px; font-size: 22px; }
+.ensemble b { font-size: 17px; display: block; }
+.ensemble small, .meta { color: var(--muted); font-size: 13px; }
+.alerte { border-color: var(--orange); background: color-mix(in srgb, var(--orange) 10%, var(--surface)); }
+.p { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px; line-height: 1; }
+.p.vert { background: var(--vert); } .p.orange { background: var(--orange); } .p.rouge { background: var(--rouge); } .p.gris { background: var(--gris); }
+.p.petit { width: 14px; height: 14px; font-size: 0; }
+details.partie { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+details.partie > summary { list-style: none; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 14px; cursor: pointer; min-height: 64px; }
+details.partie > summary::-webkit-details-marker { display: none; }
+details.partie > summary .t b { display: block; font-size: 16px; }
+details.partie > summary .t span { color: var(--muted); font-size: 13.5px; }
+details.partie > summary::after { content: '›'; color: var(--muted); font-size: 24px; transition: transform .2s; }
+details.partie[open] > summary::after { transform: rotate(90deg); }
+.corps { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
+.ligne { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+.ligne .p { width: 18px; height: 18px; font-size: 11px; margin-top: 2px; }
+.ligne small { display: block; color: var(--muted); font-size: 12.5px; }
+.note { color: var(--muted); font-size: 13px; font-style: italic; }
+h3 { margin: 6px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+pre.detail { margin: 0; white-space: pre-wrap; word-break: break-word; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft); border-radius: 12px; padding: 10px; max-height: 340px; overflow: auto; }
+details.sous { background: var(--soft); border-radius: 12px; }
+details.sous > summary { padding: 10px; cursor: pointer; display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; min-height: 44px; }
+details.sous pre.detail { background: transparent; }
+.puces { display: flex; flex-wrap: wrap; gap: 6px; }
+.puces span { background: var(--soft); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; }
+.histo { overflow-x: auto; }
+.histo table { border-collapse: separate; border-spacing: 3px; }
+.histo th { font-size: 11px; color: var(--muted); font-weight: 700; text-align: left; white-space: nowrap; padding-right: 6px; }
+.histo td button { width: 14px; height: 22px; border-radius: 4px; border: 0; padding: 0; cursor: pointer; display: block; }
+.histo td button.vert { background: var(--vert); } .histo td button.orange { background: var(--orange); } .histo td button.rouge { background: var(--rouge); }
+.histo td button.gris { background: var(--gris); opacity: .55; } .histo td button.vide { background: var(--border); }
+.histo .jours th { font-weight: 600; text-align: center; padding: 0; font-size: 10px; }
+.histo-info { min-height: 22px; font-size: 13px; color: var(--muted); }
+.legende { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted); }
+.legende span { display: inline-flex; align-items: center; gap: 5px; }
+.refus { text-align: center; padding: 40px 14px; }
+.refus b { display: block; font-size: 18px; margin-bottom: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.histo tr > th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); padding-right: 8px; }
+.sous small.note { display: block; }
