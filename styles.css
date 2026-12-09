@@ -566,3 +566,7 @@ ul.donnees { margin: 0 0 8px; padding-left: 18px; font-size: 14px; line-height: 
 :root[data-theme="dark"] .tile.tone-registrys .tile-go { color: var(--tone); }
 .admin-search:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
 :where(button, a[href], summary, select, [role="tab"]):focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* Santé d'Elvanys (09/12) : tuile réservée */
+.tile.tone-sante { --tone: #1f9d72; }
+:root[data-theme="dark"] .tile.tone-sante { --tone: #4fd1a5; }

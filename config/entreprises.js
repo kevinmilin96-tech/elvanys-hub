@@ -128,4 +128,8 @@ window.HUB_ENTREPRISES.demo.applications.push({
 // Catalogue des promotions (03/11) : son propre site, servi par la même base que la démo.
 window.HUB_ENTREPRISES.demo.catalogue = 'https://demo-catalogue.elvanys.fr';
 
+// Santé d'Elvanys (09/12) : page réservée à l'utilisateur (droit posé par l'atelier, contrôlé par le serveur), DÉMO seulement :
+// jamais dans la fiche de Blaye. Tuile ajoutée par app.js quand le compte a « sante ».
+window.HUB_ENTREPRISES.demo.sante = 'sante/index.html';
+
 window.HUB_ENTREPRISE_PAR_DEFAUT = 'blaye';

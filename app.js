@@ -90,6 +90,8 @@
     agorys: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="ag-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset=".5" stop-color="#ff5722"/><stop offset="1" stop-color="#e2552d"/></linearGradient></defs><circle cx="24" cy="24" r="21.5" stroke="url(#ag-grad)"/><path d="M10.5 15.5 h15 a3 3 0 0 1 3 3 v7 a3 3 0 0 1 -3 3 h-8 l-5 4 v-4 h-2 a3 3 0 0 1 -3 -3 v-7 a3 3 0 0 1 3 -3 z" stroke="#ff5722"/><path d="M31.5 21.5 h5 a3 3 0 0 1 3 3 v6 a3 3 0 0 1 -3 3 h-1 v3.5 l-4.5 -3.5 h-6 a3 3 0 0 1 -3 -3 v-1" stroke="var(--ag-prune)"/><circle cx="14.5" cy="22" r="1.3" fill="#14b8a6" stroke="none"/><circle cx="18.5" cy="22" r="1.3" fill="#14b8a6" stroke="none"/><circle cx="22.5" cy="22" r="1.3" fill="#14b8a6" stroke="none"/></svg>',
     // Pointys (06/11) : une porte d'entrée cochée, bleu canard + ambre (comme son appli)
     pointys: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="21.5" stroke="var(--pz-canard)"/><path d="M15 36 V13.5 a2 2 0 0 1 2-2 h12 a2 2 0 0 1 2 2 V36" stroke="var(--pz-canard)"/><path d="M11 36 h26" stroke="var(--pz-canard)"/><path d="M21 24.5 l3.2 3.2 l6.3-6.8" stroke="#f2a541" stroke-width="3"/></svg>',
+    // Santé d'Elvanys (09/12) : un cœur et son tracé de pouls, vert soin
+    sante: '<svg viewBox="0 0 48 48" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="21.5" stroke="var(--tone)"/><path d="M24 36 C14 29.5 10.5 24.5 10.5 19.5 a6.5 6.5 0 0 1 13.5 -2.5 a6.5 6.5 0 0 1 13.5 2.5 c0 5 -3.5 10 -13.5 16.5 Z" stroke="var(--tone)"/><path d="M13 24 h6 l2.5 -5 l4 9 l2.5 -4 h7" stroke="#e8891c"/></svg>',
     bientot: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="24" cy="17" r="10"/><circle cx="17" cy="29" r="10"/><circle cx="31" cy="29" r="10"/></svg>',
   };
 
@@ -253,6 +255,13 @@
         '<span class="tile-go">Ouvrir <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>' +
         '</a>';
     }).join('');
+    // Santé d'Elvanys (09/12) : page réservée, sur la démo seulement (fiche « sante ») ; le serveur dit si ce compte la voit
+    if (ent.sante && account.sante) {
+      html += '<a class="tile tone-sante" href="' + esc(ent.sante) + '" style="--i:' + mine.length + '">' +
+        '<span class="tile-ico">' + ICONS.sante + '</span><span class="tile-name">Santé d’Elvanys</span>' +
+        '<span class="tile-desc">Sauvegardes, contrôle et tests de nuit, serveur : tout d’un coup d’œil.</span>' +
+        '<span class="tile-foot"><span class="tile-chip">Réservé</span><span class="tile-go">Ouvrir <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></a>';
+    }
     if (!mine.length) {
       html = '<div class="tile is-soon"><span class="tile-name">Aucune application</span><span class="tile-desc">Votre responsable n\'a pas encore ouvert d\'application pour votre compte.</span></div>';
     } else {
@@ -1148,6 +1157,8 @@
     candidature: 'a envoyé une candidature',
     candidature_refusee: 'n’a pas retenu la candidature de',
     entree_animateur: 'a ouvert l’espace animateur de Boost',
+    sante_accorde: 'a ouvert la page « Santé d’Elvanys » à',
+    sante_retire: 'a fermé la page « Santé d’Elvanys » à',
     lien_mot_de_passe_envoye: 'a envoyé un lien de nouveau mot de passe à',
     deconnexion_partout_admin: 'a fermé toutes les sessions de',
   };
@@ -1191,7 +1202,7 @@
     });
   }
   function journalLine(l) {
-    var who = l.actor ? shortName(l.actor) : (l.action === 'demande' ? shortName(l.target) : (l.action === 'suppression_auto' || l.action === 'inactivite_rappel' || l.action === 'suspension_inactivite') ? 'Le hub' : 'Sécurité');
+    var who = l.actor ? shortName(l.actor) : (l.action === 'demande' ? shortName(l.target) : (l.action === 'suppression_auto' || l.action === 'inactivite_rappel' || l.action === 'suspension_inactivite') ? 'Le hub' : (l.action === 'sante_accorde' || l.action === 'sante_retire') ? 'L’atelier' : 'Sécurité');
     var verb = ACTION_LABEL[l.action] || l.action;
     var target = (l.action === 'demande' || l.action === 'mot_de_passe_modifie' || l.action === 'mot_de_passe_reinitialise' || l.action === 'entree_animateur') ? '' : ' ' + shortName(l.target);
     var det = Object.keys(l.details || {}).filter(function (k) { return FIELD_LABEL[k] && Array.isArray(l.details[k]); }).map(function (k) {
