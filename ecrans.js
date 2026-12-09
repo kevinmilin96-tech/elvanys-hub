@@ -39,7 +39,9 @@
 
     // 1. Les écrans reliés
     html += '<section class="ecr-bloc"><h3>Les écrans reliés (' + (etat.ecrans || []).length + ')</h3>';
-    html += '<p class="ecr-note">Sur la télé ou le PC à relier, ouvrez <b>' + h(ctx.ecranUrl || 'l’adresse « /ecran » du site de Boost') + '</b> : un code de 6 caractères s’affiche. Tapez-le ici.</p>';
+    // 09/12 (retour de l'utilisateur : « je ne vois pas le code et pas possible de copier le lien ») : l'adresse devient un lien, avec Ouvrir et Copier
+    html += '<p class="ecr-note">Sur la télé ou le PC à relier, ouvrez ' + (ctx.ecranUrl ? '<a href="' + h(ctx.ecranUrl) + '" target="_blank" rel="noopener"><b>' + h(ctx.ecranUrl) + '</b></a>' : '<b>l’adresse « /ecran » du site de Boost</b>') + ' : c’est la TÉLÉ qui affiche un code de 6 caractères. Tapez-le ici.</p>';
+    if (ctx.ecranUrl) html += '<div class="ecr-lien"><a class="btn-soft" href="' + h(ctx.ecranUrl) + '" target="_blank" rel="noopener">📺 Ouvrir l’écran</a> <button type="button" class="btn-soft" id="ecr-copier">📋 Copier le lien</button></div>';
     html += '<form class="ecr-relier" id="ecr-relier"><input id="ecr-code" maxlength="7" placeholder="Code de l’écran" autocomplete="off" aria-label="Code affiché par l’écran"><button type="submit" class="btn-soft">Relier cet écran</button></form>';
     if ((etat.ecrans || []).length) {
       html += '<ul class="ecr-liste">' + etat.ecrans.map(function (e, i) {
@@ -131,6 +133,10 @@
   }
   function brancher() {
     var q = function (s) { return ctx.el.querySelectorAll(s); };
+    var cop = document.getElementById('ecr-copier');
+    if (cop) cop.addEventListener('click', function () { var u = ctx.ecranUrl, ok = function () { cop.textContent = '✓ Lien copié'; setTimeout(function () { cop.textContent = '📋 Copier le lien'; }, 2500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function () { window.prompt('Copiez ce lien :', u); });
+      else window.prompt('Copiez ce lien :', u); });
     document.getElementById('ecr-relier').addEventListener('submit', function (e) {
       e.preventDefault();
       lireMessage();

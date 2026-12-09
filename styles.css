@@ -437,6 +437,8 @@ ul.donnees { margin: 0 0 8px; padding-left: 18px; font-size: 14px; line-height: 
 /* Les écrans du magasin (07/12, tronc commun) : fenêtre « 📺 Écrans » (ecrans.js) */
 .ecr-bloc { margin: 0 0 18px; padding: 16px; border-radius: 18px; background: var(--soft); border: 1px solid var(--border); }
 .ecr-bloc h3 { margin: 0 0 8px; font-size: 17px; }
+.ecr-lien { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; } .ecr-lien a.btn-soft { text-decoration: none; display: inline-flex; align-items: center; }
+.ecr-note a { color: inherit; text-decoration: underline; word-break: break-all; }
 .ecr-note { margin: 6px 0; font-size: 14px; color: var(--muted, inherit); opacity: .9; }
 .ecr-ok { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(20, 184, 166, .14); font-weight: 700; }
 .ecr-relier { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
