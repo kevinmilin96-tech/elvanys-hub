@@ -80,18 +80,7 @@ window.HUB_ENTREPRISES.demo = Object.assign({}, window.HUB_ENTREPRISES.blaye, {
   }),
 });
 
-// Hop-là (15/10) : appli personnelle de l'administrateur, sur la DÉMO seulement (jamais dans la fiche de Blaye).
-// Code : dépôt Hop-la, construit dans le dossier hopla/ du hub. Jamais cochée d'office.
-window.HUB_ENTREPRISES.demo.applications.push({
-  id: 'hopla',
-  nom: 'Hop-là',
-  description: 'Bien manger et cuisiner malin, à deux : poids, mesures et recettes de saison.',
-  url: 'https://demo-hub.elvanys.fr/hopla/index.html',
-  icone: 'hopla',
-  couleur: 'hopla',
-  pour: [],
-  public: 'Personnel',
-});
+// Hop-là : retiré du Hub de la démo le 09/12 (appli PERSONNELLE, elle vit seulement sur perso.elvanys.fr).
 
 // Agorys (06/11) : le réseau social du magasin, page du hub comme Hop-là, sur la DÉMO seulement pour l'instant
 // (jamais dans la fiche de Blaye tant que la direction ne l'a pas décidé). Jamais cochée d'office.
