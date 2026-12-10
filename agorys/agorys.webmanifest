@@ -1,0 +1,14 @@
+{
+  "name": "Agorys — le fil du magasin",
+  "short_name": "Agorys",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff5722",
+  "icons": [
+    { "src": "agorys-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "agorys-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
