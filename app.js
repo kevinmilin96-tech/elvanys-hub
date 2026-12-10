@@ -1215,7 +1215,8 @@
       : '<b>' + esc(who) + '</b> ' + esc(verb) + '<b>' + esc(target) + '</b>';
     if (l.action === 'suppression_auto' && l.details && l.details.motif) line += ' <small>(' + esc(l.details.motif) + ')</small>';
     return { html: '<div class="journal-row"><span class="journal-date">' + esc(fmtDateTime(l.created)) + '</span><p>' + line + '</p>' + (det ? '<ul>' + det + '</ul>' : '') + '</div>',
-      texte: norm([who, verb, l.target, l.actor].join(' ')) };
+      // 10/12 (2e passage) : la recherche lit aussi le détail (« Répond aux idées », « Applications »…)
+      texte: norm([who, verb, l.target, l.actor].concat(Object.keys(l.details || {}).filter(function (k) { return FIELD_LABEL[k]; }).map(function (k) { return FIELD_LABEL[k]; })).join(' ')) };
   }
   function renderJournal() {
     var q = norm($('#admin-search').value);
@@ -1370,7 +1371,9 @@
       var i = adminList.findIndex(function (x) { return x.id === aid; });
       adminList[i] = r.data;
       if (aid === account.id) { account = Object.assign(account, r.data); renderApps(); }
-      if (act === 'enregistrer') { msg.textContent = 'Enregistré.'; msg.classList.add('is-ok'); return; }
+      // 10/12 (2e passage) : « Répond aux idées » sans Agorys = la personne ne verra jamais les idées : on le dit
+      var sansAgorys = (body.idees_direction || body.idees_cse) && !body.admin && body.apps && body.apps.indexOf('agorys') === -1;
+      if (act === 'enregistrer') { msg.textContent = sansAgorys ? 'Enregistré. Attention : « Répond aux idées » ne sert à rien sans l’application Agorys : cochez aussi Agorys.' : 'Enregistré.'; msg.classList.add(sansAgorys ? 'is-warn' : 'is-ok'); return; }
       renderAdmin();
       refreshMe();
     });

@@ -10,7 +10,11 @@
   function h(s) { return ctx.esc(s); }
   function fmt(d) {
     if (!d) return '';
-    try { return new Date(String(d).replace(' ', 'T').replace(/Z?$/, 'Z')).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; }
+    // 10/12 (2e passage) : « 10 décembre à 12 h 39 » (jamais « 12:39 »), « 1er décembre »
+    try {
+      var x = new Date(String(d).replace(' ', 'T').replace(/Z?$/, 'Z'));
+      return (x.getDate() === 1 ? '1er' : x.getDate()) + ' ' + x.toLocaleDateString('fr-FR', { month: 'long' }) + ' à ' + x.getHours() + '\u00a0h\u00a0' + String(x.getMinutes()).padStart(2, '0');
+    } catch (_) { return ''; }
   }
   function charger() {
     ctx.el.innerHTML = '<p class="admin-empty">Chargement…</p>';
@@ -52,7 +56,7 @@
           tb.list.map(function (t) { return '<option value="' + h(t.id) + '"' + (choix === t.id ? ' selected' : '') + '>🧩 ' + h(t.nom) + '</option>'; }).join('') + '</select></label>';
         // 10/12 : écran TACTILE (Agorys sur la borne de la salle de pause) : grande page d'Agorys qu'on touche pour lire, réagir avec son code
         var tac = etat.tactile_possible ? '<label class="ecr-tactile"><input type="checkbox" data-tactile="' + h(e.id) + '"' + ((etat.tactiles || {})[e.id] ? ' checked' : '') + '> 👆 Écran tactile (Agorys)<small>Il affiche la grande page d’Agorys à la place du diaporama ou du tableau : on la touche pour lire ; pour réagir, chacun choisit son prénom et tape son code personnel.</small></label>' : '';
-        return '<li><span>📺 Écran ' + (i + 1) + ((etat.tactiles || {})[e.id] ? ' · 👆 tactile' : '') + ' <small>relié le ' + h(fmt(e.paired_at)) + ' · vu ' + h(fmt(e.seen_at)) + '</small>' + sel + tac + '</span><span class="ecr-move">' + (ctx.ecranUrl ? '<button type="button" class="btn-soft" data-voir="' + h(e.id) + '">👁️ Voir cet écran</button>' : '') + '<button type="button" class="btn-soft" data-detacher="' + h(e.id) + '">Détacher</button></span></li>';
+        return '<li><span>📺 Écran ' + (i + 1) + ((etat.tactiles || {})[e.id] ? ' · 👆 tactile' : '') + ' <small>relié le ' + h(fmt(e.paired_at)) + (e.seen_at && e.paired_at && e.seen_at > e.paired_at ? ' · vu pour la dernière fois le ' + h(fmt(e.seen_at)) : '') + '</small>' + sel + tac + '</span><span class="ecr-move">' + (ctx.ecranUrl ? '<button type="button" class="btn-soft" data-voir="' + h(e.id) + '">👁️ Voir cet écran</button>' : '') + '<button type="button" class="btn-soft" data-detacher="' + h(e.id) + '">Détacher</button></span></li>';
       }).join('') + '</ul>';
     }
     if (etat.mur) html += '<p class="ecr-note">En ce moment, le mur « ' + h(etat.mur.emoji + ' ' + etat.mur.title) + ' » de Boost passe devant le programme.</p>';
