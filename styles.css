@@ -264,6 +264,7 @@ a.tile:focus-visible { outline: 3px solid var(--tone); outline-offset: 3px; }
 .auth-msg, .acc-msg { margin: 0; min-height: 1px; font-size: 14px; font-weight: 700; color: #d6453d; }
 .auth-msg:empty, .acc-msg:empty { display: none; }
 .auth-msg.is-ok, .acc-msg.is-ok { color: #1f8a4c; }
+.auth-msg.is-warn, .acc-msg.is-warn { color: #b45309; font-weight: 700; } /* 10/12 : avertissement après Enregistrer */
 .acc-msg code { display: inline-block; margin: 4px 0; padding: 4px 10px; border-radius: 8px; background: var(--soft); color: var(--text); font: 800 17px ui-monospace, monospace; letter-spacing: 1px; user-select: all; }
 .auth-hint { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; }
 
@@ -438,7 +439,7 @@ ul.donnees { margin: 0 0 8px; padding-left: 18px; font-size: 14px; line-height: 
 .ecr-bloc { margin: 0 0 18px; padding: 16px; border-radius: 18px; background: var(--soft); border: 1px solid var(--border); }
 .ecr-bloc h3 { margin: 0 0 8px; font-size: 17px; }
 .ecr-lien { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; } .ecr-lien a.btn-soft { text-decoration: none; display: inline-flex; align-items: center; }
-.ecr-note a { color: inherit; text-decoration: underline; word-break: break-all; }
+.ecr-note a { color: inherit; text-decoration: underline; word-break: normal; overflow-wrap: anywhere; } /* 10/12 : l'adresse passe à la ligne entière, coupée seulement si elle ne tient pas */
 .ecr-note { margin: 6px 0; font-size: 14px; color: var(--muted, inherit); opacity: .9; }
 .ecr-ok { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(20, 184, 166, .14); font-weight: 700; }
 .ecr-relier { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
