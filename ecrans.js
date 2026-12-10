@@ -52,7 +52,7 @@
           tb.list.map(function (t) { return '<option value="' + h(t.id) + '"' + (choix === t.id ? ' selected' : '') + '>🧩 ' + h(t.nom) + '</option>'; }).join('') + '</select></label>';
         // 10/12 : écran TACTILE (Agorys sur la borne de la salle de pause) : grande page d'Agorys qu'on touche pour lire, réagir avec son code
         var tac = etat.tactile_possible ? '<label class="ecr-tactile"><input type="checkbox" data-tactile="' + h(e.id) + '"' + ((etat.tactiles || {})[e.id] ? ' checked' : '') + '> 👆 Écran tactile (Agorys)<small>Il affiche la grande page d’Agorys à la place du diaporama ou du tableau : on la touche pour lire ; pour réagir, chacun choisit son prénom et tape son code personnel.</small></label>' : '';
-        return '<li><span>📺 Écran ' + (i + 1) + ((etat.tactiles || {})[e.id] ? ' · 👆 tactile' : '') + ' <small>relié le ' + h(fmt(e.paired_at)) + ' · vu ' + h(fmt(e.seen_at)) + '</small>' + sel + tac + '</span><button type="button" class="btn-soft" data-detacher="' + h(e.id) + '">Détacher</button></li>';
+        return '<li><span>📺 Écran ' + (i + 1) + ((etat.tactiles || {})[e.id] ? ' · 👆 tactile' : '') + ' <small>relié le ' + h(fmt(e.paired_at)) + ' · vu ' + h(fmt(e.seen_at)) + '</small>' + sel + tac + '</span><span class="ecr-move">' + (ctx.ecranUrl ? '<button type="button" class="btn-soft" data-voir="' + h(e.id) + '">👁️ Voir cet écran</button>' : '') + '<button type="button" class="btn-soft" data-detacher="' + h(e.id) + '">Détacher</button></span></li>';
       }).join('') + '</ul>';
     }
     if (etat.mur) html += '<p class="ecr-note">En ce moment, le mur « ' + h(etat.mur.emoji + ' ' + etat.mur.title) + ' » de Boost passe devant le programme.</p>';
@@ -144,6 +144,15 @@
       lireMessage();
       poster('/api/hub/ecrans/relier', { code: document.getElementById('ecr-code').value }, 'Écran relié ✓ Il affiche le programme dans les secondes qui viennent.');
     });
+    // 10/12 : « 👁️ Voir cet écran » : ouvre ce qu'affiche CET écran (aperçu, le jeton part après le #, jamais au serveur web)
+    q('[data-voir]').forEach(function (b) { b.addEventListener('click', function () {
+      var w = window.open('about:blank', '_blank');
+      ctx.api('POST', '/api/hub/ecrans/apercu', { ecran: b.getAttribute('data-voir') }).then(function (r) {
+        if (r.status !== 200 || !r.data.jeton) { if (w) w.close(); dessiner('', (r.data && r.data.message) || 'Aperçu impossible.'); return; }
+        var u = ctx.ecranUrl + '#apercu=' + r.data.jeton;
+        if (w) { try { w.opener = null; } catch (_) {} w.location.href = u; } else window.location.href = u;
+      });
+    }); });
     q('[data-detacher]').forEach(function (b) { b.addEventListener('click', function () { if (confirm('Détacher cet écran ? Il affichera un nouveau code.')) poster('/api/hub/ecrans/detacher', { ecran: b.getAttribute('data-detacher') }, 'Écran détaché.'); }); });
     q('[data-sync]').forEach(function (b) { b.addEventListener('change', function () { lireMessage(); brouillon.applis[b.getAttribute('data-sync')] = { sync: b.checked }; dessiner(); }); });
     q('[data-diapo]').forEach(function (b) {
