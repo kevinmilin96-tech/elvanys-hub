@@ -50,7 +50,9 @@
         var choix = tb.ecrans[e.id] || '';
         var sel = '<label class="ecr-affiche">Affiche <select data-affiche="' + h(e.id) + '"><option value="">🎞️ Le diaporama</option>' +
           tb.list.map(function (t) { return '<option value="' + h(t.id) + '"' + (choix === t.id ? ' selected' : '') + '>🧩 ' + h(t.nom) + '</option>'; }).join('') + '</select></label>';
-        return '<li><span>📺 Écran ' + (i + 1) + ' <small>relié le ' + h(fmt(e.paired_at)) + ' · vu ' + h(fmt(e.seen_at)) + '</small>' + sel + '</span><button type="button" class="btn-soft" data-detacher="' + h(e.id) + '">Détacher</button></li>';
+        // 10/12 : écran TACTILE (Agorys sur la borne de la salle de pause) : grande page d'Agorys qu'on touche pour lire, réagir avec son code
+        var tac = etat.tactile_possible ? '<label class="ecr-tactile"><input type="checkbox" data-tactile="' + h(e.id) + '"' + ((etat.tactiles || {})[e.id] ? ' checked' : '') + '> 👆 Écran tactile (Agorys)<small>Il affiche la grande page d’Agorys à la place du diaporama ou du tableau : on la touche pour lire ; pour réagir, chacun choisit son prénom et tape son code personnel.</small></label>' : '';
+        return '<li><span>📺 Écran ' + (i + 1) + ((etat.tactiles || {})[e.id] ? ' · 👆 tactile' : '') + ' <small>relié le ' + h(fmt(e.paired_at)) + ' · vu ' + h(fmt(e.seen_at)) + '</small>' + sel + tac + '</span><button type="button" class="btn-soft" data-detacher="' + h(e.id) + '">Détacher</button></li>';
       }).join('') + '</ul>';
     }
     if (etat.mur) html += '<p class="ecr-note">En ce moment, le mur « ' + h(etat.mur.emoji + ' ' + etat.mur.title) + ' » de Boost passe devant le programme.</p>';
@@ -158,6 +160,12 @@
     q('[data-descendre]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-descendre'); bouger(i, i + 1); }); });
     document.getElementById('ecr-texte').addEventListener('input', function (e) { document.getElementById('ecr-compte').textContent = e.target.value.length; });
     // Tableaux de bord (07/12 soir)
+    q('[data-tactile]').forEach(function (c) {
+      c.addEventListener('change', function () {
+        lireMessage();
+        poster('/api/hub/ecrans/tactile', { ecran: c.getAttribute('data-tactile'), on: c.checked }, c.checked ? 'C’est fait ✓ Cet écran devient tactile dans les secondes qui viennent.' : 'C’est fait ✓ Cet écran n’est plus tactile.');
+      });
+    });
     q('[data-affiche]').forEach(function (sel) {
       sel.addEventListener('change', function () {
         lireMessage();
