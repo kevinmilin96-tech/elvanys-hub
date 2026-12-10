@@ -66,7 +66,7 @@ async function dlPousseLobby(f) {
   if (!DL || !DLOB) return; if (dlEnvoi) { setTimeout(() => dlPousseLobby(f), 300); return; } dlEnvoi = true;
   try { for (let k = 0; k < 4; k++) {
       if (f) f(DLOB); if (!DL.joueurs.some(j => j.id === DL.moi.id)) DL.joueurs.push({ id:DL.moi.id, nom:DL.moi.nom, heros:[] });
-      const { statut, d } = await dlApi('POST', `${DL_API}/${DL.code}`, { version:DL.version, etat:{ lobby:DLOB }, joueurs:DL.joueurs });
+      const { statut, d } = await dlApi('POST', `${DL_API}/${DL.code}`, { version:DL.version, etat:AmiVersion.marque({ lobby:DLOB }), joueurs:DL.joueurs });
       if (statut === 200) { DL.version = d.version; break; }
       if (statut === 409 && d.etat && d.etat.lobby) { DLOB = d.etat.lobby; if (d.joueurs) DL.joueurs = d.joueurs; DL.version = d.version; continue; }
       if (statut === 409) { dlEnvoi = false; dlRecoit(d); return; }
@@ -118,14 +118,14 @@ function dlCopie(o, pile = []) {
 async function dlPousse() {
   if (!DL || !S || dlJoue) return; if (dlEnvoi) { setTimeout(dlPousse, 300); return; } dlEnvoi = true;
   try { for (let k = 0; k < 3; k++) {
-      const { statut, d } = await dlApi('POST', `${DL_API}/${DL.code}`, { version:DL.version, etat:dlCopie(S), joueurs:DL.joueurs });
+      const { statut, d } = await dlApi('POST', `${DL_API}/${DL.code}`, { version:DL.version, etat:AmiVersion.marque(dlCopie(S)), joueurs:DL.joueurs });
       if (statut === 200) { DL.version = d.version; break; }
       if (statut === 409) { DL.version = d.version; continue; } // le duel se joue chacun son tour : notre état fait foi
       dlToast(d.message || 'Le serveur ne répond pas.'); break; } } catch (e) { dlToast('Pas de réseau : le coup n’est pas parti.'); }
   dlEnvoi = false;
 }
 function dlRecoit(d) {
-  if (!d || !d.etat) return; if (dlJoue) { dlAttente = d; return; } // une animation de l'ami se joue : on attend qu'elle finisse
+  if (!d || !d.etat) return; AmiVersion.verifie(d.etat); // 11/12 : avertit si l'ami n'a pas la même version du jeu if (dlJoue) { dlAttente = d; return; } // une animation de l'ami se joue : on attend qu'elle finisse
   DL.version = d.version; if (d.joueurs) DL.joueurs = d.joueurs;
   if (!d.etat.lobby && document.getElementById('dlDirect') && S && d.etat.manche === S.manche) {
     const neuves = (d.etat.fxLog || []).filter(x => x.n > (dlFxVu == null ? Infinity : dlFxVu) && x.par !== DL.moi.id); // jamais mes propres animations (sinon, inversées, elles frappaient mes créatures)

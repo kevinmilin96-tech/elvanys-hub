@@ -316,3 +316,42 @@ function amisDemarre() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && AMIS.carte) amisAgir('signal'); });
 }
 if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', amisDemarre); else amisDemarre(); }
+
+// 11/12 (l'utilisateur, 28/11 : « un ami avec une VIEILLE version : sa victoire n'arrive pas, sans rien dire ») : chaque envoi d'une partie à deux
+// (duel contre un ami, Chroniques en salle) porte le NUMÉRO DE VERSION du jeu de celui qui l'envoie (champ « verJeu » dans l'état ; le serveur
+// accepte tout objet, donc l'ancien serveur convient). À la réception on compare : l'ami est plus récent → bandeau « Mets à jour » (bouton qui
+// recharge ; le duel/la salle est gardé) ; l'ami est plus ancien (ou n'envoie pas de numéro = très vieille version) → « ton ami n'a pas la dernière
+// version ». Un seul avertissement par version d'ami, jamais en boucle.
+window.AmiVersion = (() => {
+  const miens = () => { try { const m = document.querySelector('meta[name="guilde-version"]'); if (m && m.content) return m.content; } catch (e) {} try { if (typeof VERSION !== 'undefined') return String(VERSION); } catch (e) {} return ''; };
+  const OK = /^\d{8}-\d{6}$/;
+  const vus = {};
+  function bandeau(id, html, bouton) {
+    if (document.getElementById(id)) return;
+    const b = document.createElement('div'); b.id = id;
+    b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:7000;width:min(94%,520px);display:flex;gap:8px;align-items:center;background:#3a1530;color:#fff;border:2px solid #ff9f6b;border-radius:14px;padding:8px 10px;box-shadow:0 6px 22px #000a;font:.92em Georgia,serif';
+    b.innerHTML = '<span style="flex:1">' + html + '</span>';
+    const x = document.createElement('button'); x.textContent = bouton ? 'Plus tard' : 'OK'; x.style.cssText = 'background:#2a2350;color:#fff;border:1px solid #4b4580;border-radius:10px;padding:6px 10px;font:inherit';
+    x.onclick = () => b.remove();
+    if (bouton) { const m = document.createElement('button'); m.textContent = '⟳ Mettre à jour'; m.style.cssText = 'background:#f3c96b;color:#2a1a00;border:0;border-radius:10px;padding:6px 10px;font:bold 1em Georgia,serif'; m.onclick = bouton; b.appendChild(m); }
+    b.appendChild(x); document.body.appendChild(b);
+  }
+  return {
+    marque(etat) { if (etat && typeof etat === 'object') { const v = miens(); if (v) etat.verJeu = v; } return etat; },
+    verifie(etat) {
+      try {
+        if (!etat || typeof etat !== 'object') return;
+        const moi = miens(); if (!OK.test(moi)) return;
+        const lui = OK.test(String(etat.verJeu || '')) ? String(etat.verJeu) : '';
+        if (lui === moi || vus[lui || 'sans']) return;
+        if (lui && lui > moi) { // l'ami est plus récent : c'est MOI qui dois me mettre à jour
+          vus[lui] = 1;
+          bandeau('majami', '⚠️ <b style="color:#ffb27a">Ton jeu n’est pas à jour.</b><br><small>Ton ami joue avec une version plus récente : ses coups et sa victoire pourraient ne pas arriver. Mets à jour (la partie est gardée).</small>', () => { const q = new URLSearchParams(location.search); q.set('v', lui); location.replace(location.pathname + '?' + q + location.hash); });
+        } else { // l'ami est plus ancien (ou très vieux : pas de numéro)
+          vus[lui || 'sans'] = 1;
+          bandeau('majami', '⚠️ <b style="color:#ffb27a">Ton ami n’a pas la dernière version du jeu.</b><br><small>Dis-lui de la mettre à jour (rouvrir le jeu ou le bouton « Mettre à jour ») : sinon sa victoire peut ne pas arriver chez toi.</small>', null);
+        }
+      } catch (e) {}
+    },
+  };
+})();
