@@ -64,6 +64,7 @@ const SUCCES = [
   ['vaguesRempart', 'garde', 'Rempart sans fin', 'La vague la plus haute tenue au Rempart des runes, en sans fin.', [10, 20, 30, 40, 50], () => Math.max(0, ...Object.values(JS('guilde-rempart', {}).sf || {}).map(Number).filter(n => !isNaN(n))), ['🏰', 'Rempart vivant']],
   ['fleaux', 'garde', 'Le Fléau abattu', 'Abattre le Fléau, en sans fin (Défense ou Rempart).', [1, 5, 15, 30, 60], () => baseEv('fleaux', () => ((JS('guilde-defense-sansfin', {}).vague | 0) >= 26 ? 1 : 0) + (Math.max(0, ...Object.values(JS('guilde-rempart', {}).sf || {}).map(Number).filter(n => !isNaN(n))) >= 26 ? 1 : 0), 'fleau'), ['☄', 'Brise-Fléau']],
   ['intacte', 'garde', 'Porte intacte', 'Tenir jusqu’à la vague 25 du sans fin sans que la porte (ou le rempart) perde un seul PV.', [1, 3, 10], () => ev('vague25_intacte'), ['🛡', 'Garde parfaite']],
+  ['gardeauto', 'garde', 'Garde automatique', 'Vagues de la Défense jouées par la Garde automatique (la compétence cachée du Savoir de la Garde).', [10, 50, 200], () => ev('garde_auto_vagues'), ['🤖', 'Garde de fer']], // 11/12
   ['etoilesRempart', 'garde', 'Trois étoiles au Rempart', 'Trois étoiles sur les niveaux du premier monde du Rempart.', [1, 3, 5], () => { const e = JS('guilde-rempart', {}).et || {}; return [1, 2, 3, 4, 5].filter(n => (e[n] | 0) >= 3).length; }, ['⭐', 'Bâtisseur étoilé']],
 
   ['cryptes', 'crypte', 'Cryptes vidées', 'Battre le Gardien de la Crypte.', [1, 5, 15, 30, 60], () => JS('guilde-crypte', {}).victoires | 0, ['🪦', 'Pilleur de cryptes']],

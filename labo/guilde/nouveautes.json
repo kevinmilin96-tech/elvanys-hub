@@ -1,5 +1,9 @@
 [
 {
+"v": "20261211-120324",
+"m": "La Garde automatique : dans la Défense de la porte, une fois apprise (Savoir de la Garde), un pilote joue les vagues à ta place en accéléré ; il te rend la main devant un boss ou si la porte passe sous la moitié"
+},
+{
 "v": "20261211-000109",
 "m": "Si un ami joue avec une autre version du jeu, un avertissement s'affiche (mise à jour ou « ton ami n'a pas la dernière version »)"
 },
@@ -74,9 +78,5 @@
 {
 "v": "20261201-201500",
 "m": "Le dé fou a sa 6e face, et le Prestige céleste son vrai blason"
-},
-{
-"v": "20261201-194049",
-"m": "Le Savoir de la Garde : nouvelles images du grimoire et des compétences"
 }
 ]

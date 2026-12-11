@@ -43,7 +43,7 @@ const CACHEES = [
   { k:'dep30', e:'🚩', n:'Départ à la vague 30', d:'Pareil, à la vague 30.', i:'Tiens jusqu’à la vague 30 en sans fin…', cout:12 },
   { k:'brise', e:'💥', n:'Brise-Fléau', d:'Le Fléau n’est plus immunisé aux états après le premier coup qu’il reçoit (gel, brûlure, poison…).', i:'Abats le Fléau une première fois…', cout:8 },
   { k:'echo', e:'🔔', n:'L’Écho du Rempart', d:'Au Rempart, les pouvoirs des tours (la Salve) se rechargent 25 % plus vite.', i:'Trois étoiles sur les 5 niveaux du premier monde du Rempart…', cout:6 },
-  { k:'auto', e:'🤖', n:'La Garde automatique', d:'Le mode automatique : tu règles ton rempart, la partie se joue toute seule en accéléré. Bientôt !', i:'Tiens jusqu’à la vague 25 sans que la porte perde un seul PV…', cout:10, bientot:true } ];
+  { k:'auto', e:'🤖', n:'La Garde automatique', d:'Dans la Défense de la porte : tu poses ton rempart de départ, puis un pilote joue les vagues à ta place, en accéléré (×4), sous tes yeux. Il te rend la main devant un boss ou si la porte passe sous la moitié, et tu peux la reprendre quand tu veux. Les points de savoir des vagues qu’il joue sont divisés par 2.', i:'Tiens jusqu’à la vague 25 sans que la porte perde un seul PV…', cout:10 } ];
 // les DÉPARTS AVANCÉS : le budget = ce qu'un bon joueur a normalement à cette vague (mesuré au simulateur le 30/11, voir le compte rendu)
 const DEPARTS = {
   defense:{ 10:{ tours:9, niveaux:130, pc:5, porte:15 }, 20:{ tours:9, niveaux:230, pc:8, porte:17 }, 30:{ tours:9, niveaux:330, pc:8, porte:18 } }, // bon joueur mesuré : 9 tours, 123 / 211 / 284 niveaux, +10 % pour les reliques qu'on n'a pas
@@ -118,7 +118,7 @@ function effets(mode, egal) {
     macon:r('macon'), deplLibres:r('macon'), chantier:r('chantier'), veterans:r('veterans'), geante:s('geante'),
     flacons:r('flacons'), reacMul:1 + .1 * r('flacons'), chaineDep:.25 * r('chaine'), meteo:r('meteo'), fleau:1 - .1 * r('fleau'), chaudron:s('chaudron'),
     relances:r('main'), dore:[0, 3, 2, 1][r('dore')], faces:r('face'), pari:r('pari'), pariGain:mode === 'rempart' ? [0, 6, 8, 10][r('pari')] : [0, 3, 4, 5][r('pari')], deFou:s('defou'),
-    brise:c('brise'), echo:c('echo'), departs:[10, 20, 30].filter(v => c('dep' + v)) };
+    brise:c('brise'), echo:c('echo'), auto:c('auto'), departs:[10, 20, 30].filter(v => c('dep' + v)) };
   // 30/11 (réglage au simulateur) : LA GARDE AGUERRIE. Dans les parties à fin (6 vagues de la Défense, niveaux du Rempart), les monstres
   // grandissent de AGUERRI par point placé dans les 3 branches (l'arbre plein ≈ ×2,5) : le Savoir y apporte surtout des OUTILS drôles,
   // sans rendre la partie gagnée d'avance ; dans le SANS FIN, rien ne compense : c'est là que le Savoir fait aller plus loin.
@@ -134,17 +134,19 @@ function chemins(r, nc) { if (nc === 3) return [[], [1], [0, 2], [0, 1, 2]][r] |
 function gain(info) {
   if (!info || info.egal) return null; rattrapage();
   const d = lire(), L = [], add = (t, n) => { if (n > 0) L.push([t, n]); };
-  add(`${info.vagues} vague${info.vagues > 1 ? 's' : ''} tenue${info.vagues > 1 ? 's' : ''}`, (info.vagues | 0) * BAREME.vague);
+  // 11/12 : les vagues jouées par la GARDE AUTOMATIQUE rapportent moitié moins (info.auto = leur nombre ; arrondi vers le bas)
+  const au = Math.min(info.auto | 0, info.vagues | 0), moitie = n => Math.floor(n / 2);
+  add(`${info.vagues} vague${info.vagues > 1 ? 's' : ''} tenue${info.vagues > 1 ? 's' : ''}${au ? ` (dont ${au} par la Garde automatique : moitié)` : ''}`, ((info.vagues | 0) - au) * BAREME.vague + moitie(au * BAREME.vague));
   add(`${info.boss} boss abattu${info.boss > 1 ? 's' : ''}`, (info.boss | 0) * BAREME.boss);
   add(`${info.fleaux} Fléau${info.fleaux > 1 ? 'x' : ''} abattu${info.fleaux > 1 ? 's' : ''}`, (info.fleaux | 0) * BAREME.fleau);
   if (info.gagne) add('Partie gagnée', BAREME.victoire);
   let record = false;
   // le record compte à partir de la vague de départ (un départ avancé ne paie pas les vagues sautées)
-  if (info.sansFin && info.vagueMax) { const av = d.rec[info.mode] | 0, base = Math.max(av, info.depart | 0); if (info.vagueMax > av) { d.rec[info.mode] = info.vagueMax; record = true; if (info.vagueMax > base) add(`Nouveau record de vague (${av} → ${info.vagueMax})`, (info.vagueMax - base) * BAREME.record); } }
+  if (info.sansFin && info.vagueMax) { const av = d.rec[info.mode] | 0, base = Math.max(av, info.depart | 0); if (info.vagueMax > av) { d.rec[info.mode] = info.vagueMax; record = true; if (info.vagueMax > base) { const nv = info.vagueMax - base, aR = Math.min(au, nv); add(`Nouveau record de vague (${av} → ${info.vagueMax})${aR ? ' (moitié pour les vagues de la Garde)' : ''}`, (nv - aR) * BAREME.record + moitie(aR * BAREME.record)); } } }
   const n = L.reduce((t, l) => t + l[1], 0); d.gagne += n;
   if (n) { d.hist.unshift({ q:Date.now(), m:info.mode, n, t:L.map(l => l[0]).join(' · ') }); d.hist = d.hist.slice(0, 20); }
   ecrire(d);
-  try { if (info.fleaux && typeof succesCompte === 'function') succesCompte('fleau', info.fleaux); if (info.intacte25 && typeof succesCompte === 'function') succesCompte('vague25_intacte', 1); } catch (e) {}
+  try { if (info.fleaux && typeof succesCompte === 'function') succesCompte('fleau', info.fleaux); if (info.intacte25 && typeof succesCompte === 'function') succesCompte('vague25_intacte', 1); if (au && typeof succesCompte === 'function') succesCompte('garde_auto_vagues', au); } catch (e) {}
   return { n, lignes:L, libres:libres(), record, nouv:revele() };
 }
 // le bloc de l'écran de fin : « 📚 +N savoir · Dépenser mon savoir »

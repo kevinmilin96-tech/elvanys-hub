@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head><meta name="guilde-version" content="20261211-000109"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
+<head><meta name="guilde-version" content="20261211-120324"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="La Guilde"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="icone-180.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
@@ -351,6 +351,8 @@
   .rc.geantePart { border:2px solid #f3c96b; background:linear-gradient(160deg, #8a6234aa, #3a2a12aa); display:flex; align-items:center; justify-content:center; font-size:1.6em; }
   .sgBar4 { display:flex; flex-wrap:wrap; gap:5px; align-items:center; justify-content:center; margin:3px 6px; padding:5px 7px; border-radius:12px; background:#2a1d48e6; border:1px solid #f3c96b88; font-size:.85em; }
   .sgBar4 button { font:bold .92em Georgia, serif; border:0; border-radius:10px; padding:6px 9px; background:#f3c96b; color:#2b1d0a; cursor:pointer; } .sgBar4 button[disabled] { opacity:.4; } .sgBar4 .t { flex:1 1 100%; text-align:center; color:#ffe9b0; }
+  .sgBar4 button.autoGo { background:linear-gradient(160deg,#7dffb0,#2fae6a); color:#06281a; } .sgBar4.autoB { border-color:#7dffb0; background:#10382b; } .sgBar4.autoB button { background:#ffb36a; }
+  .garde-auto .des, .garde-auto .acts, .garde-auto .rempartD, .garde-auto .ordres4, .garde-auto .ultB, .garde-auto .blocU { pointer-events:none; } .garde-auto .des { opacity:.9; }
   .sgBar4 button.fou { background:radial-gradient(circle at 30% 30%, #fff6d6, #f3c96b 50%, #c8902f); animation:sgFou 1.2s ease-in-out infinite; } @keyframes sgFou { 50% { transform:rotate(-6deg) scale(1.06); } }
   .mo.danse4 { animation:danse4 .4s ease-in-out 4 alternate; } @keyframes danse4 { from { transform:rotate(-14deg) translateY(0); } to { transform:rotate(14deg) translateY(-6px); } }
   .mo.envers4 { filter:hue-rotate(160deg) saturate(1.4); } .mo.envers4 .e { transform:scaleY(-1); }
@@ -368,8 +370,9 @@
 <script>window.AMIS_SANS_BOUTON = true; /* lot A : le défi du jour se compare entre amis */</script>
 <script src="amis.js?v=fc6b8f9289"></script>
 <script src="entrainement.js?v=824e2ffe6e"></script>
-<script src="savoir-garde.js?v=907b526bb0"></script>
+<script src="savoir-garde.js?v=4243b5a7f2"></script>
 <script src="defense-v4-moteur.js?v=43255c85a3"></script>
+<script src="garde-pilote.js?v=e6aeaecb2d"></script>
 <script>
 // =============================================================================================== LA DÉFENSE DE LA PORTE · l'ÉCRAN (v4 du 29-30/11, devenue « la » Défense au lot A du 30/11)
 // On y arrive par le configurateur de la Défense (defense.html : 6 vagues, Défi du jour, Sans fin ; l'ancienne Défense est gardée de côté là-bas),
@@ -404,9 +407,9 @@ const jourCle = () => new Date().toISOString().slice(0, 10);
 const cleH = () => D && D.av ? 'av:' + D.av : D.heros;
 function enCours() { try { return JSON.parse(localStorage.getItem(CLE4) || 'null'); } catch (e) { return null; } }
 function garde() { if (!D || D.entr) return; if (D.fini) { try { localStorage.removeItem(CLE4); } catch (e) {} return; } try { const { rng, fx, ...rest } = D; localStorage.setItem(CLE4, JSON.stringify(rest)); } catch (e) {} }
-function reprend() { const g = enCours(); if (!g) return accueil(); D = g; D.rng = D.rgsH ? rngJour4(D.rgsH) : Math.random; D.fx = []; DID4 = Math.max(DID4, ...D.monstres.map(m => m.id), ...D.rempart.filter(Boolean).map(t => t.id), 0); sel = []; selTour = -1; mode = null; dis('Partie reprise : à toi.'); rendu(); }
+function reprend() { const g = enCours(); if (!g) return accueil(); AUTO = false; D = g; D.rng = D.rgsH ? rngJour4(D.rgsH) : Math.random; D.fx = []; DID4 = Math.max(DID4, ...D.monstres.map(m => m.id), ...D.rempart.filter(Boolean).map(t => t.id), 0); sel = []; selTour = -1; mode = null; dis('Partie reprise : à toi.'); rendu(); }
 function demarre(h, sf, opts) {
-  opts = opts || {}; const i = typeof haInfo === 'function' ? haInfo(h) : null, voie = typeof haVoie === 'function' ? haVoie(h) : h;
+  AUTO = false; opts = opts || {}; const i = typeof haInfo === 'function' ? haInfo(h) : null, voie = typeof haVoie === 'function' ? haVoie(h) : h;
   // 📚 lot C : LE SAVOIR DE LA GARDE (jamais au défi du jour ni à l'entraînement : chances égales)
   const SV = typeof SAVOIR !== 'undefined' ? SAVOIR.effets('defense', !!(opts.jour || opts.entr)) : null;
   if (sf && !opts.jour && !opts.departChoisi && SV && SV.departs.length) { app.innerHTML = ''; return choixDepart(h, opts); }
@@ -432,7 +435,7 @@ function notePoint4() {
   P[k] = L.slice(0, POINTS_MAX); try { localStorage.setItem(CLE_POINTS4, JSON.stringify(P)); } catch (e) {}
   log4(D, `💾 Point de sauvegarde : vague ${v}.`); setTimeout(() => gros(`💾 Point de sauvegarde : vague ${v}`, '#7dffb0'), 300);
 }
-function repartPoint(k, id) { const x = (lesPoints4()[k] || []).find(y => y.id === id); if (!x) return accueil();
+function repartPoint(k, id) { AUTO = false; const x = (lesPoints4()[k] || []).find(y => y.id === id); if (!x) return accueil();
   D = JSON.parse(JSON.stringify(x.D)); D.rng = Math.random; D.fx = []; D.fini = null; D.sansFin = true; D.pointSauv = 0; D.enregistre = false; D.journalEnvoye = false; D.xpDes = Math.max(x.maxV || 0, x.vague);
   DID4 = Math.max(DID4, ...D.monstres.map(m => m.id), ...D.rempart.filter(Boolean).map(t => t.id), 0); sel = []; selTour = -1; mode = null; dis(`💾 Reparti de la vague ${x.repart || x.vague + 1}. À toi de jouer.`); rendu(); }
 
@@ -661,7 +664,7 @@ document.addEventListener('click', e => { if (Date.now() - sansClic < 450) { e.s
 // ---------------------------------------------------------------- les gestes
 function lance() { if (anim || lances4(D)) return; son('relance');
   const ds = [...app.querySelectorAll('.des .de')]; ds.forEach(e => { e.classList.remove('cacheD'); e.classList.add('tourneD'); e.innerHTML = `<img src="${FACE(D.heros, 1 + Math.floor(Math.random() * 6))}" alt="">`; });
-  let n = 0; const tm = setInterval(() => { ds.forEach(e => { e.firstChild.src = FACE(D.heros, 1 + Math.floor(Math.random() * 6)); }); if (++n >= 7) { clearInterval(tm); lancer4(D); son('poser'); dis(D.des.some(d => d.gele) ? '🧊 Le blizzard du Roi de l’Hiver a gelé un de tes dés (celui avec ❄) : tant que le Roi est là, il en gèle un à chaque tour. Un dé gelé se vend (+1 PC) ou se dégèle (🔥, 1 PC).' : 'Choisis un dé : bâtis (case verte), monte une tour pareille, ou vends-le.'); rendu(); } }, 90); }
+  let n = 0; const tm = setInterval(() => { ds.forEach(e => { e.firstChild.src = FACE(D.heros, 1 + Math.floor(Math.random() * 6)); }); if (++n >= 7) { clearInterval(tm); lancer4(D); son('poser'); dis(D.des.some(d => d.gele) ? '🧊 Le blizzard du Roi de l’Hiver a gelé un de tes dés (celui avec ❄) : tant que le Roi est là, il en gèle un à chaque tour. Un dé gelé se vend (+1 PC) ou se dégèle (🔥, 1 PC).' : 'Choisis un dé : bâtis (case verte), monte une tour pareille, ou vends-le.'); rendu(); } }, AUTO ? 22 : 90); }
 function toucheDe(i) { const d = D.des[i]; if (anim || !d || d.pose) return; mode = null; selTour = -1;
   if (sel.includes(d)) sel = sel.filter(x => x !== d); else sel.push(d); son('choisir');
   if (sel.length === 1) { const el = elDe(sel[0]); dis(sel[0].gele ? '🧊 Gelé par le blizzard du Roi de l’Hiver (il gèle un de tes dés à chaque tour tant qu’il est là) : ce dé ne sert qu’à être vendu (+1 PC)… ou 🔥 Dégeler pour 1 PC.' : el ? `${ELEMS4[el].e} ${SORTES4[sel[0].v].n} : regarde ce qu’il ferait à chaque monstre, puis touche une case.` : `${SORTES4[sel[0].v].e} ${SORTES4[sel[0].v].n} : neutre, elle consomme un état pour un coup plus fort.`); }
@@ -722,7 +725,8 @@ function confFin() { if (anim) return; if (!lances4(D)) return dis('Lance d’ab
   finTour(); }
 function finTour() { sel = []; selTour = -1; mode = null; const v0 = D.vague;
   D.fx = []; finTour4(D); const fx = D.fx.slice(); D.fx = [];
-  dis(`Tour ${D.tour} : lance tes dés 🎲. Les coups annoncés sont en rouge.`); joue(fx, () => { notePoint4(); rendu(); if (D.vague !== v0 && !D.fini) annonceVague(); }); }
+  if (AUTO && D.vague > v0) D.vAuto = (D.vAuto | 0) + (D.vague - v0); // 11/12 : les vagues tenues sous la Garde automatique (points de savoir ÷ 2)
+  dis(`Tour ${D.tour} : lance tes dés 🎲. Les coups annoncés sont en rouge.`); joue(fx, () => { if (AUTO && !D.fini) GARDE_PILOTE.choixFile(D); notePoint4(); rendu(); if (D.vague !== v0 && !D.fini) annonceVague(); if (AUTO) autoTm = setTimeout(autoTour, 500); }); }
 // une action du joueur : on la fait, on rejoue ses effets sur l'écran d'avant, puis on redessine
 function agit(f) { D.fx = []; const e = f(); const fx = D.fx.slice(); D.fx = []; if (e) { dis(e, true); son('erreur'); return rendu(); } dis(''); joue(fx, rendu); }
 
@@ -808,12 +812,36 @@ function radChoix(k) {
 
 // ---------------------------------------------------------------- 📚 LE SAVOIR DE LA GARDE (lot C) : le bandeau, le dé fou, la face au choix, la sorte d'une tour offerte
 function savoirBar() { if (!D || D.fini || !D.savoir || !D.savoir.actif) return ''; const B = [];
+  if (AUTO) return `<div class="sgBar4 autoB"><span class="t">🤖 <b>Garde automatique</b> ×4 · ${D.vAuto | 0} vague${(D.vAuto | 0) > 1 ? 's' : ''} jouée${(D.vAuto | 0) > 1 ? 's' : ''} (points de savoir ÷ 2)</span><button onclick="autoReprend()">✋ Reprendre la main</button></div>`;
   if (D.prep) return `<div class="sgBar4"><span class="t">🚩 Départ à la vague ${D.vague + 1} : <b>${D.prep.tours}</b> tour${D.prep.tours > 1 ? 's' : ''} et <b>${D.prep.niveaux}</b> niveaux à placer. Touche une case vide pour bâtir, une tour pour la monter.</span><button onclick="lanceDepart()">▶ Lancer la vague</button></div>`;
   if (D.veteransA > 0) B.push(`<span class="t">🎖 ${D.veteransA} tour${D.veteransA > 1 ? 's' : ''} de vétérans offerte${D.veteransA > 1 ? 's' : ''} : touche une case vide.</span>`);
   if (deFouPret4(D)) B.push('<button class="fou" onclick="deFouUI()">🤪 Dé fou</button>');
   if (D.faces > 0) B.push(`<button ${sel.length === 1 && lances4(D) ? '' : 'disabled'} onclick="faceUI()">🎯 Face au choix (${D.faces})</button>`);
   if (D.pari) B.push('<span>🐱 Pari en cours</span>');
+  if (D.savoir.auto && !D.prep && !(D.veteransA > 0)) B.push('<button class="autoGo" onclick="confGardeAuto()">🤖 Garde automatique</button>');
   return B.length ? `<div class="sgBar4">${B.join('')}</div>` : ''; }
+// ---------------------------------------------------------------- 🤖 LA GARDE AUTOMATIQUE (11/12, choix A de l'utilisateur : Défense seulement)
+// Le joueur pose son rempart, puis le PILOTE (garde-pilote.js, le « bon joueur » du simulateur) joue les vagues ×4 sous ses yeux.
+// Il rend la main : devant un boss (à l'écran ou qui arrive), si la porte passe sous 50 %, ou quand le joueur touche « Reprendre la main ».
+let AUTO = false, autoTm = null;
+function confGardeAuto() { if (anim || !D || D.fini || AUTO || fen.innerHTML) return; const r = GARDE_PILOTE.raisonArret(D);
+  if (r) return dis(`🤖 Pas possible maintenant : ${r.replace(/^\S+ /, '')}`, true), rendu();
+  confirme('🤖 Lancer la Garde automatique ?', `Un pilote joue les vagues <b>à ta place</b>, en accéléré (×4), et tu vois tout ce qu’il fait : il pose les dés, monte les tours, donne les ordres.<br><br>🛑 Il <b>te rend la main</b> devant un <b>boss</b>, ou si la porte passe <b>sous la moitié</b> de ses PV. Le bouton <b>✋ Reprendre la main</b> est toujours là.<br><br>📚 <b>Points de savoir ÷ 2</b> pour toutes les vagues qu’il joue.`, () => { AUTO = true; app.classList.add('garde-auto'); D.vAuto = D.vAuto | 0; son('vague'); dis('🤖 La Garde automatique joue…'); rendu(); autoTm = setTimeout(autoTour, 500); }); }
+function autoStop(msg) { AUTO = false; clearTimeout(autoTm); app.classList.remove('garde-auto'); if (!D) return; sel = []; selTour = -1; mode = null; rendu();
+  if (msg && !D.fini) { son('miaou'); fenetre(`<h2>🤖 La Garde automatique s’arrête</h2><p>${msg}</p><p class="doux">${D.vAuto | 0} vague${(D.vAuto | 0) > 1 ? 's' : ''} jouée${(D.vAuto | 0) > 1 ? 's' : ''} par la Garde (points de savoir ÷ 2 pour celles-ci).</p><div class="choixh"><button class="or" onclick="fermer()">✋ À moi de jouer</button></div>`); } }
+function autoReprend() { autoStop(''); dis('✋ Tu as repris la main.'); rendu(); }
+function autoTour() {
+  clearTimeout(autoTm); if (!AUTO || !D) return;
+  if (D.fini) { AUTO = false; app.classList.remove('garde-auto'); return; }
+  if (anim || fen.innerHTML || RAD) return autoTm = setTimeout(autoTour, 400);
+  const r = GARDE_PILOTE.raisonArret(D); if (r) return autoStop(r);
+  if (!lances4(D)) { lance(); return autoTm = setTimeout(autoTour, 450); }
+  // les dés sont lancés et visibles : le pilote joue son tour (les actions s'animent), puis on fait la fin du tour
+  D.fx = []; try { GARDE_PILOTE.jouerTour(D); } catch (e) { return autoStop('Le pilote a eu un souci : à toi de jouer. (' + e.message + ')'); }
+  const fx = D.fx.slice(); D.fx = [];
+  joue(fx, () => { if (!AUTO) return rendu(); rendu(); autoTm = setTimeout(autoFin, 450); });
+}
+function autoFin() { clearTimeout(autoTm); if (!AUTO || !D) return; if (anim || fen.innerHTML) return autoTm = setTimeout(autoFin, 300); if (D.fini) { rendu(); return; } finTour(); }
 function choixSorte4(titre, cb) { SAVOIR.choix(titre, '', [1, 2, 3, 4, 5, 6].map(v => ({ v, e:SORTES4[v].e, n:SORTES4[v].n, img:`tours/${DE_IMG4[v]}.webp?v=2` })), v => { if (v) cb(v); }, { non:'Annuler' }); }
 function lanceDepart() { const n = D.prep ? D.prep.niveaux : 0; confirme('▶ Lancer la vague ?', n ? (n > 1 ? `Il te reste <b>${n} niveaux</b> non placés : ils seront perdus.` : 'Il te reste <b>1 niveau</b> non placé : il sera perdu.') : 'Ton rempart est prêt.', () => { prepFin4(D); son('vague'); rendu(); }); }
 function deFouUI() { if (anim || !deFouPret4(D)) return; const face = 1 + Math.floor(Math.random() * 6); SAVOIR.lanceDeFou(face, () => agit(() => { const r = deFou4(D, face); return typeof r === 'string' ? r : null; })); }
@@ -931,8 +959,8 @@ function momentFort(img, e, titre, sous) { const n = document.createElement('div
   son('victoire'); if (navigator.vibrate) try { navigator.vibrate([60, 60, 120]); } catch (er) {} }
 function joue(fx, fin) {
   if (!fx.length || CALME) return fin();
-  anim = true; let t = 0; const n = fx.length, pas = n > 140 ? .45 : n > 70 ? .7 : 1;
-  const at = (ms, f) => setTimeout(() => { try { f(); } catch (e) {} }, t), wait = ms => { t += ms * pas; }, waitFixe = ms => { t += ms; };
+  anim = true; let t = 0; const V = AUTO ? .25 : 1, n = fx.length, pas = (n > 140 ? .45 : n > 70 ? .7 : 1) * V;
+  const at = (ms, f) => setTimeout(() => { try { f(); } catch (e) {} }, t), wait = ms => { t += ms * pas; }, waitFixe = ms => { t += ms * V; };
   for (const f of fx) {
     const m = f.id != null ? elM(f.id) : null, pm = m ? centre(m) : null;
     if (f.t === 'tir') { const to = elT(f.c); if (to && pm) { const p0 = centre(to); at(0, () => { vol(p0[0], p0[1], pm[0], pm[1], 180, COUL4[f.v] || COUL4[6]); to.classList.add('tire'); if (!f.pouv) son('tir'); }); wait(f.pouv ? 40 : 110); } }
@@ -982,11 +1010,12 @@ function joue(fx, fin) {
     else if (f.t === 'pari') { at(0, () => gros(f.ok ? `🐱 Pari gagné ! +${f.n} PC` : '🐱 Pari perdu…', f.ok ? '#7dffb0' : '#c9c1ea')); waitFixe(900); }
     else if (f.t === 'brise4') { if (pm) at(0, () => { SAVOIR.bulle('💥 Brise-Fléau !', '#ffb36a'); }); wait(300); }
   }
-  setTimeout(() => { anim = false; fin(); }, t + 250);
+  setTimeout(() => { anim = false; fin(); }, t + 250 * V);
 }
 
 // ---------------------------------------------------------------- la fin (LOT A : tous les branchements de la Défense d'avant)
 function finPartie() {
+  if (AUTO) { AUTO = false; clearTimeout(autoTm); app.classList.remove('garde-auto'); }
   if (!D || !D.fini || fen.innerHTML.includes('finV4')) return; const g = D.fini === 'gagne', s = D.stats, sc = score4(D), prem = !D.enregistre;
   let jourNouveau = false, e = [false, false, false];
   if (prem && !D.entr) { D.enregistre = true;
@@ -1005,7 +1034,7 @@ function finPartie() {
   try { if (!D.entr) localStorage.removeItem(CLE4); } catch (x) {}
   // 📚 lot C : les points du Savoir de la Garde (une fois par partie ; rien au défi du jour ni à l'entraînement)
   const egal = !!(D.jourD || D.entr); if (prem && !egal && typeof SAVOIR !== 'undefined' && !D.savoirG) { const dep = D.vDepart || 0, vt = Math.max(0, D.vague - dep), boss = Math.max(0, (D.stats.boss || 0));
-    try { D.savoirG = SAVOIR.gain({ mode:'defense', vagues:vt, boss, fleaux:D.stats.fleaux || 0, gagne:g, sansFin:D.sansFin, vagueMax:D.sansFin ? D.vague : 0, depart:dep, intacte25:D.sansFin && D.vague >= 25 && !D.porteTouchee }); } catch (x) {} }
+    try { D.savoirG = SAVOIR.gain({ mode:'defense', vagues:vt, boss, fleaux:D.stats.fleaux || 0, gagne:g, sansFin:D.sansFin, vagueMax:D.sansFin ? D.vague : 0, depart:dep, intacte25:D.sansFin && D.vague >= 25 && !D.porteTouchee, auto:D.vAuto | 0 }); } catch (x) {} }
   son(g ? 'victoire' : 'defaite');
   const pts = !g && D.sansFin ? (lesPoints4()[cleH()] || []) : [];
   fen.innerHTML = `<div class="fenetre finV4"><div><h2>${g ? '🏆 La porte a tenu !' : D.sansFin ? `♾ Tenu jusqu’à la vague ${D.vague}` : '💥 La porte est tombée…'}</h2>
