@@ -39,7 +39,7 @@
 <body>
 <header>
   <img src="assets/installer/icone-192.png" alt="">
-  <h1>Elvanys</h1>
+  <h1 data-nom-appli>Elvanys</h1>
   <p id="sous-titre">Toutes vos applications du magasin</p>
 </header>
 <main>
@@ -54,7 +54,7 @@
   <!-- Android -->
   <section id="android" hidden>
     <div id="bloc-installer">
-    <button id="btn-installer" class="grand" type="button">Installer Elvanys</button>
+    <button id="btn-installer" class="grand" type="button" data-nom-appli>Installer Elvanys</button>
     <p id="msg-install" class="petit" style="text-align:center" hidden></p>
 
     <div id="etapes-android" class="carte" hidden>
@@ -157,5 +157,7 @@
   $('autre').hidden = false; $('adresse-page').textContent = location.href.split('#')[0];
 })();
 </script>
+<script src="config/entreprises.js"></script>
+<script src="appli-nom.js"></script>
 </body>
 </html>

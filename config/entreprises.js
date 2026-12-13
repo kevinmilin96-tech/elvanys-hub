@@ -18,6 +18,10 @@ window.HUB_ENTREPRISES = {
       sombre: { principale: '#4ea3e6', accent: '#f4a245' },
     },
     contact: 'Une question ? Adressez-vous à l’accueil du magasin ou à votre responsable.',
+    // 13/12 : nom et icône de l'appli INSTALLÉE sur le téléphone (facultatif). Sans « appli » : « Elvanys » et l'icône « E »
+    // (manifest.webmanifest). Pour personnaliser : un fichier manifests/<entreprise>.webmanifest (copie de manifest.webmanifest
+    // avec son nom et ses icônes) puis  appli: { nom: 'Leclerc Blaye', manifeste: 'manifests/blaye.webmanifest' }.
+    // ⚠️ Logo E.Leclerc : seulement avec l'accord ÉCRIT de la direction (décision du 13/12).
     contactApi: '/api/hub/contact', // contact réglé dans Vigilys (Paramètres > Hub du magasin)
     catalogue: '', // Catalogue des promotions (03/11) : site à part (boîte à outils) ; pas encore d'adresse pour Blaye → carte cachée
     profils: [
