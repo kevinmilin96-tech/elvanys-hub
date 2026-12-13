@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="accueil">https://blaye-hub.elvanys.fr/</string>
+  <string name="hote">blaye-hub.elvanys.fr</string>
+  <string-array name="origines">
+    <item>https://blaye-boost.elvanys.fr</item>
+    <item>https://blaye-vigilys.elvanys.fr</item>
+  </string-array>
+  <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-hub.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-boost.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-vigilys.elvanys.fr\"}}]</string>
+</resources>

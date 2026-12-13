@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "fr.elvanys.hub",
+    "sha256_cert_fingerprints": ["C3:BB:D4:C5:11:A9:05:9C:FA:C3:0E:FA:38:16:CC:96:55:A3:C7:9C:4F:19:0C:E2:3C:39:68:9C:17:95:FE:F8"]
+  }
+}]
