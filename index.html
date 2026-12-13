@@ -190,7 +190,7 @@
     <!-- 13/12 (demande de l'utilisateur) : l'installation se trouve aussi depuis le Hub, sans connaître le QR ni le lien ;
          caché si Elvanys est déjà installée (appli du navigateur ou appli Android) et sur les bornes du magasin -->
     <a class="auth-pulse" id="install-link" href="installer.html" hidden>
-      <b>📲 Installer Elvanys sur ce téléphone</b>
+      <b data-nom-appli>📲 Installer Elvanys sur ce téléphone</b>
       <small>Une icône sur votre écran d’accueil pour ouvrir toutes les applications du magasin d’un seul toucher.</small>
     </a>
 
@@ -398,6 +398,7 @@
 
 
   <script src="config/entreprises.js?v=__VERSION__"></script>
+  <script src="appli-nom.js?v=__VERSION__"></script>
   <script src="app.js?v=__VERSION__"></script>
   <script src="appli-version.js?v=__VERSION__"></script>
 </body>
