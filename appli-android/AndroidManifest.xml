@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Elvanys (13/12/2026, demande de la direction) : une seule appli Android qui ouvre le Hub (d'où partent toutes les applis).
      Coquille plein écran sur le site : les mises à jour du Hub et des applis arrivent sans réinstaller. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.elvanys.hub" android:versionCode="1" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.elvanys.hub" android:versionCode="2" android:versionName="1.1">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <uses-permission android:name="android.permission.CAMERA" />
