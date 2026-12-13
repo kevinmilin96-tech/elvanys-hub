@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="accueil">https://demo-hub.elvanys.fr/</string>
+  <string name="hote">demo-hub.elvanys.fr</string>
+  <string-array name="origines">
+    <item>https://demo-boost.elvanys.fr</item>
+    <item>https://demo-vigilys.elvanys.fr</item>
+    <item>https://demo-catalogue.elvanys.fr</item>
+  </string-array>
+  <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-hub.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-boost.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-vigilys.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-catalogue.elvanys.fr\"}}]</string>
+</resources>

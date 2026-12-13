@@ -2,3 +2,6 @@ node_modules/
 .vite/
 appli-android/build/
 appli-android/sortie/
+appli-twa/build/
+appli-twa/.gradle/
+appli-twa/sortie/

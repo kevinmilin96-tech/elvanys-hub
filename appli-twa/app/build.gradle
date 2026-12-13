@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'fr.elvanys.hub'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'fr.elvanys.hub'
+        minSdk 26
+        targetSdk 35
+        versionCode 3
+        versionName '2.0'
+    }
+    // Une « saveur » par entreprise : ses adresses sont dans src/<entreprise>/res/values/adresses.xml
+    flavorDimensions 'entreprise'
+    productFlavors { demo { dimension 'entreprise' }; blaye { dimension 'entreprise' } }
+    signingConfigs {
+        elvanys {
+            def home = System.getProperty('user.home')
+            storeFile file("$home/outils/secrets/elvanys-hub.jks")
+            storePassword new File("$home/outils/secrets/elvanys-hub.pass").text.trim()
+            keyAlias 'elvanys-hub'
+            keyPassword new File("$home/outils/secrets/elvanys-hub.pass").text.trim()
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.elvanys; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }
