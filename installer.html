@@ -47,7 +47,7 @@
   <!-- Déjà installée -->
   <section id="deja" class="carte fait" hidden>
     <div class="coche">✓</div>
-    <h2>C’est fait !</h2>
+    <h2>C’est fait !</h2>
     <p>Elvanys est déjà installée.<br><b>Ouvrez-la depuis l’écran d’accueil de votre téléphone.</b></p>
   </section>
 
@@ -64,18 +64,18 @@
         <p>Touchez les <b>3 petits points</b> en haut à droite de Chrome.</p></div>
       <div class="etape"><span class="num">2</span><span class="vignette">
         <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="9" y="6" width="34" height="40" rx="6" fill="#fff" stroke="#1d1b3a" stroke-width="3"/><path d="M26 15v16m-7-7 7 7 7-7" fill="none" stroke="#0e70b5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 38h18" stroke="#0e70b5" stroke-width="4" stroke-linecap="round"/></svg></span>
-        <p>Choisissez <b>« Installer l’application »</b> (ou « Ajouter à l’écran d’accueil »).</p></div>
+        <p>Choisissez <b>« Installer l’application »</b> (ou « Ajouter à l’écran d’accueil »).</p></div>
       <div class="etape"><span class="num">3</span><span class="vignette">
         <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="5" y="14" width="42" height="24" rx="12" fill="#0e70b5"/><path d="M17 26l6 6 12-12" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <p>Touchez <b>« Installer »</b>. L’icône Elvanys apparaît.</p></div>
+        <p>Touchez <b>« Installer »</b>. L’icône Elvanys apparaît.</p></div>
     </div>
     </div>
 
     <div class="carte" id="carte-apk">
       <h2 id="titre-apk">Ou télécharger l’appli Android</h2>
       <a id="lien-apk" class="lien" href="telecharger/elvanys-1.1.apk">Télécharger l’appli Android</a>
-      <p class="petit" id="texte-apk">À utiliser si le bouton orange ne marche pas. Android demandera d’<b>autoriser l’installation</b> depuis votre navigateur : acceptez.
-        <b>Cette version n’envoie pas de notifications</b> et ne lit pas les badges NFC des rondes. Pour les avoir, utilisez le bouton « Installer Elvanys ».</p>
+      <p class="petit" id="texte-apk">À utiliser si le bouton orange ne marche pas. Android demandera d’<b>autoriser l’installation</b> depuis votre navigateur : acceptez.
+        <b>Cette version n’envoie pas de notifications</b> et ne lit pas les badges NFC des rondes. Pour les avoir, utilisez le bouton « Installer Elvanys ».</p>
     </div>
   </section>
 
@@ -93,17 +93,17 @@
         <p>Touchez <b>Partager</b>, le carré avec une flèche, en bas de l’écran.</p></div>
       <div class="etape"><span class="num">2</span><span class="vignette">
         <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="7" y="7" width="38" height="38" rx="9" fill="#fff" stroke="#1d1b3a" stroke-width="3.5"/><path d="M26 16v20M16 26h20" stroke="#1d1b3a" stroke-width="4" stroke-linecap="round"/></svg></span>
-        <p>Descendez et touchez <b>« Sur l’écran d’accueil »</b>.</p></div>
+        <p>Descendez et touchez <b>« Sur l’écran d’accueil »</b>.</p></div>
       <div class="etape"><span class="num">3</span><span class="vignette">
         <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="1" y="14" width="50" height="24" rx="12" fill="#0e70b5"/><text x="26" y="30.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" font-weight="800" fill="#fff">Ajouter</text></svg></span>
-        <p>Touchez <b>« Ajouter »</b> en haut à droite. C’est fini.</p></div>
+        <p>Touchez <b>« Ajouter »</b> en haut à droite. C’est fini.</p></div>
     </div>
   </section>
 
   <!-- Ordinateur ou autre -->
   <section id="autre" class="carte" hidden>
     <h2>Ouvrez cette page sur votre téléphone</h2>
-    <p>Flashez le QR code de l’affiche avec l’appareil photo de votre téléphone, ou envoyez-vous ce lien :</p>
+    <p>Flashez le QR code de l’affiche avec l’appareil photo de votre téléphone, ou envoyez-vous ce lien :</p>
     <p><b id="adresse-page"></b></p>
     <p class="petit">Sur ordinateur, vous pouvez aussi utiliser Elvanys directement dans le navigateur, sans rien installer.</p>
   </section>
@@ -119,13 +119,13 @@
   var demande = null;
 
   // version de l'appli Android à télécharger (écrite à côté du fichier, pour ne pas changer cette page à chaque version)
-  fetch('telecharger/elvanys-version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+  fetch('telecharger/elvanys-version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     t = (t || '').trim(); if (/^[0-9.]+$/.test(t)) $('lien-apk').href = 'telecharger/elvanys-' + t + '.apk';
   }).catch(function () {});
 
   if (deja) {
     $('deja').hidden = false;
-    // dans l'appli Android elle-même : on propose seulement la dernière version à télécharger (mise à jour)
+    // dans l'appli Android elle-même : on propose seulement la dernière version à télécharger (mise à jour)
     if (/ElvanysAppli\//.test(ua)) { $('android').hidden = false; $('bloc-installer').hidden = true; $('titre-apk').textContent = 'Mettre à jour l’appli'; $("texte-apk").hidden = true; $('lien-apk').textContent = 'Télécharger la dernière version'; }
     return;
   }
@@ -134,7 +134,7 @@
     var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\/|MicroMessenger/.test(ua);
     if (!safari) {
       $('mauvais-navigateur').hidden = false;
-      $('lien-copie').textContent = ' Copiez ce lien, ouvrez Safari et collez-le : ' + location.href.split('#')[0];
+      $('lien-copie').textContent = ' Copiez ce lien, ouvrez Safari et collez-le : ' + location.href.split('#')[0];
     }
     return;
   }
@@ -150,7 +150,7 @@
         if (c && c.outcome === 'accepted') { $('msg-install').hidden = false; $('msg-install').textContent = 'Installation en cours… cherchez l’icône Elvanys sur votre écran d’accueil.'; }
       });
     });
-    // le navigateur ne propose pas l'installation (ou pas encore) : on montre les 3 gestes à la main au bout d'un instant
+    // le navigateur ne propose pas l'installation (ou pas encore) : on montre les 3 gestes à la main au bout d'un instant
     setTimeout(function () { if (!demande) $('etapes-android').hidden = false; }, 2500);
     return;
   }
