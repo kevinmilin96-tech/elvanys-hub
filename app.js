@@ -129,6 +129,13 @@
   var posteApp = /KiosqueElvanys\/[0-9.]+ poste/.test(navigator.userAgent);
   var tablet = !posteApp && (kioskApp || store.get(TABLET_KEY) === '1');
   var kiosk = params.has('kiosque') || tablet;
+  // 13/12 : lien « Installer Elvanys » (installer.html) seulement si l'appli n'est pas déjà installée et hors bornes
+  (function () {
+    var deja = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true
+      || /ElvanysAppli\//.test(navigator.userAgent) || kioskApp;
+    var l = document.getElementById('install-link');
+    if (l && !deja && !kiosk) l.hidden = false;
+  })();
   // ?inscription : une appli (ex. l'Académie de Boost) envoie ici pour créer un compte
   var wantSignup = params.has('inscription');
   // ?reset=<jeton> : lien « mot de passe oublié » reçu par e-mail (retiré tout de suite de l'adresse)
