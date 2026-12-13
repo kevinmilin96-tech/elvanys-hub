@@ -1,11 +1,14 @@
 {
   "name": "Espace magasin",
   "short_name": "Espace",
+  "id": "./",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f2f6fb",
   "theme_color": "#0e70b5",
   "icons": [
-    { "src": "assets/entreprises/blaye/leclerc-pastille.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "assets/installer/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/installer/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
