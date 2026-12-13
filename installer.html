@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e70b5">
+<meta name="robots" content="noindex">
+<title>Installer Elvanys</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/installer/icone-192.png">
+<link rel="apple-touch-icon" href="assets/installer/icone-192.png">
+<meta name="apple-mobile-web-app-title" content="Elvanys">
+<style>
+  :root { --bleu: #0e70b5; --bleu-fonce: #0a5489; --orange: #e8891c; --encre: #1d1b3a; --gris: #5b5880; --fond: #f2f6fb; --ok: #0e8a5f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--encre); background: var(--fond); line-height: 1.45; font-size: 18px; }
+  header { background: linear-gradient(135deg, var(--bleu), var(--bleu-fonce)); color: #fff; text-align: center; padding: 28px 20px 24px; padding-top: max(28px, env(safe-area-inset-top)); }
+  header img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 6px 18px rgba(0,0,0,.25); background: #fff; }
+  header h1 { margin: 12px 0 4px; font-size: 28px; }
+  header p { margin: 0; opacity: .95; }
+  main { max-width: 520px; margin: 0 auto; padding: 18px 16px 40px; }
+  [hidden] { display: none !important; }
+  .grand { display: block; width: 100%; padding: 20px 16px; border: 0; border-radius: 18px; background: var(--orange); color: #fff; font: 800 24px Manrope, system-ui, sans-serif; text-align: center; text-decoration: none; box-shadow: 0 6px 16px rgba(232,137,28,.4); cursor: pointer; }
+  .grand:active { transform: translateY(1px); }
+  .carte { background: #fff; border-radius: 18px; padding: 16px 18px; margin-top: 16px; box-shadow: 0 2px 10px rgba(14,60,100,.08); }
+  .carte h2 { margin: 0 0 10px; font-size: 20px; }
+  .etape { display: flex; gap: 14px; align-items: center; margin: 12px 0; }
+  .etape .num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--bleu); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .etape .vignette { flex: none; width: 74px; height: 74px; border-radius: 16px; background: #eaf2fa; display: flex; align-items: center; justify-content: center; }
+  .etape svg { width: 52px; height: 52px; }
+  .etape p { margin: 0; font-size: 18px; }
+  .petit { font-size: 15px; color: var(--gris); }
+  .lien { display: block; margin-top: 8px; padding: 14px; border-radius: 14px; border: 2px solid var(--bleu); color: var(--bleu); font-weight: 800; text-align: center; text-decoration: none; }
+  .fait { text-align: center; padding: 28px 18px; }
+  .fait .coche { width: 84px; height: 84px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 52px; line-height: 84px; margin: 0 auto 12px; }
+  .alerte { background: #fff6e0; border: 2px solid #f0c060; border-radius: 16px; padding: 14px 16px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/installer/icone-192.png" alt="">
+  <h1>Elvanys</h1>
+  <p id="sous-titre">Toutes vos applications du magasin</p>
+</header>
+<main>
+
+  <!-- Déjà installée -->
+  <section id="deja" class="carte fait" hidden>
+    <div class="coche">✓</div>
+    <h2>C’est fait !</h2>
+    <p>Elvanys est déjà installée.<br><b>Ouvrez-la depuis l’écran d’accueil de votre téléphone.</b></p>
+  </section>
+
+  <!-- Android -->
+  <section id="android" hidden>
+    <div id="bloc-installer">
+    <button id="btn-installer" class="grand" type="button">Installer Elvanys</button>
+    <p id="msg-install" class="petit" style="text-align:center" hidden></p>
+
+    <div id="etapes-android" class="carte" hidden>
+      <h2>Pour installer, 3 gestes</h2>
+      <div class="etape"><span class="num">1</span><span class="vignette">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="12" r="4.5" fill="#1d1b3a"/><circle cx="26" cy="26" r="4.5" fill="#1d1b3a"/><circle cx="26" cy="40" r="4.5" fill="#1d1b3a"/></svg></span>
+        <p>Touchez les <b>3 petits points</b> en haut à droite de Chrome.</p></div>
+      <div class="etape"><span class="num">2</span><span class="vignette">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="9" y="6" width="34" height="40" rx="6" fill="#fff" stroke="#1d1b3a" stroke-width="3"/><path d="M26 15v16m-7-7 7 7 7-7" fill="none" stroke="#0e70b5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 38h18" stroke="#0e70b5" stroke-width="4" stroke-linecap="round"/></svg></span>
+        <p>Choisissez <b>« Installer l’application »</b> (ou « Ajouter à l’écran d’accueil »).</p></div>
+      <div class="etape"><span class="num">3</span><span class="vignette">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="5" y="14" width="42" height="24" rx="12" fill="#0e70b5"/><path d="M17 26l6 6 12-12" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <p>Touchez <b>« Installer »</b>. L’icône Elvanys apparaît.</p></div>
+    </div>
+    </div>
+
+    <div class="carte" id="carte-apk">
+      <h2 id="titre-apk">Ou télécharger l’appli Android</h2>
+      <a id="lien-apk" class="lien" href="telecharger/elvanys-1.1.apk">Télécharger l’appli Android</a>
+      <p class="petit" id="texte-apk">À utiliser si le bouton orange ne marche pas. Android demandera d’<b>autoriser l’installation</b> depuis votre navigateur : acceptez.
+        <b>Cette version n’envoie pas de notifications</b> et ne lit pas les badges NFC des rondes. Pour les avoir, utilisez le bouton « Installer Elvanys ».</p>
+    </div>
+  </section>
+
+  <!-- iPhone -->
+  <section id="iphone" hidden>
+    <div id="mauvais-navigateur" class="alerte" hidden>
+      <b>Ouvrez cette page avec Safari.</b><br>
+      Sur iPhone, l’installation ne marche que dans Safari (l’icône bleue en forme de boussole).
+      <span id="lien-copie"></span>
+    </div>
+    <div class="carte">
+      <h2>Installer sur iPhone, 3 gestes</h2>
+      <div class="etape"><span class="num">1</span><span class="vignette">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M26 4v26m-8-18 8-8 8 8" fill="none" stroke="#0e70b5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 22h-3a3 3 0 0 0-3 3v19a3 3 0 0 0 3 3h28a3 3 0 0 0 3-3V25a3 3 0 0 0-3-3h-3" fill="none" stroke="#0e70b5" stroke-width="4" stroke-linecap="round"/></svg></span>
+        <p>Touchez <b>Partager</b>, le carré avec une flèche, en bas de l’écran.</p></div>
+      <div class="etape"><span class="num">2</span><span class="vignette">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="7" y="7" width="38" height="38" rx="9" fill="#fff" stroke="#1d1b3a" stroke-width="3.5"/><path d="M26 16v20M16 26h20" stroke="#1d1b3a" stroke-width="4" stroke-linecap="round"/></svg></span>
+        <p>Descendez et touchez <b>« Sur l’écran d’accueil »</b>.</p></div>
+      <div class="etape"><span class="num">3</span><span class="vignette">
+        <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="1" y="14" width="50" height="24" rx="12" fill="#0e70b5"/><text x="26" y="30.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" font-weight="800" fill="#fff">Ajouter</text></svg></span>
+        <p>Touchez <b>« Ajouter »</b> en haut à droite. C’est fini.</p></div>
+    </div>
+  </section>
+
+  <!-- Ordinateur ou autre -->
+  <section id="autre" class="carte" hidden>
+    <h2>Ouvrez cette page sur votre téléphone</h2>
+    <p>Flashez le QR code de l’affiche avec l’appareil photo de votre téléphone, ou envoyez-vous ce lien :</p>
+    <p><b id="adresse-page"></b></p>
+    <p class="petit">Sur ordinateur, vous pouvez aussi utiliser Elvanys directement dans le navigateur, sans rien installer.</p>
+  </section>
+
+</main>
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var android = /Android/.test(ua);
+  var deja = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true || /ElvanysAppli\//.test(ua);
+  function $(id) { return document.getElementById(id); }
+  var demande = null;
+
+  // version de l'appli Android à télécharger (écrite à côté du fichier, pour ne pas changer cette page à chaque version)
+  fetch('telecharger/elvanys-version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    t = (t || '').trim(); if (/^[0-9.]+$/.test(t)) $('lien-apk').href = 'telecharger/elvanys-' + t + '.apk';
+  }).catch(function () {});
+
+  if (deja) {
+    $('deja').hidden = false;
+    // dans l'appli Android elle-même : on propose seulement la dernière version à télécharger (mise à jour)
+    if (/ElvanysAppli\//.test(ua)) { $('android').hidden = false; $('bloc-installer').hidden = true; $('titre-apk').textContent = 'Mettre à jour l’appli'; $("texte-apk").hidden = true; $('lien-apk').textContent = 'Télécharger la dernière version'; }
+    return;
+  }
+  if (ios) {
+    $('iphone').hidden = false;
+    var safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\/|MicroMessenger/.test(ua);
+    if (!safari) {
+      $('mauvais-navigateur').hidden = false;
+      $('lien-copie').textContent = ' Copiez ce lien, ouvrez Safari et collez-le : ' + location.href.split('#')[0];
+    }
+    return;
+  }
+  if (android) {
+    $('android').hidden = false;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); demande = e; });
+    window.addEventListener('appinstalled', function () { $('android').hidden = true; $('deja').hidden = false; });
+    $('btn-installer').addEventListener('click', function () {
+      if (!demande) { $('etapes-android').hidden = false; $('etapes-android').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      demande.prompt();
+      demande.userChoice.then(function (c) {
+        demande = null;
+        if (c && c.outcome === 'accepted') { $('msg-install').hidden = false; $('msg-install').textContent = 'Installation en cours… cherchez l’icône Elvanys sur votre écran d’accueil.'; }
+      });
+    });
+    // le navigateur ne propose pas l'installation (ou pas encore) : on montre les 3 gestes à la main au bout d'un instant
+    setTimeout(function () { if (!demande) $('etapes-android').hidden = false; }, 2500);
+    return;
+  }
+  $('autre').hidden = false; $('adresse-page').textContent = location.href.split('#')[0];
+})();
+</script>
+</body>
+</html>
