@@ -74,7 +74,7 @@
     <div class="carte" id="carte-apk">
       <h2 id="titre-apk">Ou télécharger l’appli Android</h2>
       <a id="lien-apk" class="lien" href="telecharger/elvanys-1.0.apk">Télécharger l’appli Android</a>
-      <p class="petit">À utiliser si le bouton orange ne marche pas. Android demandera d’<b>autoriser l’installation</b> depuis votre navigateur : acceptez.
+      <p class="petit" id="texte-apk">À utiliser si le bouton orange ne marche pas. Android demandera d’<b>autoriser l’installation</b> depuis votre navigateur : acceptez.
         <b>Cette version n’envoie pas de notifications</b> et ne lit pas les badges NFC des rondes. Pour les avoir, utilisez le bouton « Installer Elvanys ».</p>
     </div>
   </section>
@@ -126,7 +126,7 @@
   if (deja) {
     $('deja').hidden = false;
     // dans l'appli Android elle-même : on propose seulement la dernière version à télécharger (mise à jour)
-    if (/ElvanysAppli\//.test(ua)) { $('android').hidden = false; $('bloc-installer').hidden = true; $('titre-apk').textContent = 'Mettre à jour l’appli'; $('lien-apk').textContent = 'Télécharger la dernière version'; }
+    if (/ElvanysAppli\//.test(ua)) { $('android').hidden = false; $('bloc-installer').hidden = true; $('titre-apk').textContent = 'Mettre à jour l’appli'; $("texte-apk").hidden = true; $('lien-apk').textContent = 'Télécharger la dernière version'; }
     return;
   }
   if (ios) {
