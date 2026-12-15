@@ -6,7 +6,8 @@
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <application android:label="Elvanys" android:icon="@mipmap/ic_launcher" android:allowBackup="false"
-      android:usesCleartextTraffic="false" android:supportsRtl="true" android:theme="@style/Appli">
+      android:usesCleartextTraffic="false" android:supportsRtl="true" android:theme="@style/Appli"
+      android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
     <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
     <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true" android:label="Elvanys">
       <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="@string/accueil" />
@@ -23,6 +24,11 @@
         <category android:name="android.intent.category.BROWSABLE" />
         <data android:scheme="https" android:host="@string/hote" />
       </intent-filter>
+    </activity>
+    <!-- 2.1 (15/12) : page « Réglages du site » (données, notifications). Sans elle, le démarrage plante sur certains
+         téléphones (Xiaomi de l'utilisateur : « ManageDataLauncherActivity does not exist in fr.elvanys.hub »). -->
+    <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity" android:exported="false">
+      <meta-data android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL" android:value="@string/accueil" />
     </activity>
     <!-- Notifications Web Push déléguées à Chrome : service fourni par androidbrowserhelper -->
     <service android:name="com.google.androidbrowserhelper.trusted.DelegationService" android:exported="true">
