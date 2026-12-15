@@ -50,7 +50,14 @@ const appareil = (() => { let d = localStorage.getItem('labo_appareil'); if (!d)
 let ticket = null;
 const msg = (t) => { document.getElementById('msg').textContent = t || ''; };
 const ouvre = (token) => { localStorage.setItem(CLE, token); location.replace(retour); };
-if (localStorage.getItem(CLE) && !new URLSearchParams(location.search).has('changer')) location.replace(retour);
+// 15/12 : on ne repart que si la session gardée est ENCORE bonne (avant : une session expirée renvoyait sans fin vers Hop-là).
+const gardee = localStorage.getItem(CLE);
+if (gardee && !new URLSearchParams(location.search).has('changer')) {
+  fetch('/api/hub/me', { headers: { Authorization: gardee }, cache: 'no-store' }).then((r) => {
+    if (r.ok) location.replace(retour);
+    else if (r.status === 401 || r.status === 403) { localStorage.removeItem(CLE); msg('Votre session est terminée : reconnectez-vous.'); }
+  }).catch(() => {});
+}
 document.getElementById('f').addEventListener('submit', async (ev) => {
   ev.preventDefault(); msg(''); const b = document.getElementById('b'); b.disabled = true;
   try {
