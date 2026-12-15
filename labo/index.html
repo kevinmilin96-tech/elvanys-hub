@@ -54,5 +54,17 @@
 
   <p class="pied">perso.elvanys.fr · laboratoire personnel</p>
 </main>
+<script>
+// 15/12 : une session expirée est oubliée dès l'accueil (une ancienne page de connexion gardée par le téléphone renvoyait en boucle vers Hop-là).
+(() => {
+  try {
+    const cle = 'hub_session_' + location.hostname.split('.')[0].replace(/-hub$/, ''), s = localStorage.getItem(cle);
+    if (!s) return;
+    let fin = 0; try { fin = JSON.parse(atob(s.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp || 0; } catch (_) { /* illisible : à oublier */ }
+    if (fin * 1000 < Date.now()) { localStorage.removeItem(cle); return; }
+    fetch('/api/hub/me', { headers: { Authorization: s }, cache: 'no-store' }).then((r) => { if (r.status === 401 && localStorage.getItem(cle) === s) localStorage.removeItem(cle); }).catch(() => {});
+  } catch (_) { /* rien */ }
+})();
+</script>
 </body>
 </html>
