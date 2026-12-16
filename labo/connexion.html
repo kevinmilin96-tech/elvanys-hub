@@ -20,24 +20,44 @@
   #msg { min-height:1.3em; margin-top:12px; text-align:center; color:#ffb3b3; font-size:.9em; }
   a { color:var(--doux); display:block; text-align:center; margin-top:14px; font-size:.88em; }
   .cache { display:none; }
+  .petit { font-size:.82em; margin-top:10px; }
+  #msg.ok { color:var(--ok); }
 </style>
 </head>
 <body>
 <form id="f" autocomplete="on">
-  <h1>Connexion</h1>
-  <p class="sous">Compte du foyer (Hop-là)</p>
-  <div id="etape1">
+  <h1 id="titre">Connexion</h1>
+  <p class="sous">Un seul compte pour le laboratoire : Hop-là, la Guilde, Aureus</p>
+  <div id="etape1" data-ecran="connexion">
     <label for="id">Identifiant (ex. prenom.nom) ou e-mail</label>
-    <input id="id" name="username" autocomplete="username" required>
+    <input id="id" name="username" autocomplete="username">
     <label for="pw">Mot de passe</label>
-    <input id="pw" name="password" type="password" autocomplete="current-password" required>
+    <input id="pw" name="password" type="password" autocomplete="current-password">
   </div>
   <div id="etape2" class="cache">
     <label for="code">Code reçu par e-mail</label>
     <input id="code" inputmode="numeric" autocomplete="one-time-code">
   </div>
+  <div data-ecran="creer" class="cache">
+    <label for="c-prenom">Prénom</label><input id="c-prenom" autocomplete="given-name" maxlength="40">
+    <label for="c-nom">Nom</label><input id="c-nom" autocomplete="family-name" maxlength="40">
+    <label for="c-email">Adresse e-mail</label><input id="c-email" type="email" autocomplete="email" maxlength="200">
+    <label for="c-pw">Mot de passe (10 caractères au moins)</label><input id="c-pw" type="password" autocomplete="new-password" minlength="10">
+    <p class="sous petit">Votre demande sera validée par l’administrateur du laboratoire. Vous recevrez un e-mail.</p>
+  </div>
+  <div data-ecran="oubli" class="cache">
+    <label for="o-email">L’adresse e-mail de votre compte</label><input id="o-email" type="email" autocomplete="email">
+    <p class="sous petit">Si un compte a cette adresse, un lien pour choisir un nouveau mot de passe part tout de suite (valable 30 minutes). Pas d’adresse dans votre compte ? Ajoutez-la dans « Mon compte » pendant que vous êtes connecté.</p>
+  </div>
+  <div data-ecran="reset" class="cache">
+    <label for="r-pw">Nouveau mot de passe (10 caractères au moins)</label><input id="r-pw" type="password" autocomplete="new-password" minlength="10">
+    <label for="r-pw2">Encore une fois</label><input id="r-pw2" type="password" autocomplete="new-password">
+  </div>
   <button id="b" type="submit">Se connecter</button>
   <div id="msg"></div>
+  <a href="#" data-aller="creer" data-montre="connexion">Pas encore de compte ? Créer un compte</a>
+  <a href="#" data-aller="oubli" data-montre="connexion">Mot de passe oublié ?</a>
+  <a href="#" data-aller="connexion" data-montre="creer oubli reset">‹ J’ai déjà un compte : me connecter</a>
   <a href="/">‹ Retour au laboratoire</a>
 </form>
 <script>
@@ -52,21 +72,57 @@ const msg = (t) => { document.getElementById('msg').textContent = t || ''; };
 const ouvre = (token) => { localStorage.setItem(CLE, token); location.replace(retour); };
 // 15/12 : on ne repart que si la session gardée est ENCORE bonne (avant : une session expirée renvoyait sans fin vers Hop-là).
 const gardee = localStorage.getItem(CLE);
-if (gardee && !new URLSearchParams(location.search).has('changer')) {
+if (gardee && !new URLSearchParams(location.search).has('changer') && !new URLSearchParams(location.search).has('reset')) {
   fetch('/api/hub/me', { headers: { Authorization: gardee }, cache: 'no-store' }).then((r) => {
     if (r.ok) location.replace(retour);
     else if (r.status === 401 || r.status === 403) { localStorage.removeItem(CLE); msg('Votre session est terminée : reconnectez-vous.'); }
   }).catch(() => {});
 }
-document.getElementById('f').addEventListener('submit', async (ev) => {
-  ev.preventDefault(); msg(''); const b = document.getElementById('b'); b.disabled = true;
+// 15/12 (compte unique du labo, choix A de l'utilisateur) : créer un compte (validé ensuite par l'administrateur),
+// mot de passe oublié (lien par e-mail), nouveau mot de passe (?reset=… dans le lien de l'e-mail).
+const $ = (i) => document.getElementById(i);
+const jeton = new URLSearchParams(location.search).get('reset');
+let ecran = jeton ? 'reset' : 'connexion';
+const TITRES = { connexion: ['Connexion', 'Se connecter'], creer: ['Créer un compte', 'Envoyer ma demande'], oubli: ['Mot de passe oublié', 'Recevoir le lien'], reset: ['Nouveau mot de passe', 'Enregistrer'] };
+function montrer(e) {
+  ecran = e; ticket = null; msg('');
+  document.querySelectorAll('[data-ecran]').forEach((d) => d.classList.toggle('cache', d.dataset.ecran !== e));
+  $('etape2').classList.add('cache');
+  document.querySelectorAll('[data-aller]').forEach((l) => l.classList.toggle('cache', !l.dataset.montre.split(' ').includes(e)));
+  $('titre').textContent = TITRES[e][0]; $('b').textContent = TITRES[e][1]; $('b').disabled = false;
+}
+document.querySelectorAll('[data-aller]').forEach((l) => l.addEventListener('click', (ev) => { ev.preventDefault(); montrer(l.dataset.aller); }));
+montrer(ecran);
+const poste = (url, corps) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+const bien = (t) => { msg(t); $('msg').classList.add('ok'); };
+$('f').addEventListener('submit', async (ev) => {
+  ev.preventDefault(); msg(''); $('msg').classList.remove('ok'); const b = $('b'); b.disabled = true;
   try {
-    let r;
-    if (!ticket) r = await fetch('/api/hub/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: document.getElementById('id').value.trim(), password: document.getElementById('pw').value, device: appareil }) });
-    else r = await fetch('/api/hub/login/code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticket, code: document.getElementById('code').value.trim(), device: appareil }) });
-    const d = await r.json().catch(() => ({}));
+    let r, d;
+    if (ecran === 'creer') {
+      r = await poste('/api/hub/signup', { prenom: $('c-prenom').value.trim(), nom: $('c-nom').value.trim(), email: $('c-email').value.trim(), password: $('c-pw').value });
+      d = await r.json().catch(() => ({}));
+      if (r.ok) { bien(d.message || 'Demande envoyée : vous recevrez un e-mail quand votre compte sera validé.'); return; }
+      msg(d.message || 'Demande impossible.'); b.disabled = false; return;
+    }
+    if (ecran === 'oubli') {
+      r = await poste('/api/hub/password/forgot', { email: $('o-email').value.trim() });
+      d = await r.json().catch(() => ({}));
+      if (r.ok) { bien(d.message || 'Si un compte a cette adresse, le lien vient de partir. Regardez aussi dans les indésirables.'); return; }
+      msg(d.message || 'Envoi impossible.'); b.disabled = false; return;
+    }
+    if (ecran === 'reset') {
+      if ($('r-pw').value !== $('r-pw2').value) { msg('Les deux mots de passe ne sont pas pareils.'); b.disabled = false; return; }
+      r = await poste('/api/hub/password/reset', { token: jeton, password: $('r-pw').value });
+      d = await r.json().catch(() => ({}));
+      if (r.ok) { history.replaceState(null, '', location.pathname); montrer('connexion'); bien('Mot de passe changé : connectez-vous avec le nouveau.'); return; }
+      msg(d.message || 'Lien expiré : refaites « Mot de passe oublié ».'); b.disabled = false; return;
+    }
+    if (!ticket) r = await poste('/api/hub/login', { email: $('id').value.trim(), password: $('pw').value, device: appareil });
+    else r = await poste('/api/hub/login/code', { ticket, code: $('code').value.trim(), device: appareil });
+    d = await r.json().catch(() => ({}));
     if (r.ok && d.token) { ouvre(d.token); return; }
-    if (r.ok && d.ticket) { ticket = d.ticket; document.getElementById('etape1').classList.add('cache'); document.getElementById('etape2').classList.remove('cache'); document.getElementById('code').focus(); msg(d.message || 'Un code vient de vous être envoyé par e-mail.'); return; }
+    if (r.ok && d.ticket) { ticket = d.ticket; $('etape1').classList.add('cache'); $('etape2').classList.remove('cache'); $('code').focus(); msg(d.message || 'Un code vient de vous être envoyé par e-mail.'); b.disabled = false; return; }
     msg(d.message || 'Connexion impossible.');
   } catch (_) { msg('Pas de réponse du serveur. Réessayez dans un instant.'); }
   b.disabled = false;
