@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mon compte · le laboratoire</title>
+<style>
+  :root { --or:#f3c96b; --texte:#f1ecff; --doux:#c9c1ea; --ok:#7dffb0; --err:#ffb3b3; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% 0%, #2a2260 0%, #120f24 60%); color:var(--texte); font:16px/1.45 Georgia, 'Times New Roman', serif; padding:16px; }
+  main { max-width:460px; margin:0 auto; }
+  h1 { color:var(--or); text-align:center; font-size:1.35em; margin:8px 0 14px; }
+  section { background:#1d1b3acc; border:2px solid #4b4580; border-radius:18px; padding:16px; margin-bottom:14px; }
+  h2 { margin:0 0 8px; font-size:1.05em; color:var(--or); }
+  p { margin:6px 0; }
+  .doux { color:var(--doux); font-size:.9em; }
+  label { display:block; font-size:.88em; color:var(--doux); margin:10px 0 4px; }
+  input { width:100%; padding:11px 12px; border-radius:12px; border:2px solid #4b4580; background:#120f24; color:#fff; font:inherit; }
+  input:focus { outline:none; border-color:var(--or); }
+  button { width:100%; margin-top:12px; padding:11px; border:0; border-radius:14px; background:linear-gradient(135deg,#f3c96b,#b7832a); color:#1d1626; font:inherit; font-weight:bold; cursor:pointer; }
+  button.gris { background:#2f2b55; color:var(--texte); border:2px solid #4b4580; }
+  button:disabled { opacity:.5; }
+  .msg { min-height:1.2em; margin-top:8px; font-size:.9em; color:var(--err); }
+  .msg.ok { color:var(--ok); }
+  .cache { display:none; }
+  .demande { border-top:1px solid #4b4580; padding-top:10px; margin-top:10px; }
+  .apps { display:flex; gap:12px; flex-wrap:wrap; margin:6px 0; }
+  .apps label { display:flex; align-items:center; gap:6px; margin:0; color:var(--texte); font-size:.95em; }
+  .apps input { width:auto; }
+  .deux { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  a { color:var(--doux); display:block; text-align:center; margin:14px 0; font-size:.9em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>👤 Mon compte</h1>
+  <section>
+    <p id="qui">…</p>
+    <p class="doux" id="adresse"></p>
+  </section>
+
+  <section>
+    <h2>Mon adresse e-mail</h2>
+    <p class="doux">Elle sert à retrouver votre mot de passe si vous l'oubliez. Un code à 6 chiffres part à cette adresse pour vérifier qu'elle est juste.</p>
+    <div id="e1">
+      <label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email" maxlength="200">
+      <button id="be1">Recevoir le code</button>
+    </div>
+    <div id="e2" class="cache">
+      <label for="code">Code reçu par e-mail</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <button id="be2">Confirmer mon adresse</button>
+      <button id="be3" class="gris">Changer d'adresse</button>
+    </div>
+    <div class="msg" id="me"></div>
+  </section>
+
+  <section>
+    <h2>Changer mon mot de passe</h2>
+    <p class="doux">Vous ne connaissez plus l'actuel ? Il est peut-être gardé par votre navigateur (Chrome : Paramètres → Gestionnaire de mots de passe). Sinon : ajoutez votre adresse ci-dessus, puis « Mot de passe oublié » sur la page de connexion.</p>
+    <label for="pa">Mot de passe actuel</label><input id="pa" type="password" autocomplete="current-password">
+    <label for="pn">Nouveau mot de passe (10 caractères au moins)</label><input id="pn" type="password" autocomplete="new-password">
+    <button id="bp">Changer le mot de passe</button>
+    <div class="msg" id="mp"></div>
+  </section>
+
+  <section id="admin" class="cache">
+    <h2>Demandes de compte à valider</h2>
+    <p class="doux">Cochez les applis que la personne pourra ouvrir.</p>
+    <div id="verrou" class="cache">
+      <p class="doux">Par sécurité, l'administration se referme après 10 minutes sans action.</p>
+      <label for="vpw">Retapez votre mot de passe</label><input id="vpw" type="password" autocomplete="current-password">
+      <div id="vcode" class="cache"><label for="vc">Code reçu par e-mail</label><input id="vc" inputmode="numeric" autocomplete="one-time-code"></div>
+      <button id="bv">Ouvrir l'administration</button>
+    </div>
+    <div id="demandes"></div>
+    <div class="msg" id="ma"></div>
+  </section>
+
+  <a href="/">‹ Retour au laboratoire</a>
+</main>
+<script>
+// Mon compte du laboratoire (15/12/2026, choix A de l'utilisateur) : un seul compte pour Hop-là, la Guilde et Aureus.
+// Adresse e-mail vérifiée par un code (POST /api/hub/me/email puis /confirm), mot de passe (POST /api/hub/password),
+// et pour l'administrateur : les demandes « en attente » à valider ou refuser (routes /api/hub/admin/accounts).
+const ENT = location.hostname.split('.')[0].replace(/-hub$/, '');
+const CLE = 'hub_session_' + ENT;
+const APPS = [['hopla', 'Hop-là'], ['guilde', 'La Guilde'], ['aureus', 'Aureus']];
+const $ = (i) => document.getElementById(i);
+const jeton = () => localStorage.getItem(CLE) || '';
+// le même identifiant d'appareil que la page de connexion (le serveur ouvre l'administration pour CET appareil)
+const appareil = (() => { let d = localStorage.getItem('labo_appareil'); if (!d) { d = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('labo_appareil', d); } return d; })();
+const msg = (id, t, ok) => { $(id).textContent = t || ''; $(id).classList.toggle('ok', !!ok); };
+const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+async function appel(methode, url, corps) {
+  const r = await fetch(url, { method: methode, cache: 'no-store', headers: { Authorization: jeton(), 'X-Hub-Device': appareil, 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { localStorage.removeItem(CLE); location.replace('/connexion.html?retour=/compte.html'); throw new Error('session'); }
+  return { ok: r.ok, d, status: r.status };
+}
+let ticket = null, compte = null;
+function afficher(a) {
+  compte = a;
+  $('qui').innerHTML = `Connecté : <b>${esc(a.prenom)} ${esc(a.nom)}</b>${a.identifiant ? ` <span class="doux">(${esc(a.identifiant)})</span>` : ''}`;
+  $('adresse').textContent = a.email ? `Adresse e-mail : ${a.email}` : 'Pas encore d’adresse e-mail : ajoutez-la ci-dessous.';
+  if (a.email && !$('email').value) $('email').value = a.email;
+}
+async function charger() {
+  if (!jeton()) { location.replace('/connexion.html?retour=/compte.html'); return; }
+  const { ok, d } = await appel('GET', '/api/hub/me');
+  if (!ok) { $('qui').textContent = d.message || 'Compte indisponible.'; return; }
+  afficher(d.account);
+  if (d.account.admin) { $('admin').classList.remove('cache'); chargerDemandes(); }
+}
+async function chargerDemandes() {
+  const { ok, d } = await appel('GET', '/api/hub/admin/accounts');
+  if (!ok && d.code === 'verrou_admin') { $('verrou').classList.remove('cache'); $('demandes').innerHTML = ''; msg('ma', ''); return; }
+  if (!ok) { msg('ma', d.message || 'Liste indisponible.'); return; }
+  $('verrou').classList.add('cache');
+  const att = (Array.isArray(d) ? d : []).filter((a) => a.statut === 'en_attente');
+  $('demandes').innerHTML = att.length ? att.map((a) => `<div class="demande" data-id="${esc(a.id)}">
+      <p><b>${esc(a.prenom)} ${esc(a.nom)}</b><br><span class="doux">${esc(a.email || '')}</span></p>
+      <div class="apps">${APPS.map(([k, n]) => `<label><input type="checkbox" value="${k}"${k === 'hopla' ? ' checked' : ''}> ${n}</label>`).join('')}</div>
+      <div class="deux"><button data-faire="valide">Valider</button><button class="gris" data-faire="refuse">Refuser</button></div>
+    </div>`).join('') : '<p class="doux">Aucune demande en attente.</p>';
+}
+$('demandes').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button[data-faire]'); if (!b) return;
+  const bloc = b.closest('.demande'); const statut = b.dataset.faire;
+  if (statut === 'refuse' && !confirm('Refuser cette demande de compte ?')) return;
+  const apps = [...bloc.querySelectorAll('input:checked')].map((i) => i.value);
+  if (statut === 'valide' && !apps.length) { msg('ma', 'Cochez au moins une appli.'); return; }
+  b.disabled = true;
+  const { ok, d } = await appel('POST', '/api/hub/admin/accounts/' + encodeURIComponent(bloc.dataset.id), statut === 'valide' ? { statut, apps } : { statut });
+  if (!ok && d.code === 'verrou_admin') { chargerDemandes(); return; }
+  if (ok) { msg('ma', statut === 'valide' ? 'Compte validé : un e-mail part à la personne.' : 'Demande refusée.', true); chargerDemandes(); }
+  else { msg('ma', d.message || 'Impossible.'); b.disabled = false; }
+});
+let vticket = null;
+$('bv').addEventListener('click', async () => {
+  msg('ma', ''); $('bv').disabled = true;
+  const corps = vticket ? { ticket: vticket, code: $('vc').value.trim(), device: appareil } : { email: compte.identifiant || compte.email, password: $('vpw').value, device: appareil };
+  const r = await fetch(vticket ? '/api/hub/login/code' : '/api/hub/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  const d = await r.json().catch(() => ({}));
+  $('bv').disabled = false;
+  if (r.ok && d.token) { localStorage.setItem(CLE, d.token); vticket = null; $('vpw').value = ''; $('vc').value = ''; $('vcode').classList.add('cache'); chargerDemandes(); return; }
+  if (r.ok && d.ticket) { vticket = d.ticket; $('vcode').classList.remove('cache'); msg('ma', d.message || 'Un code vient de partir par e-mail.', true); return; }
+  msg('ma', d.message || 'Mot de passe incorrect.');
+});
+$('be1').addEventListener('click', async () => {
+  msg('me', ''); $('be1').disabled = true;
+  const { ok, d } = await appel('POST', '/api/hub/me/email', { email: $('email').value.trim() });
+  $('be1').disabled = false;
+  if (!ok) { msg('me', d.message || 'Impossible.'); return; }
+  ticket = d.ticket; $('e1').classList.add('cache'); $('e2').classList.remove('cache'); $('code').focus();
+  msg('me', (d.message || 'Code envoyé.') + ' Regardez aussi dans les indésirables.', d.sent);
+});
+$('be2').addEventListener('click', async () => {
+  msg('me', ''); $('be2').disabled = true;
+  const { ok, d } = await appel('POST', '/api/hub/me/email/confirm', { email: $('email').value.trim(), ticket, code: $('code').value.trim() });
+  $('be2').disabled = false;
+  if (!ok) { msg('me', d.message || 'Impossible.'); return; }
+  if (d.token) localStorage.setItem(CLE, d.token);
+  afficher(d.account); $('e2').classList.add('cache'); $('e1').classList.remove('cache'); $('code').value = ''; ticket = null;
+  msg('me', 'Adresse enregistrée : elle servira si vous oubliez votre mot de passe.', true);
+});
+$('be3').addEventListener('click', () => { ticket = null; $('e2').classList.add('cache'); $('e1').classList.remove('cache'); msg('me', ''); });
+$('bp').addEventListener('click', async () => {
+  msg('mp', ''); $('bp').disabled = true;
+  const { ok, d } = await appel('POST', '/api/hub/password', { current: $('pa').value, password: $('pn').value });
+  $('bp').disabled = false;
+  if (!ok) { msg('mp', d.message || 'Impossible.'); return; }
+  if (d.token) localStorage.setItem(CLE, d.token);
+  $('pa').value = ''; $('pn').value = '';
+  msg('mp', d.message || 'Mot de passe changé.', true);
+});
+charger().catch(() => {});
+</script>
+</body>
+</html>
