@@ -6,6 +6,10 @@
     <item>https://demo-boost.elvanys.fr</item>
     <item>https://demo-vigilys.elvanys.fr</item>
     <item>https://demo-catalogue.elvanys.fr</item>
+    <item>https://demo-maintys.elvanys.fr</item>
+    <item>https://demo-registrys.elvanys.fr</item>
+    <item>https://demo-agorys.elvanys.fr</item>
+    <item>https://demo-pointys.elvanys.fr</item>
   </string-array>
-  <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-hub.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-boost.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-vigilys.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-catalogue.elvanys.fr\"}}]</string>
+  <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-hub.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-boost.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-vigilys.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-catalogue.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-maintys.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-registrys.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-agorys.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://demo-pointys.elvanys.fr\"}}]</string>
 </resources>
