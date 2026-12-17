@@ -56,7 +56,7 @@ window.HUB_ENTREPRISES = {
         id: 'maintys',
         nom: 'Maintys',
         description: 'Maintenance du site : parc, préventif, vérifications, interventions, contrats, stock et chantiers.',
-        url: 'https://blaye-vigilys.elvanys.fr/maintys.html', // même site et même base que Vigilys (31/10) ; adresse propre plus tard
+        url: 'https://blaye-maintys.elvanys.fr/maintys.html', // D28 (16/12) : sa propre adresse (même site et même base que Vigilys)
         icone: 'maintys',
         couleur: 'maintys',
         sso: true, // passe du Hub : l'appareil est rattaché au compte qui l'ouvre ; appli décochée = accès fermé (31/10)
@@ -67,7 +67,7 @@ window.HUB_ENTREPRISES = {
         id: 'registrys',
         nom: 'Registrys',
         description: 'Registre de sécurité : vérifications, observations, prestataires et plans.',
-        url: 'https://blaye-vigilys.elvanys.fr/registrys.html', // page du site de Vigilys (14/10) ; adresse propre plus tard
+        url: 'https://blaye-registrys.elvanys.fr/registrys.html', // D28 (16/12) : sa propre adresse (même site et même base que Vigilys)
         icone: 'registrys',
         couleur: 'registrys',
         pour: [], // jamais cochée d'office : l'administrateur choisit chaque compte (demande de l'utilisateur, 14/10)
@@ -93,7 +93,8 @@ window.HUB_ENTREPRISES.demo.applications.push({
   id: 'agorys',
   nom: 'Agorys',
   description: 'Le fil du magasin : l’officiel d’abord, puis la vie du magasin, l’agenda et les sondages.',
-  url: 'https://demo-hub.elvanys.fr/agorys/index.html',
+  url: 'https://demo-agorys.elvanys.fr/agorys/index.html', // D28 (16/12) : sa propre adresse, entrée par passe comme Boost
+  sso: true,
   icone: 'agorys',
   couleur: 'agorys',
   pour: [],
@@ -109,7 +110,8 @@ window.HUB_ENTREPRISES.demo.applications.push({
   id: 'pointys',
   nom: 'Pointys',
   description: 'L’accueil des intervenants extérieurs : qui est dans le magasin, visites, messages, accès.',
-  url: 'https://demo-hub.elvanys.fr/pointys/index.html',
+  url: 'https://demo-pointys.elvanys.fr/pointys/index.html', // D28 (16/12) : sa propre adresse, entrée par passe comme Boost
+  sso: true,
   icone: 'pointys',
   couleur: 'pointys',
   pour: [],

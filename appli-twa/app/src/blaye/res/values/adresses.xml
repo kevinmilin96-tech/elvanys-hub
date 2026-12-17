@@ -5,6 +5,10 @@
   <string-array name="origines">
     <item>https://blaye-boost.elvanys.fr</item>
     <item>https://blaye-vigilys.elvanys.fr</item>
+    <item>https://blaye-maintys.elvanys.fr</item>
+    <item>https://blaye-registrys.elvanys.fr</item>
+    <item>https://blaye-agorys.elvanys.fr</item>
+    <item>https://blaye-pointys.elvanys.fr</item>
   </string-array>
-  <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-hub.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-boost.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-vigilys.elvanys.fr\"}}]</string>
+  <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-hub.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-boost.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-vigilys.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-maintys.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-registrys.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-agorys.elvanys.fr\"}},{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://blaye-pointys.elvanys.fr\"}}]</string>
 </resources>
