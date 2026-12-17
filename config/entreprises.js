@@ -93,7 +93,8 @@ window.HUB_ENTREPRISES.demo.applications.push({
   id: 'agorys',
   nom: 'Agorys',
   description: 'Le fil du magasin : l’officiel d’abord, puis la vie du magasin, l’agenda et les sondages.',
-  url: 'https://demo-hub.elvanys.fr/agorys/index.html',
+  url: 'https://demo-agorys.elvanys.fr/agorys/index.html', // D28 (16/12) : sa propre adresse, entrée par passe comme Boost
+  sso: true,
   icone: 'agorys',
   couleur: 'agorys',
   pour: [],
@@ -109,7 +110,8 @@ window.HUB_ENTREPRISES.demo.applications.push({
   id: 'pointys',
   nom: 'Pointys',
   description: 'L’accueil des intervenants extérieurs : qui est dans le magasin, visites, messages, accès.',
-  url: 'https://demo-hub.elvanys.fr/pointys/index.html',
+  url: 'https://demo-pointys.elvanys.fr/pointys/index.html', // D28 (16/12) : sa propre adresse, entrée par passe comme Boost
+  sso: true,
   icone: 'pointys',
   couleur: 'pointys',
   pour: [],
