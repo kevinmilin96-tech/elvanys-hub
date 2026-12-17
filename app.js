@@ -1161,6 +1161,7 @@
     suppression_auto: 'a effacé (3 mois après la suspension) le compte de',
     inactivite_rappel: 'a envoyé un rappel (bientôt 12 mois sans connexion) à',
     suspension_inactivite: 'a suspendu (12 mois sans connexion) le compte de',
+    nouvelle_connexion: 's’est connecté(e) depuis un nouvel appareil',
     appareil_approuve: 'a fait confiance au nouvel appareil de',
     creation_sans_email: 'a créé un compte sans e-mail pour',
     candidature: 'a envoyé une candidature',
@@ -1213,17 +1214,20 @@
   function journalLine(l) {
     var who = l.actor ? shortName(l.actor) : (l.action === 'demande' ? shortName(l.target) : (l.action === 'suppression_auto' || l.action === 'inactivite_rappel' || l.action === 'suspension_inactivite') ? 'Le hub' : (l.action === 'sante_accorde' || l.action === 'sante_retire') ? 'L’atelier' : 'Sécurité');
     var verb = ACTION_LABEL[l.action] || l.action;
-    var target = (l.action === 'demande' || l.action === 'mot_de_passe_modifie' || l.action === 'mot_de_passe_reinitialise' || l.action === 'entree_animateur') ? '' : ' ' + shortName(l.target);
+    var target = (l.action === 'demande' || l.action === 'mot_de_passe_modifie' || l.action === 'mot_de_passe_reinitialise' || l.action === 'entree_animateur' || l.action === 'nouvelle_connexion') ? '' : ' ' + shortName(l.target);
     var det = Object.keys(l.details || {}).filter(function (k) { return FIELD_LABEL[k] && Array.isArray(l.details[k]); }).map(function (k) {
       return '<li>' + esc(FIELD_LABEL[k]) + ' : ' + esc(fieldValue(k, l.details[k][0])) + ' → <b>' + esc(fieldValue(k, l.details[k][1])) + '</b></li>';
     }).join('');
     var line = l.action === 'compte_bloque'
       ? '🔒 Compte de <b>' + esc(shortName(l.target)) + '</b> bloqué 15 min' + (l.details && l.details.appareils ? ' après ' + esc(l.details.essais || 20) + ' mots de passe faux depuis ' + esc(l.details.appareils) + ' appareils' : ' après des mots de passe faux')
       : '<b>' + esc(who) + '</b> ' + esc(verb) + '<b>' + esc(target) + '</b>';
+    // 16/12 : appareil jamais vu pour ce compte (hub_connexion_logic.js)
+    var appareil = l.action === 'nouvelle_connexion' && l.details ? [l.details.appareil, l.details.appli, l.details.premiere ? 'première connexion' : ''].filter(Boolean).join(' · ') : '';
+    if (appareil) line += ' <small>(' + esc(appareil) + ')</small>';
     if (l.action === 'suppression_auto' && l.details && l.details.motif) line += ' <small>(' + esc(l.details.motif) + ')</small>';
     return { html: '<div class="journal-row"><span class="journal-date">' + esc(fmtDateTime(l.created)) + '</span><p>' + line + '</p>' + (det ? '<ul>' + det + '</ul>' : '') + '</div>',
       // 10/12 (2e passage) : la recherche lit aussi le détail (« Répond aux idées », « Applications »…)
-      texte: norm([who, verb, l.target, l.actor].concat(Object.keys(l.details || {}).filter(function (k) { return FIELD_LABEL[k]; }).map(function (k) { return FIELD_LABEL[k]; })).join(' ')) };
+      texte: norm([who, verb, l.target, l.actor, appareil].concat(Object.keys(l.details || {}).filter(function (k) { return FIELD_LABEL[k]; }).map(function (k) { return FIELD_LABEL[k]; })).join(' ')) };
   }
   function renderJournal() {
     var q = norm($('#admin-search').value);
