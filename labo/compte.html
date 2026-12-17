@@ -28,6 +28,7 @@
   .apps { display:flex; gap:12px; flex-wrap:wrap; margin:6px 0; }
   .apps label { display:flex; align-items:center; gap:6px; margin:0; color:var(--texte); font-size:.95em; }
   .apps input { width:auto; }
+  .bouton-lien { display:block; margin:12px 0 0; padding:11px; border-radius:14px; background:linear-gradient(135deg,#f3c96b,#b7832a); color:#1d1626; font-weight:bold; text-decoration:none; text-align:center; }
   .deux { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   a { color:var(--doux); display:block; text-align:center; margin:14px 0; font-size:.9em; }
 </style>
@@ -62,6 +63,12 @@
     <label for="pn">Nouveau mot de passe (10 caractères au moins)</label><input id="pn" type="password" autocomplete="new-password">
     <button id="bp">Changer le mot de passe</button>
     <div class="msg" id="mp"></div>
+  </section>
+
+  <section>
+    <h2>📲 Installer les applis</h2>
+    <p class="doux">Pour avoir Hop-là sur l'écran d'accueil du téléphone, comme une vraie appli, et Hop-là Santé (les pas de la montre). Depuis Messenger : la page vous dira d'ouvrir Chrome.</p>
+    <a class="bouton-lien" href="/hopla/index.html?installer=1">Installer Hop-là</a>
   </section>
 
   <section id="admin" class="cache">
