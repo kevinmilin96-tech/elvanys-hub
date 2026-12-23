@@ -1,0 +1,278 @@
+<title>Le saviez-vous : Série 14</title>
+<style>
+  /* Planche de relecture : une carte par fiche, comme les fiches du jour dans Boost ; bilan à copier en bas */
+  :root { --bg: #f6f4ff; --card: #ffffff; --ink: #1d1b3a; --soft: #5b5880; --line: #e2def7; --accent: #6d4aff; --good: #1f7a4d; --goodbg: #e2f5ea; --bad: #a3221c; --badbg: #fde8e6; --sun: #b4530e; --sunbg: #fff1de;
+    --f-title: "Fredoka", system-ui, sans-serif; --f-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--f-body); padding-block: 20px 120px; padding-inline: 16px; }
+  main { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font: 700 1.7rem/1.15 var(--f-title); text-wrap: balance; }
+  .sub { color: var(--soft); margin: 4px 0 0; }
+  .rules { background: var(--sunbg); color: var(--sun); border-radius: 14px; padding: 10px 14px; font-size: .95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card.is-ok { border-color: var(--good); box-shadow: inset 4px 0 0 var(--good); }
+  .card.is-ko { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8rem; }
+  .num { font: 700 .9rem var(--f-title); background: var(--accent); color: var(--card); border-radius: 8px; padding: 1px 8px; }
+  .cat { color: var(--soft); font-weight: 700; }
+  .tag { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--soft); }
+  h2 { margin: 0; font: 600 1.15rem/1.3 var(--f-title); }
+  .choices { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 3px; }
+  .choices .good { color: var(--good); font-weight: 800; }
+  p { margin: 0; }
+  .reveal b, .geste b { display: inline-block; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+  .src { color: var(--soft); font-size: .88rem; }
+  .vote { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vote button { flex: 1; min-width: 130px; border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 9px 12px; font: 700 .95rem var(--f-body); cursor: pointer; }
+  .vote button:focus-visible, .bar button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card.is-ok .ok { background: var(--goodbg); border-color: var(--good); color: var(--good); }
+  .card.is-ko .ko { background: var(--badbg); border-color: var(--bad); color: var(--bad); }
+  .note { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--soft); }
+  textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; font-size: .95rem; color: var(--ink); background: var(--bg); resize: vertical; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .bar div { max-width: 720px; margin: 0 auto; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .bar button { border: 0; background: var(--accent); color: var(--card); border-radius: 12px; padding: 10px 16px; font: 700 1rem var(--f-body); cursor: pointer; }
+  #count { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #out { width: 100%; display: none; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap">
+
+<main>
+  <header>
+    <h1>Le saviez-vous ? Série 14 · Nouvel An et Galette</h1>
+    <p class="sub">2 images, puis 12 fiches à valider avant qu’elles entrent dans Boost. La bonne réponse est en vert.</p>
+  </header>
+  <p class="rules">Règles suivies : des faits vrais et surprenants, une source pour chacun, jamais de chiffres d’accidents, pas d’alcool, rien qui vise un collègue. Une fiche « À revoir » est réécrite ou remplacée.</p>
+  
+<article class="card" data-key="image_mascotte">
+<h2 style="margin:0 0 6px">Image 1 · La mascotte en « maître de minuit »</h2>
+<p style="margin:0 0 10px">Ses 7 humeurs. La montre suit sa main.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px"><figure style="margin:0;text-align:center"><img src="nouvelan-images/happy.webp" alt="Mascotte contente" style="width:100%;border-radius:12px"><figcaption>contente</figcaption></figure><figure style="margin:0;text-align:center"><img src="nouvelan-images/party.webp" alt="Mascotte en fête" style="width:100%;border-radius:12px"><figcaption>en fête</figcaption></figure><figure style="margin:0;text-align:center"><img src="nouvelan-images/love.webp" alt="Mascotte amoureuse" style="width:100%;border-radius:12px"><figcaption>amoureuse</figcaption></figure><figure style="margin:0;text-align:center"><img src="nouvelan-images/wow.webp" alt="Mascotte surprise" style="width:100%;border-radius:12px"><figcaption>surprise</figcaption></figure><figure style="margin:0;text-align:center"><img src="nouvelan-images/neutral.webp" alt="Mascotte calme" style="width:100%;border-radius:12px"><figcaption>calme</figcaption></figure><figure style="margin:0;text-align:center"><img src="nouvelan-images/sad.webp" alt="Mascotte triste" style="width:100%;border-radius:12px"><figcaption>triste</figcaption></figure><figure style="margin:0;text-align:center"><img src="nouvelan-images/annoyed.webp" alt="Mascotte agacée" style="width:100%;border-radius:12px"><figcaption>agacée</figcaption></figure></div>
+<div class="vote" role="group" aria-label="Avis sur la fiche 1">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_resolution" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+<article class="card" data-key="image_legende">
+<h2 style="margin:0 0 6px">Image 2 · Le cadre, le fond et la carte de la Légende du Nouvel An</h2>
+<p style="margin:0 0 10px">À gagner en faisant tous les succès du Nouvel An. Le nom, le grade et l’année sont des exemples.</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;background:#f4f1fb;border-radius:12px;padding:10px"><img src="nouvelan-images/cadre.webp" alt="Cadre et fond" style="width:180px"><img src="nouvelan-images/carte.webp" alt="Carte de la Légende" style="width:min(100%,300px)"></div>
+<div class="vote" role="group" aria-label="Avis sur la fiche 1">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_resolution" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+<article class="card" data-key="nouvelan_resolution">
+  <div class="meta"><span class="num">1</span><span class="cat">💚 Santé</span><span class="tag">nouvelan</span></div>
+  <h2>Dans une étude suédoise sur les bonnes résolutions, lesquelles ont été le mieux tenues au bout d’un an ?</h2>
+  <ol class="choices"><li class="">« J’arrête de… »</li><li class="good">✔ « Je me mets à… »</li><li class="">Les deux à égalité</li></ol>
+  <p class="reveal"><b>Révélation</b> Environ 59 personnes sur 100 ont tenu une résolution qui ajoute quelque chose, contre 47 sur 100 pour celles qui interdisent.</p>
+  <p class="geste"><b>Bon geste</b> Au lieu de « j’arrête de rester assis », on essaie « je marche dix minutes à la pause ». C’est plus simple à commencer.</p>
+  <p class="src">Source : Oscarsson et coll., PLOS ONE, 2020</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 1">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_resolution" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_perihelie">
+  <div class="meta"><span class="num">2</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>À quelle période de l’année la Terre est-elle le plus près du Soleil ?</h2>
+  <ol class="choices"><li class="good">✔ Début janvier</li><li class="">Fin mars</li><li class="">Début juillet</li></ol>
+  <p class="reveal"><b>Révélation</b> Ce sera le 3 janvier en 2027, avec 5 millions de kilomètres de moins qu’en juillet ! Le froid vient de l’inclinaison de la Terre, pas de la distance.</p>
+  <p class="geste"><b>Bon geste</b> En hiver, le soleil est bas et éblouit : lunettes de soleil dans la voiture et pare-brise propre, même en janvier.</p>
+  <p class="src">Source : IMCCE, Observatoire de Paris</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 2">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_perihelie" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_1582">
+  <div class="meta"><span class="num">3</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>En France, en 1582, quel jour a suivi le 9 décembre ?</h2>
+  <ol class="choices"><li class="">Le 1er janvier</li><li class="">Le 11 décembre</li><li class="good">✔ Le 20 décembre</li></ol>
+  <p class="reveal"><b>Révélation</b> Le calendrier avait pris du retard sur le Soleil. Pour le rattraper, Henri III a fait sauter dix jours d’un coup.</p>
+  <p class="geste"><b>Bon geste</b> Nous, on n’a pas dix jours à sauter : au retour des fêtes, on vérifie son planning avant la reprise.</p>
+  <p class="src">Source : FranceArchives ; Hérodote.net</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 3">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_1582" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_matins">
+  <div class="meta"><span class="num">4</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>Le jour le plus court de l’année est vers le 21 décembre. Et le matin où le soleil se lève le plus tard, à Blaye ?</h2>
+  <ol class="choices"><li class="">Le même jour</li><li class="good">✔ Début janvier</li><li class="">Une semaine avant</li></ol>
+  <p class="reveal"><b>Révélation</b> Les jours rallongent déjà, mais c’est le soir qui gagne d’abord ! Le matin, le soleil se lève encore un peu plus tard jusqu’au 2 janvier environ.</p>
+  <p class="geste"><b>Bon geste</b> À pied ou à vélo pour l’embauche : un gilet ou un brassard réfléchissant, et des feux qui marchent.</p>
+  <p class="src">Source : IMCCE, Observatoire de Paris (heures calculées pour Blaye)</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 4">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_matins" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_calendrier">
+  <div class="meta"><span class="num">5</span><span class="cat">🏠 À la maison</span><span class="tag">nouvelan</span></div>
+  <h2>Quel vieux calendrier peut resservir tel quel en 2027, avec les bons jours toute l’année ?</h2>
+  <ol class="choices"><li class="">Celui de 2016</li><li class="good">✔ Celui de 2021</li><li class="">Celui de 2023</li></ol>
+  <p class="reveal"><b>Révélation</b> Comme 2027, l’année 2021 commence un vendredi et compte 365 jours. 2016 commence aussi un vendredi, mais elle a un 29 février : tout se décale ensuite.</p>
+  <p class="geste"><b>Bon geste</b> Seules les fêtes qui bougent, comme Pâques, ne tombent pas à la même date. On les recopie avant de l’accrocher.</p>
+  <p class="src">Source : Calcul du calendrier grégorien</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 5">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_calendrier" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_rembourse">
+  <div class="meta"><span class="num">6</span><span class="cat">🏪 Au travail</span><span class="tag">nouvelan</span></div>
+  <h2>Un client rapporte un pull acheté en magasin. Il n’a aucun défaut, il ne lui plaît plus. Que dit la loi ?</h2>
+  <ol class="choices"><li class="">Remboursement sous 14 jours</li><li class="">Échange obligatoire avec le ticket</li><li class="good">✔ Rien n’oblige à le reprendre</li></ol>
+  <p class="reveal"><b>Révélation</b> Les 14 jours pour changer d’avis valent pour les achats à distance. En magasin, reprendre l’article est un geste commercial, sauf si l’enseigne l’a promis.</p>
+  <p class="geste"><b>Bon geste</b> Au retour des fêtes, on ne promet rien de tête : on regarde la règle du magasin ou on demande à l’accueil.</p>
+  <p class="src">Source : Institut national de la consommation</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 6">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_rembourse" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_lever">
+  <div class="meta"><span class="num">7</span><span class="cat">💚 Santé</span><span class="tag">nouvelan</span></div>
+  <h2>Après une nuit de réveillon trop courte, qu’est-ce qui aide le plus à bien dormir la nuit suivante ?</h2>
+  <ol class="choices"><li class="good">✔ Se lever à peu près comme d’habitude</li><li class="">Rester au lit jusqu’à midi</li><li class="">Se coucher juste après le déjeuner</li></ol>
+  <p class="reveal"><b>Révélation</b> L’horloge du corps se règle surtout le matin, avec la lumière. Se lever très tard repousse aussi l’heure où le sommeil revient le soir.</p>
+  <p class="geste"><b>Bon geste</b> Volets ouverts, petit tour dehors et, si besoin, une sieste de 20 minutes en début d’après-midi. Somnolent, on ne prend pas le volant.</p>
+  <p class="src">Source : CHUV, centre du sommeil ; MACSF</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 7">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_lever" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_carte">
+  <div class="meta"><span class="num">8</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>En 1843, à Londres, Henry Cole fait imprimer 1 000 exemplaires d’une nouveauté. Laquelle ?</h2>
+  <ol class="choices"><li class="">Le calendrier de bureau</li><li class="good">✔ La carte de vœux</li><li class="">L’agenda de poche</li></ol>
+  <p class="reveal"><b>Révélation</b> C’est la première carte de vœux vendue dans le commerce. Elle coûtait un shilling, trop cher pour l’époque : ce fut un échec commercial !</p>
+  <p class="geste"><b>Bon geste</b> Un petit mot à un collègue qu’on croise peu, ça ne coûte rien et ça fait toujours plaisir.</p>
+  <p class="src">Source : Victoria and Albert Museum</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 8">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_carte" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_boule">
+  <div class="meta"><span class="num">9</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>À New York, pourquoi fait-on descendre une boule lumineuse à minuit depuis 1907 ?</h2>
+  <ol class="choices"><li class="good">✔ Le feu d’artifice avait été interdit</li><li class="">L’horloge de la place était en panne</li><li class="">La ville voulait imiter la pleine lune</li></ol>
+  <p class="reveal"><b>Révélation</b> Des cendres chaudes retombaient sur la foule. Il a fallu trouver autre chose : une boule de fer et de bois, avec cent ampoules.</p>
+  <p class="geste"><b>Bon geste</b> Un pétard ou une fusée qui n’est pas parti, on ne le rallume jamais et on ne se penche pas dessus.</p>
+  <p class="src">Source : Times Square Alliance ; NPR</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 9">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_boule" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_babylone">
+  <div class="meta"><span class="num">10</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>Il y a environ 4 000 ans, que promettaient les Babyloniens pour la nouvelle année ?</h2>
+  <ol class="choices"><li class="">De se lever plus tôt</li><li class="">De moins manger</li><li class="good">✔ De rendre ce qu’ils avaient emprunté</li></ol>
+  <p class="reveal"><b>Révélation</b> Ils promettaient aussi de payer leurs dettes. Ce seraient les plus anciennes bonnes résolutions connues, et leur année commençait au printemps.</p>
+  <p class="geste"><b>Bon geste</b> Une bonne résolution facile au magasin : le cutter, le transpalette ou l’escabeau emprunté retourne à sa place.</p>
+  <p class="src">Source : History.com ; NPR</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 10">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_babylone" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="galette_couronne">
+  <div class="meta"><span class="num">11</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">galette</span></div>
+  <h2>Dans le sud de la France, à quoi ressemble la galette des rois traditionnelle ?</h2>
+  <ol class="choices"><li class="">À une tarte aux pommes</li><li class="good">✔ À une couronne briochée</li><li class="">À un gros chou à la crème</li></ol>
+  <p class="reveal"><b>Révélation</b> Elle est parfumée à la fleur d’oranger et souvent décorée de fruits confits. La galette feuilletée à la frangipane vient plutôt du nord.</p>
+  <p class="geste"><b>Bon geste</b> Couteau à pain pour la brioche, planche bien stable, et on coupe vers la table, jamais vers sa main.</p>
+  <p class="src">Source : France.fr</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 11">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-galette_couronne" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="galette_allergene">
+  <div class="meta"><span class="num">12</span><span class="cat">🏪 Au travail</span><span class="tag">galette</span></div>
+  <h2>Un client allergique vous demande ce qu’il y a dans la frangipane. Quel allergène contient-elle toujours ?</h2>
+  <ol class="choices"><li class="">Les arachides</li><li class="">Le sésame</li><li class="good">✔ Les fruits à coque</li></ol>
+  <p class="reveal"><b>Révélation</b> La frangipane est faite avec de la poudre d’amande, et l’amande est un fruit à coque. L’arachide, elle, est à part : c’est une légumineuse.</p>
+  <p class="geste"><b>Bon geste</b> On ne répond jamais de mémoire à une question d’allergie : on lit l’étiquette ou la fiche des allergènes avec le client.</p>
+  <p class="src">Source : DGCCRF, information sur les allergènes</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 12">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-galette_allergene" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+</main>
+<div class="bar"><div><span id="count">0 / 12 relues</span><button type="button" id="copy">Copier mon bilan</button><textarea id="out" rows="4" readonly></textarea></div></div>
+
+<script>
+  var KEY = 'saviez-planche-' + "saviez-serie14.html";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  function paint() {
+    var n = 0;
+    cards.forEach(function (c) {
+      var s = state[c.dataset.key] || {};
+      c.classList.toggle('is-ok', s.v === 'ok');
+      c.classList.toggle('is-ko', s.v === 'ko');
+      if (s.v) n++;
+    });
+    document.getElementById('count').textContent = n + ' / ' + cards.length + ' relues';
+  }
+  cards.forEach(function (c) {
+    var k = c.dataset.key;
+    var ta = c.querySelector('textarea');
+    if (state[k] && state[k].note) ta.value = state[k].note;
+    c.querySelectorAll('.vote button').forEach(function (b) {
+      b.addEventListener('click', function () { state[k] = state[k] || {}; state[k].v = state[k].v === b.dataset.v ? '' : b.dataset.v; save(); paint(); });
+    });
+    ta.addEventListener('input', function () { state[k] = state[k] || {}; state[k].note = ta.value; save(); });
+  });
+  paint();
+  document.getElementById('copy').addEventListener('click', function () {
+    var lines = ['Bilan ' + document.title + ' :'];
+    cards.forEach(function (c, i) {
+      var s = state[c.dataset.key] || {};
+      var v = s.v === 'ok' ? 'je valide' : s.v === 'ko' ? 'À REVOIR' : 'pas relue';
+      lines.push((i + 1) + '. ' + c.dataset.key + ' : ' + v + (s.note ? ' — ' + s.note.replace(/\s+/g, ' ') : ''));
+    });
+    var txt = lines.join('\n');
+    var out = document.getElementById('out');
+    out.value = txt;
+    function shown() { out.style.display = 'block'; out.select(); }
+    try { navigator.clipboard.writeText(txt).then(function () { document.getElementById('copy').textContent = 'Bilan copié ✓'; }, shown); } catch (e) { shown(); }
+  });
+</script>
