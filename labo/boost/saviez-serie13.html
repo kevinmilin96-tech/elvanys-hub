@@ -1,0 +1,258 @@
+<title>Le saviez-vous : Mars 2027</title>
+<style>
+  /* Planche de relecture : une carte par fiche, comme les fiches du jour dans Boost ; bilan à copier en bas */
+  :root { --bg: #f6f4ff; --card: #ffffff; --ink: #1d1b3a; --soft: #5b5880; --line: #e2def7; --accent: #6d4aff; --good: #1f7a4d; --goodbg: #e2f5ea; --bad: #a3221c; --badbg: #fde8e6; --sun: #b4530e; --sunbg: #fff1de;
+    --f-title: "Fredoka", system-ui, sans-serif; --f-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--f-body); padding-block: 20px 120px; padding-inline: 16px; }
+  main { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font: 700 1.7rem/1.15 var(--f-title); text-wrap: balance; }
+  .sub { color: var(--soft); margin: 4px 0 0; }
+  .rules { background: var(--sunbg); color: var(--sun); border-radius: 14px; padding: 10px 14px; font-size: .95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card.is-ok { border-color: var(--good); box-shadow: inset 4px 0 0 var(--good); }
+  .card.is-ko { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8rem; }
+  .num { font: 700 .9rem var(--f-title); background: var(--accent); color: var(--card); border-radius: 8px; padding: 1px 8px; }
+  .cat { color: var(--soft); font-weight: 700; }
+  .tag { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--soft); }
+  h2 { margin: 0; font: 600 1.15rem/1.3 var(--f-title); }
+  .choices { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 3px; }
+  .choices .good { color: var(--good); font-weight: 800; }
+  p { margin: 0; }
+  .reveal b, .geste b { display: inline-block; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+  .src { color: var(--soft); font-size: .88rem; }
+  .vote { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vote button { flex: 1; min-width: 130px; border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 9px 12px; font: 700 .95rem var(--f-body); cursor: pointer; }
+  .vote button:focus-visible, .bar button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card.is-ok .ok { background: var(--goodbg); border-color: var(--good); color: var(--good); }
+  .card.is-ko .ko { background: var(--badbg); border-color: var(--bad); color: var(--bad); }
+  .note { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--soft); }
+  textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; font-size: .95rem; color: var(--ink); background: var(--bg); resize: vertical; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .bar div { max-width: 720px; margin: 0 auto; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .bar button { border: 0; background: var(--accent); color: var(--card); border-radius: 12px; padding: 10px 16px; font: 700 1rem var(--f-body); cursor: pointer; }
+  #count { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #out { width: 100%; display: none; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap">
+
+<main>
+  <header>
+    <h1>Le saviez-vous ? Mars 2027</h1>
+    <p class="sub">12 fiches à valider avant qu’elles entrent dans Boost. La bonne réponse est en vert.</p>
+  </header>
+  <p class="rules">Règles suivies : des faits vrais et surprenants, une source pour chacun, jamais de chiffres d’accidents, pas d’alcool, rien qui vise un collègue. Une fiche « À revoir » est réécrite ou remplacée.</p>
+  
+<article class="card" data-key="japon_radio_gym">
+  <div class="meta"><span class="num">1</span><span class="cat">🏪 Au travail</span><span class="tag">sakura</span></div>
+  <h2>Au Japon, que font beaucoup d’équipes de chantier et d’usine avant de commencer la journée ?</h2>
+  <ol class="choices"><li class="good">✔ Trois minutes de gymnastique ensemble</li><li class="">Une minute de silence</li><li class="">Une partie de cartes</li></ol>
+  <p class="reveal"><b>Révélation</b> Les mouvements suivent une musique que tout le monde connaît : elle passe à la radio depuis 1928 ! On la retrouve aussi dans les parcs et les écoles.</p>
+  <p class="geste"><b>Bon geste</b> Avant de porter, on réveille le corps : épaules, dos, genoux, poignets. Deux ou trois minutes, tout en douceur.</p>
+  <p class="src">Source : Nippon.com ; Gouvernement du Japon (Highlighting Japan)</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 1">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-japon_radio_gym" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="japon_martin_pecheur">
+  <div class="meta"><span class="num">2</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">sakura</span></div>
+  <h2>Un train japonais faisait un bruit énorme en sortant des tunnels. Qui a inspiré la solution ?</h2>
+  <ol class="choices"><li class="">Un requin</li><li class="good">✔ Un oiseau</li><li class="">Une goutte d’eau</li></ol>
+  <p class="reveal"><b>Révélation</b> Le martin-pêcheur plonge presque sans éclabousser. Un ingénieur passionné d’oiseaux a donné au nez du train la forme de son bec : moins de bruit, et moins d’électricité consommée.</p>
+  <p class="geste"><b>Bon geste</b> Un bruit se traite d’abord à la source. Une machine devient plus bruyante que d’habitude ? On le signale.</p>
+  <p class="src">Source : Trellis ; Ferrovial</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 2">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-japon_martin_pecheur" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="japon_7_minutes">
+  <div class="meta"><span class="num">3</span><span class="cat">🏪 Au travail</span><span class="tag">sakura</span></div>
+  <h2>À Tokyo, combien de temps a une équipe pour nettoyer tout un train à grande vitesse avant qu’il reparte ?</h2>
+  <ol class="choices"><li class="good">✔ 7 minutes</li><li class="">20 minutes</li><li class="">45 minutes</li></ol>
+  <p class="reveal"><b>Révélation</b> Sols, tablettes, sièges à retourner dans le bon sens : chacun connaît sa voiture et l’ordre des gestes. À la fin, l’équipe salue les voyageurs.</p>
+  <p class="geste"><b>Bon geste</b> Leur secret n’est pas de courir : c’est l’ordre. Chaque chose à sa place, et le même chemin à chaque fois.</p>
+  <p class="src">Source : Harvard Business School ; SoraNews24</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 3">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-japon_7_minutes" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="japon_ecole_menage">
+  <div class="meta"><span class="num">4</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">sakura</span></div>
+  <h2>Dans la plupart des écoles japonaises, qui balaie la classe ?</h2>
+  <ol class="choices"><li class="">Les parents, le samedi</li><li class="">Le directeur</li><li class="good">✔ Les élèves</li></ol>
+  <p class="reveal"><b>Révélation</b> Environ un quart d’heure par jour, par petits groupes : la classe, les couloirs, les escaliers. On fait plus attention à un endroit que l’on nettoie soi-même !</p>
+  <p class="geste"><b>Bon geste</b> Un carton ou un film plastique par terre ? Celui qui le voit le ramasse.</p>
+  <p class="src">Source : Nippon.com ; Slate</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 4">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-japon_ecole_menage" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="japon_812">
+  <div class="meta"><span class="num">5</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">sakura</span></div>
+  <h2>À Kyoto, depuis quand trouve-t-on des écrits qui notent la date de floraison des cerisiers ?</h2>
+  <ol class="choices"><li class="good">✔ L’an 812</li><li class="">L’an 1512</li><li class="">L’an 1912</li></ol>
+  <p class="reveal"><b>Révélation</b> C’est l’époque de Charlemagne ! Un chercheur a retrouvé ces dates dans de vieux journaux de la cour. Elles montrent que les fleurs s’ouvrent de plus en plus tôt.</p>
+  <p class="geste"><b>Bon geste</b> Noter ce qu’on voit, même une petite chose, aide ceux qui viennent après. Une anomalie écrite ne s’oublie pas.</p>
+  <p class="src">Source : Smithsonian Magazine ; Our World in Data</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 5">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-japon_812" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="japon_inemuri">
+  <div class="meta"><span class="num">6</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">sakura</span><span class="tag">sommeil</span></div>
+  <h2>Au Japon, quelqu’un s’assoupit en pleine réunion. Comment peut-on le voir ?</h2>
+  <ol class="choices"><li class="">Comme un porte-bonheur</li><li class="good">✔ Comme le signe qu’il a beaucoup travaillé</li><li class="">Comme une demande de congé</li></ol>
+  <p class="reveal"><b>Révélation</b> Il y a même un mot pour cela, « inemuri » : dormir en restant présent. C’est surtout toléré chez les plus anciens, et il faut pouvoir se réveiller tout de suite !</p>
+  <p class="geste"><b>Bon geste</b> Lutter contre le sommeil n’est pas un exploit. Très fatigué ? On le dit, et on ne prend ni le volant ni un chariot.</p>
+  <p class="src">Source : Brigitte Steger, université de Cambridge</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 6">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-japon_inemuri" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="sommeil_manchot">
+  <div class="meta"><span class="num">7</span><span class="cat">💚 Santé</span><span class="tag">sommeil</span></div>
+  <h2>Pour surveiller son nid, comment dort le manchot à jugulaire ?</h2>
+  <ol class="choices"><li class="">Une seule fois par semaine</li><li class="good">✔ Par siestes de 4 secondes</li><li class="">Debout sur une patte, toute la nuit</li></ol>
+  <p class="reveal"><b>Révélation</b> Il s’endort plus de 10 000 fois par jour ! Mises bout à bout, ces mini-siestes lui donnent plus de 11 heures de sommeil.</p>
+  <p class="geste"><b>Bon geste</b> Chez nous, cela ne marche pas : piquer du nez veut dire qu’il faut s’arrêter et dormir pour de bon.</p>
+  <p class="src">Source : Revue Science, 2023 ; Institut Max-Planck</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 7">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-sommeil_manchot" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="sommeil_fregate">
+  <div class="meta"><span class="num">8</span><span class="cat">💚 Santé</span><span class="tag">sommeil</span></div>
+  <h2>La frégate, un grand oiseau de mer, peut voler dix jours sans se poser. Combien de temps dort-elle par jour en vol ?</h2>
+  <ol class="choices"><li class="good">✔ Environ 40 minutes</li><li class="">Environ 4 heures</li><li class="">Environ 10 heures</li></ol>
+  <p class="reveal"><b>Révélation</b> Elle dort en planant, souvent avec une moitié du cerveau à la fois. De retour à terre, elle se rattrape : plus de 12 heures par jour !</p>
+  <p class="geste"><b>Bon geste</b> Après une nuit trop courte, on se couche plus tôt le soir même. Le café réveille un moment, il ne remplace pas le sommeil.</p>
+  <p class="src">Source : Institut Max-Planck, 2016</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 8">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-sommeil_fregate" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="femmes_hamilton">
+  <div class="meta"><span class="num">9</span><span class="cat">🏪 Au travail</span><span class="tag">femmes</span></div>
+  <h2>En 1919, Alice Hamilton devient la première femme professeure à Harvard. Quelle était sa spécialité ?</h2>
+  <ol class="choices"><li class="good">✔ La santé au travail</li><li class="">L’étude des étoiles</li><li class="">L’histoire de l’art</li></ol>
+  <p class="reveal"><b>Révélation</b> Elle allait dans les usines chercher ce qui rendait les ouvriers malades, comme le plomb. À Harvard, on lui refusait pourtant l’entrée du club des professeurs !</p>
+  <p class="geste"><b>Bon geste</b> Sa méthode reste la bonne : aller voir sur place et écouter ceux qui font le travail.</p>
+  <p class="src">Source : Harvard T.H. Chan School of Public Health</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 9">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-femmes_hamilton" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="patrick_plombiers">
+  <div class="meta"><span class="num">10</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">stpatrick</span></div>
+  <h2>À Chicago, on colore la rivière en vert pour la Saint-Patrick. À quoi servait ce colorant au départ ?</h2>
+  <ol class="choices"><li class="">À teindre des uniformes</li><li class="good">✔ À trouver des fuites</li><li class="">À colorer des bonbons</li></ol>
+  <p class="reveal"><b>Révélation</b> Des plombiers le versaient dans les canalisations pour suivre l’eau. L’un d’eux serait revenu la tenue tachée de vert… et l’idée est née, au début des années 1960.</p>
+  <p class="geste"><b>Bon geste</b> Une flaque au sol ? On la signale, on l’essuie, puis on cherche d’où elle vient : sinon elle revient.</p>
+  <p class="src">Source : Smithsonian Magazine ; NPR</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 10">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-patrick_plombiers" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="paques_omelette">
+  <div class="meta"><span class="num">11</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">paques</span></div>
+  <h2>À Bessières, près de Toulouse, combien d’œufs casse-t-on pour l’omelette géante du lundi de Pâques ?</h2>
+  <ol class="choices"><li class="">1 500</li><li class="">5 000</li><li class="good">✔ 15 000</li></ol>
+  <p class="reveal"><b>Révélation</b> La poêle mesure environ 4 mètres de large et se pose sur un grand feu de bois. L’omelette est ensuite partagée gratuitement.</p>
+  <p class="geste"><b>Bon geste</b> Même pour deux œufs : le manche de la poêle se tourne vers l’intérieur, loin des enfants et des coudes.</p>
+  <p class="src">Source : Lonely Planet ; National Geographic</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 11">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-paques_omelette" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="paques_oeuf_tourne">
+  <div class="meta"><span class="num">12</span><span class="cat">🏠 À la maison</span><span class="tag">paques</span></div>
+  <h2>Cru ou dur ? Comment le savoir sans casser l’œuf ?</h2>
+  <ol class="choices"><li class="">On regarde la couleur de la coquille</li><li class="good">✔ On le fait tourner comme une toupie</li><li class="">On le frotte contre un tissu</li></ol>
+  <p class="reveal"><b>Révélation</b> L’œuf dur tourne vite et bien. L’œuf cru vacille, car l’intérieur est liquide. Et si on l’arrête une seconde du doigt, il repart tout seul !</p>
+  <p class="geste"><b>Bon geste</b> Un œuf dur se garde au réfrigérateur. On ne mange pas ceux qui ont passé la journée dehors pendant la chasse.</p>
+  <p class="src">Source : Espace des sciences (Rennes) ; Palais de la découverte</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 12">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-paques_oeuf_tourne" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+</main>
+<div class="bar"><div><span id="count">0 / 12 relues</span><button type="button" id="copy">Copier mon bilan</button><textarea id="out" rows="4" readonly></textarea></div></div>
+
+<script>
+  var KEY = 'saviez-planche-' + "saviez-serie13.html";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  function paint() {
+    var n = 0;
+    cards.forEach(function (c) {
+      var s = state[c.dataset.key] || {};
+      c.classList.toggle('is-ok', s.v === 'ok');
+      c.classList.toggle('is-ko', s.v === 'ko');
+      if (s.v) n++;
+    });
+    document.getElementById('count').textContent = n + ' / ' + cards.length + ' relues';
+  }
+  cards.forEach(function (c) {
+    var k = c.dataset.key;
+    var ta = c.querySelector('textarea');
+    if (state[k] && state[k].note) ta.value = state[k].note;
+    c.querySelectorAll('.vote button').forEach(function (b) {
+      b.addEventListener('click', function () { state[k] = state[k] || {}; state[k].v = state[k].v === b.dataset.v ? '' : b.dataset.v; save(); paint(); });
+    });
+    ta.addEventListener('input', function () { state[k] = state[k] || {}; state[k].note = ta.value; save(); });
+  });
+  paint();
+  document.getElementById('copy').addEventListener('click', function () {
+    var lines = ['Bilan ' + document.title + ' :'];
+    cards.forEach(function (c, i) {
+      var s = state[c.dataset.key] || {};
+      var v = s.v === 'ok' ? 'je valide' : s.v === 'ko' ? 'À REVOIR' : 'pas relue';
+      lines.push((i + 1) + '. ' + c.dataset.key + ' : ' + v + (s.note ? ' — ' + s.note.replace(/\s+/g, ' ') : ''));
+    });
+    var txt = lines.join('\n');
+    var out = document.getElementById('out');
+    out.value = txt;
+    function shown() { out.style.display = 'block'; out.select(); }
+    try { navigator.clipboard.writeText(txt).then(function () { document.getElementById('copy').textContent = 'Bilan copié ✓'; }, shown); } catch (e) { shown(); }
+  });
+</script>
