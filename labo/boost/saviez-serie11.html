@@ -1,0 +1,412 @@
+<title>Le saviez-vous : Janvier et février 2027</title>
+<style>
+  /* Planche de relecture : une carte par fiche, comme les fiches du jour dans Boost ; bilan à copier en bas */
+  :root { --bg: #f6f4ff; --card: #ffffff; --ink: #1d1b3a; --soft: #5b5880; --line: #e2def7; --accent: #6d4aff; --good: #1f7a4d; --goodbg: #e2f5ea; --bad: #a3221c; --badbg: #fde8e6; --sun: #b4530e; --sunbg: #fff1de;
+    --f-title: "Fredoka", system-ui, sans-serif; --f-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--f-body); padding-block: 20px 120px; padding-inline: 16px; }
+  main { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font: 700 1.7rem/1.15 var(--f-title); text-wrap: balance; }
+  .sub { color: var(--soft); margin: 4px 0 0; }
+  .rules { background: var(--sunbg); color: var(--sun); border-radius: 14px; padding: 10px 14px; font-size: .95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card.is-ok { border-color: var(--good); box-shadow: inset 4px 0 0 var(--good); }
+  .card.is-ko { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8rem; }
+  .num { font: 700 .9rem var(--f-title); background: var(--accent); color: var(--card); border-radius: 8px; padding: 1px 8px; }
+  .cat { color: var(--soft); font-weight: 700; }
+  .tag { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--soft); }
+  h2 { margin: 0; font: 600 1.15rem/1.3 var(--f-title); }
+  .choices { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 3px; }
+  .choices .good { color: var(--good); font-weight: 800; }
+  p { margin: 0; }
+  .reveal b, .geste b { display: inline-block; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+  .src { color: var(--soft); font-size: .88rem; }
+  .vote { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vote button { flex: 1; min-width: 130px; border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 9px 12px; font: 700 .95rem var(--f-body); cursor: pointer; }
+  .vote button:focus-visible, .bar button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card.is-ok .ok { background: var(--goodbg); border-color: var(--good); color: var(--good); }
+  .card.is-ko .ko { background: var(--badbg); border-color: var(--bad); color: var(--bad); }
+  .note { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--soft); }
+  textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; font-size: .95rem; color: var(--ink); background: var(--bg); resize: vertical; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .bar div { max-width: 720px; margin: 0 auto; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .bar button { border: 0; background: var(--accent); color: var(--card); border-radius: 12px; padding: 10px 16px; font: 700 1rem var(--f-body); cursor: pointer; }
+  #count { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #out { width: 100%; display: none; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap">
+
+<main>
+  <header>
+    <h1>Le saviez-vous ? Janvier et février 2027</h1>
+    <p class="sub">23 fiches à valider avant qu’elles entrent dans Boost. La bonne réponse est en vert.</p>
+  </header>
+  <p class="rules">Règles suivies : des faits vrais et surprenants, une source pour chacun, jamais de chiffres d’accidents, pas d’alcool, rien qui vise un collègue. Une fiche « À revoir » est réécrite ou remplacée.</p>
+  
+<article class="card" data-key="nouvelan_raisins">
+  <div class="meta"><span class="num">1</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>En Espagne, que mange-t-on pendant les douze coups de minuit ?</h2>
+  <ol class="choices"><li class="">Douze amandes grillées</li><li class="good">✔ Douze grains de raisin</li><li class="">Douze carrés de chocolat</li></ol>
+  <p class="reveal"><b>Révélation</b> Un grain par coup, pour douze mois de chance. La coutume se serait répandue en 1909, quand des vignerons d’Alicante avaient trop de raisin à vendre.</p>
+  <p class="geste"><b>Bon geste</b> Un grain à la fois, bien mâché : on ne joue pas de vitesse avec un aliment rond, surtout avec des enfants.</p>
+  <p class="src">Source : Paris Match Belgique ; Voyages Pirates</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 1">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_raisins" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_vaisselle">
+  <div class="meta"><span class="num">2</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>Au Danemark, que trouve-t-on devant sa porte quand on a beaucoup d’amis, le soir du 31 ?</h2>
+  <ol class="choices"><li class="">Des bottes remplies de bonbons</li><li class="">Des bougies allumées</li><li class="good">✔ De la vaisselle cassée</li></ol>
+  <p class="reveal"><b>Révélation</b> On garde ses assiettes ébréchées toute l’année pour les lancer contre la porte de ceux qu’on aime. Plus le tas est gros, plus on est apprécié !</p>
+  <p class="geste"><b>Bon geste</b> De la vaisselle cassée ? On met des gants, on balaie, et on emballe les morceaux avant la poubelle.</p>
+  <p class="src">Source : Paris Match Belgique ; Liligo</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 2">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_vaisselle" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_charles9">
+  <div class="meta"><span class="num">3</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>En France, qui a décidé que l’année commencerait partout un 1er janvier ?</h2>
+  <ol class="choices"><li class="good">✔ Le roi Charles IX</li><li class="">Napoléon</li><li class="">Charlemagne</li></ol>
+  <p class="reveal"><b>Révélation</b> Dans les années 1560. Avant, la date changeait selon les villes : à Lyon, l’année commençait à Noël ; ailleurs, à Pâques ou en mars.</p>
+  <p class="geste"><b>Bon geste</b> Nouvelle année, nouveau départ : c’est le bon moment pour vérifier ses chaussures de sécurité.</p>
+  <p class="src">Source : Observatoire de Paris (IMCCE) ; Herodote.net</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 3">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_charles9" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_fuseaux">
+  <div class="meta"><span class="num">4</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>Entre le premier et le dernier territoire français habité à fêter le Nouvel An, combien de temps se passe-t-il ?</h2>
+  <ol class="choices"><li class="">Environ 2 heures</li><li class="">Environ 10 heures</li><li class="good">✔ Environ 22 heures</li></ol>
+  <p class="reveal"><b>Révélation</b> De Wallis-et-Futuna à Tahiti, les territoires français s’étalent sur presque toute une journée. Aucun autre pays n’utilise autant de fuseaux horaires.</p>
+  <p class="geste"><b>Bon geste</b> Un proche outre-mer ? Regardez l’heure là-bas avant d’appeler à minuit.</p>
+  <p class="src">Source : Heures légales françaises (Wallis UTC+12, Tahiti UTC−10)</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 4">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_fuseaux" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_seconde">
+  <div class="meta"><span class="num">5</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>Qu’a eu de spécial la dernière minute de l’année 2016 ?</h2>
+  <ol class="choices"><li class="good">✔ Elle a duré 61 secondes</li><li class="">Elle a été supprimée</li><li class="">Elle a été comptée deux fois</li></ol>
+  <p class="reveal"><b>Révélation</b> La Terre ne tourne pas tout à fait régulièrement : on a ajouté une seconde aux horloges du monde pour rester d’accord avec elle. C’était la dernière fois à ce jour.</p>
+  <p class="geste"><b>Bon geste</b> Une seconde de plus pour souffler avant de se lancer : cela marche aussi au travail.</p>
+  <p class="src">Source : Service international de la rotation terrestre (IERS)</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 5">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_seconde" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="nouvelan_janus">
+  <div class="meta"><span class="num">6</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">nouvelan</span></div>
+  <h2>D’où vient le mot « janvier » ?</h2>
+  <ol class="choices"><li class="">D’un mot latin qui veut dire « neige »</li><li class="good">✔ De Janus, personnage romain à deux visages</li><li class="">D’un empereur né ce mois-là</li></ol>
+  <p class="reveal"><b>Révélation</b> Dans la mythologie romaine, Janus garde les portes et les passages : un visage regarde l’année passée, l’autre celle qui vient.</p>
+  <p class="geste"><b>Bon geste</b> Faites comme lui : une chose réussie en 2026, une chose à essayer en 2027.</p>
+  <p class="src">Source : Dictionnaire Larousse</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 6">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-nouvelan_janus" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="galette_elysee">
+  <div class="meta"><span class="num">7</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">galette</span></div>
+  <h2>Qu’a de particulier la galette servie au président de la République, à l’Élysée ?</h2>
+  <ol class="choices"><li class="">Elle est carrée</li><li class="good">✔ Elle n’a pas de fève</li><li class="">Elle a autant de fèves que de ministres</li></ol>
+  <p class="reveal"><b>Révélation</b> Ni fève ni couronne depuis 1975 : en République, pas question de tirer un roi !</p>
+  <p class="geste"><b>Bon geste</b> Au travail, on prévient qu’il y a une fève avant de servir. Et on lit l’étiquette : amande, œuf, lait, gluten.</p>
+  <p class="src">Source : Futura Sciences ; Élysée</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 7">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-galette_elysee" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="etouffement_claques">
+  <div class="meta"><span class="num">8</span><span class="cat">💚 Santé</span><span class="tag">galette</span></div>
+  <h2>Un collègue s’étouffe avec la fève : il ne peut plus parler, ni tousser, ni respirer. Par quoi commence-t-on ?</h2>
+  <ol class="choices"><li class="">Lui faire boire un verre d’eau</li><li class="">Lui lever les bras en l’air</li><li class="good">✔ Lui donner jusqu’à 5 claques dans le dos</li></ol>
+  <p class="reveal"><b>Révélation</b> Jusqu’à 5 claques fortes entre les omoplates, la personne penchée en avant. Si rien ne sort : jusqu’à 5 compressions au-dessus du nombril, puis on recommence. On fait appeler le 15, le 18 ou le 112.</p>
+  <p class="geste"><b>Bon geste</b> Ces gestes s’apprennent en une journée de formation. Pour un bébé, une femme enceinte ou une personne très forte, ils sont différents.</p>
+  <p class="src">Source : Hopital.fr ; Groupama</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 8">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-etouffement_claques" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="etouffement_tousse">
+  <div class="meta"><span class="num">9</span><span class="cat">💚 Santé</span><span class="tag">galette</span></div>
+  <h2>Quelqu’un avale de travers, mais il tousse fort et arrive à parler. Que fait-on ?</h2>
+  <ol class="choices"><li class="good">✔ On l’encourage à tousser</li><li class="">On lui tape tout de suite dans le dos</li><li class="">On lui appuie sur le ventre</li></ol>
+  <p class="reveal"><b>Révélation</b> S’il tousse, l’air passe encore : la toux est le meilleur moyen de faire sortir le morceau. Taper pourrait le déplacer et tout boucher.</p>
+  <p class="geste"><b>Bon geste</b> On reste à côté et on demande conseil au 15. Si la personne ne peut plus tousser ni parler, on passe aux claques dans le dos.</p>
+  <p class="src">Source : Groupama ; Institut national de santé publique du Québec</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 9">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-etouffement_tousse" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="bd_topffer">
+  <div class="meta"><span class="num">10</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">bd</span></div>
+  <h2>Qui est souvent considéré comme l’inventeur de la bande dessinée ?</h2>
+  <ol class="choices"><li class="good">✔ Un maître d’école suisse</li><li class="">Un imprimeur américain</li><li class="">Un peintre belge</li></ol>
+  <p class="reveal"><b>Révélation</b> Rodolphe Töpffer dessinait des « histoires en estampes » vers 1830, un siècle avant Tintin.</p>
+  <p class="geste"><b>Bon geste</b> Un dessin vaut mieux qu’un long discours : une consigne se retient mieux avec une image.</p>
+  <p class="src">Source : Académie de Besançon, histoire de la BD</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 10">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-bd_topffer" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="bd_phylactere">
+  <div class="meta"><span class="num">11</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">bd</span></div>
+  <h2>Quel est le nom savant de la bulle de BD ?</h2>
+  <ol class="choices"><li class="">L’onomatopée</li><li class="good">✔ Le phylactère</li><li class="">Le cartouche</li></ol>
+  <p class="reveal"><b>Révélation</b> Au Moyen Âge, le phylactère était la banderole peinte où l’on écrivait les paroles d’un personnage. L’onomatopée, c’est le « Boum ! ».</p>
+  <p class="geste"><b>Bon geste</b> Au travail aussi, les paroles comptent : on fait répéter une consigne pour être sûr qu’elle est passée.</p>
+  <p class="src">Source : Académie de Besançon, histoire de la BD</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 11">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-bd_phylactere" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="bd_yellow_kid">
+  <div class="meta"><span class="num">12</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">bd</span></div>
+  <h2>Au tout début, où se trouvaient les paroles du Yellow Kid, héros de BD américain de 1895 ?</h2>
+  <ol class="choices"><li class="">Sous le dessin, en vers</li><li class="">Au dos de la page</li><li class="good">✔ Sur sa chemise de nuit jaune</li></ol>
+  <p class="reveal"><b>Révélation</b> Ses répliques s’affichaient sur son grand vêtement jaune, avant que la bulle ne s’impose dans les journaux.</p>
+  <p class="geste"><b>Bon geste</b> Un vêtement qui parle ? Le gilet jaune le fait déjà : il dit « je suis là » aux chariots.</p>
+  <p class="src">Source : Université d’État de l’Ohio, bibliothèque du dessin</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 12">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-bd_yellow_kid" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="hiver_raynaud">
+  <div class="meta"><span class="num">13</span><span class="cat">💚 Santé</span><span class="tag">hiver</span></div>
+  <h2>Des doigts qui deviennent tout blancs au froid, puis rouges en se réchauffant : qu’est-ce que c’est souvent ?</h2>
+  <ol class="choices"><li class="">Une allergie au froid</li><li class="">Un manque de fer</li><li class="good">✔ Le syndrome de Raynaud</li></ol>
+  <p class="reveal"><b>Révélation</b> Les petits vaisseaux des doigts se ferment trop fort. Environ une personne sur dix connaît ce phénomène.</p>
+  <p class="geste"><b>Bon geste</b> On garde les mains au chaud et au sec. Si cela revient souvent, on en parle au médecin du travail.</p>
+  <p class="src">Source : INRS</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 13">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-hiver_raynaud" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="hiver_mineurs">
+  <div class="meta"><span class="num">14</span><span class="cat">🏪 Au travail</span><span class="tag">hiver</span></div>
+  <h2>Un jeune de 17 ans peut-il travailler dans un froid extrême ?</h2>
+  <ol class="choices"><li class="">Oui, avec des vêtements chauds</li><li class="good">✔ Non, c’est interdit</li><li class="">Oui, moins de 2 heures par jour</li></ol>
+  <p class="reveal"><b>Révélation</b> Le Code du travail interdit d’exposer les moins de 18 ans à des températures extrêmes, froides ou chaudes, qui peuvent nuire à leur santé.</p>
+  <p class="geste"><b>Bon geste</b> Un apprenti ou un stagiaire dans l’équipe ? On vérifie avec lui les tâches qui lui sont permises.</p>
+  <p class="src">Source : Code du travail, article D. 4153-36</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 14">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-hiver_mineurs" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="hiver_deneigeuse">
+  <div class="meta"><span class="num">15</span><span class="cat">🚗 Sur la route</span><span class="tag">hiver</span></div>
+  <h2>Pourquoi conseille-t-on de rouler dans les traces d’une saleuse, à bonne distance ?</h2>
+  <ol class="choices"><li class="good">✔ Les roues aident le sel à agir</li><li class="">Le sel protège les pneus</li><li class="">La saleuse coupe le vent</li></ol>
+  <p class="reveal"><b>Révélation</b> Le passage des voitures écrase le sel et le mélange à la neige : il agit mieux et plus longtemps. Et la dépasser est interdit quand son gyrophare bleu tourne.</p>
+  <p class="geste"><b>Bon geste</b> Par temps de neige, on part plus tôt et on roule au moins deux fois moins vite.</p>
+  <p class="src">Source : Ministère chargé des Transports</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 15">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-hiver_deneigeuse" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="chinois_elements">
+  <div class="meta"><span class="num">16</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">chinois</span></div>
+  <h2>Combien d’années faut-il pour retrouver le même animal ET le même élément, comme la Chèvre de feu ?</h2>
+  <ol class="choices"><li class="">12 ans</li><li class="good">✔ 60 ans</li><li class="">100 ans</li></ol>
+  <p class="reveal"><b>Révélation</b> Douze animaux et cinq éléments : bois, feu, terre, métal, eau. La Chèvre de feu de 2027 est donc la première depuis 1967.</p>
+  <p class="geste"><b>Bon geste</b> Qui, dans l’équipe, est né en 1967 ? C’est vraiment son année !</p>
+  <p class="src">Source : Calendrier chinois traditionnel</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 16">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-chinois_elements" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="chinois_menage">
+  <div class="meta"><span class="num">17</span><span class="cat">🏠 À la maison</span><span class="tag">chinois</span></div>
+  <h2>En Chine, quand fait-on le grand ménage du Nouvel An ?</h2>
+  <ol class="choices"><li class="good">✔ Juste avant la fête</li><li class="">Le premier jour</li><li class="">Une semaine après</li></ol>
+  <p class="reveal"><b>Révélation</b> Balayer le premier jour chasserait la chance : tout doit briller avant.</p>
+  <p class="geste"><b>Bon geste</b> Grand ménage ? On aère, et on ne mélange jamais l’eau de Javel avec un autre produit.</p>
+  <p class="src">Source : Traditions du Nouvel An chinois ; Centres antipoison</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 17">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-chinois_menage" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="chinois_visages">
+  <div class="meta"><span class="num">18</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">chinois</span></div>
+  <h2>Face à deux photos d’inconnus, vers laquelle vont le plus souvent les chèvres ?</h2>
+  <ol class="choices"><li class="">Celle qui a l’air fâchée</li><li class="">Celle qui a un chapeau</li><li class="good">✔ Celle qui sourit</li></ol>
+  <p class="reveal"><b>Révélation</b> Une étude menée avec 20 chèvres l’a montré : elles s’approchent plus volontiers d’un visage souriant.</p>
+  <p class="geste"><b>Bon geste</b> Un sourire à la prise de poste : même les chèvres apprécient.</p>
+  <p class="src">Source : Université Queen Mary de Londres, 2018</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 18">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-chinois_visages" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="valentin_demander">
+  <div class="meta"><span class="num">19</span><span class="cat">🏪 Au travail</span><span class="tag">valentin</span></div>
+  <h2>Quand on hésite à demander de l’aide, quelle erreur fait-on le plus souvent ?</h2>
+  <ol class="choices"><li class="">Demander trop tôt</li><li class="good">✔ Croire que l’autre va refuser</li><li class="">Demander à trop de monde</li></ol>
+  <p class="reveal"><b>Révélation</b> On sous-estime nettement les chances d’un « oui ». Et l’autre est souvent content d’aider, bien plus qu’on ne l’imagine.</p>
+  <p class="geste"><b>Bon geste</b> Une charge lourde ou encombrante ? On demande un coup de main avant, pas après.</p>
+  <p class="src">Source : Flynn et Lake, 2008 ; Zhao et Epley, 2022</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 19">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-valentin_demander" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="valentin_rire">
+  <div class="meta"><span class="num">20</span><span class="cat">💚 Santé</span><span class="tag">valentin</span></div>
+  <h2>Des chercheurs ont fait rire des gens en groupe pendant 15 minutes. Qu’ont-ils mesuré ensuite ?</h2>
+  <ol class="choices"><li class="">Une meilleure vue</li><li class="good">✔ Une meilleure résistance à la douleur</li><li class="">Une faim plus forte</li></ol>
+  <p class="reveal"><b>Révélation</b> Environ 10 % de mieux. Rire ensemble libère des endorphines, qui calment la douleur et rapprochent les gens.</p>
+  <p class="geste"><b>Bon geste</b> La bonne blague de la pause est presque un médicament. À partager sans se moquer de personne.</p>
+  <p class="src">Source : Université d’Oxford, Robin Dunbar, 2011</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 20">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-valentin_rire" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="carnaval_confettis">
+  <div class="meta"><span class="num">21</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">carnaval</span></div>
+  <h2>Avant le papier, en quoi étaient les confettis du carnaval de Nice ?</h2>
+  <ol class="choices"><li class="good">✔ En plâtre</li><li class="">En sciure</li><li class="">En pétales séchés</li></ol>
+  <p class="reveal"><b>Révélation</b> De petites boulettes de plâtre, que l’on se lançait en vraies batailles. Le papier arrive en 1892.</p>
+  <p class="geste"><b>Bon geste</b> Des confettis par terre, cela glisse : on balaie tout de suite après la fête.</p>
+  <p class="src">Source : Carnaval de Nice</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 21">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-carnaval_confettis" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="carnaval_steelpan">
+  <div class="meta"><span class="num">22</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">carnaval</span></div>
+  <h2>À Trinité, dans les Caraïbes, dans quoi taille-t-on le « steelpan », l’instrument du carnaval ?</h2>
+  <ol class="choices"><li class="">Des casseroles en cuivre</li><li class="">Des jantes de voiture</li><li class="good">✔ Des barils de pétrole</li></ol>
+  <p class="reveal"><b>Révélation</b> Dans les années 1930 et 1940, les musiciens tapent sur des boîtes à biscuits et des couvercles, puis martèlent des barils vides : chaque bosse donne une note.</p>
+  <p class="geste"><b>Bon geste</b> Musique forte ? On s’éloigne des enceintes et on fait des pauses pour ses oreilles.</p>
+  <p class="src">Source : UNESCO ; Encyclopaedia Britannica</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 22">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-carnaval_steelpan" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="carnaval_dunkerque">
+  <div class="meta"><span class="num">23</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">carnaval</span></div>
+  <h2>Au carnaval de Dunkerque, à quoi sert surtout le « berguenaere » ?</h2>
+  <ol class="choices"><li class="">À appeler les musiciens</li><li class="good">✔ À se faire voir au-dessus de la foule</li><li class="">À porter les harengs</li></ol>
+  <p class="reveal"><b>Révélation</b> C’est un parapluie coloré au bout d’un très long manche : on retrouve ainsi ses amis dans la bande.</p>
+  <p class="geste"><b>Bon geste</b> Dans une foule, on fixe un point de rendez-vous dès l’arrivée, surtout avec des enfants.</p>
+  <p class="src">Source : Département du Nord ; Dunkerque Tourisme</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 23">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-carnaval_dunkerque" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+</main>
+<div class="bar"><div><span id="count">0 / 23 relues</span><button type="button" id="copy">Copier mon bilan</button><textarea id="out" rows="4" readonly></textarea></div></div>
+
+<script>
+  var KEY = 'saviez-planche-' + "saviez11.html";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  function paint() {
+    var n = 0;
+    cards.forEach(function (c) {
+      var s = state[c.dataset.key] || {};
+      c.classList.toggle('is-ok', s.v === 'ok');
+      c.classList.toggle('is-ko', s.v === 'ko');
+      if (s.v) n++;
+    });
+    document.getElementById('count').textContent = n + ' / ' + cards.length + ' relues';
+  }
+  cards.forEach(function (c) {
+    var k = c.dataset.key;
+    var ta = c.querySelector('textarea');
+    if (state[k] && state[k].note) ta.value = state[k].note;
+    c.querySelectorAll('.vote button').forEach(function (b) {
+      b.addEventListener('click', function () { state[k] = state[k] || {}; state[k].v = state[k].v === b.dataset.v ? '' : b.dataset.v; save(); paint(); });
+    });
+    ta.addEventListener('input', function () { state[k] = state[k] || {}; state[k].note = ta.value; save(); });
+  });
+  paint();
+  document.getElementById('copy').addEventListener('click', function () {
+    var lines = ['Bilan ' + document.title + ' :'];
+    cards.forEach(function (c, i) {
+      var s = state[c.dataset.key] || {};
+      var v = s.v === 'ok' ? 'je valide' : s.v === 'ko' ? 'À REVOIR' : 'pas relue';
+      lines.push((i + 1) + '. ' + c.dataset.key + ' : ' + v + (s.note ? ' — ' + s.note.replace(/\s+/g, ' ') : ''));
+    });
+    var txt = lines.join('\n');
+    var out = document.getElementById('out');
+    out.value = txt;
+    function shown() { out.style.display = 'block'; out.select(); }
+    try { navigator.clipboard.writeText(txt).then(function () { document.getElementById('copy').textContent = 'Bilan copié ✓'; }, shown); } catch (e) { shown(); }
+  });
+</script>
