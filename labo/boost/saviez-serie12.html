@@ -1,0 +1,202 @@
+<title>Le saviez-vous : Avril 2027</title>
+<style>
+  /* Planche de relecture : une carte par fiche, comme les fiches du jour dans Boost ; bilan à copier en bas */
+  :root { --bg: #f6f4ff; --card: #ffffff; --ink: #1d1b3a; --soft: #5b5880; --line: #e2def7; --accent: #6d4aff; --good: #1f7a4d; --goodbg: #e2f5ea; --bad: #a3221c; --badbg: #fde8e6; --sun: #b4530e; --sunbg: #fff1de;
+    --f-title: "Fredoka", system-ui, sans-serif; --f-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--f-body); padding-block: 20px 120px; padding-inline: 16px; }
+  main { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font: 700 1.7rem/1.15 var(--f-title); text-wrap: balance; }
+  .sub { color: var(--soft); margin: 4px 0 0; }
+  .rules { background: var(--sunbg); color: var(--sun); border-radius: 14px; padding: 10px 14px; font-size: .95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card.is-ok { border-color: var(--good); box-shadow: inset 4px 0 0 var(--good); }
+  .card.is-ko { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8rem; }
+  .num { font: 700 .9rem var(--f-title); background: var(--accent); color: var(--card); border-radius: 8px; padding: 1px 8px; }
+  .cat { color: var(--soft); font-weight: 700; }
+  .tag { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--soft); }
+  h2 { margin: 0; font: 600 1.15rem/1.3 var(--f-title); }
+  .choices { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 3px; }
+  .choices .good { color: var(--good); font-weight: 800; }
+  p { margin: 0; }
+  .reveal b, .geste b { display: inline-block; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+  .src { color: var(--soft); font-size: .88rem; }
+  .vote { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vote button { flex: 1; min-width: 130px; border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 9px 12px; font: 700 .95rem var(--f-body); cursor: pointer; }
+  .vote button:focus-visible, .bar button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card.is-ok .ok { background: var(--goodbg); border-color: var(--good); color: var(--good); }
+  .card.is-ko .ko { background: var(--badbg); border-color: var(--bad); color: var(--bad); }
+  .note { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--soft); }
+  textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; font-size: .95rem; color: var(--ink); background: var(--bg); resize: vertical; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .bar div { max-width: 720px; margin: 0 auto; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .bar button { border: 0; background: var(--accent); color: var(--card); border-radius: 12px; padding: 10px 16px; font: 700 1rem var(--f-body); cursor: pointer; }
+  #count { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #out { width: 100%; display: none; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap">
+
+<main>
+  <header>
+    <h1>Le saviez-vous ? Avril 2027</h1>
+    <p class="sub">8 fiches à valider avant qu’elles entrent dans Boost. La bonne réponse est en vert.</p>
+  </header>
+  <p class="rules">Règles suivies : des faits vrais et surprenants, une source pour chacun, jamais de chiffres d’accidents, pas d’alcool, rien qui vise un collègue. Une fiche « À revoir » est réécrite ou remplacée.</p>
+  
+<article class="card" data-key="secu_canari">
+  <div class="meta"><span class="num">1</span><span class="cat">🏪 Au travail</span><span class="tag">securite</span></div>
+  <h2>Quel animal servait de détecteur de gaz dans les mines de charbon britanniques, jusqu’en 1986 ?</h2>
+  <ol class="choices"><li class="">La souris</li><li class="good">✔ Le canari</li><li class="">Le lézard</li></ol>
+  <p class="reveal"><b>Révélation</b> Son corps réagit au monoxyde de carbone bien avant le nôtre : s’il vacillait, on sortait. Plus de 200 oiseaux ont laissé la place à des détecteurs électroniques.</p>
+  <p class="geste"><b>Bon geste</b> Une alarme qui sonne, une odeur bizarre : on ne cherche pas à comprendre sur place, on s’éloigne et on prévient.</p>
+  <p class="src">Source : Smithsonian Magazine</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 1">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-secu_canari" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="secu_golden_gate">
+  <div class="meta"><span class="num">2</span><span class="cat">🏪 Au travail</span><span class="tag">securite</span></div>
+  <h2>Pendant le chantier du Golden Gate, à San Francisco, 19 ouvriers sont entrés dans un club très spécial. Lequel ?</h2>
+  <ol class="choices"><li class="good">✔ Ceux que le filet a rattrapés</li><li class="">Ceux qui avaient le vertige</li><li class="">Ceux qui ont traversé en premier</li></ol>
+  <p class="reveal"><b>Révélation</b> Un immense filet était tendu sous le pont. Les 19 hommes qu’il a retenus se sont appelés « le club à mi-chemin de l’enfer ».</p>
+  <p class="geste"><b>Bon geste</b> Le filet, c’est la protection qui marche même quand on se trompe. Une barrière ou un garde-corps se remet toujours en place.</p>
+  <p class="src">Source : History.com ; PBS</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 2">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-secu_golden_gate" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="secu_chapeau_bouilli">
+  <div class="meta"><span class="num">3</span><span class="cat">🏪 Au travail</span><span class="tag">securite</span></div>
+  <h2>En 1919, avec quoi fabrique-t-on l’un des premiers casques de chantier vendus dans le commerce ?</h2>
+  <ol class="choices"><li class="good">✔ De la toile et de la colle</li><li class="">Du liège et du caoutchouc</li><li class="">Du bois et du cuivre</li></ol>
+  <p class="reveal"><b>Révélation</b> L’Américain Edward Bullard s’inspire de son casque de soldat. La vapeur sert à durcir la matière, d’où son nom : le « chapeau dur bouilli ».</p>
+  <p class="geste"><b>Bon geste</b> Un casque fendu ou qui a reçu un choc se remplace, même s’il a l’air encore bon.</p>
+  <p class="src">Source : Smithsonian Magazine ; Bullard</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 3">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-secu_chapeau_bouilli" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="secu_boite_noire">
+  <div class="meta"><span class="num">4</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">securite</span></div>
+  <h2>De quelle couleur est la « boîte noire » d’un avion ?</h2>
+  <ol class="choices"><li class="">Noire</li><li class="good">✔ Orange vif</li><li class="">Jaune fluo</li></ol>
+  <p class="reveal"><b>Révélation</b> Il faut la repérer vite au milieu de tout le reste. Et ce n’est pas une boîte mais deux : l’une enregistre les sons du poste de pilotage, l’autre les données du vol.</p>
+  <p class="geste"><b>Bon geste</b> Même idée en réserve : le gilet de couleur vive, c’est pour que le cariste vous voie avant que vous ne le voyiez.</p>
+  <p class="src">Source : Airbus ; Flightradar24</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 4">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-secu_boite_noire" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="secu_couteau">
+  <div class="meta"><span class="num">5</span><span class="cat">🏪 Au travail</span><span class="tag">securite</span></div>
+  <h2>Pour découper, quel couteau demande le plus de prudence ?</h2>
+  <ol class="choices"><li class="">Celui qui vient d’être aiguisé</li><li class="good">✔ Celui qui coupe mal</li><li class="">Celui qui a une lame courte</li></ol>
+  <p class="reveal"><b>Révélation</b> Quand la lame accroche, on force, on répète le geste et on devient moins précis. Un bon tranchant fatigue moins la main et le poignet.</p>
+  <p class="geste"><b>Bon geste</b> La lame accroche ? On s’arrête et on la fait affûter, au lieu d’appuyer plus fort.</p>
+  <p class="src">Source : INRS, ED 6274</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 5">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-secu_couteau" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="asperge_10cm">
+  <div class="meta"><span class="num">6</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">asperge</span></div>
+  <h2>Par temps chaud, de combien une asperge peut-elle grandir en une seule journée ?</h2>
+  <ol class="choices"><li class="">1 centimètre</li><li class="">3 centimètres</li><li class="good">✔ 10 centimètres</li></ol>
+  <p class="reveal"><b>Révélation</b> Presque la largeur d’une main ! La chaleur fait tout : pour atteindre 35 cm, il lui faut 12 jours à 20 °C, mais 28 jours à 10 °C.</p>
+  <p class="geste"><b>Bon geste</b> Le cueilleur se baisse sans arrêt. Comme lui en bas de rayon : on plie les genoux et on change souvent de position.</p>
+  <p class="src">Source : INRAE ; DHnet</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 6">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-asperge_10cm" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="asperge_blanche">
+  <div class="meta"><span class="num">7</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">asperge</span></div>
+  <h2>Pourquoi l’asperge blanche est-elle blanche ?</h2>
+  <ol class="choices"><li class="good">✔ Elle pousse dans le noir</li><li class="">C’est une autre espèce que la verte</li><li class="">On la trempe dans l’eau froide</li></ol>
+  <p class="reveal"><b>Révélation</b> On la garde sous une butte de terre. Sans lumière, elle ne devient pas verte. La même plante laissée au soleil donnerait des asperges vertes !</p>
+  <p class="geste"><b>Bon geste</b> Pour la garder fraîche, on l’enroule dans un linge humide, au réfrigérateur.</p>
+  <p class="src">Source : Chambre d’agriculture de la Gironde</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 7">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-asperge_blanche" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="asperge_3ans">
+  <div class="meta"><span class="num">8</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">asperge</span></div>
+  <h2>Après avoir planté des asperges, combien de temps attend-on à peu près la première vraie récolte ?</h2>
+  <ol class="choices"><li class="">3 mois</li><li class="">1 an</li><li class="good">✔ 3 ans</li></ol>
+  <p class="reveal"><b>Révélation</b> La plante fait d’abord ses réserves sous la terre. Le producteur soigne donc son champ plusieurs printemps avant de remplir ses cagettes.</p>
+  <p class="geste"><b>Bon geste</b> Cagettes à porter ? On les garde près du corps, et on en prend moins à la fois.</p>
+  <p class="src">Source : Chambre d’agriculture de la Gironde</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 8">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-asperge_3ans" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+</main>
+<div class="bar"><div><span id="count">0 / 8 relues</span><button type="button" id="copy">Copier mon bilan</button><textarea id="out" rows="4" readonly></textarea></div></div>
+
+<script>
+  var KEY = 'saviez-planche-' + "saviez-serie12.html";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  function paint() {
+    var n = 0;
+    cards.forEach(function (c) {
+      var s = state[c.dataset.key] || {};
+      c.classList.toggle('is-ok', s.v === 'ok');
+      c.classList.toggle('is-ko', s.v === 'ko');
+      if (s.v) n++;
+    });
+    document.getElementById('count').textContent = n + ' / ' + cards.length + ' relues';
+  }
+  cards.forEach(function (c) {
+    var k = c.dataset.key;
+    var ta = c.querySelector('textarea');
+    if (state[k] && state[k].note) ta.value = state[k].note;
+    c.querySelectorAll('.vote button').forEach(function (b) {
+      b.addEventListener('click', function () { state[k] = state[k] || {}; state[k].v = state[k].v === b.dataset.v ? '' : b.dataset.v; save(); paint(); });
+    });
+    ta.addEventListener('input', function () { state[k] = state[k] || {}; state[k].note = ta.value; save(); });
+  });
+  paint();
+  document.getElementById('copy').addEventListener('click', function () {
+    var lines = ['Bilan ' + document.title + ' :'];
+    cards.forEach(function (c, i) {
+      var s = state[c.dataset.key] || {};
+      var v = s.v === 'ok' ? 'je valide' : s.v === 'ko' ? 'À REVOIR' : 'pas relue';
+      lines.push((i + 1) + '. ' + c.dataset.key + ' : ' + v + (s.note ? ' — ' + s.note.replace(/\s+/g, ' ') : ''));
+    });
+    var txt = lines.join('\n');
+    var out = document.getElementById('out');
+    out.value = txt;
+    function shown() { out.style.display = 'block'; out.select(); }
+    try { navigator.clipboard.writeText(txt).then(function () { document.getElementById('copy').textContent = 'Bilan copié ✓'; }, shown); } catch (e) { shown(); }
+  });
+</script>
