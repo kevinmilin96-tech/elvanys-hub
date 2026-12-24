@@ -1,0 +1,230 @@
+<title>Le saviez-vous : Série 18</title>
+<style>
+  /* Planche de relecture : une carte par fiche, comme les fiches du jour dans Boost ; bilan à copier en bas */
+  :root { --bg: #f6f4ff; --card: #ffffff; --ink: #1d1b3a; --soft: #5b5880; --line: #e2def7; --accent: #6d4aff; --good: #1f7a4d; --goodbg: #e2f5ea; --bad: #a3221c; --badbg: #fde8e6; --sun: #b4530e; --sunbg: #fff1de;
+    --f-title: "Fredoka", system-ui, sans-serif; --f-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--f-body); padding-block: 20px 120px; padding-inline: 16px; }
+  main { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font: 700 1.7rem/1.15 var(--f-title); text-wrap: balance; }
+  .sub { color: var(--soft); margin: 4px 0 0; }
+  .rules { background: var(--sunbg); color: var(--sun); border-radius: 14px; padding: 10px 14px; font-size: .95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card.is-ok { border-color: var(--good); box-shadow: inset 4px 0 0 var(--good); }
+  .card.is-ko { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8rem; }
+  .num { font: 700 .9rem var(--f-title); background: var(--accent); color: var(--card); border-radius: 8px; padding: 1px 8px; }
+  .cat { color: var(--soft); font-weight: 700; }
+  .tag { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--soft); }
+  h2 { margin: 0; font: 600 1.15rem/1.3 var(--f-title); }
+  .choices { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 3px; }
+  .choices .good { color: var(--good); font-weight: 800; }
+  p { margin: 0; }
+  .reveal b, .geste b { display: inline-block; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+  .src { color: var(--soft); font-size: .88rem; }
+  .vote { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vote button { flex: 1; min-width: 130px; border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 9px 12px; font: 700 .95rem var(--f-body); cursor: pointer; }
+  .vote button:focus-visible, .bar button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card.is-ok .ok { background: var(--goodbg); border-color: var(--good); color: var(--good); }
+  .card.is-ko .ko { background: var(--badbg); border-color: var(--bad); color: var(--bad); }
+  .note { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--soft); }
+  textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; font-size: .95rem; color: var(--ink); background: var(--bg); resize: vertical; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .bar div { max-width: 720px; margin: 0 auto; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .bar button { border: 0; background: var(--accent); color: var(--card); border-radius: 12px; padding: 10px 16px; font: 700 1rem var(--f-body); cursor: pointer; }
+  #count { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #out { width: 100%; display: none; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap">
+
+<main>
+  <header>
+    <h1>Le saviez-vous ? Série 18 · août</h1>
+    <p class="sub">10 fiches à valider avant qu’elles entrent dans Boost. La bonne réponse est en vert.</p>
+  </header>
+  <p class="rules">Règles suivies : des faits vrais et surprenants, une source pour chacun, jamais de chiffres d’accidents, pas d’alcool, rien qui vise un collègue. Une fiche « À revoir » est réécrite ou remplacée.</p>
+  
+<article class="card" data-key="estuaire_colle_esturgeon">
+  <div class="meta"><span class="num">1</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">estuaire</span></div>
+  <h2>Avant les colles modernes, que tirait-on aussi de l’esturgeon ?</h2>
+  <ol class="choices"><li class="good">✔ Une colle très fine, faite avec sa vessie</li><li class="">Une huile de lampe, faite avec son foie</li><li class="">Une encre noire, faite avec sa peau</li></ol>
+  <p class="reveal"><b>Révélation</b> Cette colle, l’ichtyocolle, a servi à réparer la porcelaine. La poche d’air du poisson, une fois séchée, donne une gélatine presque transparente.</p>
+  <p class="geste"><b>Bon geste</b> Aujourd’hui, un esturgeon sauvage pris par accident se relâche tout de suite dans l’eau, vivant, et se signale.</p>
+  <p class="src">Source : Plan national d’actions pour l’esturgeon européen</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 1">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-estuaire_colle_esturgeon" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="estuaire_maigre">
+  <div class="meta"><span class="num">2</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">estuaire</span></div>
+  <h2>Quel poisson de la Gironde fait assez de bruit pour être entendu depuis une barque ?</h2>
+  <ol class="choices"><li class="">L’anguille</li><li class="good">✔ Le maigre</li><li class="">Le mulet</li></ol>
+  <p class="reveal"><b>Révélation</b> Au printemps et au début de l’été, les mâles grognent pour attirer les femelles. Les pêcheurs de la Gironde s’en servent pour savoir où lancer leurs filets.</p>
+  <p class="geste"><b>Bon geste</b> En balade sur l’eau, coupe un instant le moteur loin du chenal des gros bateaux, gilet attaché, et écoute.</p>
+  <p class="src">Source : Ifremer</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 2">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-estuaire_maigre" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="estuaire_ile_nouvelle">
+  <div class="meta"><span class="num">3</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">estuaire</span></div>
+  <h2>Pourquoi a-t-on laissé l’eau revenir sur une partie de l’île Nouvelle, face à Blaye ?</h2>
+  <ol class="choices"><li class="">Pour y élever des huîtres</li><li class="">Pour y faire passer les cargos</li><li class="good">✔ Pour y laisser revenir la nature</li></ol>
+  <p class="reveal"><b>Révélation</b> La tempête de 2010 avait ouvert les digues. On a choisi de ne pas les refermer : la marée circule librement et les jeunes poissons viennent s’y nourrir.</p>
+  <p class="geste"><b>Bon geste</b> L’île se visite en bateau à la belle saison. Prévois de l’eau, un chapeau et des chaussures fermées : il y a peu d’ombre et le sol peut être boueux.</p>
+  <p class="src">Source : Département de la Gironde ; Conservatoire du littoral</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 3">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-estuaire_ile_nouvelle" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="estuaire_mascaret_berge">
+  <div class="meta"><span class="num">4</span><span class="cat">🏠 À la maison</span><span class="tag">estuaire</span></div>
+  <h2>Le mascaret vient de passer devant toi. Que fait l’eau au bord de la rivière ?</h2>
+  <ol class="choices"><li class="">Elle redescend aussitôt</li><li class="good">✔ Elle continue de monter vite</li><li class="">Elle reste au même niveau</li></ol>
+  <p class="reveal"><b>Révélation</b> La vague n’est que le début de la marée montante. D’autres vagues suivent et le courant s’est inversé : il remonte la rivière.</p>
+  <p class="geste"><b>Bon geste</b> On le regarde depuis le haut de la berge, enfants tenus par la main, et on ne descend pas sur la cale juste après.</p>
+  <p class="src">Source : Écrit de mémoire : à faire vérifier</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 4">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-estuaire_mascaret_berge" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="deconnexion_liste_soir">
+  <div class="meta"><span class="num">5</span><span class="cat">💚 Santé</span><span class="tag">deconnexion</span></div>
+  <h2>Pour s’endormir plus vite, que valait-il mieux écrire au coucher, dans une étude américaine ?</h2>
+  <ol class="choices"><li class="">Ce que l’on a réussi dans la journée</li><li class="good">✔ Ce que l’on doit faire les jours suivants</li><li class="">Ce que l’on a mangé au dîner</li></ol>
+  <p class="reveal"><b>Révélation</b> Ceux qui notaient leurs tâches à venir s’endormaient environ neuf minutes plus tôt que ceux qui racontaient leur journée. L’étude portait sur 57 personnes.</p>
+  <p class="geste"><b>Bon geste</b> Garde un carnet et un crayon près du lit : cinq minutes suffisent, et le téléphone reste loin de l’oreiller.</p>
+  <p class="src">Source : Scullin et coll., Journal of Experimental Psychology, 2018</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 5">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-deconnexion_liste_soir" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="deconnexion_droit">
+  <div class="meta"><span class="num">6</span><span class="cat">🏪 Au travail</span><span class="tag">deconnexion</span></div>
+  <h2>Pendant tes congés, un message du travail arrive sur ton téléphone personnel. Que dit le droit ?</h2>
+  <ol class="choices"><li class="">Il faut répondre dans la journée</li><li class="">Il faut répondre si c’est écrit « urgent »</li><li class="good">✔ Ne pas répondre n’est pas une faute</li></ol>
+  <p class="reveal"><b>Révélation</b> La Cour de cassation l’a encore rappelé en octobre 2024. Le droit à la déconnexion existe dans la loi depuis le 1er janvier 2017.</p>
+  <p class="geste"><b>Bon geste</b> Avant de partir, laisse une note claire à celui qui prend la suite. Et si tu écris à un collègue absent, garde le message pour son retour.</p>
+  <p class="src">Source : Code du travail, L2242-17 ; Cour de cassation, 9 octobre 2024, n° 23-19.063</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 6">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-deconnexion_droit" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="deconnexion_carte">
+  <div class="meta"><span class="num">7</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">deconnexion</span></div>
+  <h2>À quoi ressemblait la toute première carte postale, en 1869 ?</h2>
+  <ol class="choices"><li class="good">✔ À un carton sans aucune image</li><li class="">À une photo collée sur du bois</li><li class="">À une gravure de bord de mer</li></ol>
+  <p class="reveal"><b>Révélation</b> Elle est née en Autriche. On y écrivait quelques mots, moins cher qu’une lettre. Les images sont venues ensuite.</p>
+  <p class="geste"><b>Bon geste</b> Et si tu envoyais une vraie carte cet été ? Elle fait plaisir longtemps, et n’attend pas de réponse.</p>
+  <p class="src">Source : Musée de La Poste</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 7">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-deconnexion_carte" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="eclipse_aout">
+  <div class="meta"><span class="num">8</span><span class="cat">💚 Santé</span><span class="tag">eclipse</span></div>
+  <h2>Le 2 août 2027, vers 11 heures, la Lune cachera à Blaye environ les deux tiers du Soleil. Avec quoi peut-on la regarder ?</h2>
+  <ol class="choices"><li class="">Des lunettes de soleil très foncées</li><li class="good">✔ Des lunettes spéciales éclipse</li><li class="">L’écran de l’appareil photo</li></ol>
+  <p class="reveal"><b>Révélation</b> Même en partie caché, le Soleil peut brûler le fond de l’œil, et cela ne fait pas mal sur le moment. Des verres foncés laissent passer des rayons que l’on ne voit pas.</p>
+  <p class="geste"><b>Bon geste</b> Lunettes marquées CE et ISO 12312-2, sans rayure ni trou. Sinon, tourne le dos au Soleil et regarde son image à travers une passoire : chaque trou dessine un petit croissant sur le sol.</p>
+  <p class="src">Source : Organisation internationale de normalisation (ISO) ; Ville de Paris</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 8">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-eclipse_aout" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="incendie_aimant">
+  <div class="meta"><span class="num">9</span><span class="cat">🏪 Au travail</span><span class="tag">incendie</span></div>
+  <h2>Au magasin, pourquoi certaines portes coupe-feu restent-elles ouvertes toute la journée sans danger ?</h2>
+  <ol class="choices"><li class="good">✔ Un aimant les retient et les lâche à l’alarme</li><li class="">Un agent vient les fermer à l’alarme</li><li class="">Elles ne servent que la nuit</li></ol>
+  <p class="reveal"><b>Révélation</b> Fermées, elles retiennent le feu et la fumée le temps de sortir. Mais une palette ou une cale posée devant suffit à les rendre inutiles.</p>
+  <p class="geste"><b>Bon geste</b> Un coup d’œil au sol en passant : rien ne doit gêner la porte. Si quelque chose traîne, on le pousse ou on le signale.</p>
+  <p class="src">Source : INRS, évacuation et désenfumage</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 9">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-incendie_aimant" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="incendie_registre">
+  <div class="meta"><span class="num">10</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">incendie</span></div>
+  <h2>Que fait-on après chaque exercice d’évacuation, en plus de noter sa date ?</h2>
+  <ol class="choices"><li class="">On note le nom du dernier sorti</li><li class="good">✔ On note ce que l’on a observé</li><li class="">On note le nombre de clients</li></ol>
+  <p class="reveal"><b>Révélation</b> Une sonnerie que l’on n’entend pas en réserve, une porte encombrée, un doute sur le chemin : c’est grâce à ces remarques que l’on s’améliore.</p>
+  <p class="geste"><b>Bon geste</b> Après le prochain exercice, dis ce que tu as vu, même un détail. C’est le meilleur moment pour le régler.</p>
+  <p class="src">Source : Code du travail, R4227-39</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 10">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-incendie_registre" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+</main>
+<div class="bar"><div><span id="count">0 / 10 relues</span><button type="button" id="copy">Copier mon bilan</button><textarea id="out" rows="4" readonly></textarea></div></div>
+
+<script>
+  var KEY = 'saviez-planche-' + "saviez-serie18.html";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  function paint() {
+    var n = 0;
+    cards.forEach(function (c) {
+      var s = state[c.dataset.key] || {};
+      c.classList.toggle('is-ok', s.v === 'ok');
+      c.classList.toggle('is-ko', s.v === 'ko');
+      if (s.v) n++;
+    });
+    document.getElementById('count').textContent = n + ' / ' + cards.length + ' relues';
+  }
+  cards.forEach(function (c) {
+    var k = c.dataset.key;
+    var ta = c.querySelector('textarea');
+    if (state[k] && state[k].note) ta.value = state[k].note;
+    c.querySelectorAll('.vote button').forEach(function (b) {
+      b.addEventListener('click', function () { state[k] = state[k] || {}; state[k].v = state[k].v === b.dataset.v ? '' : b.dataset.v; save(); paint(); });
+    });
+    ta.addEventListener('input', function () { state[k] = state[k] || {}; state[k].note = ta.value; save(); });
+  });
+  paint();
+  document.getElementById('copy').addEventListener('click', function () {
+    var lines = ['Bilan ' + document.title + ' :'];
+    cards.forEach(function (c, i) {
+      var s = state[c.dataset.key] || {};
+      var v = s.v === 'ok' ? 'je valide' : s.v === 'ko' ? 'À REVOIR' : 'pas relue';
+      lines.push((i + 1) + '. ' + c.dataset.key + ' : ' + v + (s.note ? ' — ' + s.note.replace(/\s+/g, ' ') : ''));
+    });
+    var txt = lines.join('\n');
+    var out = document.getElementById('out');
+    out.value = txt;
+    function shown() { out.style.display = 'block'; out.select(); }
+    try { navigator.clipboard.writeText(txt).then(function () { document.getElementById('copy').textContent = 'Bilan copié ✓'; }, shown); } catch (e) { shown(); }
+  });
+</script>
