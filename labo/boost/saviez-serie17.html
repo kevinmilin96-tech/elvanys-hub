@@ -1,0 +1,230 @@
+<title>Le saviez-vous : Série 17</title>
+<style>
+  /* Planche de relecture : une carte par fiche, comme les fiches du jour dans Boost ; bilan à copier en bas */
+  :root { --bg: #f6f4ff; --card: #ffffff; --ink: #1d1b3a; --soft: #5b5880; --line: #e2def7; --accent: #6d4aff; --good: #1f7a4d; --goodbg: #e2f5ea; --bad: #a3221c; --badbg: #fde8e6; --sun: #b4530e; --sunbg: #fff1de;
+    --f-title: "Fredoka", system-ui, sans-serif; --f-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg: #13112a; --card: #1d1a3d; --ink: #efedff; --soft: #a9a5d0; --line: #332f63; --accent: #a48bff; --good: #7fe0a8; --goodbg: #123526; --bad: #fca5a5; --badbg: #3b0d0d; --sun: #f7a15a; --sunbg: #3a2a12; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--f-body); padding-block: 20px 120px; padding-inline: 16px; }
+  main { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font: 700 1.7rem/1.15 var(--f-title); text-wrap: balance; }
+  .sub { color: var(--soft); margin: 4px 0 0; }
+  .rules { background: var(--sunbg); color: var(--sun); border-radius: 14px; padding: 10px 14px; font-size: .95rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .card.is-ok { border-color: var(--good); box-shadow: inset 4px 0 0 var(--good); }
+  .card.is-ko { border-color: var(--bad); box-shadow: inset 4px 0 0 var(--bad); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8rem; }
+  .num { font: 700 .9rem var(--f-title); background: var(--accent); color: var(--card); border-radius: 8px; padding: 1px 8px; }
+  .cat { color: var(--soft); font-weight: 700; }
+  .tag { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; color: var(--soft); }
+  h2 { margin: 0; font: 600 1.15rem/1.3 var(--f-title); }
+  .choices { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 3px; }
+  .choices .good { color: var(--good); font-weight: 800; }
+  p { margin: 0; }
+  .reveal b, .geste b { display: inline-block; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+  .src { color: var(--soft); font-size: .88rem; }
+  .vote { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vote button { flex: 1; min-width: 130px; border: 2px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 9px 12px; font: 700 .95rem var(--f-body); cursor: pointer; }
+  .vote button:focus-visible, .bar button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .card.is-ok .ok { background: var(--goodbg); border-color: var(--good); color: var(--good); }
+  .card.is-ko .ko { background: var(--badbg); border-color: var(--bad); color: var(--bad); }
+  .note { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--soft); }
+  textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; font-size: .95rem; color: var(--ink); background: var(--bg); resize: vertical; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .bar div { max-width: 720px; margin: 0 auto; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .bar button { border: 0; background: var(--accent); color: var(--card); border-radius: 12px; padding: 10px 16px; font: 700 1rem var(--f-body); cursor: pointer; }
+  #count { font-weight: 700; font-variant-numeric: tabular-nums; }
+  #out { width: 100%; display: none; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap">
+
+<main>
+  <header>
+    <h1>Le saviez-vous ? Série 17 · juillet</h1>
+    <p class="sub">10 fiches à valider avant qu’elles entrent dans Boost. La bonne réponse est en vert.</p>
+  </header>
+  <p class="rules">Règles suivies : des faits vrais et surprenants, une source pour chacun, jamais de chiffres d’accidents, pas d’alcool, rien qui vise un collègue. Une fiche « À revoir » est réécrite ou remplacée.</p>
+  
+<article class="card" data-key="medieval_gant_mailles">
+  <div class="meta"><span class="num">1</span><span class="cat">🏪 Au travail</span><span class="tag">medieval</span></div>
+  <h2>Quel équipement de chevalier protège encore des mains au magasin ?</h2>
+  <ol class="choices"><li class="good">✔ Le gant en mailles de métal</li><li class="">Le bouclier rond en bois</li><li class="">Le casque à visière</li></ol>
+  <p class="reveal"><b>Révélation</b> Au rayon boucherie, le gant de mailles sert contre la lame du couteau. Le principe n’a pas changé : des centaines de petits anneaux reliés entre eux.</p>
+  <p class="geste"><b>Bon geste</b> Il protège d’une coupure au couteau, mais jamais près d’une machine qui tourne : il pourrait se faire happer, et la main avec.</p>
+  <p class="src">Source : Écrit de mémoire : à faire vérifier par le référent sécurité</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 1">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-medieval_gant_mailles" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="medieval_poulaines">
+  <div class="meta"><span class="num">2</span><span class="cat">💚 Santé</span><span class="tag">medieval</span></div>
+  <h2>Au XIVe siècle, on portait des chaussures à très longue pointe. Qu’ont trouvé des chercheurs sur les squelettes de l’époque ?</h2>
+  <ol class="choices"><li class="">Des chevilles plus solides</li><li class="good">✔ Des gros orteils déformés</li><li class="">Des talons plus larges</li></ol>
+  <p class="reveal"><b>Révélation</b> À Cambridge, les pieds déformés deviennent bien plus nombreux au moment où cette mode arrive, surtout chez les plus riches.</p>
+  <p class="geste"><b>Bon geste</b> Une chaussure de travail se choisit en fin de journée, quand le pied est un peu gonflé. Elle serre ? On demande une autre taille.</p>
+  <p class="src">Source : Université de Cambridge, 2021</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 2">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-medieval_poulaines" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="medieval_escalier">
+  <div class="meta"><span class="num">3</span><span class="cat">🏠 À la maison</span><span class="tag">medieval</span></div>
+  <h2>On raconte que les escaliers des châteaux tournaient toujours dans le même sens pour gêner l’attaquant. Qu’en est-il ?</h2>
+  <ol class="choices"><li class="">C’est vrai partout en Europe</li><li class="">C’est vrai, mais seulement en France</li><li class="good">✔ C’est douteux, on en trouve dans les deux sens</li></ol>
+  <p class="reveal"><b>Révélation</b> L’idée est jolie : l’épée du droitier aurait tapé dans le mur. Mais beaucoup d’escaliers tournent dans l’autre sens, et les historiens n’y croient plus guère.</p>
+  <p class="geste"><b>Bon geste</b> Un escalier piège surtout celui qui est pressé : une main sur la rampe, et jamais les deux bras chargés.</p>
+  <p class="src">Source : Château de Newcastle ; relevé du Castle Studies Group</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 3">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-medieval_escalier" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="citadelle_echauguette">
+  <div class="meta"><span class="num">4</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">citadelle</span></div>
+  <h2>Aux angles des remparts, à quoi servait la petite guérite de pierre appelée « échauguette » ?</h2>
+  <ol class="choices"><li class="">À ranger la poudre au sec</li><li class="good">✔ À surveiller en restant à l’abri</li><li class="">À faire sonner l’heure</li></ol>
+  <p class="reveal"><b>Révélation</b> Posée en avant du mur, elle permettait au guetteur de voir de plusieurs côtés à la fois, protégé de la pluie et des tirs.</p>
+  <p class="geste"><b>Bon geste</b> Bien voir, cela se prépare : aux croisements de la réserve, on ralentit et on regarde dans le miroir avant de s’engager.</p>
+  <p class="src">Source : Écrit de mémoire : à faire vérifier</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 4">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-citadelle_echauguette" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="jumping_expression">
+  <div class="meta"><span class="num">5</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">jumping</span></div>
+  <h2>Un cheval voit la photo d’une personne en colère. Que se passe-t-il quand il la rencontre quelques heures plus tard ?</h2>
+  <ol class="choices"><li class="good">✔ Il se méfie d’elle</li><li class="">Il ne la reconnaît pas</li><li class="">Il vient plus vite vers elle</li></ol>
+  <p class="reveal"><b>Révélation</b> Des chercheurs anglais l’ont observé en 2018 : le cheval se souvient de l’expression vue en photo, alors que la personne, elle, a un visage neutre.</p>
+  <p class="geste"><b>Bon geste</b> Un visage laisse une trace. Un bonjour souriant en début de poste compte pour toute la journée.</p>
+  <p class="src">Source : Universités du Sussex et de Portsmouth, 2018</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 5">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-jumping_expression" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="jumping_sabot">
+  <div class="meta"><span class="num">6</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">jumping</span></div>
+  <h2>Le sabot du cheval pousse-t-il, comme nos ongles ?</h2>
+  <ol class="choices"><li class="">Non, il s’use toute la vie</li><li class="">Seulement chez le poulain</li><li class="good">✔ Oui, d’environ un centimètre par mois</li></ol>
+  <p class="reveal"><b>Révélation</b> Il est fait de la même matière que nos ongles. Le maréchal-ferrant revient donc toutes les six à huit semaines pour le tailler.</p>
+  <p class="geste"><b>Bon geste</b> Nos semelles, elles, ne repoussent pas : quand le dessin est usé et lisse, on demande une nouvelle paire.</p>
+  <p class="src">Source : Écrit de mémoire : à faire vérifier</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 6">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-jumping_sabot" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="quatorze_petanque_dos">
+  <div class="meta"><span class="num">7</span><span class="cat">🏠 À la maison</span><span class="tag">quatorze</span></div>
+  <h2>Quel petit objet évite aux joueurs de pétanque de se baisser cent fois ?</h2>
+  <ol class="choices"><li class="">Une pince télescopique</li><li class="good">✔ Un aimant au bout d’un cordon</li><li class="">Un panier à roulettes</li></ol>
+  <p class="reveal"><b>Révélation</b> Les boules sont en acier : l’aimant les soulève sans plier le dos. Une boule pèse entre 650 et 800 grammes en compétition.</p>
+  <p class="geste"><b>Bon geste</b> Même idée au magasin : avant de se baisser encore et encore, on cherche l’outil ou la bonne hauteur.</p>
+  <p class="src">Source : Fédération internationale de pétanque (poids des boules)</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 7">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-quatorze_petanque_dos" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="quatorze_chien">
+  <div class="meta"><span class="num">8</span><span class="cat">🏠 À la maison</span><span class="tag">quatorze</span></div>
+  <h2>Pourquoi un chien supporte-t-il souvent mal le feu d’artifice ?</h2>
+  <ol class="choices"><li class="good">✔ Il entend des sons que nous n’entendons pas</li><li class="">Il voit les couleurs plus vives que nous</li><li class="">Il sent la poudre avant qu’elle ne brûle</li></ol>
+  <p class="reveal"><b>Révélation</b> Il perçoit des sons bien plus aigus que nous, et il ne sait pas d’où vient le danger. Certains s’enfuient et se perdent ce soir-là.</p>
+  <p class="geste"><b>Bon geste</b> On le garde à l’intérieur, volets fermés, avec un fond de musique, et on vérifie que son numéro d’identification est à jour.</p>
+  <p class="src">Source : Écrit de mémoire : à faire vérifier</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 8">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-quatorze_chien" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="secours_mannequin">
+  <div class="meta"><span class="num">9</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">secours</span></div>
+  <h2>Le visage du mannequin d’entraînement au massage cardiaque vient…</h2>
+  <ol class="choices"><li class="">D’une actrice de cinéma</li><li class="">De la fille de son inventeur</li><li class="good">✔ Du masque d’une inconnue</li></ol>
+  <p class="reveal"><b>Révélation</b> On raconte que cette jeune femme aurait été retrouvée dans la Seine, à la fin du XIXe siècle. Son masque décorait les salons ; un fabricant de jouets norvégien l’a repris en 1960.</p>
+  <p class="geste"><b>Bon geste</b> On l’appelle « le visage le plus embrassé du monde ». Pour faire sa connaissance, il suffit de s’inscrire à une formation.</p>
+  <p class="src">Source : Laerdal, histoire de l’entreprise</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 9">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-secours_mannequin" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+
+<article class="card" data-key="secours_ambulance">
+  <div class="meta"><span class="num">10</span><span class="cat">🎉 Culture et fêtes</span><span class="tag">secours</span></div>
+  <h2>Qui met au point des « ambulances volantes » pour aller chercher vite les blessés, dans les années 1790 ?</h2>
+  <ol class="choices"><li class="good">✔ Un chirurgien de l’armée</li><li class="">Un cocher de Paris</li><li class="">Un pionnier du ballon</li></ol>
+  <p class="reveal"><b>Révélation</b> Elles roulaient : c’étaient des voitures légères à chevaux. Dominique Larrey soignait d’abord les blessés les plus graves, quel que soit leur grade.</p>
+  <p class="geste"><b>Bon geste</b> Gagner du temps reste la clé : au magasin, une personne appelle, une autre va attendre les secours à l’entrée pour les guider.</p>
+  <p class="src">Source : Science Museum, Londres ; Université d’Aix-Marseille</p>
+  <div class="vote" role="group" aria-label="Avis sur la fiche 10">
+    <button type="button" class="ok" data-v="ok">Je valide</button>
+    <button type="button" class="ko" data-v="ko">À revoir</button>
+  </div>
+  <label class="note">Remarque (facultatif)<textarea id="note-secours_ambulance" rows="2" placeholder="Ex. : trop facile, autre chiffre, changer la réponse…"></textarea></label>
+</article>
+</main>
+<div class="bar"><div><span id="count">0 / 10 relues</span><button type="button" id="copy">Copier mon bilan</button><textarea id="out" rows="4" readonly></textarea></div></div>
+
+<script>
+  var KEY = 'saviez-planche-' + "saviez-serie17.html";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  function paint() {
+    var n = 0;
+    cards.forEach(function (c) {
+      var s = state[c.dataset.key] || {};
+      c.classList.toggle('is-ok', s.v === 'ok');
+      c.classList.toggle('is-ko', s.v === 'ko');
+      if (s.v) n++;
+    });
+    document.getElementById('count').textContent = n + ' / ' + cards.length + ' relues';
+  }
+  cards.forEach(function (c) {
+    var k = c.dataset.key;
+    var ta = c.querySelector('textarea');
+    if (state[k] && state[k].note) ta.value = state[k].note;
+    c.querySelectorAll('.vote button').forEach(function (b) {
+      b.addEventListener('click', function () { state[k] = state[k] || {}; state[k].v = state[k].v === b.dataset.v ? '' : b.dataset.v; save(); paint(); });
+    });
+    ta.addEventListener('input', function () { state[k] = state[k] || {}; state[k].note = ta.value; save(); });
+  });
+  paint();
+  document.getElementById('copy').addEventListener('click', function () {
+    var lines = ['Bilan ' + document.title + ' :'];
+    cards.forEach(function (c, i) {
+      var s = state[c.dataset.key] || {};
+      var v = s.v === 'ok' ? 'je valide' : s.v === 'ko' ? 'À REVOIR' : 'pas relue';
+      lines.push((i + 1) + '. ' + c.dataset.key + ' : ' + v + (s.note ? ' — ' + s.note.replace(/\s+/g, ' ') : ''));
+    });
+    var txt = lines.join('\n');
+    var out = document.getElementById('out');
+    out.value = txt;
+    function shown() { out.style.display = 'block'; out.select(); }
+    try { navigator.clipboard.writeText(txt).then(function () { document.getElementById('copy').textContent = 'Bilan copié ✓'; }, shown); } catch (e) { shown(); }
+  });
+</script>
