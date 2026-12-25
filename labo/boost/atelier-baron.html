@@ -1,0 +1,50 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>L’atelier du Baron Verglas (essai)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#120f26;color:#f3f1ff;font:17px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:10px}h1{font-size:1.25rem;margin:6px 0 10px}
+#s{position:relative;aspect-ratio:1376/768;overflow:hidden;border-radius:14px;background:#201a40}
+#s>img.c{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%}#s>img.c.on{opacity:1}
+#s button.z{position:absolute;background:none;border:0;border-radius:18px;cursor:pointer;padding:0}
+#s button.z.go::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:#fff8;box-shadow:0 0 14px 6px #ffe9a0;animation:p 1.6s infinite}
+@keyframes p{50%{transform:scale(1.5);opacity:.35}}
+.b{position:absolute;height:83.3%;left:55.2%;top:11%;transform-origin:35% 35%;transition:transform 1.8s ease-in,opacity .5s 1.4s;pointer-events:none}
+.b.loin{transform:scale(.1);opacity:0}#dt{transition:transform 1.8s ease-out,opacity .4s}
+#t{min-height:112px;background:#262048;border-radius:14px;padding:12px 14px;margin:10px 0}#t b{color:#ffd98a}
+.k{display:inline-block;border:0;border-radius:99px;background:#7b46e0;color:#fff;font:600 16px system-ui;padding:12px 20px;margin:4px 6px 4px 0;cursor:pointer}.k.g{background:#3a3266}.k:disabled{opacity:.45}
+#v{display:none;position:relative;max-width:460px;margin:auto;aspect-ratio:864/1152;border-radius:14px;overflow:hidden}#v img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .8s}
+#v button{position:absolute;border:3px solid transparent;background:none;border-radius:20px;cursor:pointer}#v button.on{border-color:#ffe071;background:#ffe07133}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main><h1>❄️ L’atelier du Baron Verglas <small>(essai)</small></h1>
+<div id="s"><img src="atelier-baron/fond.webp" alt="L’atelier du Baron" style="width:100%;height:100%;display:block"></div>
+<div id="v"><img src="atelier-baron/bassine-dessus.webp" alt="La bassine vue de dessus"><img id="mel" src="atelier-baron/bassine-dessus-melangee.webp" alt="" style="opacity:0"></div>
+<div id="t" aria-live="polite"></div><div id="a"></div>
+<p><button class="k g" id="tout">Tout ouvrir d’un coup</button><button class="k g" id="zero">Recommencer</button></p></main>
+<script>
+const $=i=>document.getElementById(i),P='atelier-baron/',s=$('s'),E={}
+const C=[['bassine','bassine','bassine'],['glace','glace-fondue','flaque'],['sable','flaque-sablee','flaque'],['tonneau','tonneau-monstre','tonneau'],['coffre','coffre-ouvert','coffre'],['tiroir','tiroir-ouvert','tiroir']]
+for(const[k,f,m]of C){const i=new Image;i.src=P+f+'.webp';i.alt='';i.className='c';i.id='c-'+k;i.style.webkitMaskImage=i.style.maskImage=`url(${P}m-${m}.webp)`;s.append(i)}
+s.insertAdjacentHTML('beforeend',`<img class="b" id="ds" src="${P}baron-dos.webp" alt="Le Baron Verglas, de dos"><img class="b loin" id="dt" src="${P}baron-doute.webp" alt="">`)
+const Z={tonneau:[0,425,290,150],coffre:[10,560,420,208],tiroir:[790,468,172,80],glace:[965,625,290,143],bassine:[405,335,255,85]}
+const NOM={tonneau:'Tourner la manivelle du tonneau',coffre:'Ouvrir le coffre',tiroir:'Ouvrir le tiroir',glace:'Mettre du sel sur le glaçon',bassine:'Regarder dans la bassine'}
+const T={tiroir:'<b>Le téléphone.</b> Les yeux sur l’écran, on ne voit pas la plaque de verglas. On le range avant de marcher, et on s’arrête pour répondre.',coffre:'<b>La chaussure à semelle lisse.</b> Lisse comme un miroir, elle n’accroche à rien. L’hiver, on choisit des semelles antidérapantes, avec du relief. Sur le sol aussi, il faut quelque chose qui accroche…',tonneau:'<b>Monsieur Vite-Vite !</b> Toujours pressé, toujours par terre. Sur sol glissant, on ralentit et on fait de petits pas.',glace:'<b>Les gants.</b> Le sel a fait fondre la glace. Gants aux mains, on se rattrape mieux que les mains dans les poches. Mais regarde par terre : une grande flaque ! Il faudra s’en occuper.'}
+const dire=h=>$('t').innerHTML=h,act=(l,f)=>{$('a').innerHTML='';if(l){const b=document.createElement('button');b.className='k';b.textContent=l;b.onclick=f;$('a').append(b)}}
+const on=k=>{E[k]=1;$('c-'+k).classList.add('on')}
+const B={};for(const k in Z){const[x,y,w,h]=Z[k],b=document.createElement('button');b.className='z';b.setAttribute('aria-label',NOM[k]);b.style.cssText=`left:${x/13.76}%;top:${y/7.68}%;width:${w/13.76}%;height:${h/7.68}%`;b.onclick=()=>clic(k);s.append(b);B[k]=b}
+const Q=['tonneau','coffre','tiroir','glace'];let phase=0
+function halo(){for(const k in B)B[k].classList.toggle('go',phase==1&&(k=='bassine'?Q.every(q=>E[q]):!E[k])||phase==2&&k=='glace')}
+function clic(k){if(phase==1){if(k=='bassine'){if(Q.every(q=>E[q]))dessus();else dire('La bassine brille… Fouille d’abord tout l’atelier : il te manque des indices.');return}
+on(k);dire(T[k]+(Q.every(q=>E[q])?'<br><br>Tu as tout trouvé. Maintenant, <b>la bassine</b> !':''));halo()}
+else if(phase==2&&k=='glace')verser()}
+function part(){$('ds').classList.add('loin');phase=1;act();dire('Il est parti par le tunnel ! <b>Fouille l’atelier</b> : quatre cachettes, quatre mauvaises idées.');setTimeout(halo,1800)}
+const I=[['sel',40,765,190,195],['sable',185,880,200,190],['eau',388,860,198,232],['savon',600,812,106,212],['paillettes',708,760,108,162]]
+const N={sel:'Le sel',sable:'Le sable',eau:'L’eau chaude',savon:'Le savon',paillettes:'Les paillettes de glace'},R={eau:'<b>L’eau chaude</b> fait fondre… puis elle regèle, et c’est encore pire !',savon:'<b>Le savon</b> ? Pour glisser encore plus loin, bravo !',paillettes:'<b>Les paillettes</b>, c’est de la glace. Sur de la glace.'}
+let ch=[];for(const[k,x,y,w,h]of I){const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',N[k]);b.style.cssText=`left:${x/8.64}%;top:${y/11.52}%;width:${w/8.64}%;height:${h/11.52}%`;b.onclick=()=>{if(phase!=1)return;ch=ch.includes(k)?ch.filter(c=>c!=k):[...ch.slice(-1),k];maj()};$('v').append(b)}
+function maj(){document.querySelectorAll('#v button').forEach(b=>b.classList.toggle('on',ch.includes(b.dataset.k)));if(ch.length==2)act('Mélanger',mel);else act()}
+function dessus(){s.style.display='none';$('v').style.display='block';dire('Sa recette fait glisser tout le monde. <b>Change-la avec 2 ingrédients</b> : un qui fait fondre la glace, un qui accroche sous les pieds.');ch=[];maj()}
+function mel(){const f=ch.find(c=>R[c]);if(f){dire(R[f]+'<br>Essaie autre chose, tu ne perds rien.');ch=[];maj();return}
+phase=2;$('mel').style.opacity=1;ch=[];maj();dire('<b>Sel et sable !</b> Le sel fait fondre la glace, le sable accroche sous les pieds. L’invention du Baron devient utile.');act('Retourner dans l’atelier',()=>{$('v').style.display='none';s.style.display='';on('bassine');act();dire('Il reste <b>la grande flaque</b>. Touche-la pour y verser ton mélange.');B.glace.style.cssText='left:59%;top:80%;width:41%;height:20%';halo()})}
+function verser(){on('sable');phase=3;halo();dire('Le sol accroche. Attention, quelqu’un revient par le tunnel…');act('Regarder',()=>{$('dt').classList.remove('loin');act();dire('<b>Le Baron :</b> « Tiens… ça ne glisse plus ? Ma belle recette ! Mais… qui a mis du sable ? »<br><br>Il commence à douter. <b>Le Raid contre le Baron s’ouvre !</b>')})}
+$('tout').onclick=()=>{$('ds').style.display='none';$('dt').classList.add('loin');$('v').style.display='none';s.style.display='';Q.forEach(on);if(phase<1)phase=1;act();dire('Les quatre cachettes sont ouvertes <b>en même temps</b> : le téléphone, la chaussure, le monstre et les gants. Rien ne se referme.');halo()}
+$('zero').onclick=()=>location.reload()
+dire('<b>Le Baron :</b> « Hé hé hé… Encore une goutte, et demain, tout le monde glisse ! »');act('Le laisser partir',part)
+</script></body></html>
