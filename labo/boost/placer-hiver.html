@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risques d’hiver : placer les objets</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eef3fb;color:#1d2540;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:12px}
+h1{font-size:21px;margin:4px 0 6px}p{margin:6px 0}
+.vue{overflow:auto;border-radius:14px;border:2px solid #b9c8e6;background:#cfe0f5}
+.scene{position:relative;width:100%;aspect-ratio:1376/768;background:url(placer-hiver/hv-lac.webp) center/100% 100%}
+.o{position:absolute;touch-action:none;cursor:grab}
+.o img{display:block;width:100%;position:relative;pointer-events:none;user-select:none}
+.o::before{content:'';position:absolute;left:4%;right:4%;bottom:-4%;height:16%;border-radius:50%;background:radial-gradient(ellipse,rgba(40,60,120,.38),rgba(40,60,120,0) 70%)}
+.o.plat::before{display:none}
+.o.choisi{outline:3px dashed #e5262c;outline-offset:2px;border-radius:6px}
+.o.range{display:none}
+.b{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+button{border:0;border-radius:12px;padding:12px 6px;font:700 15px system-ui;background:#fff;color:#1d2540;box-shadow:0 1px 3px #0003}
+button.on{background:#2a7fc1;color:#fff}.ok{background:#5fb84a;color:#fff;width:100%;font-size:17px;padding:15px}
+#noms{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#noms button{padding:9px 11px;font-size:14px}
+#dit{font-weight:700;min-height:24px}textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid #b9c8e6;padding:10px;font:16px system-ui}
+</style></head><body><main>
+<h1>❄️ La patinoire du lac gelé</h1>
+<p>Fais glisser chaque objet à sa place. Plus il est bas, plus il est près de nous : grossis-le.</p>
+<div class="b" style="grid-template-columns:1fr 1fr"><button id="vNouv">Ma proposition</button><button id="vAnc">Comme aujourd’hui</button></div>
+<div class="vue"><div class="scene" id="sc"></div></div>
+<div id="dit">Touche un objet.</div>
+<div id="noms"></div>
+<div class="b"><button data-p="-1,0">◀</button><button data-p="0,-1">▲</button><button data-p="0,1">▼</button><button data-p="1,0">▶</button>
+<button id="moins">Plus petit</button><button id="plus">Plus grand</button><button id="tour">Retourner</button><button id="range">Enlever</button></div>
+<div class="b" style="grid-template-columns:1fr 1fr"><button id="zoom">🔍 Agrandir la vue</button><button id="der">Tapis : roulé / déroulé</button></div>
+<p><b>Un objet en trop, un objet qui manque ?</b></p><textarea id="mot" placeholder="Écris ou dicte ici"></textarea>
+<p><button class="ok" id="copie">Copier mes réglages</button></p><p id="msg"></p>
+<textarea id="sortie" hidden readonly></textarea>
+</main><script>
+// x : centre, y : pied de l'objet, h : hauteur (points du fond 1376 × 768)
+const O={bonhomme:['Bonhomme de neige','hv-bonhomme',417/400],feu:['Brasero','hv-brasero',328/260],tapis:['Tapis','hv-tapis-deroule',527/110,1],baron:['Baron Verglas','bd-baron',258/400],trou:['Trou de pêche','hv-trou-peche',466/170,1],cone:['Cône','hv-cone',0],pingouin:['Pingouin','hv-pingouin',160/300],neige:['Tas de neige','hv-tas-neige',434/360],epandeur:['Épandeur de sel','hv-epandeur',0]};
+const NOUV={bonhomme:[505,438,118],feu:[395,440,62],tapis:[930,438,20],baron:[690,585,140],trou:[1130,560,42],cone:[1045,572,58],pingouin:[1195,508,78],neige:[165,752,215],epandeur:[1235,756,235]};
+const ANC={bonhomme:[462,440,128],feu:[684,438,80],tapis:[880,536,42],baron:[655,660,180],trou:[1080,655,72],neige:[300,655,150]};
+const CLE='placer-hiver-1',$=i=>document.getElementById(i),sc=$('sc');
+const copieDe=o=>JSON.parse(JSON.stringify(o));let R;
+try{R=JSON.parse(localStorage.getItem(CLE))}catch(e){}
+R=R||{p:copieDe(NOUV),roule:false,mot:''};let sel=null,ancien=false;const els={};
+for(const k in O){const e=document.createElement('div');e.className='o'+(O[k][3]?' plat':'');e.innerHTML=`<img draggable="false" alt="" src="placer-hiver/${O[k][1]}.webp">`;sc.append(e);els[k]=e;
+ const im=e.firstChild;im.onload=()=>{if(!O[k][2]){O[k][2]=im.naturalWidth/im.naturalHeight;dessine()}};
+ e.onpointerdown=ev=>{ev.preventDefault();sel=k;if(ancien){dessine();return}const r=sc.getBoundingClientRect(),q=1376/r.width,d=[ev.clientX,ev.clientY,...R.p[k]];e.setPointerCapture(ev.pointerId);
+  e.onpointermove=m=>{R.p[k][0]=borne(d[2]+(m.clientX-d[0])*q,0,1376);R.p[k][1]=borne(d[3]+(m.clientY-d[1])*q,60,860);dessine()};
+  e.onpointerup=e.onpointercancel=()=>{e.onpointermove=null;garde()};dessine()};
+ const b=document.createElement('button');b.textContent=O[k][0];b.onclick=()=>{sel=k;if(!ancien&&!R.p[k])R.p[k]=[...NOUV[k]];garde()};b.dataset.k=k;$('noms').append(b)}
+function borne(v,a,b){return Math.round(Math.max(a,Math.min(b,v)))}
+function garde(){localStorage.setItem(CLE,JSON.stringify(R));dessine()}
+function dessine(){const P=ancien?ANC:R.p;for(const k in O){const e=els[k],p=P[k];e.classList.toggle('range',!p);e.classList.toggle('choisi',sel===k);if(!p)continue;
+  const roule=k==='tapis'&&(ancien||R.roule),ratio=roule?330/160:(O[k][2]||1),h=roule?p[2]*1.7:p[2],w=h*ratio;
+  if(k==='tapis'){const s='placer-hiver/hv-tapis-'+(roule?'roule':'deroule')+'.webp';if(!e.firstChild.src.endsWith(s))e.firstChild.src=s}
+  e.style.cssText=`left:${(p[0]-w/2)/13.76}%;bottom:${(768-p[1])/7.68}%;width:${w/13.76}%;z-index:${p[1]}`;e.firstChild.style.transform=p[3]?'scaleX(-1)':''}
+ for(const b of $('noms').children)b.classList.toggle('on',b.dataset.k===sel);
+ $('vNouv').className=ancien?'':'on';$('vAnc').className=ancien?'on':'';
+ $('dit').textContent=ancien?'C’est le décor d’aujourd’hui, pour comparer (on ne peut pas le bouger).':sel?'Choisi : '+O[sel][0]+(R.p[sel]?'':' (enlevé)'):'Touche un objet.'}
+const agir=f=>()=>{if(ancien||!sel||!R.p[sel]){$('dit').textContent=ancien?'Reviens d’abord sur « Ma proposition ».':'Touche d’abord un objet.';return}f(R.p[sel]);garde()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=agir(p=>{const[x,y]=b.dataset.p.split(',').map(Number);p[0]+=x*4;p[1]+=y*4}));
+$('plus').onclick=agir(p=>p[2]=Math.min(500,Math.ceil(p[2]*1.07)));$('moins').onclick=agir(p=>p[2]=Math.max(12,Math.floor(p[2]*.93)));
+$('tour').onclick=agir(p=>p[3]=p[3]?0:1);$('range').onclick=agir(()=>delete R.p[sel]);
+$('der').onclick=()=>{if(ancien)return;R.roule=!R.roule;garde()};
+$('vNouv').onclick=()=>{ancien=false;dessine()};$('vAnc').onclick=()=>{ancien=true;dessine()};
+let z=1;$('zoom').onclick=()=>{z=z===1?2:1;sc.style.width=z*100+'%';$('zoom').textContent=z===1?'🔍 Agrandir la vue':'🔍 Vue entière'};
+$('mot').value=R.mot;$('mot').oninput=()=>{R.mot=$('mot').value;localStorage.setItem(CLE,JSON.stringify(R))};
+$('copie').onclick=async()=>{const t='Placement hiver : '+JSON.stringify(R.p)+'\nEnlevés : '+(Object.keys(O).filter(k=>!R.p[k]).join(', ')||'aucun')+'\nRemarque : '+(R.mot||'aucune');
+ try{await navigator.clipboard.writeText(t);$('msg').textContent='✅ Copié : colle-le dans notre discussion.'}catch(e){const s=$('sortie');s.hidden=false;s.value=t;s.select();$('msg').textContent='Copie le texte ci-dessous.'}};
+dessine();
+</script></body></html>
